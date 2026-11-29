@@ -150,9 +150,23 @@ export const InvoiceLedgerInsightsSchema = z.looseObject({
   oldestOutstandingDays: z.number().nullable().default(null),
 });
 
+/**
+ * The party account for the period (party / company / project / period filters only — payment
+ * status never changes it): opening + billed − paid = closing. Positive = still owed.
+ */
+export const InvoiceLedgerBalanceSchema = z.looseObject({
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+  opening: z.number(),
+  billed: z.number(),
+  paid: z.number(),
+  closing: z.number(),
+});
+
 export const InvoiceLedgerGetResponseSchema = z.looseObject({
   records: z.array(InvoiceLedgerRecordSchema),
   totalRecords: z.number().int().nonnegative(),
   totals: InvoiceLedgerTotalsSchema,
   insights: InvoiceLedgerInsightsSchema.optional(),
+  balance: InvoiceLedgerBalanceSchema.optional(),
 });

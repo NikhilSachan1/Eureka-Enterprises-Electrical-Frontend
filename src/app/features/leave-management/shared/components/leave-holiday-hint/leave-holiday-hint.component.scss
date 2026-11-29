@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.holiday-hint__clash {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: -0.25rem 0 1rem;
+  color: var(--p-red-600, #dc2626);
+  font-size: 0.8125rem;
+}

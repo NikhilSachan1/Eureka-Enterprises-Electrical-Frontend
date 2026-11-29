@@ -161,3 +161,21 @@ export interface IInvoiceLedgerSummaryView {
   parties: IInvoiceLedgerPartyBar[];
   partyHeading: string;
 }
+
+/** One figure of the account strip above the ledger: opening, billed, paid, closing. */
+export interface IInvoiceLedgerBalanceFigure {
+  label: string;
+  value: number;
+  /** e.g. "as on 1 Apr 2026" */
+  hint: string;
+  sign: '' | '+' | '−' | '=';
+  tone: 'neutral' | 'billed' | 'paid' | 'closing';
+}
+
+/** The account strip above the ledger table. */
+export interface IInvoiceLedgerBalanceView {
+  periodLabel: string;
+  figures: IInvoiceLedgerBalanceFigure[];
+  /** What a positive / negative closing means for this side, e.g. "Payable to vendors". */
+  closingMeaning: string;
+}
