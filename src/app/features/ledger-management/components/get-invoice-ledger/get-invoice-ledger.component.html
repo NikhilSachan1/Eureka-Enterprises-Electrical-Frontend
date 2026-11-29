@@ -88,6 +88,11 @@
   </div>
 }
 
+<app-invoice-ledger-balance
+  [view]="balanceView()"
+  [loading]="table.loading()"
+/>
+
 <app-invoice-ledger-summary
   [view]="summaryView()"
   [loading]="table.loading()"

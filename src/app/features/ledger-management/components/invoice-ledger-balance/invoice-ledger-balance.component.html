@@ -1,0 +1,46 @@
+@if (view(); as balance) {
+  <section
+    class="ledger-balance"
+    [class.ledger-balance--loading]="loading()"
+    aria-label="Account balance"
+  >
+    <header class="ledger-balance__header">
+      <span class="ledger-balance__title">
+        <i class="pi pi-book"></i>
+        Account balance
+      </span>
+      <span class="ledger-balance__period">{{ balance.periodLabel }}</span>
+    </header>
+
+    <div class="ledger-balance__figures">
+      @for (figure of balance.figures; track figure.label) {
+        <div [class]="'ledger-balance__figure ledger-balance__figure--' + figure.tone">
+          @if (figure.sign) {
+            <span
+              class="ledger-balance__sign"
+              aria-hidden="true"
+            >
+              {{ figure.sign }}
+            </span>
+          }
+          <div class="ledger-balance__body">
+            <span class="ledger-balance__label">{{ figure.label }}</span>
+            <span
+              class="ledger-balance__value"
+              [class.ledger-balance__value--negative]="figure.value < 0"
+            >
+              {{ figure.value | currency: currencyCode }}
+            </span>
+            <span class="ledger-balance__hint">{{ figure.hint }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <p class="ledger-balance__note">
+      <i class="pi pi-info-circle"></i>
+      {{ balance.closingMeaning }}. Party, company, project and period change these figures; the payment status filter
+      only changes which invoices are listed below.
+    </p>
+  </section>
+}

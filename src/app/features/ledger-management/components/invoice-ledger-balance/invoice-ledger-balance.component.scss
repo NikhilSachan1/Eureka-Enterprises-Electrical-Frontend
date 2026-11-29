@@ -1,0 +1,116 @@
+:host {
+  display: block;
+}
+
+.ledger-balance {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-light-color);
+  border-radius: 0.85rem;
+  background: var(--background-paper-color);
+  transition: opacity 0.2s;
+
+  &--loading {
+    opacity: 0.55;
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.65rem;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-primary-color);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  &__period {
+    color: var(--text-secondary-color);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.6rem;
+  }
+
+  &__figure {
+    --tone: var(--text-secondary-color);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--border-light-color));
+    border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--tone) 5%, transparent);
+
+    &--billed {
+      --tone: var(--p-teal-600, #0d9488);
+    }
+
+    &--paid {
+      --tone: var(--p-green-600, #16a34a);
+    }
+
+    &--closing {
+      --tone: var(--primary-color);
+
+      border-width: 2px;
+    }
+  }
+
+  &__sign {
+    color: var(--tone);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label {
+    color: var(--text-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &__value {
+    color: var(--text-primary-color);
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &--negative {
+      color: var(--p-orange-600, #ea580c);
+    }
+  }
+
+  &__hint {
+    color: var(--text-secondary-color);
+    font-size: 0.7rem;
+  }
+
+  &__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0.65rem 0 0;
+    color: var(--text-secondary-color);
+    font-size: 0.75rem;
+  }
+}

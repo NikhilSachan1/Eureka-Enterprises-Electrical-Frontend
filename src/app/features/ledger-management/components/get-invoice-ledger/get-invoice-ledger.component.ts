@@ -16,6 +16,8 @@ import { APP_CONFIG } from '@core/config';
 import { AppPermissionService, LoggerService } from '@core/services';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { InvoiceLedgerSummaryComponent } from '../invoice-ledger-summary/invoice-ledger-summary.component';
+import { InvoiceLedgerBalanceComponent } from '../invoice-ledger-balance/invoice-ledger-balance.component';
+import { buildInvoiceLedgerBalanceView } from '../../utils/invoice-ledger-balance.util';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -45,6 +47,7 @@ import {
 import { InvoiceLedgerService } from '../../services/invoice-ledger.service';
 import {
   IInvoiceLedgerGetFormDto,
+  IInvoiceLedgerBalanceDto,
   IInvoiceLedgerGetResponseDto,
   IInvoiceLedgerRecordDto,
 } from '../../types/invoice-ledger.dto';
@@ -73,6 +76,7 @@ import {
     SearchFilterComponent,
     ButtonComponent,
     InvoiceLedgerSummaryComponent,
+    InvoiceLedgerBalanceComponent,
     DataTableComponent,
     DocWorkspaceContextComponent,
     CurrencyPipe,
@@ -122,6 +126,15 @@ export class GetInvoiceLedgerComponent implements OnInit {
           source.insights,
           this.sideConfig
         )
+      : null;
+  });
+
+  /** Opening / billed / paid / closing — party, company, project and period only. */
+  private readonly balance = signal<IInvoiceLedgerBalanceDto | null>(null);
+  protected readonly balanceView = computed(() => {
+    const balance = this.balance();
+    return balance
+      ? buildInvoiceLedgerBalanceView(balance, this.sideConfig)
       : null;
   });
 
@@ -206,16 +219,18 @@ export class GetInvoiceLedgerComponent implements OnInit {
       )
       .subscribe({
         next: (response: IInvoiceLedgerGetResponseDto) => {
-          const { records, totals, insights, totalRecords } = response;
+          const { records, totals, insights, totalRecords, balance } = response;
 
           this.table.setData(this.mapTableData(records));
           this.table.updateTableConfig({ totalRecords });
           this.summarySource.set({ totals, insights, totalRecords });
+          this.balance.set(balance ?? null);
           this.logger.logUserAction('Invoice ledger loaded successfully');
         },
         error: error => {
           this.table.setLoadError();
           this.summarySource.set(null);
+          this.balance.set(null);
           this.logger.logUserAction('Failed to load invoice ledger', error);
         },
       });

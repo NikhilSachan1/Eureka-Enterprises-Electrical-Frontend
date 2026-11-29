@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import {
+  InvoiceLedgerBalanceSchema,
   InvoiceLedgerGetRequestSchema,
   InvoiceLedgerGetResponseSchema,
   InvoiceLedgerInsightsSchema,
@@ -21,4 +22,7 @@ export type IInvoiceLedgerPaymentDto = z.infer<
 export type IInvoiceLedgerTotalsDto = z.infer<typeof InvoiceLedgerTotalsSchema>;
 export type IInvoiceLedgerInsightsDto = z.infer<
   typeof InvoiceLedgerInsightsSchema
+>;
+export type IInvoiceLedgerBalanceDto = z.infer<
+  typeof InvoiceLedgerBalanceSchema
 >;
