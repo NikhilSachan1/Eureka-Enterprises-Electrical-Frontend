@@ -18,6 +18,7 @@ import {
   IPayrollRulesGetResponseDto,
   ICompanyFoodAllowanceGetResponseDto,
   IFoodAllowanceListGetResponseDto,
+  IFoodAllowanceListGetRequestDto,
   IFoodAllowanceUpdateFormDto,
   IFoodAllowanceUpdateResponseDto,
   IFoodAllowanceHistoryGetResponseDto,
@@ -34,6 +35,7 @@ import {
   PayrollRulesGetResponseSchema,
   CompanyFoodAllowanceGetResponseSchema,
   FoodAllowanceListGetResponseSchema,
+  FoodAllowanceListGetRequestSchema,
   FoodAllowanceUpdateRequestSchema,
   FoodAllowanceUpdateResponseSchema,
   FoodAllowanceHistoryGetResponseSchema,
@@ -397,12 +399,19 @@ export class PayrollService {
   }
 
   /** Every employee on payroll with the food allowance they get. */
-  getFoodAllowances(): Observable<IFoodAllowanceListGetResponseDto> {
+  getFoodAllowances(
+    params?: IFoodAllowanceListGetRequestDto
+  ): Observable<IFoodAllowanceListGetResponseDto> {
     this.logger.logUserAction('Get Food Allowances Request');
     return this.apiService
-      .getValidated(API_ROUTES.PAYROLL.FOOD_ALLOWANCES, {
-        response: FoodAllowanceListGetResponseSchema,
-      })
+      .getValidated(
+        API_ROUTES.PAYROLL.FOOD_ALLOWANCES,
+        {
+          response: FoodAllowanceListGetResponseSchema,
+          request: FoodAllowanceListGetRequestSchema,
+        },
+        params
+      )
       .pipe(
         catchError(error => {
           if (error?.name === 'ZodError') {

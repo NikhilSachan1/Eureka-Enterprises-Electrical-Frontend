@@ -11,6 +11,7 @@ import {
   ISalaryEstimate,
   ISalaryFields,
   ISalaryGrossUiFormField,
+  IStoredSalaryAmounts,
 } from '@features/payroll-management/types/payroll.interface';
 import { IPayrollRules } from '@features/payroll-management/types/payroll.dto';
 
@@ -161,19 +162,43 @@ export function buildEarningsAnnexure(amounts: {
   };
 }
 
-/** Stored full-month deductions: TDS as entered, PF + ESIC + PT from the payroll rules. */
-export function buildDeductionsAnnexure(amounts: {
-  tds?: string | null;
-  totalDeductions?: string | null;
-}): IEmployeeAnnexure['deductions'] {
+const hasValue = (value: string | null | undefined): boolean =>
+  value !== null && value !== undefined;
+
+const nonZero = (
+  items: IEmployeeAnnexure['deductions']['items']
+): IEmployeeAnnexure['deductions']['items'] => items.filter(i => i.value > 0);
+
+/**
+ * Deductions as saved on the structure. Older change-log snapshots carry only the total
+ * (or the pre-rules `esic` field), so they fall back to one combined line.
+ */
+export function buildDeductionsAnnexure(
+  amounts: IStoredSalaryAmounts
+): IEmployeeAnnexure['deductions'] {
   const total = parseAmount(amounts.totalDeductions);
   const tds = parseAmount(amounts.tds);
+  const employeeEsic = amounts.employeeEsic ?? amounts.esic;
 
+  if (!hasValue(amounts.employeePf) && !hasValue(employeeEsic)) {
+    return {
+      items: nonZero([
+        { label: 'PF + ESIC', value: total - tds },
+        { label: 'TDS', value: tds },
+      ]),
+      total,
+    };
+  }
+
+  const pf = parseAmount(amounts.employeePf);
+  const esic = parseAmount(employeeEsic);
   return {
-    items: [
-      { label: 'PF + ESIC + PT (payroll rules)', value: total - tds },
+    items: nonZero([
+      { label: 'Provident Fund (PF)', value: pf },
+      { label: 'ESIC', value: esic },
+      { label: 'Professional Tax', value: total - pf - esic - tds },
       { label: 'TDS', value: tds },
-    ],
+    ]),
     total,
   };
 }
@@ -202,19 +227,28 @@ export function buildCtcSummary(
   return buildMonthlyAnnualSummary(ctc);
 }
 
-/** Employer PF + employer ESIC = CTC − gross. */
-export function buildEmployerBenefitsAnnexure(amounts: {
-  grossSalary?: string | null;
-  ctc?: string | null;
-}): IEmployeeAnnexure['employerBenefits'] {
-  const value = Math.max(
+/** Employer PF and ESIC as saved; older snapshots only know CTC − gross. */
+export function buildEmployerBenefitsAnnexure(
+  amounts: IStoredSalaryAmounts
+): IEmployeeAnnexure['employerBenefits'] {
+  const total = Math.max(
     parseAmount(amounts.ctc) - parseAmount(amounts.grossSalary),
     0
   );
 
+  if (!hasValue(amounts.employerPf) && !hasValue(amounts.employerEsic)) {
+    return {
+      items: nonZero([{ label: 'Employer PF + ESIC', value: total }]),
+      total,
+    };
+  }
+
   return {
-    items: [{ label: 'Employer PF + ESIC', value }],
-    total: value,
+    items: nonZero([
+      { label: 'Employer PF', value: parseAmount(amounts.employerPf) },
+      { label: 'Employer ESIC', value: parseAmount(amounts.employerEsic) },
+    ]),
+    total,
   };
 }
 

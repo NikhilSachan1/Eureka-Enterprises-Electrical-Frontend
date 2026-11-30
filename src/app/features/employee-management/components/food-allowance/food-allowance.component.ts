@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { LoggerService } from '@core/services';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import {
@@ -54,6 +55,7 @@ export class FoodAllowanceComponent implements OnInit {
 
   protected table!: IEnhancedTable;
   protected readonly companyAmount = signal<number>(0);
+  private lazyLoadEvent: TableLazyLoadEvent | null = null;
 
   protected pageHeaderConfig = computed<IPageHeaderConfig>(() => ({
     title: PAYROLL_MESSAGES.PAGE_HEADER.FOOD_ALLOWANCE_TITLE,
@@ -64,13 +66,23 @@ export class FoodAllowanceComponent implements OnInit {
     this.table = this.tableService.createTable(
       FOOD_ALLOWANCE_TABLE_ENHANCED_CONFIG
     );
+  }
+
+  protected onTableStateChange(event: TableLazyLoadEvent): void {
+    this.lazyLoadEvent = event;
     this.loadFoodAllowances();
   }
 
-  private loadFoodAllowances(): void {
+  protected loadFoodAllowances(): void {
+    const event = this.lazyLoadEvent;
+    const rows =
+      event?.rows ?? APP_CONFIG.TABLE_PAGINATION_CONFIG.DEFAULT_PAGE_SIZE;
+    const first = event?.first ?? 0;
+    const page = Math.floor(first / rows) + 1;
+
     this.table.setLoading(true);
     this.payrollService
-      .getFoodAllowances()
+      .getFoodAllowances({ page, limit: rows })
       .pipe(
         finalize(() => this.table.setLoading(false)),
         takeUntilDestroyed(this.destroyRef)
@@ -79,9 +91,7 @@ export class FoodAllowanceComponent implements OnInit {
         next: (response: IFoodAllowanceListGetResponseDto) => {
           this.companyAmount.set(response.companyAmount);
           this.table.setData(response.records);
-          this.table.updateTableConfig({
-            totalRecords: response.records.length,
-          });
+          this.table.updateTableConfig({ totalRecords: response.total });
         },
         error: error => {
           this.table.setLoadError();
@@ -137,7 +147,7 @@ export class FoodAllowanceComponent implements OnInit {
       {
         selectedRecord: [row],
         companyAmount: this.companyAmount(),
-        onSuccess: (): (() => void) => () => this.loadFoodAllowances(),
+        onSuccess: () => this.loadFoodAllowances(),
       }
     );
   }

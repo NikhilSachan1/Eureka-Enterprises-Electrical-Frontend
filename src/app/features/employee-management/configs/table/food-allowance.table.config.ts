@@ -12,7 +12,7 @@ import {
 export const FOOD_ALLOWANCE_TABLE_CONFIG: Partial<IDataTableConfig> = {
   showCheckbox: false,
   emptyMessage: 'No employee records found.',
-  enableServerSide: false,
+  enableServerSide: true,
 };
 
 export const FOOD_ALLOWANCE_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] =

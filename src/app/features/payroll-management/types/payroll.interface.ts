@@ -123,3 +123,16 @@ export interface IPayslip {
   };
   originalRawData: IPayslipGetBaseResponseDto;
 }
+
+export interface IStoredSalaryAmounts {
+  grossSalary?: string | null;
+  tds?: string | null;
+  totalDeductions?: string | null;
+  ctc?: string | null;
+  employeePf?: string | null;
+  employeeEsic?: string | null;
+  /** Employee ESIC in change-log snapshots saved before payroll rules */
+  esic?: string | null;
+  employerPf?: string | null;
+  employerEsic?: string | null;
+}

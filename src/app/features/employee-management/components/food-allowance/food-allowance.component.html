@@ -7,4 +7,5 @@
   [loading]="table.loading()"
   [rowActions]="table.rowActions()"
   (rowActionClick)="handleTableActionClick($any($event), false)"
+  (filterData)="onTableStateChange($event)"
 />

@@ -10,8 +10,6 @@ export const FoodAllowanceRowSchema = z.looseObject({
   userId: uuidField,
   employeeId: z.string().nullable(),
   employeeName: z.string(),
-  designation: z.string().nullable(),
-  /** Own amount; null = the company amount */
   ownAmount: z.number().nullable(),
   monthlyAmount: z.number(),
 });
@@ -19,6 +17,15 @@ export const FoodAllowanceRowSchema = z.looseObject({
 export const FoodAllowanceListGetResponseSchema = z.looseObject({
   companyAmount: z.number(),
   records: z.array(FoodAllowanceRowSchema),
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+
+export const FoodAllowanceListGetRequestSchema = z.object({
+  page: z.number().int().min(1).optional(),
+  limit: z.number().int().min(1).optional(),
+  search: z.string().optional(),
 });
 
 /** Own amount; null (or the company amount) = follow the company amount. */

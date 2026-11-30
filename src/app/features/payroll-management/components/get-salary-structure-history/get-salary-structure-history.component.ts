@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -17,7 +18,6 @@ import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import { ICONS } from '@shared/constants';
 import { AvatarService } from '@shared/services';
-import { parseAmount } from '@shared/utility';
 import { APP_CONFIG } from '@core/config/app.config';
 import { IEntityViewDetails } from '@shared/types';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
@@ -29,24 +29,13 @@ import {
   buildNetSalarySummary,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 
-// PrimeNG imports
-import { CardModule } from 'primeng/card';
-import { Divider } from 'primeng/divider';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { APP_PERMISSION } from '@core/constants';
-import { AppPermissionDirective } from '@shared/directives/app-permission.directive';
 import { EPayrollChangeType } from '@features/payroll-management/types/payroll.enum';
 
 @Component({
   selector: 'app-get-salary-structure-history',
-  imports: [
-    CardModule,
-    Divider,
-    DatePipe,
-    SalaryAnnexureComponent,
-    AppPermissionDirective,
-  ],
+  imports: [DatePipe, SalaryAnnexureComponent],
   templateUrl: './get-salary-structure-history.component.html',
   styleUrl: './get-salary-structure-history.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,15 +48,16 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
 
   private readonly avatarService = inject(AvatarService);
 
-  protected readonly _salaryDetails = signal<
+  private readonly historyRecords =
+    signal<ISalaryStructureHistoryGetResponseDto>([]);
+  protected readonly _salaryDetails = computed<
     IEmployeeSalaryRevisionHistoryItem[]
-  >([]);
+  >(() => this.mapDetailData(this.historyRecords()));
 
   // Date and Currency formats from APP_CONFIG
   protected readonly dateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
   protected readonly timeFormat = APP_CONFIG.TIME_FORMATS.DEFAULT;
   protected readonly ICONS = ICONS;
-  protected readonly APP_PERMISSION = APP_PERMISSION;
 
   override onDrawerShow(): void {
     this.loadSalaryDetails();
@@ -87,8 +77,7 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
       )
       .subscribe({
         next: (response: ISalaryStructureHistoryGetResponseDto) => {
-          const mappedData = this.mapDetailData(response);
-          this._salaryDetails.set(mappedData);
+          this.historyRecords.set(response);
           this.logger.info(
             PAYROLL_MESSAGES.SUCCESS.SALARY_REVISION_HISTORY_LOADED
           );
@@ -98,7 +87,7 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
             PAYROLL_MESSAGES.ERROR.SALARY_REVISION_HISTORY_LOAD_FAILED,
             error
           );
-          this._salaryDetails.set([]);
+          this.historyRecords.set([]);
         },
       });
   }
@@ -133,16 +122,8 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
               },
             ],
           },
-          // Only older revisions carried a food allowance; it now belongs to the employee.
           notPartCTC: {
-            items: newValues.foodAllowance
-              ? [
-                  {
-                    label: 'Food Allowance',
-                    value: parseAmount(newValues.foodAllowance),
-                  },
-                ]
-              : [],
+            items: [],
           },
           effectiveFrom: newValues.effectiveFrom,
           changedByUser: `${changedByUser.firstName} ${changedByUser.lastName}`,

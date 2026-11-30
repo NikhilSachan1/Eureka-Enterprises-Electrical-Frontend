@@ -21,6 +21,7 @@ import {
   FoodAllowanceListGetResponseSchema,
   FoodAllowanceUpdateRequestSchema,
   FoodAllowanceUpdateResponseSchema,
+  FoodAllowanceListGetRequestSchema,
   PayslipPatchRequestSchema,
 } from '../schemas';
 import {
@@ -153,6 +154,9 @@ export type IFoodAllowanceListGetResponseDto = z.infer<
 >;
 export type IFoodAllowanceRow =
   IFoodAllowanceListGetResponseDto['records'][number];
+export type IFoodAllowanceListGetRequestDto = z.infer<
+  typeof FoodAllowanceListGetRequestSchema
+>;
 export type IFoodAllowanceUpdateFormDto = z.input<
   typeof FoodAllowanceUpdateRequestSchema
 >;

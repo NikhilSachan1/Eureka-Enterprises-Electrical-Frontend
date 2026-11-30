@@ -35,6 +35,7 @@ export { PayrollRulesGetResponseSchema } from './payroll-rules.schema';
 export {
   CompanyFoodAllowanceGetResponseSchema,
   FoodAllowanceListGetResponseSchema,
+  FoodAllowanceListGetRequestSchema,
   FoodAllowanceUpdateRequestSchema,
   FoodAllowanceUpdateResponseSchema,
   FoodAllowanceHistoryGetResponseSchema,

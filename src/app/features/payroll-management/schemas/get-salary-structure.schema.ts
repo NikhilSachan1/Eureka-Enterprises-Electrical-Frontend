@@ -42,6 +42,8 @@ export const salaryStructureSchema = z.looseObject({
   esic: z.string().nullish(),
   professionalTax: z.string().nullish(),
   grossSalary: z.string(),
+  employeeEsic: z.string().nullish(),
+  employerEsic: z.string().nullish(),
   totalDeductions: z.string(),
   netSalary: z.string(),
   ctc: z.string(),

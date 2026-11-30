@@ -41,7 +41,8 @@ import {
   IButtonConfig,
 } from '@shared/types';
 import { TableLazyLoadEvent } from 'primeng/table';
-import { finalize } from 'rxjs';
+import { filter, finalize } from 'rxjs';
+import { NavigationEnd, Router } from '@angular/router';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
@@ -85,12 +86,18 @@ export class GetSalaryStructureComponent implements OnInit {
     TableServerSideParamsBuilderService
   );
   private readonly appPermissionService = inject(AppPermissionService);
+  private readonly router = inject(Router);
 
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   protected searchFilterConfig!: ITableSearchFilterFormConfig;
-  protected readonly employeeAnnexureData = signal<IEmployeeAnnexure | null>(
-    null
+  private readonly annexureRecord =
+    signal<ISalaryStructureGetBaseResponseDto | null>(null);
+  protected readonly employeeAnnexureData = computed<IEmployeeAnnexure | null>(
+    () => {
+      const record = this.annexureRecord();
+      return record ? this.mapEmployeeAnnexureData(record) : null;
+    }
   );
 
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
@@ -108,11 +115,25 @@ export class GetSalaryStructureComponent implements OnInit {
     } else {
       this.loadSalaryStructure();
     }
+
+    this.router.events
+      .pipe(
+        filter(
+          e =>
+            e instanceof NavigationEnd &&
+            e.urlAfterRedirects.includes(`/${ROUTES.PAYROLL.STRUCTURE}`) &&
+            !e.urlAfterRedirects.match(/\/structure\/[^/]+/)
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.loadSalaryStructure();
+      });
   }
 
   private loadSalaryStructure(): void {
     const isTableVisible = this.shouldShowTable();
-    this.employeeAnnexureData.set(null);
+    this.annexureRecord.set(null);
 
     if (isTableVisible) {
       this.checkEmployeeNameFilter();
@@ -151,8 +172,7 @@ export class GetSalaryStructureComponent implements OnInit {
             this.table.setData(mappedData);
             this.table.updateTableConfig({ totalRecords });
           } else {
-            const mappedData = this.mapEmployeeAnnexureData(records[0]);
-            this.employeeAnnexureData.set(mappedData);
+            this.annexureRecord.set(records[0] ?? null);
           }
           this.logger.info(
             PAYROLL_MESSAGES.SUCCESS.SALARY_STRUCTURE_LIST_LOADED
@@ -162,7 +182,7 @@ export class GetSalaryStructureComponent implements OnInit {
           if (isTableVisible) {
             this.table.setLoadError();
           } else {
-            this.employeeAnnexureData.set(null);
+            this.annexureRecord.set(null);
           }
           this.logger.error(
             PAYROLL_MESSAGES.ERROR.SALARY_STRUCTURE_LIST_LOAD_FAILED,
@@ -215,12 +235,7 @@ export class GetSalaryStructureComponent implements OnInit {
         ],
       },
       notPartCTC: {
-        items: [
-          {
-            label: 'Food Allowance',
-            value: response.foodAllowanceMonthly ?? 0,
-          },
-        ],
+        items: [],
       },
       effectiveFrom: response.effectiveFrom,
       originalRawData: response,
