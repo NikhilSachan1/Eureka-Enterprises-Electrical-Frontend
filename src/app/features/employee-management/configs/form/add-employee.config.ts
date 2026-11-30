@@ -662,7 +662,7 @@ export const ALLOWANCE_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConf
 
 // Step 7: Salary Details Form Config
 
-const { grossSalary, basicSalary, hra, specialAllowance, tds, pfApplicable } =
+const { grossSalary, basicSalary, hra, specialAllowance, pfApplicable } =
   EDIT_SALARY_FORM_CONFIG.fields;
 
 export const SALARY_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
@@ -672,7 +672,6 @@ export const SALARY_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
   basicSalary,
   hra,
   specialAllowance,
-  tds,
   pfApplicable,
 };
 

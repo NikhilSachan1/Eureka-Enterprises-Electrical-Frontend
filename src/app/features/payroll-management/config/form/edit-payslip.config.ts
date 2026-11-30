@@ -39,8 +39,6 @@ export const EDIT_PAYSLIP_FIELDS: IEditPayslipField[] = [
   // ── Deductions ────────────────────────────────────────────────────
   { key: 'employeePf', label: 'PF (Employee)', section: 'deductions' },
   { key: 'esic', label: 'ESIC (Employee)', section: 'deductions' },
-  { key: 'professionalTax', label: 'Professional Tax', section: 'deductions' },
-  { key: 'tds', label: 'TDS', section: 'deductions' },
   {
     key: 'lopAmount',
     label: 'LOP Amount',

@@ -15,7 +15,6 @@
   @if (d) {
     @let pf = d.rules.pf;
     @let esic = d.rules.esic;
-    @let pt = d.rules.professionalTax;
 
     <div class="pr-grid">
       <!-- ── PF Card ── -->
@@ -110,55 +109,45 @@
         </div>
       </div>
 
-      <!-- ── Professional Tax Card ── -->
-      <div
-        class="pr-card pr-card--full"
-        [class.pr-card--disabled]="!pt.enabled"
-      >
-        <div class="pr-card__header pr-card__header--pt">
+      <!-- ── Salary Split Card ── -->
+      <div class="pr-card pr-card--full">
+        <div class="pr-card__header pr-card__header--split">
           <div class="pr-card__icon-wrap">
-            <i class="pi pi-building"></i>
+            <i class="pi pi-chart-pie"></i>
           </div>
           <div>
-            <h2 class="pr-card__title">Professional Tax (PT)</h2>
-            <span
-              class="pr-card__badge"
-              [class.pr-card__badge--on]="pt.enabled"
-            >
-              {{ pt.enabled ? 'Active' : 'Disabled' }}
-            </span>
+            <h2 class="pr-card__title">Salary Split</h2>
+            <span class="pr-card__badge pr-card__badge--on">Active</span>
           </div>
         </div>
 
         <div class="pr-card__body">
-          @if (ptSlabs().length === 0) {
-            <p class="pr-card__empty">No slabs configured.</p>
-          } @else {
-            <table class="pr-slab-table">
-              <thead>
+          <table class="pr-split-table">
+            <thead>
+              <tr>
+                <th>Gross salary</th>
+                <th>Basic</th>
+                <th>HRA</th>
+                <th>Special Allowance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (slab of splitSlabs(); track slab.label) {
                 <tr>
-                  <th class="pr-slab-table__th">Gross Salary Range</th>
-                  <th class="pr-slab-table__th pr-slab-table__th--right">Monthly PT</th>
+                  <td>{{ slab.label }}</td>
+                  <td>{{ slab.basicPercent }}%</td>
+                  <td>{{ slab.hraPercent }}%</td>
+                  <td>{{ slab.specialAllowancePercent }}%</td>
                 </tr>
-              </thead>
-              <tbody>
-                @for (slab of ptSlabs(); track slab.label) {
-                  <tr class="pr-slab-table__row">
-                    <td class="pr-slab-table__td">{{ slab.label }}</td>
-                    <td class="pr-slab-table__td pr-slab-table__td--right">
-                      {{ slab.amount | currency: currencyFormat : 'symbol' : '1.0-0' }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
+              }
+            </tbody>
+          </table>
         </div>
 
         <div class="pr-card__note">
           <i class="pi pi-info-circle"></i>
-          Professional Tax is a state-mandated deduction. Slab is selected based on the employee's gross salary for that
-          month.
+          Percentages of gross salary. Used to fill Basic, HRA and Special Allowance when a gross salary is entered on
+          the salary form; they can still be adjusted per employee.
         </div>
       </div>
     </div>

@@ -1,11 +1,6 @@
 import { FormGroup } from '@angular/forms';
 import { parseAmount } from '@shared/utility';
 import {
-  GROSS_SALARY_SPLIT_THRESHOLD,
-  HIGH_GROSS_BASIC_RATIO,
-  LOW_GROSS_BASIC_RATIO,
-} from '@features/payroll-management/constants';
-import {
   IEarningsFromGross,
   IEmployeeAnnexure,
   ISalaryEstimate,
@@ -20,29 +15,27 @@ function roundToRupee(value: number): number {
   return Math.round(value);
 }
 
+/** Splits a gross salary by the payroll rules' salary split slab for that gross. */
 export function calculateEarningsFromGross(
-  grossSalary: number
+  grossSalary: number,
+  rules: IPayrollRules
 ): IEarningsFromGross {
   const gross = Number(grossSalary ?? 0);
+  const slab = rules.salarySplit.slabs.find(
+    s => s.upTo === null || gross <= s.upTo
+  );
 
-  if (gross <= 0) {
+  if (gross <= 0 || !slab) {
     return { basicSalary: 0, hra: 0, specialAllowance: 0 };
   }
 
-  const basicRatio =
-    gross <= GROSS_SALARY_SPLIT_THRESHOLD
-      ? LOW_GROSS_BASIC_RATIO
-      : HIGH_GROSS_BASIC_RATIO;
-
-  const basicSalary = roundToRupee(gross * basicRatio);
-  const remainder = gross - basicSalary;
-  const allowanceHalf = Math.floor(remainder / 2);
-  const oddRupee = remainder - allowanceHalf * 2;
+  const basicSalary = roundToRupee((gross * slab.basicPercent) / 100);
+  const hra = roundToRupee((gross * slab.hraPercent) / 100);
 
   return {
-    basicSalary: basicSalary + oddRupee,
-    hra: allowanceHalf,
-    specialAllowance: allowanceHalf,
+    basicSalary,
+    hra,
+    specialAllowance: gross - basicSalary - hra,
   };
 }
 
@@ -56,8 +49,7 @@ export function deriveGrossFromEarnings(
 
 /**
  * Full-month preview of a structure under the payroll rules in force — the same arithmetic the
- * server uses (PF on basic up to the wage ceiling, ESIC on gross when within the threshold, PT
- * slab). The month's payslip is always worked out by the server from attendance.
+ * server uses (PF on basic up to the wage ceiling, ESIC on gross when within the threshold). The month's payslip is always worked out by the server from attendance.
  */
 export function estimateSalary(
   fields: ISalaryFields,
@@ -66,23 +58,20 @@ export function estimateSalary(
   const gross = roundToRupee(
     fields.basic + fields.hra + fields.specialAllowance
   );
-  const tds = roundToRupee(fields.tds ?? 0);
 
   if (!rules) {
     return {
       gross,
       employeePf: 0,
       esic: 0,
-      professionalTax: 0,
-      tds,
-      totalDeductions: tds,
-      inHand: gross - tds,
+      totalDeductions: 0,
+      inHand: gross,
       employerContribution: 0,
       ctc: gross,
     };
   }
 
-  const { pf, esic, professionalTax } = rules;
+  const { pf, esic } = rules;
   const pfBasic = fields.pfApplicable && pf.enabled ? fields.basic : 0;
   const pfWage = roundToRupee(
     pf.wageCeiling > 0 ? Math.min(pfBasic, pf.wageCeiling) : pfBasic
@@ -100,20 +89,13 @@ export function estimateSalary(
     ? Math.ceil((gross * esic.employerRate) / 100)
     : 0;
 
-  const slab = professionalTax.enabled
-    ? professionalTax.slabs.find(s => s.upTo === null || gross <= s.upTo)
-    : undefined;
-  const pt = gross > 0 ? (slab?.amount ?? 0) : 0;
-
-  const totalDeductions = employeePf + employeeEsic + pt + tds;
+  const totalDeductions = employeePf + employeeEsic;
   const employerContribution = employerPf + employerEsic;
 
   return {
     gross,
     employeePf,
     esic: employeeEsic,
-    professionalTax: pt,
-    tds,
     totalDeductions,
     inHand: gross - totalDeductions,
     employerContribution,
@@ -123,10 +105,15 @@ export function estimateSalary(
 
 export function syncSalaryFieldsFromGross(
   formGroup: FormGroup,
-  grossSalary: number | null | undefined
+  grossSalary: number | null | undefined,
+  rules: IPayrollRules | null
 ): void {
+  if (!rules) {
+    return;
+  }
   const { basicSalary, hra, specialAllowance } = calculateEarningsFromGross(
-    Number(grossSalary ?? 0)
+    Number(grossSalary ?? 0),
+    rules
   );
 
   formGroup.patchValue(
@@ -177,15 +164,11 @@ export function buildDeductionsAnnexure(
   amounts: IStoredSalaryAmounts
 ): IEmployeeAnnexure['deductions'] {
   const total = parseAmount(amounts.totalDeductions);
-  const tds = parseAmount(amounts.tds);
   const employeeEsic = amounts.employeeEsic ?? amounts.esic;
 
   if (!hasValue(amounts.employeePf) && !hasValue(employeeEsic)) {
     return {
-      items: nonZero([
-        { label: 'PF + ESIC', value: total - tds },
-        { label: 'TDS', value: tds },
-      ]),
+      items: nonZero([{ label: 'PF + ESIC', value: total }]),
       total,
     };
   }
@@ -196,8 +179,6 @@ export function buildDeductionsAnnexure(
     items: nonZero([
       { label: 'Provident Fund (PF)', value: pf },
       { label: 'ESIC', value: esic },
-      { label: 'Professional Tax', value: total - pf - esic - tds },
-      { label: 'TDS', value: tds },
     ]),
     total,
   };

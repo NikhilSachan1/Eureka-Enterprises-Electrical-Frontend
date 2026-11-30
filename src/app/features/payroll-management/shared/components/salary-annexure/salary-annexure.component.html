@@ -55,20 +55,18 @@
         </div>
       }
 
-      @if (data.employerBenefits.items.length) {
-        <ng-container
-          *ngTemplateOutlet="
-            section;
-            context: {
-              tag: 'C',
-              title: 'Employer Contributions',
-              note: 'Paid by company, not deducted from salary',
-              block: data.employerBenefits,
-              total: 'Total Employer Contribution',
-            }
-          "
-        />
-      }
+      <ng-container
+        *ngTemplateOutlet="
+          section;
+          context: {
+            tag: 'C',
+            title: 'Employer Contributions',
+            note: 'Paid by company, not deducted from salary',
+            block: data.employerBenefits,
+            total: 'Total Employer Contribution',
+          }
+        "
+      />
 
       @if (ctc) {
         <div class="sa__row sa__row--ctc">

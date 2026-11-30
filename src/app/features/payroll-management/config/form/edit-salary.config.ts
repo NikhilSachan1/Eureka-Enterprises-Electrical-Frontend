@@ -52,13 +52,6 @@ const EDIT_SALARY_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
     label: 'Special Allowance',
     ...currencyFieldConfig,
   },
-  tds: {
-    id: 'tds',
-    fieldName: 'tds',
-    label: 'Monthly TDS',
-    defaultValue: 0,
-    ...currencyFieldConfig,
-  },
   pfApplicable: {
     id: 'pfApplicable',
     fieldName: 'pfApplicable',

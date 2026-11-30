@@ -65,8 +65,6 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   employerEsic: z.string(),
   pfWage: z.string(),
   esicWage: z.string(),
-  tds: z.string(),
-  professionalTax: z.string(),
   holidayBonus: z.string(),
   leaveDetails: z
     .array(
@@ -121,8 +119,6 @@ export const PayslipPatchRequestSchema = z.object({
   holidayBonus: z.number().min(0).optional(),
   employeePf: z.number().min(0).optional(),
   esic: z.number().min(0).optional(),
-  professionalTax: z.number().min(0).optional(),
-  tds: z.number().min(0).optional(),
   lopAmount: z.number().min(0).optional(),
   remarks: z.string().optional(),
 });

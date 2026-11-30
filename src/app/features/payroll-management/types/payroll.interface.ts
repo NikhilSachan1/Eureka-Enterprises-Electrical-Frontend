@@ -64,7 +64,6 @@ export interface ISalaryFields {
   basic: number;
   hra: number;
   specialAllowance: number;
-  tds: number;
   pfApplicable: boolean;
 }
 
@@ -79,8 +78,6 @@ export interface ISalaryEstimate {
   gross: number;
   employeePf: number;
   esic: number;
-  professionalTax: number;
-  tds: number;
   totalDeductions: number;
   inHand: number;
   /** Employer PF + employer ESIC */
@@ -99,7 +96,6 @@ export interface ISalaryDetailResolverResponse {
   basicSalary: string;
   hra: string;
   specialAllowance: string;
-  tds: string;
   pfApplicable: boolean;
 }
 
@@ -126,7 +122,6 @@ export interface IPayslip {
 
 export interface IStoredSalaryAmounts {
   grossSalary?: string | null;
-  tds?: string | null;
   totalDeductions?: string | null;
   ctc?: string | null;
   employeePf?: string | null;

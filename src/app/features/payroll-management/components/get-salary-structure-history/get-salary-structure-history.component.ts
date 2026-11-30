@@ -20,7 +20,10 @@ import { ICONS } from '@shared/constants';
 import { AvatarService } from '@shared/services';
 import { APP_CONFIG } from '@core/config/app.config';
 import { IEntityViewDetails } from '@shared/types';
-import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
+import {
+  LIVE_SALARY_FIGURE_KEYS,
+  PAYROLL_MESSAGES,
+} from '@features/payroll-management/constants';
 import {
   buildDeductionsAnnexure,
   buildEarningsAnnexure,
@@ -103,8 +106,10 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
   ): IEmployeeSalaryRevisionHistoryItem[] {
     return response.map(
       (record: ISalaryStructureHistoryGetResponseDto[number]) => {
-        const { newValues, changedByUser, changedAt, reason, changeType } =
-          record;
+        const { changedByUser, changedAt, reason, changeType } = record;
+        const newValues = record.isActive
+          ? { ...record.newValues, ...this.liveFigures() }
+          : record.newValues;
 
         return {
           earnings: buildEarningsAnnexure(newValues),
@@ -133,6 +138,15 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
           isActive: record.isActive,
         };
       }
+    );
+  }
+
+  private liveFigures(): Partial<
+    ISalaryStructureHistoryGetResponseDto[number]['newValues']
+  > {
+    const { salaryStructure } = this.drawerData;
+    return Object.fromEntries(
+      LIVE_SALARY_FIGURE_KEYS.map(key => [key, salaryStructure[key]])
     );
   }
 

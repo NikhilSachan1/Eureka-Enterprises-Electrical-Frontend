@@ -42,17 +42,23 @@ export class PayrollRulesComponent implements OnInit {
     subtitle: PAYROLL_MESSAGES.PAGE_HEADER.PAYROLL_RULES_SUBTITLE,
   }));
 
-  protected readonly ptSlabs = computed(() => {
-    const slabs = this.rulesData()?.rules?.professionalTax?.slabs ?? [];
-    return slabs.map((s, i) => ({
-      label:
-        s.upTo === null
-          ? `Above previous slab`
-          : i === 0
-            ? `Up to ₹${s.upTo.toLocaleString('en-IN')}`
-            : `₹${((slabs[i - 1].upTo ?? 0) + 1).toLocaleString('en-IN')} – ₹${s.upTo.toLocaleString('en-IN')}`,
-      amount: s.amount,
-    }));
+  protected readonly splitSlabs = computed(() => {
+    const slabs = this.rulesData()?.rules?.salarySplit?.slabs ?? [];
+    return slabs.map((slab, i) => {
+      const previous = i > 0 ? slabs[i - 1].upTo : null;
+      const rupees = (v: number): string => `₹${v.toLocaleString('en-IN')}`;
+      return {
+        ...slab,
+        label:
+          slab.upTo === null
+            ? previous === null
+              ? 'Any gross'
+              : `Above ${rupees(previous)}`
+            : previous === null
+              ? `Up to ${rupees(slab.upTo)}`
+              : `${rupees(previous + 1)} – ${rupees(slab.upTo)}`,
+      };
+    });
   });
 
   ngOnInit(): void {

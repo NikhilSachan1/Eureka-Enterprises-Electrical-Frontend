@@ -19,10 +19,14 @@ export const PayrollRulesGetResponseSchema = z.looseObject({
       employerRate: z.number(),
       grossThreshold: z.number(),
     }),
-    professionalTax: z.looseObject({
-      enabled: z.boolean(),
+    salarySplit: z.looseObject({
       slabs: z.array(
-        z.object({ upTo: z.number().nullable(), amount: z.number() })
+        z.looseObject({
+          upTo: z.number().nullable(),
+          basicPercent: z.number(),
+          hraPercent: z.number(),
+          specialAllowancePercent: z.number(),
+        })
       ),
     }),
   }),

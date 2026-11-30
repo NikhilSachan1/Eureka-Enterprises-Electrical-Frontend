@@ -7,9 +7,9 @@ import {
   computed,
   effect,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
 import { StepperComponent } from '@shared/components/stepper/stepper.component';
 import {
   ADD_EMPLOYEE_FORM_CONFIG,
@@ -66,6 +66,13 @@ export class AddEmployeeComponent
   private readonly appConfigurationService = inject(AppConfigurationService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly payrollService = inject(PayrollService);
+  private readonly payrollRules = toSignal(
+    this.payrollService.getPayrollRules().pipe(
+      map(response => response.rules),
+      catchError(() => of(null))
+    ),
+    { initialValue: null }
+  );
   private trackedSalaryFields!: ITrackedFields<IEmployeeAddUiFormDto>;
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
   protected readonly initialEmployeeData = signal<Record<
@@ -91,7 +98,11 @@ export class AddEmployeeComponent
         return;
       }
 
-      syncSalaryFieldsFromGross(salaryForm.formGroup, Number(grossSalary));
+      syncSalaryFieldsFromGross(
+        salaryForm.formGroup,
+        Number(grossSalary),
+        this.payrollRules()
+      );
     });
   }
 
@@ -109,7 +120,6 @@ export class AddEmployeeComponent
 
     const trackedFields: (keyof IEmployeeAddUiFormDto)[] = [
       'grossSalary',
-      'tds',
       'pfApplicable',
       'basicSalary',
       'hra',
@@ -233,19 +243,17 @@ export class AddEmployeeComponent
         basic: 0,
         hra: 0,
         specialAllowance: 0,
-        tds: 0,
         pfApplicable: true,
       };
     }
 
-    const { tds, pfApplicable, basicSalary, hra, specialAllowance } =
+    const { pfApplicable, basicSalary, hra, specialAllowance } =
       this.trackedSalaryFields.getValues();
 
     return {
       basic: Number(basicSalary ?? 0),
       hra: Number(hra ?? 0),
       specialAllowance: Number(specialAllowance ?? 0),
-      tds: Number(tds ?? 0),
       pfApplicable: Boolean(pfApplicable),
     };
   }

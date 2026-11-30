@@ -7,7 +7,6 @@ export const EmployeeEditRequestSchema = EmployeeUpsertShapeSchema.omit({
   basicSalary: true,
   hra: true,
   specialAllowance: true,
-  tds: true,
   pfApplicable: true,
   foodAllowanceMonthly: true,
 })

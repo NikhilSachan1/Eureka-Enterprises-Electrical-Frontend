@@ -6,7 +6,7 @@ import {
   inject,
   OnInit,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ADD_SALARY_INCREMENT_FORM_CONFIG } from '@features/payroll-management/config';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import {
@@ -25,7 +25,7 @@ import {
   omitGrossSalaryFromFormData,
   syncSalaryFieldsFromGross,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
@@ -53,6 +53,13 @@ export class AddSalaryIncrementComponent
   implements OnInit
 {
   private readonly payrollService = inject(PayrollService);
+  private readonly payrollRules = toSignal(
+    this.payrollService.getPayrollRules().pipe(
+      map(response => response.rules),
+      catchError(() => of(null))
+    ),
+    { initialValue: null }
+  );
   private readonly routerNavigationService = inject(RouterNavigationService);
 
   private trackedSalaryFields!: ITrackedFields<ISalaryIncrementAddUiFormDto>;
@@ -83,7 +90,8 @@ export class AddSalaryIncrementComponent
 
       syncSalaryFieldsFromGross(
         this.form.formGroup,
-        Number(tracked['grossSalary']())
+        Number(tracked['grossSalary']()),
+        this.payrollRules()
       );
     });
   }
@@ -101,7 +109,6 @@ export class AddSalaryIncrementComponent
       'basicSalary',
       'hra',
       'specialAllowance',
-      'tds',
       'pfApplicable',
       'employeeName',
     ];
@@ -172,7 +179,6 @@ export class AddSalaryIncrementComponent
       basicSalary,
       hra,
       specialAllowance,
-      tds: Number(salaryDetailData.tds ?? 0),
       pfApplicable: salaryDetailData.pfApplicable ?? true,
     };
   }
@@ -227,14 +233,13 @@ export class AddSalaryIncrementComponent
   }
 
   private getSummaryCalculationFields(): ISalaryFields {
-    const { basicSalary, hra, specialAllowance, tds, pfApplicable } =
+    const { basicSalary, hra, specialAllowance, pfApplicable } =
       this.trackedSalaryFields.getValues();
 
     return {
       basic: Number(basicSalary ?? 0),
       hra: Number(hra ?? 0),
       specialAllowance: Number(specialAllowance ?? 0),
-      tds: Number(tds ?? 0),
       pfApplicable: Boolean(pfApplicable),
     };
   }

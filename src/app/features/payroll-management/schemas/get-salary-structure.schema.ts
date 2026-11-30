@@ -32,7 +32,6 @@ export const salaryStructureSchema = z.looseObject({
   conveyanceAllowance: z.string().nullable(),
   medicalAllowance: z.string().nullable(),
   specialAllowance: z.string().nullable(),
-  tds: z.string().nullable(),
   /** PF deducted for this employee; amounts come from the payroll rules. */
   pfApplicable: z.boolean().optional(),
   // Older change-history snapshots still carry these (before payroll rules).
@@ -40,7 +39,6 @@ export const salaryStructureSchema = z.looseObject({
   employeePf: z.string().nullish(),
   employerPf: z.string().nullish(),
   esic: z.string().nullish(),
-  professionalTax: z.string().nullish(),
   grossSalary: z.string(),
   employeeEsic: z.string().nullish(),
   employerEsic: z.string().nullish(),

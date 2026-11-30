@@ -19,7 +19,6 @@ export const SalaryIncrementAddRequestSchema = z
     specialAllowance: data.specialAllowance,
     conveyanceAllowance: 0,
     medicalAllowance: 0,
-    tds: data.tds,
     pfApplicable: data.pfApplicable,
     incrementType: ESalaryIncrementType.ANNUAL,
     effectiveFrom: transformDateFormat(data.incrementStartDate),

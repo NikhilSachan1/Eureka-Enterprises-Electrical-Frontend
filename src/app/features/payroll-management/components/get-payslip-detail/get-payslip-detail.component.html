@@ -21,10 +21,7 @@
       </div>
       <div class="payslip__meta">
         <p class="payslip__period">{{ periodLabel(d) }}</p>
-        <span
-          class="payslip-status"
-          [class]="statusClass(d.status)"
-        >
+        <span [class]="'payslip-status ' + statusClass(d.status)">
           {{ d.status }}
         </span>
       </div>
@@ -206,34 +203,6 @@
                 }
               </span>
               <span>{{ d.esic | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
-            </div>
-          }
-          @if (+d.professionalTax > 0) {
-            <div
-              class="payslip__line"
-              [class.payslip__line--edited]="d.manualOverrides?.['professionalTax']"
-            >
-              <span>
-                Professional Tax
-                @if (d.manualOverrides?.['professionalTax']) {
-                  <span class="payslip__edited-chip">Edited</span>
-                }
-              </span>
-              <span>{{ d.professionalTax | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
-            </div>
-          }
-          @if (+d.tds > 0) {
-            <div
-              class="payslip__line"
-              [class.payslip__line--edited]="d.manualOverrides?.['tds']"
-            >
-              <span>
-                TDS
-                @if (d.manualOverrides?.['tds']) {
-                  <span class="payslip__edited-chip">Edited</span>
-                }
-              </span>
-              <span>{{ d.tds | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
             </div>
           }
           @if (+d.lopAmount > 0) {

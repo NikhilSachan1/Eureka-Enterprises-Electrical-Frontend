@@ -122,8 +122,7 @@ export const PAYROLL_MESSAGES = {
     FOOD_ALLOWANCE_SUBTITLE: "Set each employee's monthly food allowance",
     // Payroll Rules
     PAYROLL_RULES_TITLE: 'Payroll Rules',
-    PAYROLL_RULES_SUBTITLE:
-      'Active PF, ESIC and Professional Tax rules applied every month',
+    PAYROLL_RULES_SUBTITLE: 'Active PF and ESIC rules applied every month',
   },
   DRAWER: {
     // Get Payslip

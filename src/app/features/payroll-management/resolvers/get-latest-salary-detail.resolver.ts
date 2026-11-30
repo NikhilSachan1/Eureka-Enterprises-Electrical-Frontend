@@ -62,7 +62,6 @@ export class GetLatestSalaryDetailResolver
             hra: latestHistoryItem.newValues.hra,
             specialAllowance:
               latestHistoryItem.newValues.specialAllowance ?? '0',
-            tds: latestHistoryItem.newValues.tds ?? '0',
             // Older snapshots have no flag: PF applied where it was being deducted.
             pfApplicable:
               latestHistoryItem.newValues.pfApplicable ??

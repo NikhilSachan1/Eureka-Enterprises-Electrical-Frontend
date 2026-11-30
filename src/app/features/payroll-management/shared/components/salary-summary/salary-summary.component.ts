@@ -33,7 +33,7 @@ export class SalarySummaryComponent {
   protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
   protected readonly totalCtcIcon = ICONS.EXPENSE.MONEY;
 
-  /** Payroll rules in force today; without them only TDS is shown as a deduction. */
+  /** Payroll rules in force today; without them no deduction is shown. */
   private readonly rules = toSignal(
     this.payrollService.getPayrollRules().pipe(
       map(response => response.rules),
@@ -65,7 +65,7 @@ export class SalarySummaryComponent {
       {
         label: 'Deductions',
         value: estimate.totalDeductions,
-        description: `PF ₹${estimate.employeePf} + ESIC ₹${estimate.esic} + PT ₹${estimate.professionalTax} + TDS ₹${estimate.tds} (full month, payroll rules)`,
+        description: `PF ₹${estimate.employeePf} + ESIC ₹${estimate.esic} (full month, payroll rules)`,
         icon: ICONS.COMMON.ARROW_DOWN,
       },
       {

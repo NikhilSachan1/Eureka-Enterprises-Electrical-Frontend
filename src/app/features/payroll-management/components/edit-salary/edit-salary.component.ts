@@ -7,7 +7,7 @@ import {
   OnInit,
   effect,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { EDIT_SALARY_FORM_CONFIG } from '@features/payroll-management/config';
@@ -27,7 +27,7 @@ import {
 import { RouterNavigationService } from '@shared/services';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { IPageHeaderConfig, ITrackedFields } from '@shared/types';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
 import { SalarySummaryComponent } from '@features/payroll-management/shared/components/salary-summary/salary-summary.component';
 import { SalaryDeductionsComponent } from '@features/payroll-management/shared/components/salary-deductions/salary-deductions.component';
 import {
@@ -60,6 +60,13 @@ export class EditSalaryComponent
   implements OnInit
 {
   private readonly payrollService = inject(PayrollService);
+  private readonly payrollRules = toSignal(
+    this.payrollService.getPayrollRules().pipe(
+      map(response => response.rules),
+      catchError(() => of(null))
+    ),
+    { initialValue: null }
+  );
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly activatedRoute = inject(ActivatedRoute);
 
@@ -83,7 +90,8 @@ export class EditSalaryComponent
 
       syncSalaryFieldsFromGross(
         this.form.formGroup,
-        Number(tracked['grossSalary']())
+        Number(tracked['grossSalary']()),
+        this.payrollRules()
       );
     });
   }
@@ -104,7 +112,6 @@ export class EditSalaryComponent
       'basicSalary',
       'hra',
       'specialAllowance',
-      'tds',
       'pfApplicable',
     ];
     this.trackedSalaryFields =
@@ -148,7 +155,6 @@ export class EditSalaryComponent
       basicSalary,
       hra,
       specialAllowance,
-      tds: Number(salaryDetailFromResolver.tds ?? 0),
       pfApplicable: salaryDetailFromResolver.pfApplicable,
       comments: '',
     };
@@ -213,14 +219,13 @@ export class EditSalaryComponent
   }
 
   private getSummaryCalculationFields(): ISalaryFields {
-    const { basicSalary, hra, specialAllowance, tds, pfApplicable } =
+    const { basicSalary, hra, specialAllowance, pfApplicable } =
       this.trackedSalaryFields.getValues();
 
     return {
       basic: Number(basicSalary ?? 0),
       hra: Number(hra ?? 0),
       specialAllowance: Number(specialAllowance ?? 0),
-      tds: Number(tds ?? 0),
       pfApplicable: Boolean(pfApplicable),
     };
   }

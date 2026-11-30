@@ -42,12 +42,6 @@
       <h3 class="form-section__title">Deductions</h3>
     </div>
     <div class="form-section__content">
-      <div class="grid grid-cols-1 md:grid-cols-2">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.tds"
-        />
-      </div>
       <app-salary-deductions [salaryFields]="summaryCalculationFields()" />
     </div>
   </div>

@@ -358,7 +358,7 @@ export class PayrollService {
   private payrollRules$: Observable<IPayrollRulesGetResponseDto> | null = null;
 
   /**
-   * Payroll rules version in force today (PF / ESIC / PT), for salary previews. Fetched once and
+   * Payroll rules version in force today (PF / ESIC), for salary previews. Fetched once and
    * shared by every salary form on the page.
    */
   getPayrollRules(): Observable<IPayrollRulesGetResponseDto> {

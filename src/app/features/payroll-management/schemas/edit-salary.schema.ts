@@ -13,7 +13,6 @@ export const SalaryEditRequestSchema = z
     specialAllowance: data.specialAllowance,
     conveyanceAllowance: 0,
     medicalAllowance: 0,
-    tds: data.tds,
     pfApplicable: data.pfApplicable,
     remarks: data.comments,
   }));

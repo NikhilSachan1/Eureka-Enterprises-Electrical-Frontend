@@ -144,13 +144,7 @@ export class EditPayslipComponent implements OnInit {
       return 0;
     }
     const v = this.form.value;
-    return (
-      (v['employeePf'] ?? 0) +
-      (v['esic'] ?? 0) +
-      (v['professionalTax'] ?? 0) +
-      (v['tds'] ?? 0) +
-      (v['lopAmount'] ?? 0)
-    );
+    return (v['employeePf'] ?? 0) + (v['esic'] ?? 0) + (v['lopAmount'] ?? 0);
   }
 
   protected save(): void {
