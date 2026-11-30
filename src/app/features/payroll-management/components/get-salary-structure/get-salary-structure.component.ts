@@ -48,7 +48,6 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { GetSalaryStructureHistoryComponent } from '../get-salary-structure-history/get-salary-structure-history.component';
 import { AppPermissionDirective } from '@shared/directives/app-permission.directive';
 import { APP_PERMISSION } from '@core/constants';
-import { parseAmount } from '@shared/utility';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SalaryAnnexureComponent } from '@features/payroll-management/shared/components/salary-annexure/salary-annexure.component';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
@@ -202,7 +201,7 @@ export class GetSalaryStructureComponent implements OnInit {
     return {
       earnings: buildEarningsAnnexure(response),
       deductions: buildDeductionsAnnexure(response),
-      employerBenefits: buildEmployerBenefitsAnnexure(response.employerPf),
+      employerBenefits: buildEmployerBenefitsAnnexure(response),
       salarySummary: {
         items: [
           {
@@ -219,7 +218,7 @@ export class GetSalaryStructureComponent implements OnInit {
         items: [
           {
             label: 'Food Allowance',
-            value: parseAmount(response.foodAllowance),
+            value: response.foodAllowanceMonthly ?? 0,
           },
         ],
       },

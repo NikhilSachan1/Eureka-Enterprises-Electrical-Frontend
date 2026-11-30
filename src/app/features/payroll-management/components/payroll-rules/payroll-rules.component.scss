@@ -1,0 +1,231 @@
+.pr-loading,
+.pr-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 4rem 1.5rem;
+  text-align: center;
+  color: var(--text-color-secondary);
+
+  &__icon {
+    font-size: 2rem;
+  }
+  &__text {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+}
+
+.pr-error__icon {
+  color: var(--red-500);
+}
+
+// ── Layout grid ────────────────────────────────────────────────────
+.pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Card ───────────────────────────────────────────────────────────
+.pr-card {
+  background: var(--surface-0);
+  border: 1px solid var(--surface-200);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+
+  &--full {
+    grid-column: 1 / -1;
+  }
+
+  &--disabled {
+    opacity: 0.55;
+    filter: grayscale(0.4);
+  }
+
+  // ── Header ──────────────────────────────────────────────────────
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1.125rem 1.375rem;
+    border-bottom: 1px solid var(--surface-200);
+
+    &--pf {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    }
+    &--esic {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    &--pt {
+      background: linear-gradient(135deg, #faf5ff 0%, #ede9fe 100%);
+    }
+  }
+
+  &__icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    flex-shrink: 0;
+    font-size: 1.1rem;
+
+    .pr-card__header--pf & {
+      color: #15803d;
+    }
+    .pr-card__header--esic & {
+      color: #1d4ed8;
+    }
+    .pr-card__header--pt & {
+      color: #7c3aed;
+    }
+  }
+
+  &__title {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color);
+    line-height: 1.2;
+  }
+
+  &__badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--surface-200);
+    color: var(--text-color-secondary);
+
+    &--on {
+      background: #dcfce7;
+      color: #15803d;
+    }
+  }
+
+  // ── Body ────────────────────────────────────────────────────────
+  &__body {
+    padding: 0.5rem 0;
+    flex: 1;
+  }
+
+  &__empty {
+    padding: 1rem 1.375rem;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-color-secondary);
+    font-style: italic;
+  }
+
+  // ── Note footer ─────────────────────────────────────────────────
+  &__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem 1.375rem;
+    border-top: 1px solid var(--surface-100);
+    background: var(--surface-50);
+    font-size: 0.7rem;
+    color: var(--text-color-secondary);
+    line-height: 1.5;
+
+    .pi {
+      margin-top: 0.1rem;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// ── Rows ──────────────────────────────────────────────────────────
+.pr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1.375rem;
+  border-bottom: 1px solid var(--surface-100);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &--highlight {
+    background: var(--surface-50);
+
+    .pr-row__value {
+      font-weight: 800;
+      color: var(--primary-700, #1d4ed8);
+    }
+  }
+
+  &__label {
+    font-size: 0.8rem;
+    color: var(--text-color-secondary);
+    font-weight: 500;
+  }
+
+  &__value {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-color);
+    text-align: right;
+  }
+}
+
+// ── PT Slab table ─────────────────────────────────────────────────
+.pr-slab-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  &__th {
+    padding: 0.6rem 1.375rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-color-secondary);
+    border-bottom: 1px solid var(--surface-200);
+    text-align: left;
+
+    &--right {
+      text-align: right;
+    }
+  }
+
+  &__row {
+    &:hover {
+      background: var(--surface-50);
+    }
+    &:last-child .pr-slab-table__td {
+      border-bottom: none;
+    }
+  }
+
+  &__td {
+    padding: 0.7rem 1.375rem;
+    font-size: 0.875rem;
+    color: var(--text-color);
+    border-bottom: 1px solid var(--surface-100);
+
+    &--right {
+      text-align: right;
+      font-weight: 700;
+    }
+  }
+}

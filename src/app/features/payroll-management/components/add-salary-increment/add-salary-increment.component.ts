@@ -19,17 +19,10 @@ import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { RouterNavigationService } from '@shared/services';
 import { IPageHeaderConfig, ITrackedFields } from '@shared/types';
 import { ISalaryFields } from '@features/payroll-management/types/payroll.interface';
+import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import {
-  PAYROLL_MESSAGES,
-  MONTHLY_FOOD_ALLOWANCE_AMOUNT,
-} from '@features/payroll-management/constants';
-import {
-  calculateEmployeeEsic,
-  calculateEmployeePf,
   deriveGrossFromEarnings,
   omitGrossSalaryFromFormData,
-  syncDeductionsFromBasic,
-  syncFoodAllowance,
   syncSalaryFieldsFromGross,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 import { finalize } from 'rxjs';
@@ -37,6 +30,7 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
 import { ReactiveFormsModule } from '@angular/forms';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { SalarySummaryComponent } from '@features/payroll-management/shared/components/salary-summary/salary-summary.component';
+import { SalaryDeductionsComponent } from '@features/payroll-management/shared/components/salary-deductions/salary-deductions.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { FormBase } from '@shared/base/form.base';
 
@@ -47,6 +41,7 @@ import { FormBase } from '@shared/base/form.base';
     ReactiveFormsModule,
     PageHeaderComponent,
     SalarySummaryComponent,
+    SalaryDeductionsComponent,
     ButtonComponent,
   ],
   templateUrl: './add-salary-increment.component.html',
@@ -91,18 +86,6 @@ export class AddSalaryIncrementComponent
         Number(tracked['grossSalary']())
       );
     });
-
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['basicSalary'] || !this.form) {
-        return;
-      }
-
-      syncDeductionsFromBasic(
-        this.form.formGroup,
-        Number(tracked['basicSalary']())
-      );
-    });
   }
 
   ngOnInit(): void {
@@ -118,8 +101,8 @@ export class AddSalaryIncrementComponent
       'basicSalary',
       'hra',
       'specialAllowance',
-      'employerEsicContribution',
-      'employeePfContribution',
+      'tds',
+      'pfApplicable',
       'employeeName',
     ];
     this.trackedSalaryFields =
@@ -128,8 +111,6 @@ export class AddSalaryIncrementComponent
         trackedFields,
         this.destroyRef
       );
-
-    syncFoodAllowance(this.form.formGroup);
   }
 
   private loadEmployeeSalaryDetail(userId: string): void {
@@ -191,9 +172,8 @@ export class AddSalaryIncrementComponent
       basicSalary,
       hra,
       specialAllowance,
-      employerEsicContribution: calculateEmployeeEsic(basicSalary),
-      employeePfContribution: calculateEmployeePf(basicSalary),
-      foodAllowance: MONTHLY_FOOD_ALLOWANCE_AMOUNT,
+      tds: Number(salaryDetailData.tds ?? 0),
+      pfApplicable: salaryDetailData.pfApplicable ?? true,
     };
   }
 
@@ -247,20 +227,15 @@ export class AddSalaryIncrementComponent
   }
 
   private getSummaryCalculationFields(): ISalaryFields {
-    const {
-      basicSalary,
-      hra,
-      specialAllowance,
-      employerEsicContribution,
-      employeePfContribution,
-    } = this.trackedSalaryFields.getValues();
+    const { basicSalary, hra, specialAllowance, tds, pfApplicable } =
+      this.trackedSalaryFields.getValues();
 
     return {
       basic: Number(basicSalary ?? 0),
       hra: Number(hra ?? 0),
       specialAllowance: Number(specialAllowance ?? 0),
-      esic: Number(employerEsicContribution ?? 0),
-      employeePf: Number(employeePfContribution ?? 0),
+      tds: Number(tds ?? 0),
+      pfApplicable: Boolean(pfApplicable),
     };
   }
 

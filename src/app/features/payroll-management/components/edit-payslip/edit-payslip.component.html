@@ -1,0 +1,151 @@
+<div class="ep">
+  <!-- Employee + Period header -->
+  <div class="ep__header">
+    <div class="ep__avatar">{{ employeeName.charAt(0).toUpperCase() }}</div>
+    <div class="ep__info">
+      <p class="ep__name">{{ employeeName }}</p>
+      <p class="ep__period">{{ periodLabel }}</p>
+    </div>
+    <span class="ep__draft-badge">DRAFT</span>
+  </div>
+
+  <!-- Info note -->
+  <div class="ep__notice">
+    <i class="pi pi-info-circle"></i>
+    <span>
+      Only DRAFT payslips can be edited. Original calculated values are shown below each field when overridden.
+    </span>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    <!-- ── Earnings ── -->
+    <div class="ep__section">
+      <p class="ep__section-title">
+        <i class="pi pi-arrow-up-right"></i>
+        Earnings
+      </p>
+      <div class="ep__fields">
+        @for (f of fields; track f.key) {
+          @if (f.section === 'earnings' && shouldShow(f.key)) {
+            <div
+              class="ep__field"
+              [class.ep__field--overridden]="isOverridden(f.key)"
+            >
+              <label
+                class="ep__label"
+                [for]="f.key"
+              >
+                {{ f.label }}
+                @if (isOverridden(f.key)) {
+                  <span class="ep__edited-badge">Edited</span>
+                }
+              </label>
+              <p-inputNumber
+                [inputId]="f.key"
+                [formControlName]="f.key"
+                mode="currency"
+                currency="INR"
+                locale="en-IN"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="2"
+                [min]="0"
+                class="ep__input"
+              />
+              @if (isOverridden(f.key)) {
+                <p class="ep__original">
+                  Original: {{ originalValue(f.key) | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
+                </p>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- ── Deductions ── -->
+    <div class="ep__section">
+      <p class="ep__section-title">
+        <i class="pi pi-arrow-down-right"></i>
+        Deductions
+        @if (pfRate > 0) {
+          <span class="ep__rate-chip">PF {{ pfRate }}%</span>
+        }
+        @if (esicRate > 0) {
+          <span class="ep__rate-chip ep__rate-chip--esic">ESIC {{ esicRate }}%</span>
+        }
+      </p>
+      <div class="ep__fields">
+        @for (f of fields; track f.key) {
+          @if (f.section === 'deductions' && shouldShow(f.key)) {
+            <div
+              class="ep__field"
+              [class.ep__field--overridden]="isOverridden(f.key)"
+            >
+              <label
+                class="ep__label"
+                [for]="f.key"
+              >
+                {{ f.label }}
+                @if (isOverridden(f.key)) {
+                  <span class="ep__edited-badge">Edited</span>
+                }
+              </label>
+              <p-inputNumber
+                [inputId]="f.key"
+                [formControlName]="f.key"
+                mode="currency"
+                currency="INR"
+                locale="en-IN"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="2"
+                [min]="0"
+                class="ep__input"
+              />
+              @if (isOverridden(f.key)) {
+                <p class="ep__original">
+                  Original: {{ originalValue(f.key) | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
+                </p>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- ── Live totals ── -->
+    <div class="ep__totals">
+      <div class="ep__total-row">
+        <span>Gross Earnings</span>
+        <span class="ep__total-earn">{{ grossEarnings() | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+      </div>
+      <div class="ep__total-row">
+        <span>Total Deductions</span>
+        <span class="ep__total-deduct">{{ totalDeductions() | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+      </div>
+      <div class="ep__total-row ep__total-row--net">
+        <span>Net Take-Home</span>
+        <span class="ep__total-net">{{ netPayable() | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+      </div>
+    </div>
+
+    <!-- ── Save ── -->
+    <div class="ep__actions">
+      <button
+        type="submit"
+        class="ep__save-btn"
+        [disabled]="saving() || form.invalid"
+      >
+        @if (saving()) {
+          <i class="pi pi-spin pi-spinner"></i>
+          Saving…
+        } @else {
+          <i class="pi pi-check"></i>
+          Save Changes
+        }
+      </button>
+    </div>
+  </form>
+</div>

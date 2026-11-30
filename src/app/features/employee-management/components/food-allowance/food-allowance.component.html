@@ -1,0 +1,10 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
+
+<app-data-table
+  [tableConfig]="table.tableConfig()"
+  [tableHeader]="table.headers()"
+  [tableData]="table.data()"
+  [loading]="table.loading()"
+  [rowActions]="table.rowActions()"
+  (rowActionClick)="handleTableActionClick($any($event), false)"
+/>

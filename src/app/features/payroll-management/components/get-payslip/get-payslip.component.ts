@@ -32,6 +32,7 @@ import {
 import {
   EButtonActionType,
   EDataType,
+  EDrawerSize,
   IDataViewDetails,
   IDataViewDetailsWithEntity,
   IEnhancedTable,
@@ -54,6 +55,7 @@ import { SearchFilterComponent } from '@shared/components/search-filter/search-f
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { APP_CONFIG } from '@core/config';
 import { GetPayslipDetailComponent } from '../get-payslip-detail/get-payslip-detail.component';
+import { EditPayslipComponent } from '../edit-payslip/edit-payslip.component';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { ICONS } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
@@ -146,7 +148,7 @@ export class GetPayslipComponent implements OnInit {
         period: formatMonthYear(record.month, record.year),
         attendanceDetails: {
           totalDays: record.totalDays,
-          workingDays: record.workingDays,
+          payDays: Number(record.payDays),
           presentDays: record.presentDays,
           absentDays: record.absentDays,
           paidLeaveDays: record.paidLeaveDays,
@@ -181,6 +183,11 @@ export class GetPayslipComponent implements OnInit {
 
     if (actionType === EButtonActionType.VIEW) {
       this.showPayslipDetailsDrawer(selectedFirstRow);
+      return;
+    }
+
+    if (actionType === EButtonActionType.EDIT) {
+      this.openEditPayslipDrawer(selectedFirstRow);
       return;
     }
 
@@ -265,6 +272,43 @@ export class GetPayslipComponent implements OnInit {
         subtitle: selectedRow.user?.employeeId ?? '',
       },
     };
+  }
+
+  private openEditPayslipDrawer(rowData: IPayslipGetBaseResponseDto): void {
+    this.payrollService
+      .getPayrollRules()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: rules => {
+          this.drawerService.showDrawer(EditPayslipComponent, {
+            header:
+              `Edit Payslip — ${rowData.user?.firstName ?? ''} ${rowData.user?.lastName ?? ''}`.trim(),
+            subtitle: PAYROLL_MESSAGES.DRAWER.EDIT_PAYSLIP_SUBTITLE,
+            size: EDrawerSize.MEDIUM,
+            componentData: {
+              payslip: rowData,
+              pfRate: rules.rules?.pf?.employeeRate ?? 0,
+              esicRate: rules.rules?.esic?.employeeRate ?? 0,
+              onSuccess: () => this.loadPayslipList(),
+            },
+          });
+        },
+        error: () => {
+          // Fall back — open without rates
+          this.drawerService.showDrawer(EditPayslipComponent, {
+            header:
+              `Edit Payslip — ${rowData.user?.firstName ?? ''} ${rowData.user?.lastName ?? ''}`.trim(),
+            subtitle: PAYROLL_MESSAGES.DRAWER.EDIT_PAYSLIP_SUBTITLE,
+            size: EDrawerSize.MEDIUM,
+            componentData: {
+              payslip: rowData,
+              pfRate: 0,
+              esicRate: 0,
+              onSuccess: () => this.loadPayslipList(),
+            },
+          });
+        },
+      });
   }
 
   private showPayslipDetailsDrawer(rowData: IPayslipGetBaseResponseDto): void {

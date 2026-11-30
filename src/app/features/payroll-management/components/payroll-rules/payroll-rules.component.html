@@ -1,0 +1,166 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
+
+@if (loading()) {
+  <div class="pr-loading">
+    <i class="pi pi-spin pi-spinner pr-loading__icon"></i>
+    <p class="pr-loading__text">Loading payroll rules…</p>
+  </div>
+} @else if (loadError()) {
+  <div class="pr-error">
+    <i class="pi pi-exclamation-circle pr-error__icon"></i>
+    <p class="pr-error__text">Failed to load payroll rules. Please refresh the page.</p>
+  </div>
+} @else {
+  @let d = rulesData();
+  @if (d) {
+    @let pf = d.rules.pf;
+    @let esic = d.rules.esic;
+    @let pt = d.rules.professionalTax;
+
+    <div class="pr-grid">
+      <!-- ── PF Card ── -->
+      <div
+        class="pr-card"
+        [class.pr-card--disabled]="!pf.enabled"
+      >
+        <div class="pr-card__header pr-card__header--pf">
+          <div class="pr-card__icon-wrap">
+            <i class="pi pi-shield"></i>
+          </div>
+          <div>
+            <h2 class="pr-card__title">Provident Fund (PF)</h2>
+            <span
+              class="pr-card__badge"
+              [class.pr-card__badge--on]="pf.enabled"
+            >
+              {{ pf.enabled ? 'Active' : 'Disabled' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="pr-card__body">
+          <div class="pr-row">
+            <span class="pr-row__label">Employee contribution</span>
+            <span class="pr-row__value">{{ pf.employeeRate }}% of Basic</span>
+          </div>
+          <div class="pr-row">
+            <span class="pr-row__label">Employer EPF contribution</span>
+            <span class="pr-row__value">{{ pf.employerEpfRate }}% of Basic</span>
+          </div>
+          <div class="pr-row">
+            <span class="pr-row__label">Employer EPS contribution</span>
+            <span class="pr-row__value">{{ pf.employerEpsRate }}% of Basic</span>
+          </div>
+          <div class="pr-row pr-row--highlight">
+            <span class="pr-row__label">Wage ceiling (PF)</span>
+            <span class="pr-row__value">{{ pf.wageCeiling | currency: currencyFormat : 'symbol' : '1.0-0' }}</span>
+          </div>
+          <div class="pr-row pr-row--highlight">
+            <span class="pr-row__label">Wage ceiling (EPS)</span>
+            <span class="pr-row__value">{{ pf.epsWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0' }}</span>
+          </div>
+        </div>
+
+        <div class="pr-card__note">
+          <i class="pi pi-info-circle"></i>
+          PF is calculated on min(Basic, Wage Ceiling). Employee and employer contributions are both deducted from CTC
+          for net-pay computation.
+        </div>
+      </div>
+
+      <!-- ── ESIC Card ── -->
+      <div
+        class="pr-card"
+        [class.pr-card--disabled]="!esic.enabled"
+      >
+        <div class="pr-card__header pr-card__header--esic">
+          <div class="pr-card__icon-wrap">
+            <i class="pi pi-heart"></i>
+          </div>
+          <div>
+            <h2 class="pr-card__title">ESIC</h2>
+            <span
+              class="pr-card__badge"
+              [class.pr-card__badge--on]="esic.enabled"
+            >
+              {{ esic.enabled ? 'Active' : 'Disabled' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="pr-card__body">
+          <div class="pr-row">
+            <span class="pr-row__label">Employee contribution</span>
+            <span class="pr-row__value">{{ esic.employeeRate }}% of Gross</span>
+          </div>
+          <div class="pr-row">
+            <span class="pr-row__label">Employer contribution</span>
+            <span class="pr-row__value">{{ esic.employerRate }}% of Gross</span>
+          </div>
+          <div class="pr-row pr-row--highlight">
+            <span class="pr-row__label">Gross threshold</span>
+            <span class="pr-row__value">{{ esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0' }}</span>
+          </div>
+        </div>
+
+        <div class="pr-card__note">
+          <i class="pi pi-info-circle"></i>
+          ESIC applies only when gross ≤ {{ esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0' }} per
+          month. Employees above this threshold are exempt.
+        </div>
+      </div>
+
+      <!-- ── Professional Tax Card ── -->
+      <div
+        class="pr-card pr-card--full"
+        [class.pr-card--disabled]="!pt.enabled"
+      >
+        <div class="pr-card__header pr-card__header--pt">
+          <div class="pr-card__icon-wrap">
+            <i class="pi pi-building"></i>
+          </div>
+          <div>
+            <h2 class="pr-card__title">Professional Tax (PT)</h2>
+            <span
+              class="pr-card__badge"
+              [class.pr-card__badge--on]="pt.enabled"
+            >
+              {{ pt.enabled ? 'Active' : 'Disabled' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="pr-card__body">
+          @if (ptSlabs().length === 0) {
+            <p class="pr-card__empty">No slabs configured.</p>
+          } @else {
+            <table class="pr-slab-table">
+              <thead>
+                <tr>
+                  <th class="pr-slab-table__th">Gross Salary Range</th>
+                  <th class="pr-slab-table__th pr-slab-table__th--right">Monthly PT</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (slab of ptSlabs(); track slab.label) {
+                  <tr class="pr-slab-table__row">
+                    <td class="pr-slab-table__td">{{ slab.label }}</td>
+                    <td class="pr-slab-table__td pr-slab-table__td--right">
+                      {{ slab.amount | currency: currencyFormat : 'symbol' : '1.0-0' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+
+        <div class="pr-card__note">
+          <i class="pi pi-info-circle"></i>
+          Professional Tax is a state-mandated deduction. Slab is selected based on the employee's gross salary for that
+          month.
+        </div>
+      </div>
+    </div>
+  }
+}

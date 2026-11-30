@@ -15,17 +15,33 @@ import {
   IGeneratePayrollFormDto,
   IGeneratePayrollResponseDto,
   IPayslipDetailGetResponseDto,
+  IPayrollRulesGetResponseDto,
+  ICompanyFoodAllowanceGetResponseDto,
+  IFoodAllowanceListGetResponseDto,
+  IFoodAllowanceUpdateFormDto,
+  IFoodAllowanceUpdateResponseDto,
+  IFoodAllowanceHistoryGetResponseDto,
+  IPayslipPatchRequestDto,
+  IPayslipGetBaseResponseDto,
 } from '../types/payroll.dto';
-import { catchError, Observable, tap, throwError } from 'rxjs';
+import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
 import {
   ActionPayrollRequestSchema,
   ActionPayrollResponseSchema,
   GeneratePayrollRequestSchema,
   GeneratePayrollResponseSchema,
+  PayrollRulesGetResponseSchema,
+  CompanyFoodAllowanceGetResponseSchema,
+  FoodAllowanceListGetResponseSchema,
+  FoodAllowanceUpdateRequestSchema,
+  FoodAllowanceUpdateResponseSchema,
+  FoodAllowanceHistoryGetResponseSchema,
   PayslipDetailGetResponseSchema,
+  PayslipGetBaseResponseSchema,
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
+  PayslipPatchRequestSchema,
   SalaryEditRequestSchema,
   SalaryEditResponseSchema,
   SalaryIncrementAddRequestSchema,
@@ -332,6 +348,129 @@ export class PayrollService {
         }),
         catchError(error => {
           this.logger.logUserAction('Get Payslip Blob Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  private payrollRules$: Observable<IPayrollRulesGetResponseDto> | null = null;
+
+  /**
+   * Payroll rules version in force today (PF / ESIC / PT), for salary previews. Fetched once and
+   * shared by every salary form on the page.
+   */
+  getPayrollRules(): Observable<IPayrollRulesGetResponseDto> {
+    this.payrollRules$ ??= this.apiService
+      .getValidated(API_ROUTES.PAYROLL.RULES, {
+        response: PayrollRulesGetResponseSchema,
+      })
+      .pipe(
+        shareReplay({ bufferSize: 1, refCount: false }),
+        catchError(error => {
+          this.payrollRules$ = null;
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Payroll Rules Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Get Payroll Rules Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+    return this.payrollRules$;
+  }
+
+  /** Company monthly food allowance in force today (prefill for new employees). */
+  getCompanyFoodAllowance(): Observable<ICompanyFoodAllowanceGetResponseDto> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.COMPANY_FOOD_ALLOWANCE, {
+        response: CompanyFoodAllowanceGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Company Food Allowance Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Every employee on payroll with the food allowance they get. */
+  getFoodAllowances(): Observable<IFoodAllowanceListGetResponseDto> {
+    this.logger.logUserAction('Get Food Allowances Request');
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.FOOD_ALLOWANCES, {
+        response: FoodAllowanceListGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Food Allowances Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Get Food Allowances Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  updateFoodAllowance(
+    userId: string,
+    formData: IFoodAllowanceUpdateFormDto
+  ): Observable<IFoodAllowanceUpdateResponseDto> {
+    this.logger.logUserAction('Update Food Allowance Request', { userId });
+    return this.apiService
+      .patchValidated(
+        API_ROUTES.PAYROLL.UPDATE_FOOD_ALLOWANCE(userId),
+        {
+          response: FoodAllowanceUpdateResponseSchema,
+          request: FoodAllowanceUpdateRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Update Food Allowance Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  getFoodAllowanceHistory(
+    userId: string
+  ): Observable<IFoodAllowanceHistoryGetResponseDto> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.FOOD_ALLOWANCE_HISTORY(userId), {
+        response: FoodAllowanceHistoryGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Food Allowance History Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  patchPayslip(
+    payslipId: string,
+    dto: IPayslipPatchRequestDto
+  ): Observable<IPayslipGetBaseResponseDto> {
+    return this.apiService
+      .patchValidated(
+        API_ROUTES.PAYROLL.PATCH_PAYSLIP(payslipId),
+        {
+          response: PayslipGetBaseResponseSchema,
+          request: PayslipPatchRequestSchema,
+        },
+        dto
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Patch Payslip Error', error);
           return throwError(() => error);
         })
       );

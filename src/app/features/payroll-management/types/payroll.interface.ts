@@ -64,8 +64,28 @@ export interface ISalaryFields {
   basic: number;
   hra: number;
   specialAllowance: number;
-  esic: number;
+  tds: number;
+  pfApplicable: boolean;
+}
+
+export interface IEarningsFromGross {
+  basicSalary: number;
+  hra: number;
+  specialAllowance: number;
+}
+
+/** Full-month preview of a salary structure under the payroll rules. */
+export interface ISalaryEstimate {
+  gross: number;
   employeePf: number;
+  esic: number;
+  professionalTax: number;
+  tds: number;
+  totalDeductions: number;
+  inHand: number;
+  /** Employer PF + employer ESIC */
+  employerContribution: number;
+  ctc: number;
 }
 
 export interface IEmployeeSalarySummaryItem {
@@ -80,9 +100,7 @@ export interface ISalaryDetailResolverResponse {
   hra: string;
   specialAllowance: string;
   tds: string;
-  employerEsicContribution: string;
-  employeePfContribution: string;
-  foodAllowance: string;
+  pfApplicable: boolean;
 }
 
 export interface IPayslip {
@@ -96,7 +114,7 @@ export interface IPayslip {
   period: string; // Formatted as "Month Year" (e.g., "January 2024")
   attendanceDetails: {
     totalDays: number;
-    workingDays: number;
+    payDays: number;
     presentDays: number;
     absentDays: number;
     paidLeaveDays: number;

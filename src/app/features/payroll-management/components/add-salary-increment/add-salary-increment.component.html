@@ -57,32 +57,10 @@
       <div class="grid grid-cols-1 md:grid-cols-2">
         <app-input-field
           [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.employerEsicContribution"
-        />
-
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.employeePfContribution"
+          [inputFieldConfig]="form.fieldConfigs.tds"
         />
       </div>
-    </div>
-  </div>
-
-  <!-- Monthly Fooding Section -->
-  <div class="form-section">
-    <div
-      class="form-section__header form-section__header--bordered form-section__header form-section__header--bordered--bordered"
-    >
-      <h3 class="form-section__title">Monthly Fooding</h3>
-      <span class="form-section__subtitle">(Not part of CTC)</span>
-    </div>
-    <div class="form-section__content">
-      <div class="grid grid-cols-1 md:grid-cols-1">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.foodAllowance"
-        />
-      </div>
+      <app-salary-deductions [salaryFields]="summaryCalculationFields()" />
     </div>
   </div>
 

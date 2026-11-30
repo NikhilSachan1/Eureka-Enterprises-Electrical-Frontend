@@ -120,7 +120,7 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
         return {
           earnings: buildEarningsAnnexure(newValues),
           deductions: buildDeductionsAnnexure(newValues),
-          employerBenefits: buildEmployerBenefitsAnnexure(newValues.employerPf),
+          employerBenefits: buildEmployerBenefitsAnnexure(newValues),
           salarySummary: {
             items: [
               {
@@ -133,13 +133,16 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
               },
             ],
           },
+          // Only older revisions carried a food allowance; it now belongs to the employee.
           notPartCTC: {
-            items: [
-              {
-                label: 'Food Allowance',
-                value: parseAmount(newValues.foodAllowance),
-              },
-            ],
+            items: newValues.foodAllowance
+              ? [
+                  {
+                    label: 'Food Allowance',
+                    value: parseAmount(newValues.foodAllowance),
+                  },
+                ]
+              : [],
           },
           effectiveFrom: newValues.effectiveFrom,
           changedByUser: `${changedByUser.firstName} ${changedByUser.lastName}`,

@@ -63,10 +63,10 @@ export class GetLatestSalaryDetailResolver
             specialAllowance:
               latestHistoryItem.newValues.specialAllowance ?? '0',
             tds: latestHistoryItem.newValues.tds ?? '0',
-            employerEsicContribution: latestHistoryItem.newValues.esic ?? '0',
-            employeePfContribution:
-              latestHistoryItem.newValues.employeePf ?? '0',
-            foodAllowance: latestHistoryItem.newValues.foodAllowance ?? '0',
+            // Older snapshots have no flag: PF applied where it was being deducted.
+            pfApplicable:
+              latestHistoryItem.newValues.pfApplicable ??
+              Number(latestHistoryItem.newValues.employeePf ?? 0) > 0,
           });
         }),
         finalize(() => {

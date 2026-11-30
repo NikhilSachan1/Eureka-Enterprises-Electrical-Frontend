@@ -5,6 +5,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import {
   IPayslipDetailGetRequestDto,
@@ -13,22 +14,15 @@ import {
 } from '@features/payroll-management/types/payroll.dto';
 import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
-import { AppConfigurationService } from '@shared/services';
-import {
-  EDataType,
-  IDataViewDetails,
-  IDataViewDetailsWithEntity,
-  IEntityViewDetails,
-} from '@shared/types';
-import { formatMonthYear } from '@shared/utility';
 import { finalize } from 'rxjs';
-import { ViewDetailComponent } from '@shared/components/view-detail/view-detail.component';
 import { APP_CONFIG } from '@core/config';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
+import { formatMonthYear } from '@shared/utility';
+import { EPayslipStatus } from '@features/payroll-management/types/payroll.enum';
 
 @Component({
   selector: 'app-get-payslip-detail',
-  imports: [ViewDetailComponent],
+  imports: [CurrencyPipe, DatePipe],
   templateUrl: './get-payslip-detail.component.html',
   styleUrl: './get-payslip-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,13 +33,26 @@ export class GetPayslipDetailComponent extends DrawerDetailBase {
   };
   private readonly payrollService = inject(PayrollService);
 
-  protected readonly appConfigurationService = inject(AppConfigurationService);
+  protected readonly detail = signal<IPayslipDetailGetResponseDto | null>(null);
+  protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
+  protected readonly EPayslipStatus = EPayslipStatus;
 
-  protected readonly _payslipDetails = signal<
-    IDataViewDetailsWithEntity | undefined
-  >(undefined);
+  protected get employeeName(): string {
+    const { user } = this.drawerData.payslip;
+    return `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim();
+  }
 
-  protected readonly ALL_DATA_TYPES = EDataType;
+  protected get employeeId(): string {
+    return this.drawerData.payslip.user?.employeeId ?? '';
+  }
+
+  protected get designation(): string {
+    return this.drawerData.payslip.user?.designation ?? '';
+  }
+
+  protected periodLabel(d: IPayslipDetailGetResponseDto): string {
+    return formatMonthYear(d.month, d.year);
+  }
 
   override onDrawerShow(): void {
     this.loadPayslipDetails();
@@ -53,22 +60,15 @@ export class GetPayslipDetailComponent extends DrawerDetailBase {
 
   private loadPayslipDetails(): void {
     this.setDrawerLoading(true);
-    const paramData = this.prepareParamData();
-
     this.payrollService
-      .getPayslipDetailById(paramData.payslipId)
+      .getPayslipDetailById(this.drawerData.payslip.id)
       .pipe(
-        finalize(() => {
-          this.setDrawerLoading(false);
-        }),
+        finalize(() => this.setDrawerLoading(false)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: (response: IPayslipDetailGetResponseDto) => {
-          this.appConfigurationService.runAfterTouchedConfiguration(
-            () => this.mapDetailData(response),
-            mappedData => this._payslipDetails.set(mappedData)
-          );
+        next: response => {
+          this.detail.set(response);
           this.logger.info(PAYROLL_MESSAGES.SUCCESS.PAYSLIP_DETAILS_LOADED);
         },
         error: error => {
@@ -80,131 +80,18 @@ export class GetPayslipDetailComponent extends DrawerDetailBase {
       });
   }
 
-  private prepareParamData(): IPayslipDetailGetRequestDto {
-    return {
-      payslipId: this.drawerData.payslip.id,
-    };
+  protected prepareParamData(): IPayslipDetailGetRequestDto {
+    return { payslipId: this.drawerData.payslip.id };
   }
 
-  private mapDetailData(
-    response: IPayslipDetailGetResponseDto
-  ): IDataViewDetailsWithEntity {
-    const responseData = [response];
-
-    const mappedDetails = responseData.map(record => {
-      const entryData: IDataViewDetails['entryData'] = [
-        {
-          label: 'Period',
-          value: formatMonthYear(record.month, record.year),
-        },
-        {
-          label: 'Total Days',
-          value: record.totalDays,
-        },
-        {
-          label: 'Working Days',
-          value: record.workingDays,
-        },
-        {
-          label: 'Present Days',
-          value: record.presentDays,
-        },
-        {
-          label: 'Absent Days',
-          value: record.absentDays,
-        },
-        {
-          label: 'Paid Leave',
-          value: record.paidLeaveDays,
-        },
-        {
-          label: 'Holidays',
-          value: record.holidays,
-        },
-        {
-          label: 'Holidays Worked',
-          value: record.holidaysWorked,
-        },
-        {
-          label: 'Basic Salary',
-          value: record.basicProrated,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'HRA',
-          value: record.hraProrated,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'Employee PF',
-          value: record.employeePf,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'Employer PF',
-          value: record.employerPf,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'ESIC',
-          value: record.esic,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'TDS',
-          value: record.tds,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'Gross Earnings',
-          value: record.grossEarnings,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'Total Deductions',
-          value: record.totalDeductions,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-        {
-          label: 'Net Payable',
-          value: record.netPayable,
-          type: EDataType.CURRENCY,
-          format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-        },
-      ];
-
-      return {
-        status: {
-          approvalStatus: record.status,
-        },
-        entryData,
-        approvalBy: {
-          user: record.approver,
-          date: record.approvedAt,
-          notes: record.remarks,
-        },
-      };
-    });
-
-    return {
-      details: mappedDetails,
-      entity: this.getEmployeeDetails(),
+  protected statusClass(status: string): string {
+    const map: Record<string, string> = {
+      [EPayslipStatus.PAID]: 'payslip-status--paid',
+      [EPayslipStatus.APPROVED]: 'payslip-status--approved',
+      [EPayslipStatus.GENERATED]: 'payslip-status--generated',
+      [EPayslipStatus.CANCELLED]: 'payslip-status--cancelled',
+      [EPayslipStatus.DRAFT]: 'payslip-status--draft',
     };
-  }
-
-  protected getEmployeeDetails(): IEntityViewDetails {
-    const { user } = this.drawerData.payslip;
-    return {
-      name: `${user?.firstName ?? ''} ${user?.lastName ?? ''}`,
-      subtitle: user?.employeeId ?? 'N/A',
-    };
+    return map[status] ?? 'payslip-status--draft';
   }
 }

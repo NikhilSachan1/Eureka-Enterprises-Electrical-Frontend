@@ -184,6 +184,14 @@ export const API_ROUTES = {
       `salary-structures/${salaryStructureId}`,
     ACTION: 'payroll/bulk-status-update',
     CANCEL: 'payroll/bulk-cancel',
+    RULES: 'payroll/rules',
+    FOOD_ALLOWANCES: 'salary-structures/food-allowances',
+    COMPANY_FOOD_ALLOWANCE: 'salary-structures/food-allowances/company',
+    UPDATE_FOOD_ALLOWANCE: (userId: string) =>
+      `salary-structures/food-allowances/${userId}`,
+    FOOD_ALLOWANCE_HISTORY: (userId: string) =>
+      `salary-structures/food-allowances/${userId}/history`,
+    PATCH_PAYSLIP: (payslipId: string) => `payroll/${payslipId}`,
   },
   SETTINGS: {
     PERMISSION: {

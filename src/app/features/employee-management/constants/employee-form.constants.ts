@@ -4,7 +4,8 @@ export const EMPLOYEE_FORM_STEPS = {
   EDUCATION: 3,
   BANK_INFO: 4,
   DOCUMENTS: 5,
-  SALARY: 6,
+  ALLOWANCES: 6,
+  SALARY: 7,
 } as const;
 
 export type EmployeeFormStep =

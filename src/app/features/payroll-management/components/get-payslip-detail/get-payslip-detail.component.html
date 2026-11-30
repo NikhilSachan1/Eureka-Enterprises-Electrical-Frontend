@@ -1,1 +1,311 @@
-<app-view-detail [drawerDetails]="_payslipDetails()" />
+@let d = detail();
+@if (d) {
+  <div class="payslip">
+    <!-- Header: employee + period + status -->
+    <div class="payslip__header">
+      <div class="payslip__employee">
+        <div class="payslip__avatar">
+          {{ employeeName.charAt(0).toUpperCase() }}
+        </div>
+        <div>
+          <p class="payslip__name">{{ employeeName }}</p>
+          @if (employeeId) {
+            <p class="payslip__sub">
+              {{ employeeId }}
+              @if (designation) {
+                · {{ designation }}
+              }
+            </p>
+          }
+        </div>
+      </div>
+      <div class="payslip__meta">
+        <p class="payslip__period">{{ periodLabel(d) }}</p>
+        <span
+          class="payslip-status"
+          [class]="statusClass(d.status)"
+        >
+          {{ d.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Attendance summary -->
+    <div class="payslip__section">
+      <p class="payslip__section-title">Attendance</p>
+      <div class="payslip__attendance-grid">
+        <div class="payslip__att-card payslip__att-card--total">
+          <span class="payslip__att-value">{{ d.totalDays }}</span>
+          <span class="payslip__att-label">Total</span>
+        </div>
+        <div class="payslip__att-card payslip__att-card--present">
+          <span class="payslip__att-value">{{ d.presentDays }}</span>
+          <span class="payslip__att-label">Present</span>
+        </div>
+        <div class="payslip__att-card payslip__att-card--paid">
+          <span class="payslip__att-value">{{ d.payDays }}</span>
+          <span class="payslip__att-label">Paid Days</span>
+        </div>
+        <div class="payslip__att-card payslip__att-card--absent">
+          <span class="payslip__att-value">{{ d.absentDays }}</span>
+          <span class="payslip__att-label">Absent</span>
+        </div>
+        <div class="payslip__att-card payslip__att-card--leave">
+          <span class="payslip__att-value">{{ d.paidLeaveDays }}</span>
+          <span class="payslip__att-label">Paid Leave</span>
+        </div>
+        <div class="payslip__att-card payslip__att-card--holiday">
+          <span class="payslip__att-value">{{ d.holidays }}</span>
+          <span class="payslip__att-label">Holidays</span>
+        </div>
+        @if (d.halfDays !== '0' && d.halfDays !== '0.0') {
+          <div class="payslip__att-card payslip__att-card--half">
+            <span class="payslip__att-value">{{ d.halfDays }}</span>
+            <span class="payslip__att-label">Half Days</span>
+          </div>
+        }
+        @if (d.holidaysWorked) {
+          <div class="payslip__att-card payslip__att-card--hw">
+            <span class="payslip__att-value">{{ d.holidaysWorked }}</span>
+            <span class="payslip__att-label">Hol. Worked</span>
+          </div>
+        }
+      </div>
+      @if (+d.lopDays > 0) {
+        <div class="payslip__lop-notice">
+          <i class="pi pi-exclamation-circle"></i>
+          LOP: {{ d.lopDays }} day(s) — {{ d.lopAmount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} deducted
+        </div>
+      }
+    </div>
+
+    <!-- Earnings & Deductions side-by-side -->
+    <div class="payslip__columns">
+      <!-- Earnings -->
+      <div class="payslip__col">
+        <div class="payslip__col-header payslip__col-header--earn">
+          <i class="pi pi-arrow-up-right"></i>
+          Earnings
+        </div>
+        <div class="payslip__line-items">
+          <div
+            class="payslip__line"
+            [class.payslip__line--edited]="d.manualOverrides?.['basicProrated']"
+          >
+            <span>
+              Basic
+              @if (d.manualOverrides?.['basicProrated']) {
+                <span class="payslip__edited-chip">Edited</span>
+              }
+            </span>
+            <span>{{ d.basicProrated | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+          </div>
+          <div
+            class="payslip__line"
+            [class.payslip__line--edited]="d.manualOverrides?.['hraProrated']"
+          >
+            <span>
+              HRA
+              @if (d.manualOverrides?.['hraProrated']) {
+                <span class="payslip__edited-chip">Edited</span>
+              }
+            </span>
+            <span>{{ d.hraProrated | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+          </div>
+          @if (+d.conveyanceAllowanceProrated > 0) {
+            <div
+              class="payslip__line"
+              [class.payslip__line--edited]="d.manualOverrides?.['conveyanceAllowanceProrated']"
+            >
+              <span>
+                Conveyance
+                @if (d.manualOverrides?.['conveyanceAllowanceProrated']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.conveyanceAllowanceProrated | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+          @if (+d.medicalAllowanceProrated > 0) {
+            <div
+              class="payslip__line"
+              [class.payslip__line--edited]="d.manualOverrides?.['medicalAllowanceProrated']"
+            >
+              <span>
+                Medical
+                @if (d.manualOverrides?.['medicalAllowanceProrated']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.medicalAllowanceProrated | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+          <div
+            class="payslip__line"
+            [class.payslip__line--edited]="d.manualOverrides?.['specialAllowanceProrated']"
+          >
+            <span>
+              Special Allowance
+              @if (d.manualOverrides?.['specialAllowanceProrated']) {
+                <span class="payslip__edited-chip">Edited</span>
+              }
+            </span>
+            <span>{{ d.specialAllowanceProrated | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+          </div>
+          @if (+d.holidayBonus > 0) {
+            <div
+              class="payslip__line"
+              [class.payslip__line--edited]="d.manualOverrides?.['holidayBonus']"
+            >
+              <span>
+                Holiday Bonus
+                @if (d.manualOverrides?.['holidayBonus']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.holidayBonus | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+        </div>
+        <div class="payslip__col-total payslip__col-total--earn">
+          <span>Gross Earnings</span>
+          <span>{{ d.grossEarnings | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Deductions -->
+      <div class="payslip__col">
+        <div class="payslip__col-header payslip__col-header--deduct">
+          <i class="pi pi-arrow-down-right"></i>
+          Deductions
+        </div>
+        <div class="payslip__line-items">
+          @if (+d.employeePf > 0) {
+            <div
+              class="payslip__line"
+              [class.payslip__line--edited]="d.manualOverrides?.['employeePf']"
+            >
+              <span>
+                PF (Employee)
+                @if (d.manualOverrides?.['employeePf']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.employeePf | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+          @if (+d.esic > 0) {
+            <div
+              class="payslip__line"
+              [class.payslip__line--edited]="d.manualOverrides?.['esic']"
+            >
+              <span>
+                ESIC (Employee)
+                @if (d.manualOverrides?.['esic']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.esic | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+          @if (+d.professionalTax > 0) {
+            <div
+              class="payslip__line"
+              [class.payslip__line--edited]="d.manualOverrides?.['professionalTax']"
+            >
+              <span>
+                Professional Tax
+                @if (d.manualOverrides?.['professionalTax']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.professionalTax | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+          @if (+d.tds > 0) {
+            <div
+              class="payslip__line"
+              [class.payslip__line--edited]="d.manualOverrides?.['tds']"
+            >
+              <span>
+                TDS
+                @if (d.manualOverrides?.['tds']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.tds | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+          @if (+d.lopAmount > 0) {
+            <div
+              class="payslip__line payslip__line--lop"
+              [class.payslip__line--edited]="d.manualOverrides?.['lopAmount']"
+            >
+              <span>
+                LOP ({{ d.lopDays }} days)
+                @if (d.manualOverrides?.['lopAmount']) {
+                  <span class="payslip__edited-chip">Edited</span>
+                }
+              </span>
+              <span>{{ d.lopAmount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+        </div>
+        <div class="payslip__col-total payslip__col-total--deduct">
+          <span>Total Deductions</span>
+          <span>{{ d.totalDeductions | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employer contributions (informational) -->
+    @if (+d.employerPf > 0 || +d.employerEsic > 0) {
+      <div class="payslip__employer-contrib">
+        <p class="payslip__employer-contrib__title">Employer Contributions (not deducted from salary)</p>
+        <div class="payslip__employer-contrib__items">
+          @if (+d.employerPf > 0) {
+            <div class="payslip__employer-item">
+              <span>PF (Employer)</span>
+              <span>{{ d.employerPf | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+          @if (+d.employerEsic > 0) {
+            <div class="payslip__employer-item">
+              <span>ESIC (Employer)</span>
+              <span>{{ d.employerEsic | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Net Payable — big prominent box -->
+    <div class="payslip__net">
+      <div>
+        <p class="payslip__net-label">Net Take-Home</p>
+        <p class="payslip__net-sub">Gross − Deductions</p>
+      </div>
+      <p class="payslip__net-value">
+        {{ d.netPayable | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
+      </p>
+    </div>
+
+    <!-- Remarks -->
+    @if (d.remarks) {
+      <div class="payslip__remarks">
+        <p class="payslip__remarks__label">Remarks</p>
+        <p class="payslip__remarks__text">{{ d.remarks }}</p>
+      </div>
+    }
+
+    <!-- Approval info -->
+    @if (d.approvedAt) {
+      <div class="payslip__approval">
+        <i class="pi pi-check-circle payslip__approval__icon"></i>
+        <span>Approved on {{ d.approvedAt | date: 'dd MMM yyyy' }}</span>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="payslip__loading">Loading payslip details…</div>
+}

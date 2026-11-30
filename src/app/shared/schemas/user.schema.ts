@@ -8,4 +8,5 @@ export const UserSchema = z.looseObject({
   email: z.email(),
   employeeId: z.string().min(1),
   profilePicture: z.string().min(1).optional().nullable(),
+  designation: z.string().optional().nullable(),
 });

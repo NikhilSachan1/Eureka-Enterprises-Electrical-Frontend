@@ -131,6 +131,10 @@ export const APP_PERMISSION = {
     MONTHLY_REPORT: 'payroll.download-monthly-report',
     CANCEL: 'payroll.cancel',
     APPROVE: 'payroll.approve',
+    EDIT: 'payroll.edit',
+  },
+  PAYROLL_RULES: {
+    VIEW: 'payroll-rules.view',
   },
   PETRO_CARD: {
     TABLE_VIEW: 'petro-card.view-list',
@@ -148,6 +152,10 @@ export const APP_PERMISSION = {
     TABLE_VIEW: 'salary-structure.view-list',
     EDIT: 'salary-structure.edit',
     ADD_INCREMENT: 'salary-structure.add-increment',
+  },
+  FOOD_ALLOWANCE: {
+    TABLE_VIEW: 'food-allowance.view-list',
+    EDIT: 'food-allowance.edit',
   },
   ROLE_PERMISSION: {
     TABLE_VIEW: 'permission.role.view-list',

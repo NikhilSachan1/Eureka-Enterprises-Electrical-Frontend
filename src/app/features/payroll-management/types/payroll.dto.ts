@@ -16,11 +16,18 @@ import {
   ActionPayrollRequestSchema,
   GeneratePayrollResponseSchema,
   GeneratePayrollRequestSchema,
+  PayrollRulesGetResponseSchema,
+  CompanyFoodAllowanceGetResponseSchema,
+  FoodAllowanceListGetResponseSchema,
+  FoodAllowanceUpdateRequestSchema,
+  FoodAllowanceUpdateResponseSchema,
+  PayslipPatchRequestSchema,
 } from '../schemas';
 import {
   SalaryStructureHistoryGetRequestSchema,
   SalaryStructureHistoryGetResponseSchema,
 } from '../schemas/get-salary-change-history.schema';
+import { FoodAllowanceHistoryGetResponseSchema } from '../schemas/food-allowance.schema';
 import { ISalaryGrossUiFormField } from './payroll.interface';
 
 /**
@@ -126,3 +133,45 @@ export type IGeneratePayrollFormDto = z.input<
 export type IGeneratePayrollResponseDto = z.infer<
   typeof GeneratePayrollResponseSchema
 >;
+
+/**
+ * Payroll rules in force
+ */
+export type IPayrollRulesGetResponseDto = z.infer<
+  typeof PayrollRulesGetResponseSchema
+>;
+export type IPayrollRules = IPayrollRulesGetResponseDto['rules'];
+
+/**
+ * Food allowance (employee-level, not part of the salary structure)
+ */
+export type ICompanyFoodAllowanceGetResponseDto = z.infer<
+  typeof CompanyFoodAllowanceGetResponseSchema
+>;
+export type IFoodAllowanceListGetResponseDto = z.infer<
+  typeof FoodAllowanceListGetResponseSchema
+>;
+export type IFoodAllowanceRow =
+  IFoodAllowanceListGetResponseDto['records'][number];
+export type IFoodAllowanceUpdateFormDto = z.input<
+  typeof FoodAllowanceUpdateRequestSchema
+>;
+export type IFoodAllowanceUpdateResponseDto = z.infer<
+  typeof FoodAllowanceUpdateResponseSchema
+>;
+export type IFoodAllowanceHistoryGetResponseDto = z.infer<
+  typeof FoodAllowanceHistoryGetResponseSchema
+>;
+export type IFoodAllowanceHistoryItem =
+  IFoodAllowanceHistoryGetResponseDto[number];
+
+/**
+ * Edit DRAFT payslip
+ */
+export type IPayslipPatchRequestDto = z.infer<typeof PayslipPatchRequestSchema>;
+export interface IPayslipManualOverride {
+  original: number;
+  value: number;
+  editedBy: string;
+  editedAt: string;
+}

@@ -10,18 +10,12 @@ export const SalaryEditRequestSchema = z
   .transform(data => ({
     basic: data.basicSalary,
     hra: data.hra,
-    tds: 0,
-    esic: data.employerEsicContribution,
-    employeePf: data.employeePfContribution,
-    employerPf: data.employeePfContribution,
-    foodAllowance: data.foodAllowance,
-    remarks: data.comments,
-
-    // To be removed after testing
+    specialAllowance: data.specialAllowance,
     conveyanceAllowance: 0,
     medicalAllowance: 0,
-    specialAllowance: data.specialAllowance,
-    professionalTax: 0,
+    tds: data.tds,
+    pfApplicable: data.pfApplicable,
+    remarks: data.comments,
   }));
 
 export const SalaryEditResponseSchema = z.looseObject({

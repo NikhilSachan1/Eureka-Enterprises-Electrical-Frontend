@@ -98,6 +98,11 @@ export const PAYSLIP_TABLE_ROW_ACTIONS_CONFIG: Partial<
     permission: [APP_PERMISSION.PAYROLL.VIEW_DETAIL],
   },
   {
+    ...COMMON_ROW_ACTIONS.EDIT,
+    tooltip: 'Edit Payslip (Draft only)',
+    permission: [APP_PERMISSION.PAYROLL.EDIT],
+  },
+  {
     ...COMMON_ROW_ACTIONS.APPROVE,
     tooltip: 'Approve Payslip',
     permission: [APP_PERMISSION.PAYROLL.APPROVE],

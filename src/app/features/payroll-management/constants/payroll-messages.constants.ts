@@ -65,6 +65,10 @@ export const PAYROLL_MESSAGES = {
     // Get Salary Structure History
     SALARY_REVISION_HISTORY_LOADED:
       'Salary revision history loaded successfully',
+    // Food Allowance
+    FOOD_ALLOWANCE_UPDATED: 'Food allowance updated successfully',
+    // Edit Payslip
+    PAYSLIP_UPDATED: 'Payslip updated successfully',
   },
   ERROR: {
     // Add Salary Increment
@@ -84,6 +88,13 @@ export const PAYROLL_MESSAGES = {
     // Get Salary Structure History
     SALARY_REVISION_HISTORY_LOAD_FAILED:
       'Failed to load salary revision history',
+    // Food Allowance
+    FOOD_ALLOWANCE_LOAD_FAILED: 'Failed to load food allowances',
+    FOOD_ALLOWANCE_UPDATE_FAILED: 'Failed to update food allowance',
+    // Payroll Rules
+    PAYROLL_RULES_LOAD_FAILED: 'Failed to load payroll rules',
+    // Edit Payslip
+    PAYSLIP_UPDATE_FAILED: 'Failed to update payslip',
   },
   VALIDATION: {
     // Action Payroll
@@ -106,10 +117,19 @@ export const PAYROLL_MESSAGES = {
     // Get Salary Structure
     SALARY_STRUCTURE_MANAGEMENT_TITLE: 'Salary Structure Management',
     SALARY_STRUCTURE_MANAGEMENT_SUBTITLE: 'Manage salary structure records',
+    // Food Allowance
+    FOOD_ALLOWANCE_TITLE: 'Food Allowance',
+    FOOD_ALLOWANCE_SUBTITLE: "Set each employee's monthly food allowance",
+    // Payroll Rules
+    PAYROLL_RULES_TITLE: 'Payroll Rules',
+    PAYROLL_RULES_SUBTITLE:
+      'Active PF, ESIC and Professional Tax rules applied every month',
   },
   DRAWER: {
     // Get Payslip
     PAYSLIP_DETAIL_SUBTITLE: 'Detailed view of payslip',
+    EDIT_PAYSLIP_SUBTITLE:
+      'Override individual salary components for this DRAFT payslip',
     // Get Salary Structure
     SALARY_STRUCTURE_REVISION_SUBTITLE: 'View all salary structure revisions',
   },
