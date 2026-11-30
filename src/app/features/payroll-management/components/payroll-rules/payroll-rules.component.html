@@ -1,4 +1,7 @@
-<app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
+<app-page-header
+  [pageHeaderConfig]="pageHeaderConfig()"
+  (headerButtonClick)="openApplyRulesDialog()"
+/>
 
 @if (loading()) {
   <div class="pr-loading">

@@ -6,7 +6,10 @@ import {
   IFormInputFieldsConfig,
 } from '@shared/types';
 import { APP_CONFIG } from '@core/config';
-import { IFoodAllowanceUpdateFormDto } from '@features/payroll-management/types/payroll.dto';
+import {
+  IFoodAllowanceResetFormDto,
+  IFoodAllowanceUpdateFormDto,
+} from '@features/payroll-management/types/payroll.dto';
 
 export const FOOD_ALLOWANCE_INLINE_FIELD_CONFIG: IFormInputFieldsConfig<IFoodAllowanceUpdateFormDto> =
   {
@@ -28,4 +31,23 @@ export const FOOD_ALLOWANCE_INLINE_FIELD_CONFIG: IFormInputFieldsConfig<IFoodAll
 export const FOOD_ALLOWANCE_INLINE_FORM_CONFIG: IFormConfig<IFoodAllowanceUpdateFormDto> =
   {
     fields: FOOD_ALLOWANCE_INLINE_FIELD_CONFIG,
+  };
+
+const FOOD_ALLOWANCE_RESET_FIELDS_CONFIG: IFormInputFieldsConfig<IFoodAllowanceResetFormDto> =
+  {
+    effectiveFrom: {
+      fieldType: EDataType.DATE,
+      id: 'foodAllowanceResetEffectiveFrom',
+      fieldName: 'effectiveFrom',
+      label: 'Company amount applies from',
+      dateConfig: {
+        minDate: new Date(),
+      },
+      validators: [Validators.required],
+    },
+  };
+
+export const FOOD_ALLOWANCE_RESET_FORM_CONFIG: IFormConfig<IFoodAllowanceResetFormDto> =
+  {
+    fields: FOOD_ALLOWANCE_RESET_FIELDS_CONFIG,
   };

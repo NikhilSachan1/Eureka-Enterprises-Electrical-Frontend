@@ -24,6 +24,10 @@ import {
   IFoodAllowanceHistoryGetResponseDto,
   IPayslipPatchRequestDto,
   IPayslipGetBaseResponseDto,
+  IPayrollRulesApplyFormDto,
+  IPayrollRulesApplyResponseDto,
+  IFoodAllowanceResetFormDto,
+  IFoodAllowanceResetResponseDto,
 } from '../types/payroll.dto';
 import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
@@ -44,6 +48,10 @@ import {
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
   PayslipPatchRequestSchema,
+  PayrollRulesApplyRequestSchema,
+  PayrollRulesApplyResponseSchema,
+  FoodAllowanceResetRequestSchema,
+  FoodAllowanceResetResponseSchema,
   SalaryEditRequestSchema,
   SalaryEditResponseSchema,
   SalaryIncrementAddRequestSchema,
@@ -459,6 +467,50 @@ export class PayrollService {
       .pipe(
         catchError(error => {
           this.logger.logUserAction('Get Food Allowance History Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Revises every active salary structure under the payroll rules in force on the date. */
+  applyPayrollRules(
+    formData: IPayrollRulesApplyFormDto
+  ): Observable<IPayrollRulesApplyResponseDto> {
+    this.logger.logUserAction('Apply Payroll Rules Request');
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.APPLY_PAYROLL_RULES,
+        {
+          response: PayrollRulesApplyResponseSchema,
+          request: PayrollRulesApplyRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Apply Payroll Rules Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Puts every employee with their own food allowance back on the company amount from a date. */
+  resetFoodAllowancesToCompany(
+    formData: IFoodAllowanceResetFormDto
+  ): Observable<IFoodAllowanceResetResponseDto> {
+    this.logger.logUserAction('Reset Food Allowances Request');
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.RESET_FOOD_ALLOWANCES,
+        {
+          response: FoodAllowanceResetResponseSchema,
+          request: FoodAllowanceResetRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Reset Food Allowances Error', error);
           return throwError(() => error);
         })
       );

@@ -33,6 +33,12 @@ export {
 } from './generate-payroll.schema';
 export { PayrollRulesGetResponseSchema } from './payroll-rules.schema';
 export {
+  PayrollRulesApplyRequestSchema,
+  PayrollRulesApplyResponseSchema,
+  FoodAllowanceResetRequestSchema,
+  FoodAllowanceResetResponseSchema,
+} from './apply-payroll-rules.schema';
+export {
   CompanyFoodAllowanceGetResponseSchema,
   FoodAllowanceListGetResponseSchema,
   FoodAllowanceListGetRequestSchema,

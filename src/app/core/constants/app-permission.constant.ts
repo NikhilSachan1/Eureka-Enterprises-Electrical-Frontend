@@ -135,6 +135,7 @@ export const APP_PERMISSION = {
   },
   PAYROLL_RULES: {
     VIEW: 'payroll-rules.view',
+    APPLY: 'payroll-rules.apply',
   },
   PETRO_CARD: {
     TABLE_VIEW: 'petro-card.view-list',

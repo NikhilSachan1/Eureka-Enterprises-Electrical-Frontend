@@ -158,6 +158,8 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
         return 'Updated';
       case EPayrollChangeType.INCREMENT:
         return 'Increased';
+      case EPayrollChangeType.RULES_UPDATE:
+        return 'Rules applied';
       default:
         return '';
     }

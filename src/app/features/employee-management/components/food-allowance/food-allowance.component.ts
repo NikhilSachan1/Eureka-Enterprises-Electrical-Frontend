@@ -24,7 +24,13 @@ import {
   TableService,
 } from '@shared/services';
 import { FOOD_ALLOWANCE_TABLE_ENHANCED_CONFIG } from '../../configs/table/food-allowance.table.config';
-import { FOOD_ALLOWANCE_DIALOG_CONFIG_MAP } from '../../configs/dialog/food-allowance.dialog.config';
+import {
+  FOOD_ALLOWANCE_DIALOG_CONFIG_MAP,
+  FOOD_ALLOWANCE_RESET_DIALOG_CONFIG,
+} from '../../configs/dialog/food-allowance.dialog.config';
+import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
+import { ICONS } from '@shared/constants';
+import { APP_PERMISSION } from '@core/constants';
 import {
   EButtonActionType,
   EDataType,
@@ -60,6 +66,16 @@ export class FoodAllowanceComponent implements OnInit {
   protected pageHeaderConfig = computed<IPageHeaderConfig>(() => ({
     title: PAYROLL_MESSAGES.PAGE_HEADER.FOOD_ALLOWANCE_TITLE,
     subtitle: PAYROLL_MESSAGES.PAGE_HEADER.FOOD_ALLOWANCE_SUBTITLE,
+    showHeaderButton: true,
+    headerButtonConfig: [
+      {
+        ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,
+        label: 'Reset All to Company Amount',
+        icon: ICONS.COMMON.UNDO,
+        actionName: 'resetFoodAllowances',
+        permission: [APP_PERMISSION.FOOD_ALLOWANCE.EDIT],
+      },
+    ],
   }));
 
   ngOnInit(): void {
@@ -149,6 +165,17 @@ export class FoodAllowanceComponent implements OnInit {
         companyAmount: this.companyAmount(),
         onSuccess: () => this.loadFoodAllowances(),
       }
+    );
+  }
+
+  protected confirmResetFoodAllowances(): void {
+    this.confirmationDialogService.showConfirmationDialog(
+      EButtonActionType.PAGE_HEADER_BUTTON_1,
+      FOOD_ALLOWANCE_RESET_DIALOG_CONFIG,
+      null,
+      false,
+      false,
+      { onSuccess: () => this.loadFoodAllowances() }
     );
   }
 

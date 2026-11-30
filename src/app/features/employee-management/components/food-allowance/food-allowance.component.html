@@ -1,4 +1,7 @@
-<app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
+<app-page-header
+  [pageHeaderConfig]="pageHeaderConfig()"
+  (headerButtonClick)="confirmResetFoodAllowances()"
+/>
 
 <app-data-table
   [tableConfig]="table.tableConfig()"

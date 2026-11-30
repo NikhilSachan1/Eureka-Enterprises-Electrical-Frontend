@@ -23,6 +23,10 @@ import {
   FoodAllowanceUpdateResponseSchema,
   FoodAllowanceListGetRequestSchema,
   PayslipPatchRequestSchema,
+  PayrollRulesApplyRequestSchema,
+  PayrollRulesApplyResponseSchema,
+  FoodAllowanceResetRequestSchema,
+  FoodAllowanceResetResponseSchema,
 } from '../schemas';
 import {
   SalaryStructureHistoryGetRequestSchema,
@@ -142,6 +146,18 @@ export type IPayrollRulesGetResponseDto = z.infer<
   typeof PayrollRulesGetResponseSchema
 >;
 export type IPayrollRules = IPayrollRulesGetResponseDto['rules'];
+export type IPayrollRulesApplyFormDto = z.input<
+  typeof PayrollRulesApplyRequestSchema
+>;
+export type IPayrollRulesApplyResponseDto = z.infer<
+  typeof PayrollRulesApplyResponseSchema
+>;
+export type IFoodAllowanceResetFormDto = z.input<
+  typeof FoodAllowanceResetRequestSchema
+>;
+export type IFoodAllowanceResetResponseDto = z.infer<
+  typeof FoodAllowanceResetResponseSchema
+>;
 
 /**
  * Food allowance (employee-level, not part of the salary structure)

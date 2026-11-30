@@ -67,6 +67,11 @@ export const PAYROLL_MESSAGES = {
       'Salary revision history loaded successfully',
     // Food Allowance
     FOOD_ALLOWANCE_UPDATED: 'Food allowance updated successfully',
+    FOOD_ALLOWANCES_RESET:
+      '{count} employee(s) moved back to the company food allowance',
+    // Payroll Rules
+    PAYROLL_RULES_APPLIED:
+      'Payroll rules applied: {revised} salary structure(s) revised, {unchanged} already up to date',
     // Edit Payslip
     PAYSLIP_UPDATED: 'Payslip updated successfully',
   },
@@ -91,12 +96,16 @@ export const PAYROLL_MESSAGES = {
     // Food Allowance
     FOOD_ALLOWANCE_LOAD_FAILED: 'Failed to load food allowances',
     FOOD_ALLOWANCE_UPDATE_FAILED: 'Failed to update food allowance',
+    FOOD_ALLOWANCE_RESET_FAILED: 'Failed to reset food allowances',
     // Payroll Rules
     PAYROLL_RULES_LOAD_FAILED: 'Failed to load payroll rules',
+    PAYROLL_RULES_APPLY_FAILED: 'Failed to apply payroll rules',
     // Edit Payslip
     PAYSLIP_UPDATE_FAILED: 'Failed to update payslip',
   },
   VALIDATION: {
+    // Payroll Rules
+    PAYROLL_RULES_SKIPPED: 'Not revised: {employees}',
     // Action Payroll
     ACTION_PAYROLL_RECORD_REQUIRED:
       'Selected record is required to approve/cancell/paid payroll but was not provided',
