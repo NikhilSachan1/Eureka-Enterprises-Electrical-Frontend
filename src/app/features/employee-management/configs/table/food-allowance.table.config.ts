@@ -12,6 +12,7 @@ import {
 export const FOOD_ALLOWANCE_TABLE_CONFIG: Partial<IDataTableConfig> = {
   showCheckbox: false,
   emptyMessage: 'No employee records found.',
+  enableServerSide: false,
 };
 
 export const FOOD_ALLOWANCE_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] =
@@ -24,12 +25,6 @@ export const FOOD_ALLOWANCE_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>
       showImage: true,
       dummyImageField: 'employeeName',
       primaryFieldHighlight: true,
-    },
-    {
-      field: 'designation',
-      header: 'Designation',
-      bodyTemplate: EDataType.TEXT,
-      showSort: false,
     },
     {
       field: 'monthlyAmount',

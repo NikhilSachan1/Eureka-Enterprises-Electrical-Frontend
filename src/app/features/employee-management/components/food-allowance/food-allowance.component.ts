@@ -17,17 +17,23 @@ import {
 } from '@features/payroll-management/types/payroll.dto';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { DrawerService, LoadingService, TableService } from '@shared/services';
+import {
+  ConfirmationDialogService,
+  DrawerService,
+  TableService,
+} from '@shared/services';
 import { FOOD_ALLOWANCE_TABLE_ENHANCED_CONFIG } from '../../configs/table/food-allowance.table.config';
+import { FOOD_ALLOWANCE_DIALOG_CONFIG_MAP } from '../../configs/dialog/food-allowance.dialog.config';
 import {
   EButtonActionType,
-  EDrawerSize,
+  EDataType,
+  IDataViewDetailsWithEntity,
   IEnhancedTable,
   IPageHeaderConfig,
   ITableActionClickEvent,
 } from '@shared/types';
+import { APP_CONFIG } from '@core/config';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
-import { EditFoodAllowanceComponent } from './edit-food-allowance/edit-food-allowance.component';
 import { FoodAllowanceHistoryComponent } from './food-allowance-history/food-allowance-history.component';
 
 @Component({
@@ -39,7 +45,9 @@ import { FoodAllowanceHistoryComponent } from './food-allowance-history/food-all
 export class FoodAllowanceComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly payrollService = inject(PayrollService);
-  private readonly loadingService = inject(LoadingService);
+  private readonly confirmationDialogService = inject(
+    ConfirmationDialogService
+  );
   private readonly drawerService = inject(DrawerService);
   private readonly tableService = inject(TableService);
   private readonly destroyRef = inject(DestroyRef);
@@ -93,31 +101,45 @@ export class FoodAllowanceComponent implements OnInit {
     const [row] = selectedRows;
 
     if (actionType === EButtonActionType.EDIT) {
-      this.openEditDrawer(row);
+      this.openEditDialog(row);
     } else if (actionType === EButtonActionType.VIEW) {
       this.openHistoryDrawer(row);
     }
   }
 
-  private openEditDrawer(row: IFoodAllowanceRow): void {
-    this.drawerService.showDrawer(EditFoodAllowanceComponent, {
-      header: `Food Allowance — ${row.employeeName}`,
-      subtitle: 'Set a custom monthly food allowance for this employee',
-      size: EDrawerSize.SMALL,
-      componentData: {
-        row,
-        companyAmount: this.companyAmount(),
+  private openEditDialog(row: IFoodAllowanceRow): void {
+    const config = FOOD_ALLOWANCE_DIALOG_CONFIG_MAP[EButtonActionType.EDIT];
+    const recordDetail: IDataViewDetailsWithEntity = {
+      entity: {
+        name: row.employeeName,
+        subtitle: row.employeeId ?? undefined,
+        showImage: true,
       },
-    });
-
-    this.drawerService
-      .getDrawerEvents()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(event => {
-        if (event.type === 'hide') {
-          this.loadFoodAllowances();
-        }
-      });
+      details: [
+        {
+          entryData: [
+            {
+              label: 'Current Monthly Amount',
+              value: row.monthlyAmount,
+              type: EDataType.CURRENCY,
+              format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+            },
+          ],
+        },
+      ],
+    };
+    this.confirmationDialogService.showConfirmationDialog(
+      EButtonActionType.EDIT,
+      config,
+      recordDetail,
+      false,
+      true,
+      {
+        selectedRecord: [row],
+        companyAmount: this.companyAmount(),
+        onSuccess: (): (() => void) => () => this.loadFoodAllowances(),
+      }
+    );
   }
 
   private openHistoryDrawer(row: IFoodAllowanceRow): void {

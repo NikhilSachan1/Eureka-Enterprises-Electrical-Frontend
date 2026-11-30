@@ -25,7 +25,6 @@ export const FoodAllowanceListGetResponseSchema = z.looseObject({
 export const FoodAllowanceUpdateRequestSchema = z
   .object({
     amount: z.number().min(0).nullable(),
-    remarks: z.string().optional(),
   })
   .strict();
 
@@ -39,7 +38,6 @@ export const FoodAllowanceHistoryItemSchema = z.looseObject({
   effectiveFrom: z.string(),
   effectiveTo: z.string().nullable(),
   changedAt: z.string(),
-  remarks: z.string().nullable(),
   changedBy: z.looseObject({
     name: z.string(),
     employeeId: z.string().nullable(),

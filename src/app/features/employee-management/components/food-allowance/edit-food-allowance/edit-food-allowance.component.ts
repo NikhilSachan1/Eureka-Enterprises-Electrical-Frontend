@@ -1,18 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
+  input,
   OnInit,
   signal,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
-import { DRAWER_DATA } from '@shared/constants/drawer.constants';
-import { FormService, NotificationService } from '@shared/services';
+import {
+  FormService,
+  NotificationService,
+  ConfirmationDialogService,
+} from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { ButtonComponent } from '@shared/components/button/button.component';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import {
   IFoodAllowanceRow,
@@ -22,53 +25,50 @@ import {
   FOOD_ALLOWANCE_INLINE_FIELD_CONFIG,
   FOOD_ALLOWANCE_INLINE_FORM_CONFIG,
 } from '@features/payroll-management/config/form/food-allowance.config';
-import { EButtonVariant, IEnhancedForm } from '@shared/types';
+import { IDialogActionHandler, IEnhancedForm } from '@shared/types';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
-import { CurrencyPipe } from '@angular/common';
 
 @Component({
   selector: 'app-edit-food-allowance',
-  imports: [
-    ReactiveFormsModule,
-    InputFieldComponent,
-    ButtonComponent,
-    CurrencyPipe,
-  ],
+  imports: [ReactiveFormsModule, InputFieldComponent],
   templateUrl: './edit-food-allowance.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditFoodAllowanceComponent
-  extends DrawerDetailBase
-  implements OnInit
+  implements OnInit, IDialogActionHandler
 {
-  protected readonly drawerData = inject(DRAWER_DATA) as {
-    row: IFoodAllowanceRow;
-    companyAmount: number;
-  };
+  readonly selectedRecord = input.required<IFoodAllowanceRow[]>();
+  readonly companyAmount = input.required<number>();
+  readonly onSuccess = input.required<() => void>();
 
   private readonly formService = inject(FormService);
   private readonly payrollService = inject(PayrollService);
   private readonly notificationService = inject(NotificationService);
+  private readonly confirmationDialogService = inject(
+    ConfirmationDialogService
+  );
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly FOOD_ALLOWANCE_INLINE_FIELD_CONFIG =
     FOOD_ALLOWANCE_INLINE_FIELD_CONFIG;
-
-  protected readonly EButtonVariant = EButtonVariant;
   protected readonly isSaving = signal(false);
   protected form!: IEnhancedForm<IFoodAllowanceUpdateFormDto>;
 
-  override ngOnInit(): void {
-    super.ngOnInit();
+  protected get row(): IFoodAllowanceRow {
+    return this.selectedRecord()[0];
+  }
+
+  ngOnInit(): void {
     this.form = this.formService.createForm<IFoodAllowanceUpdateFormDto>(
       FOOD_ALLOWANCE_INLINE_FORM_CONFIG,
       {
         destroyRef: this.destroyRef,
-        defaultValues: { amount: this.drawerData.row.monthlyAmount },
+        defaultValues: { amount: this.row.monthlyAmount },
       }
     );
   }
 
-  protected save(): void {
+  onDialogAccept(): void {
     if (this.form.formGroup.invalid) {
       return;
     }
@@ -77,7 +77,7 @@ export class EditFoodAllowanceComponent
     this.isSaving.set(true);
 
     this.payrollService
-      .updateFoodAllowance(this.drawerData.row.userId, { amount })
+      .updateFoodAllowance(this.row.userId, { amount })
       .pipe(
         finalize(() => this.isSaving.set(false)),
         takeUntilDestroyed(this.destroyRef)
@@ -87,7 +87,8 @@ export class EditFoodAllowanceComponent
           this.notificationService.success(
             PAYROLL_MESSAGES.SUCCESS.FOOD_ALLOWANCE_UPDATED
           );
-          this.drawerService.hideDrawer();
+          this.onSuccess()();
+          this.confirmationDialogService.closeDialog();
         },
         error: () => {
           this.notificationService.error(
@@ -95,11 +96,5 @@ export class EditFoodAllowanceComponent
           );
         },
       });
-  }
-
-  protected resetToCompany(): void {
-    this.form.formGroup.patchValue({
-      amount: this.drawerData.companyAmount,
-    });
   }
 }

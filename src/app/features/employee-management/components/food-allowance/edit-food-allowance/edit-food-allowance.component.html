@@ -1,53 +1,11 @@
-<div class="drawer-form">
-  <div class="drawer-form__info">
-    <div class="drawer-form__info-row">
-      <span class="drawer-form__label">Employee</span>
-      <span class="drawer-form__value">
-        {{ drawerData.row.employeeName }}
-        @if (drawerData.row.employeeId) {
-          <span class="drawer-form__sub">({{ drawerData.row.employeeId }})</span>
-        }
-      </span>
-    </div>
-    <div class="drawer-form__info-row">
-      <span class="drawer-form__label">Company Default</span>
-      <span class="drawer-form__value">
-        {{ drawerData.companyAmount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} / month
-      </span>
-    </div>
+<form
+  [formGroup]="form.formGroup"
+  class="form"
+>
+  <div class="form-section__content">
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.amount"
+    />
   </div>
-
-  <form
-    [formGroup]="form.formGroup"
-    (ngSubmit)="save()"
-    class="form"
-  >
-    <div class="form-section">
-      <div class="form-section__content">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.amount"
-        />
-        <app-button
-          [buttonConfig]="{
-            label:
-              'Use company default (' + (drawerData.companyAmount | currency: 'INR' : 'symbol-narrow' : '1.0-0') + ')',
-            variant: EButtonVariant.TEXT,
-          }"
-          (onButtonClick)="resetToCompany()"
-        />
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <app-button
-        [buttonConfig]="{
-          label: isSaving() ? 'Saving…' : 'Save',
-          disabled: isSaving() || form.formGroup.invalid,
-          type: 'submit',
-        }"
-        (onButtonClick)="save()"
-      />
-    </div>
-  </form>
-</div>
+</form>
