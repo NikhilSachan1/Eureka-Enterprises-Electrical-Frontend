@@ -24,25 +24,6 @@
           [formGroup]="form.formGroup"
           [inputFieldConfig]="form.fieldConfigs.slabs"
         />
-        @if (slabPreview().length) {
-          <div class="prf-preview">
-            <p class="prf-preview__title">
-              <i class="pi pi-eye"></i>
-              How these slabs apply
-            </p>
-            <ul class="prf-preview__list">
-              @for (slab of slabPreview(); track $index) {
-                <li>
-                  <span class="prf-preview__range">{{ slab.label }}</span>
-                  <span>
-                    Basic {{ slab.basicPercent }}% · HRA {{ slab.hraPercent }}% · Special
-                    {{ slab.specialAllowancePercent }}%
-                  </span>
-                </li>
-              }
-            </ul>
-          </div>
-        }
         @if (slabProblems().length) {
           <ul class="prf-problems">
             @for (problem of slabProblems(); track problem) {

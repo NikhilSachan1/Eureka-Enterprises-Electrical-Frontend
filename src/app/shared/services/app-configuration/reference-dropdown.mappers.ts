@@ -8,13 +8,12 @@ import { mapProjectSiteTypeDisplays } from '@features/site-management/project-ma
 import type { IVendorGetResponseDto } from '@features/site-management/vendor-management/types/vendor.dto';
 import type { IPetroCardGetResponseDto } from '@features/transport-management/petro-card-management/types/petro-card.dto';
 import type { IVehicleGetResponseDto } from '@features/transport-management/vehicle-management/types/vehicle.dto';
+import type { IPayrollRulesVersion } from '@features/payroll-management/types/payroll.dto';
 import { IOptionDropdown } from '@shared/types';
 import { toTitleCase } from '@shared/utility';
 
 /** Initials for rich dropdown rows (company / contractor / asset). */
-export function initialsForDropdownLabel(
-  rawLabel: string
-): string | undefined {
+export function initialsForDropdownLabel(rawLabel: string): string | undefined {
   const t = rawLabel.trim();
   if (!t) {
     return undefined;
@@ -70,9 +69,7 @@ export function toEmployeeDropdownOption(
     ? toTitleCase(employeeStatus)
     : '';
   const employeeCode = employee.employeeId?.trim() ?? '';
-  const subtitleParts = [employeeCode, formattedEmployeeStatus].filter(
-    Boolean
-  );
+  const subtitleParts = [employeeCode, formattedEmployeeStatus].filter(Boolean);
   const initialChar =
     first.charAt(0) ||
     last.charAt(0) ||
@@ -80,8 +77,7 @@ export function toEmployeeDropdownOption(
 
   return {
     label: toTitleCase(`${first} ${last}`.trim()),
-    subtitle:
-      subtitleParts.length > 0 ? subtitleParts.join(' • ') : undefined,
+    subtitle: subtitleParts.length > 0 ? subtitleParts.join(' • ') : undefined,
     initial: initialChar ? initialChar.toUpperCase() : undefined,
     value: employee.id,
     disabled: employeeStatus.toLowerCase() === 'archived',
@@ -231,4 +227,41 @@ export function sortDropdownByLabel(
   b: IOptionDropdown
 ): number {
   return a.label.localeCompare(b.label);
+}
+
+const PAYROLL_RULES_STATUS_LABEL: Record<
+  IPayrollRulesVersion['status'],
+  string
+> = {
+  CURRENT: 'Current',
+  UPCOMING: 'Upcoming',
+  PAST: 'Past',
+};
+
+const formatRulesDate = (value: string): string =>
+  new Date(value).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+/** "01 Apr 2026 – Onwards" with "Current · Used by 7 payroll(s)" underneath. */
+export function toPayrollRulesVersionDropdownOption(
+  version: IPayrollRulesVersion
+): IOptionDropdown {
+  const from = version.effectiveFrom
+    ? formatRulesDate(version.effectiveFrom)
+    : 'From the start';
+  const to = version.effectiveTo
+    ? formatRulesDate(version.effectiveTo)
+    : 'Onwards';
+  const usage = version.payrollCount
+    ? `Used by ${version.payrollCount} payroll(s)`
+    : 'Not used by payroll yet';
+  return {
+    label: `${from} – ${to}`,
+    subtitle: `${PAYROLL_RULES_STATUS_LABEL[version.status]} · ${usage}`,
+    value: version.id,
+    data: version,
+  };
 }

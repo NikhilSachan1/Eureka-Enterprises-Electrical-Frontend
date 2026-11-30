@@ -8,36 +8,41 @@ import {
   signal,
 } from '@angular/core';
 import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
-import { Select } from 'primeng/select';
-import { InputNumber } from 'primeng/inputnumber';
+import { distinctUntilChanged, finalize } from 'rxjs';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import {
   PAYROLL_RULES_ENABLED_TAG,
+  PAYROLL_RULES_PREVIEW_GROSS_FIELD,
   PAYROLL_RULES_PREVIEW_GROSS_PRESETS,
   PAYROLL_RULES_STATUS_TAG,
   PAYROLL_RULES_VERSION_BUTTONS,
-  PAYROLL_RULES_VERSIONS_PAGE_SIZE,
+  PAYROLL_RULES_VERSION_PICKER_FORM_CONFIG,
 } from '@features/payroll-management/config/payroll-rules-view.config';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
+import { IPayrollRulesVersionDetail } from '@features/payroll-management/types/payroll.dto';
 import {
-  IPayrollRulesVersion,
-  IPayrollRulesVersionDetail,
-} from '@features/payroll-management/types/payroll.dto';
-import { IPayrollRulesPreview } from '@features/payroll-management/types/payroll.interface';
+  IPayrollRulesPreview,
+  IPayrollRulesVersionPickerFormDto,
+} from '@features/payroll-management/types/payroll.interface';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { APP_CONFIG } from '@core/config';
-import { EButtonActionType, IPageHeaderConfig } from '@shared/types';
+import {
+  EButtonActionType,
+  IEnhancedForm,
+  IPageHeaderConfig,
+} from '@shared/types';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { ICONS, ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants';
 import {
   ConfirmationDialogService,
+  FormService,
   NotificationService,
 } from '@shared/services';
 import {
@@ -52,8 +57,8 @@ import {
 } from '@features/payroll-management/shared/utils/payroll-rules.util';
 
 /**
- * Payroll rules versions. The picker loads the versions a page at a time (dates, status, usage
- * only); a version's rules are fetched when it is opened.
+ * Payroll rules versions. The shared paginated select lists the versions (dates, status, usage);
+ * a version's rules are fetched when it is picked. Opens on the rules in force today.
  */
 @Component({
   selector: 'app-payroll-rules',
@@ -61,12 +66,11 @@ import {
     PageHeaderComponent,
     StatusTagComponent,
     ButtonComponent,
+    InputFieldComponent,
     CurrencyPipe,
     DatePipe,
     NgTemplateOutlet,
-    FormsModule,
-    Select,
-    InputNumber,
+    ReactiveFormsModule,
   ],
   templateUrl: './payroll-rules.component.html',
   styleUrl: './payroll-rules.component.scss',
@@ -74,6 +78,7 @@ import {
 })
 export class PayrollRulesComponent implements OnInit {
   private readonly payrollService = inject(PayrollService);
+  private readonly formService = inject(FormService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly logger = inject(LoggerService);
   private readonly notificationService = inject(NotificationService);
@@ -89,26 +94,16 @@ export class PayrollRulesComponent implements OnInit {
   protected readonly enabledTag = PAYROLL_RULES_ENABLED_TAG;
   protected readonly versionButtons = PAYROLL_RULES_VERSION_BUTTONS;
   protected readonly grossPresets = PAYROLL_RULES_PREVIEW_GROSS_PRESETS;
+  protected readonly previewGrossField = PAYROLL_RULES_PREVIEW_GROSS_FIELD;
   protected readonly canManage = this.appPermissionService.hasPermission(
     APP_PERMISSION.PAYROLL_RULES.MANAGE
   );
 
-  // Version picker (paged summaries)
-  protected readonly versions = signal<IPayrollRulesVersion[]>([]);
-  protected readonly totalVersions = signal(0);
-  private readonly loadedPage = signal(0);
-  protected readonly loadingMore = signal(false);
-  protected readonly hasMoreVersions = computed(
-    () => this.versions().length < this.totalVersions()
-  );
-
-  // Selected version (fetched on open)
-  protected readonly selectedId = signal<string | null>(null);
+  protected picker!: IEnhancedForm<IPayrollRulesVersionPickerFormDto>;
   protected readonly detail = signal<IPayrollRulesVersionDetail | null>(null);
   protected readonly detailLoading = signal(false);
-
   protected readonly loading = signal(true);
-  protected readonly loadError = signal(false);
+  protected readonly noRules = signal(false);
   protected readonly previewGross = signal<number>(
     PAYROLL_RULES_PREVIEW_GROSS_PRESETS[1]
   );
@@ -156,35 +151,30 @@ export class PayrollRulesComponent implements OnInit {
   }));
 
   ngOnInit(): void {
-    this.reloadVersions();
+    this.picker =
+      this.formService.createForm<IPayrollRulesVersionPickerFormDto>(
+        PAYROLL_RULES_VERSION_PICKER_FORM_CONFIG,
+        { destroyRef: this.destroyRef }
+      );
+    this.picker.formGroup.controls['version'].valueChanges
+      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(id => {
+        if (id) {
+          this.openVersion(id as string);
+        }
+      });
+    this.openCurrentVersion();
   }
 
   protected onHeaderButtonClick(actionName: string): void {
     if (actionName === 'newVersion') {
-      this.openForm(null, this.selectedId());
+      this.openForm(null, this.detail()?.id ?? null);
     } else if (actionName === 'applyPayrollRules') {
       this.openApplyRulesDialog();
     }
   }
 
-  protected selectVersion(id: string): void {
-    if (id && id !== this.selectedId()) {
-      this.openVersion(id);
-    }
-  }
-
-  /** Status tag of a version row in the picker (its templates are untyped). */
-  protected statusOf(version: {
-    status: IPayrollRulesVersion['status'];
-  }): (typeof PAYROLL_RULES_STATUS_TAG)[IPayrollRulesVersion['status']] {
-    return this.statusTag[version.status];
-  }
-
-  protected loadMoreVersions(): void {
-    this.fetchVersionsPage(this.loadedPage() + 1);
-  }
-
-  protected setPreviewGross(gross: number | null): void {
+  protected setPreviewGross(gross: number | null | undefined): void {
     this.previewGross.set(Number(gross ?? 0));
   }
 
@@ -217,49 +207,26 @@ export class PayrollRulesComponent implements OnInit {
         this.notificationService.success(
           PAYROLL_MESSAGES.SUCCESS.RULES_VERSION_DELETED
         );
-        this.reloadVersions();
+        this.openCurrentVersion();
       });
   }
 
-  /** First page of the picker, then opens the current version (or the newest). */
-  private reloadVersions(): void {
+  /** Picks the rules version in force today. */
+  private openCurrentVersion(): void {
     this.loading.set(true);
-    this.versions.set([]);
-    this.loadedPage.set(0);
-    this.selectedId.set(null);
-    this.detail.set(null);
-    this.fetchVersionsPage(1, () => {
-      const list = this.versions();
-      const initial = list.find(v => v.status === 'CURRENT') ?? list[0];
-      if (initial) {
-        this.openVersion(initial.id);
-      }
-    });
-  }
-
-  private fetchVersionsPage(page: number, then?: () => void): void {
-    this.loadingMore.set(page > 1);
     this.payrollService
-      .getPayrollRulesVersions({
-        page,
-        limit: PAYROLL_RULES_VERSIONS_PAGE_SIZE,
-      })
+      .getPayrollRules()
       .pipe(
-        finalize(() => {
-          this.loading.set(false);
-          this.loadingMore.set(false);
-        }),
+        finalize(() => this.loading.set(false)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: response => {
-          this.versions.update(list => [...list, ...response.records]);
-          this.totalVersions.set(response.total);
-          this.loadedPage.set(page);
-          then?.();
+        next: current => {
+          this.noRules.set(false);
+          this.picker.formGroup.controls['version'].setValue(current.id);
         },
         error: err => {
-          this.loadError.set(true);
+          this.noRules.set(true);
           this.logger.error(
             PAYROLL_MESSAGES.ERROR.PAYROLL_RULES_LOAD_FAILED,
             err
@@ -269,7 +236,6 @@ export class PayrollRulesComponent implements OnInit {
   }
 
   private openVersion(id: string): void {
-    this.selectedId.set(id);
     this.detailLoading.set(true);
     this.payrollService
       .getPayrollRulesVersion(id)
@@ -278,7 +244,7 @@ export class PayrollRulesComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(detail => {
-        if (this.selectedId() === id) {
+        if (this.picker.formGroup.controls['version'].value === id) {
           this.detail.set(detail);
         }
       });
@@ -303,12 +269,12 @@ export class PayrollRulesComponent implements OnInit {
     });
   }
 
-  /** Effective date defaults to the newest version's date, or today when that has passed. */
+  /** Effective date defaults to the open version's date when it is still ahead, else today. */
   private openApplyRulesDialog(): void {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const newest = this.versions()[0]?.effectiveFrom;
-    const newestDate = newest ? new Date(newest) : null;
+    const from = this.detail()?.effectiveFrom;
+    const fromDate = from ? new Date(from) : null;
     this.confirmationDialogService.showConfirmationDialog(
       EButtonActionType.PAGE_HEADER_BUTTON_1,
       APPLY_PAYROLL_RULES_DIALOG_CONFIG,
@@ -316,8 +282,7 @@ export class PayrollRulesComponent implements OnInit {
       false,
       false,
       {
-        defaultEffectiveFrom:
-          newestDate && newestDate > today ? newestDate : today,
+        defaultEffectiveFrom: fromDate && fromDate > today ? fromDate : today,
       }
     );
   }

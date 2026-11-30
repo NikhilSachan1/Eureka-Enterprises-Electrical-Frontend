@@ -17,16 +17,26 @@ import {
   IPayslipPatchRequestDto,
 } from '@features/payroll-management/types/payroll.dto';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
-import { EDIT_PAYSLIP_FIELDS } from '@features/payroll-management/config/form/edit-payslip.config';
+import {
+  EDIT_PAYSLIP_FIELD_CONFIGS,
+  EDIT_PAYSLIP_FIELDS,
+  EDIT_PAYSLIP_SAVE_BUTTON,
+} from '@features/payroll-management/config/form/edit-payslip.config';
 import { APP_CONFIG } from '@core/config';
 import { LoggerService } from '@core/services';
 import { formatMonthYear } from '@shared/utility';
-import { InputNumberModule } from 'primeng/inputnumber';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
 import { NotificationService } from '@shared/services';
 
 @Component({
   selector: 'app-edit-payslip',
-  imports: [CurrencyPipe, ReactiveFormsModule, InputNumberModule],
+  imports: [
+    CurrencyPipe,
+    ReactiveFormsModule,
+    InputFieldComponent,
+    ButtonComponent,
+  ],
   templateUrl: './edit-payslip.component.html',
   styleUrl: './edit-payslip.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +57,8 @@ export class EditPayslipComponent implements OnInit {
   protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
   protected readonly saving = signal(false);
   protected readonly fields = EDIT_PAYSLIP_FIELDS;
+  protected readonly fieldConfigs = EDIT_PAYSLIP_FIELD_CONFIGS;
+  protected readonly saveButton = EDIT_PAYSLIP_SAVE_BUTTON;
 
   protected form!: FormGroup;
 

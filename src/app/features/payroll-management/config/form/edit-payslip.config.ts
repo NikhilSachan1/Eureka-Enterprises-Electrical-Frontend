@@ -1,5 +1,11 @@
 import { APP_CONFIG } from '@core/config';
-import { EDataType, EInputNumberMode } from '@shared/types';
+import { COMMON_FORM_ACTIONS } from '@shared/config';
+import {
+  EDataType,
+  EInputNumberMode,
+  IButtonConfig,
+  IInputFieldsConfig,
+} from '@shared/types';
 
 export interface IEditPayslipField {
   key: string;
@@ -53,4 +59,30 @@ export const CURRENCY_INPUT_CONFIG = {
     mode: EInputNumberMode.Currency,
     currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
   },
+};
+
+/** Shared input config of each editable payslip amount, keyed by field. */
+export const EDIT_PAYSLIP_FIELD_CONFIGS: Record<string, IInputFieldsConfig> =
+  Object.fromEntries(
+    EDIT_PAYSLIP_FIELDS.map(field => [
+      field.key,
+      {
+        fieldType: EDataType.NUMBER,
+        id: `payslip-${field.key}`,
+        fieldName: field.key,
+        label: field.label,
+        numberConfig: {
+          mode: EInputNumberMode.Currency,
+          currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+          minimumBoundaryValue: 0,
+          maximumFractionDigits: 2,
+        },
+      } as IInputFieldsConfig,
+    ])
+  );
+
+export const EDIT_PAYSLIP_SAVE_BUTTON: Partial<IButtonConfig> = {
+  ...COMMON_FORM_ACTIONS.SUBMIT,
+  label: 'Save Changes',
+  tooltip: 'Save the edited payslip amounts',
 };

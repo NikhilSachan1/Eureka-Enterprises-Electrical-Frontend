@@ -34,28 +34,13 @@
               class="ep__field"
               [class.ep__field--overridden]="isOverridden(f.key)"
             >
-              <label
-                class="ep__label"
-                [for]="f.key"
-              >
-                {{ f.label }}
-                @if (isOverridden(f.key)) {
-                  <span class="ep__edited-badge">Edited</span>
-                }
-              </label>
-              <p-inputNumber
-                [inputId]="f.key"
-                [formControlName]="f.key"
-                mode="currency"
-                currency="INR"
-                locale="en-IN"
-                [minFractionDigits]="0"
-                [maxFractionDigits]="2"
-                [min]="0"
-                class="ep__input"
+              <app-input-field
+                [formGroup]="form"
+                [inputFieldConfig]="fieldConfigs[f.key]"
               />
               @if (isOverridden(f.key)) {
                 <p class="ep__original">
+                  <span class="ep__edited-badge">Edited</span>
                   Original: {{ originalValue(f.key) | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
                 </p>
               }
@@ -84,28 +69,13 @@
               class="ep__field"
               [class.ep__field--overridden]="isOverridden(f.key)"
             >
-              <label
-                class="ep__label"
-                [for]="f.key"
-              >
-                {{ f.label }}
-                @if (isOverridden(f.key)) {
-                  <span class="ep__edited-badge">Edited</span>
-                }
-              </label>
-              <p-inputNumber
-                [inputId]="f.key"
-                [formControlName]="f.key"
-                mode="currency"
-                currency="INR"
-                locale="en-IN"
-                [minFractionDigits]="0"
-                [maxFractionDigits]="2"
-                [min]="0"
-                class="ep__input"
+              <app-input-field
+                [formGroup]="form"
+                [inputFieldConfig]="fieldConfigs[f.key]"
               />
               @if (isOverridden(f.key)) {
                 <p class="ep__original">
+                  <span class="ep__edited-badge">Edited</span>
                   Original: {{ originalValue(f.key) | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
                 </p>
               }
@@ -133,19 +103,10 @@
 
     <!-- ── Save ── -->
     <div class="ep__actions">
-      <button
-        type="submit"
-        class="ep__save-btn"
-        [disabled]="saving() || form.invalid"
-      >
-        @if (saving()) {
-          <i class="pi pi-spin pi-spinner"></i>
-          Saving…
-        } @else {
-          <i class="pi pi-check"></i>
-          Save Changes
-        }
-      </button>
+      <app-button
+        [buttonConfig]="saveButton"
+        [showButtonLoader]="saving()"
+      />
     </div>
   </form>
 </div>

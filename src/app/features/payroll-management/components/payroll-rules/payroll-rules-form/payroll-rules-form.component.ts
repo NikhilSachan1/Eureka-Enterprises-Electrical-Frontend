@@ -19,7 +19,6 @@ import { IPayrollRules } from '@features/payroll-management/types/payroll.dto';
 import {
   IPayrollRulesFormSource,
   IPayrollRulesUiFormDto,
-  ISalarySplitSlabRow,
 } from '@features/payroll-management/types/payroll.interface';
 import { PAYROLL_RULES_FORM_CONFIG } from '@features/payroll-management/config/form/payroll-rules.config';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
@@ -27,7 +26,6 @@ import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { IPageHeaderConfig } from '@shared/types';
 import { transformDateFormat } from '@shared/utility';
 import {
-  buildSplitSlabRows,
   describeSplitSlabProblems,
   formValuesToRules,
   rulesToFormValues,
@@ -59,8 +57,6 @@ export class PayrollRulesFormComponent
   protected readonly loading = signal(true);
   protected readonly sourceDate = signal<string | null>(null);
   protected readonly slabProblems = signal<string[]>([]);
-  /** The slabs as they will read once saved ("₹0 – ₹30,000", "Above ₹30,000"). */
-  protected readonly slabPreview = signal<ISalarySplitSlabRow[]>([]);
 
   /** Keeps any rule sections this form does not edit. */
   private baseRules: IPayrollRules | null = null;
@@ -169,20 +165,6 @@ export class PayrollRulesFormComponent
         destroyRef: this.destroyRef,
         defaultValues: this.initialValues ?? { effectiveFrom },
       }
-    );
-    this.updateSlabPreview();
-    this.form.formGroup.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.updateSlabPreview());
-  }
-
-  private updateSlabPreview(): void {
-    const rules = formValuesToRules(this.form.getRawData(), this.baseRules);
-    this.slabPreview.set(
-      rules.salarySplit.slabs.length > 1 ||
-        rules.salarySplit.slabs[0]?.upTo === null
-        ? buildSplitSlabRows(rules.salarySplit.slabs)
-        : []
     );
   }
 

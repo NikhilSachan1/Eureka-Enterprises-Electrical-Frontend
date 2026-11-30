@@ -1106,6 +1106,8 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       [CONFIGURATION_KEYS.COMPANY_BANK_ACCOUNT.COMPANY_BANK_ACCOUNT_LIST]:
         'Loading company bank accounts...',
       [CONFIGURATION_KEYS.PROJECT.PROJECT_LIST]: 'Loading projects...',
+      [CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST]:
+        'Loading rules versions...',
     };
 
     return loadingLabelByDropdownName[dropdownName] ?? 'Loading options...';

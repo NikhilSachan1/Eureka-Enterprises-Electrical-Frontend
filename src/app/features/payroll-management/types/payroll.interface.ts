@@ -193,3 +193,8 @@ export interface IPayrollRulesFormSource {
   editable: boolean;
   rules: IPayrollRules;
 }
+
+export interface IPayrollRulesVersionPickerFormDto
+  extends Record<string, unknown> {
+  version: string | null;
+}

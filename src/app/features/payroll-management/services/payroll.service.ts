@@ -36,6 +36,8 @@ import {
 } from '../types/payroll.dto';
 import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
+import { CONFIGURATION_KEYS } from '@shared/constants';
+import { PaginatedDropdownService } from '@shared/services/paginated-dropdown.service';
 import {
   ActionPayrollRequestSchema,
   ActionPayrollResponseSchema,
@@ -77,6 +79,7 @@ import { SalaryStructureHistoryGetResponseSchema } from '../schemas/get-salary-c
 export class PayrollService {
   private readonly logger = inject(LoggerService);
   private readonly apiService = inject(ApiService);
+  private readonly paginatedDropdownService = inject(PaginatedDropdownService);
 
   addSalaryIncrement(
     formData: ISalaryIncrementAddFormDto
@@ -543,7 +546,7 @@ export class PayrollService {
           options
         );
     return request$.pipe(
-      tap(() => (this.payrollRules$ = null)),
+      tap(() => this.onRulesVersionsChanged()),
       catchError(error => {
         this.logger.logUserAction('Save Payroll Rules Version Error', error);
         return throwError(() => error);
@@ -560,7 +563,7 @@ export class PayrollService {
         response: PayrollRulesVersionSaveResponseSchema,
       })
       .pipe(
-        tap(() => (this.payrollRules$ = null)),
+        tap(() => this.onRulesVersionsChanged()),
         catchError(error => {
           this.logger.logUserAction(
             'Delete Payroll Rules Version Error',
@@ -634,5 +637,13 @@ export class PayrollService {
           return throwError(() => error);
         })
       );
+  }
+
+  /** A version was added, edited or removed: drop the cached rules and the versions dropdown. */
+  private onRulesVersionsChanged(): void {
+    this.payrollRules$ = null;
+    this.paginatedDropdownService.invalidate(
+      CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST
+    );
   }
 }

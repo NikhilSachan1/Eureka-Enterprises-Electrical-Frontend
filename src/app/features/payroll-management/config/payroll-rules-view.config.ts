@@ -1,13 +1,19 @@
 import { DEFAULT_BUTTON_CONFIG } from '@shared/config';
-import { ICONS } from '@shared/constants';
+import { APP_CONFIG } from '@core/config';
+import { CONFIGURATION_KEYS, ICONS, MODULE_NAMES } from '@shared/constants';
 import {
   EButtonActionType,
   EButtonSeverity,
   EButtonSize,
   EButtonVariant,
+  EDataType,
+  EInputNumberMode,
   IButtonConfig,
+  IFormConfig,
+  IInputFieldsConfig,
   ITagConfig,
 } from '@shared/types';
+import { IPayrollRulesVersionPickerFormDto } from '@features/payroll-management/types/payroll.interface';
 
 /** Status chip of a payroll rules version. */
 export const PAYROLL_RULES_STATUS_TAG: Record<
@@ -68,5 +74,39 @@ export const PAYROLL_RULES_PREVIEW_GROSS_PRESETS: readonly number[] = [
   15000, 25000, 40000,
 ];
 
-/** Versions fetched per page in the version picker. */
-export const PAYROLL_RULES_VERSIONS_PAGE_SIZE = 10;
+/** Version picker: the shared paginated select over every payroll rules version. */
+export const PAYROLL_RULES_VERSION_PICKER_FORM_CONFIG: IFormConfig<IPayrollRulesVersionPickerFormDto> =
+  {
+    fields: {
+      version: {
+        fieldType: EDataType.SELECT,
+        id: 'payrollRulesVersion',
+        fieldName: 'version',
+        label: 'Rules Version',
+        selectConfig: {
+          optionLabel: 'label',
+          optionValue: 'value',
+          haveFilter: false,
+          showClearButton: false,
+          dynamicDropdown: {
+            moduleName: MODULE_NAMES.PAYROLL,
+            dropdownName: CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST,
+          },
+        },
+      },
+    },
+  };
+
+/** Monthly gross typed into the calculation preview (template-driven, no form). */
+export const PAYROLL_RULES_PREVIEW_GROSS_FIELD: IInputFieldsConfig = {
+  fieldType: EDataType.NUMBER,
+  id: 'payrollRulesPreviewGross',
+  fieldName: 'previewGross',
+  label: 'Monthly Gross',
+  numberConfig: {
+    mode: EInputNumberMode.Currency,
+    currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+    minimumBoundaryValue: 0,
+    maximumFractionDigits: 0,
+  },
+} as IInputFieldsConfig;
