@@ -1,7 +1,7 @@
-import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import {
   IPayslipGetBaseResponseDto,
   ISalaryStructureGetBaseResponseDto,
+  IPayrollRules,
 } from './payroll.dto';
 import { EPayslipStatus } from './payroll.enum';
 
@@ -81,6 +81,8 @@ export interface ISalaryEstimate {
   esic: number;
   totalDeductions: number;
   inHand: number;
+  employerPf: number;
+  employerEsic: number;
   /** Employer PF + employer ESIC */
   employerContribution: number;
   ctc: number;
@@ -141,28 +143,53 @@ export interface ISalarySplitSlabRow {
   specialAllowancePercent: number;
 }
 
-export interface ISalarySplitSlabForm {
-  upTo: FormControl<number | null>;
-  basicPercent: FormControl<number>;
-  hraPercent: FormControl<number>;
-  specialAllowancePercent: FormControl<number>;
+export interface ISalarySplitSlabFormRow extends Record<string, unknown> {
+  upTo: number | null;
+  basicPercent: number;
+  hraPercent: number;
+  specialAllowancePercent: number;
 }
 
-export interface IPayrollRulesForm {
-  effectiveFrom: FormControl<Date | null>;
-  pf: FormGroup<{
-    enabled: FormControl<boolean>;
-    employeeRate: FormControl<number>;
-    employerEpfRate: FormControl<number>;
-    employerEpsRate: FormControl<number>;
-    wageCeiling: FormControl<number>;
-    epsWageCeiling: FormControl<number>;
-  }>;
-  esic: FormGroup<{
-    enabled: FormControl<boolean>;
-    employeeRate: FormControl<number>;
-    employerRate: FormControl<number>;
-    grossThreshold: FormControl<number>;
-  }>;
-  slabs: FormArray<FormGroup<ISalarySplitSlabForm>>;
+/** Payroll rules version form (flat, as the shared form fields hold it). */
+export interface IPayrollRulesUiFormDto extends Record<string, unknown> {
+  effectiveFrom: Date | null;
+  pfEnabled: boolean;
+  pfEmployeeRate: number;
+  pfEmployerEpfRate: number;
+  pfEmployerEpsRate: number;
+  pfWageCeiling: number;
+  pfEpsWageCeiling: number;
+  esicEnabled: boolean;
+  esicEmployeeRate: number;
+  esicEmployerRate: number;
+  esicGrossThreshold: number;
+  slabs: ISalarySplitSlabFormRow[];
+}
+
+/** One month for a sample gross under a rules version (Payroll Rules page preview). */
+export interface IPayrollRulesPreview {
+  gross: number;
+  basic: number;
+  hra: number;
+  specialAllowance: number;
+  employeePf: number;
+  employeeEsic: number;
+  totalDeductions: number;
+  takeHome: number;
+  employerPf: number;
+  employerEsic: number;
+  ctc: number;
+  esicCovered: boolean;
+}
+
+export interface IPayrollRulesVersionOption {
+  label: string;
+  value: string;
+}
+
+/** What the payroll rules form starts from: a version (edit / copy) or the rules in force. */
+export interface IPayrollRulesFormSource {
+  effectiveFrom: string | null;
+  editable: boolean;
+  rules: IPayrollRules;
 }

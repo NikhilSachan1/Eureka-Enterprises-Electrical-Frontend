@@ -18,6 +18,8 @@ import {
   GeneratePayrollRequestSchema,
   PayrollRulesGetResponseSchema,
   PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionsGetRequestSchema,
+  PayrollRulesVersionDetailGetResponseSchema,
   PayrollRulesVersionSaveRequestSchema,
   PayrollRulesVersionSaveResponseSchema,
   CompanyFoodAllowanceGetResponseSchema,
@@ -152,7 +154,14 @@ export type IPayrollRules = IPayrollRulesGetResponseDto['rules'];
 export type IPayrollRulesVersionsGetResponseDto = z.infer<
   typeof PayrollRulesVersionsGetResponseSchema
 >;
-export type IPayrollRulesVersion = IPayrollRulesVersionsGetResponseDto[number];
+export type IPayrollRulesVersion =
+  IPayrollRulesVersionsGetResponseDto['records'][number];
+export type IPayrollRulesVersionsGetRequestDto = z.infer<
+  typeof PayrollRulesVersionsGetRequestSchema
+>;
+export type IPayrollRulesVersionDetail = z.infer<
+  typeof PayrollRulesVersionDetailGetResponseSchema
+>;
 export type IPayrollRulesVersionSaveRequestDto = z.infer<
   typeof PayrollRulesVersionSaveRequestSchema
 >;

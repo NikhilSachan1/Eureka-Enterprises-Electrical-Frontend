@@ -66,6 +66,8 @@ export function estimateSalary(
       esic: 0,
       totalDeductions: 0,
       inHand: gross,
+      employerPf: 0,
+      employerEsic: 0,
       employerContribution: 0,
       ctc: gross,
     };
@@ -98,6 +100,8 @@ export function estimateSalary(
     esic: employeeEsic,
     totalDeductions,
     inHand: gross - totalDeductions,
+    employerPf,
+    employerEsic,
     employerContribution,
     ctc: gross + employerContribution,
   };

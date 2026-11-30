@@ -4,325 +4,442 @@
 />
 
 @if (loading()) {
-  <div class="pr-loading">
-    <i class="pi pi-spin pi-spinner pr-loading__icon"></i>
-    <p class="pr-loading__text">Loading payroll rules…</p>
+  <div class="pr-state">
+    <i class="pi pi-spin pi-spinner pr-state__icon"></i>
+    <p class="pr-state__text">Loading payroll rules…</p>
   </div>
 } @else if (loadError()) {
-  <div class="pr-error">
-    <i class="pi pi-exclamation-circle pr-error__icon"></i>
-    <p class="pr-error__text">Failed to load payroll rules. Please refresh the page.</p>
+  <div class="pr-state">
+    <i class="pi pi-exclamation-circle pr-state__icon pr-state__icon--error"></i>
+    <p class="pr-state__text">Failed to load payroll rules. Please refresh the page.</p>
   </div>
-} @else if (!selected()) {
-  <div class="pr-loading">
-    <i class="pi pi-sliders-h pr-loading__icon"></i>
-    <p class="pr-loading__text">No payroll rules yet. Add the first version to start running payroll.</p>
+} @else if (!versions().length) {
+  <div class="pr-state">
+    <i class="pi pi-sliders-h pr-state__icon"></i>
+    <p class="pr-state__text">No payroll rules yet. Add the first version to start running payroll.</p>
   </div>
 } @else {
-  @let v = selected()!;
-  @let pf = v.rules.pf;
-  @let esic = v.rules.esic;
-  @let was = changes();
-
-  <div class="pr-layout">
-    <!-- ── Versions timeline ── -->
-    <aside class="pr-versions">
-      <div class="pr-versions__head">
-        <h2 class="pr-versions__title">Versions</h2>
-        <span class="pr-versions__count">{{ versions().length }}</span>
-      </div>
-      <ol class="pr-timeline">
-        @for (item of versions(); track item.id) {
-          <li>
-            <button
-              type="button"
-              class="pr-timeline__item"
-              [class.pr-timeline__item--active]="item.id === v.id"
-              (click)="selectVersion(item)"
-            >
-              <span [class]="'pr-timeline__dot pr-timeline__dot--' + item.status.toLowerCase()"></span>
-              <span class="pr-timeline__body">
-                <span class="pr-timeline__dates">
-                  {{ item.effectiveFrom ? (item.effectiveFrom | date: dateFormat) : 'Start' }}
-                  <span class="pr-timeline__arrow">→</span>
-                  {{ item.effectiveTo ? (item.effectiveTo | date: dateFormat) : 'Onwards' }}
-                </span>
-                <span class="pr-timeline__meta">
-                  <span [class]="'pr-status pr-status--' + item.status.toLowerCase()">{{ item.status }}</span>
-                  {{ item.payrollCount ? item.payrollCount + ' payroll(s)' : 'Not used yet' }}
+  <!-- ── Version picker ── -->
+  <section class="pr-panel pr-picker">
+    <div class="pr-picker__field">
+      <label
+        class="pr-picker__label"
+        for="payroll-rules-version"
+      >
+        Rules version
+      </label>
+      <p-select
+        inputId="payroll-rules-version"
+        [options]="versions()"
+        optionValue="id"
+        optionLabel="effectiveFrom"
+        [ngModel]="selectedId()"
+        (ngModelChange)="selectVersion($event)"
+        [loading]="detailLoading()"
+        scrollHeight="22rem"
+        appendTo="body"
+        styleClass="pr-picker__select"
+        panelStyleClass="pr-picker__panel"
+      >
+        <ng-template
+          #selectedItem
+          let-item
+        >
+          @if (item) {
+            <span class="pr-option pr-option--selected">
+              <span class="pr-option__dates">
+                {{ item.effectiveFrom ? (item.effectiveFrom | date: dateFormat) : 'From the start' }}
+                <span class="pr-option__to">
+                  {{ item.effectiveTo ? '– ' + (item.effectiveTo | date: dateFormat) : 'onwards' }}
                 </span>
               </span>
-            </button>
-          </li>
-        }
-      </ol>
-    </aside>
+              <app-status-tag
+                [value]="statusOf(item).label"
+                [config]="statusOf(item).config"
+              />
+            </span>
+          }
+        </ng-template>
 
-    <!-- ── Selected version ── -->
-    <section class="pr-detail">
-      <div class="pr-summary">
-        <div class="pr-summary__main">
-          <div class="pr-summary__title-row">
-            <h2 class="pr-summary__title">
-              {{ v.effectiveFrom ? (v.effectiveFrom | date: dateFormat) : 'Start' }} –
-              {{ v.effectiveTo ? (v.effectiveTo | date: dateFormat) : 'Onwards' }}
-            </h2>
-            <span [class]="'pr-status pr-status--' + v.status.toLowerCase()">{{ v.status }}</span>
+        <ng-template
+          #item
+          let-item
+        >
+          <span class="pr-option">
+            <span class="pr-option__main">
+              <span class="pr-option__dates">
+                {{ item.effectiveFrom ? (item.effectiveFrom | date: dateFormat) : 'From the start' }}
+                <span class="pr-option__to">
+                  {{ item.effectiveTo ? '– ' + (item.effectiveTo | date: dateFormat) : 'onwards' }}
+                </span>
+              </span>
+              <span class="pr-option__meta">
+                @if (item.payrollCount) {
+                  <i class="pi pi-lock"></i>
+                  Used by {{ item.payrollCount }} payroll(s)
+                } @else {
+                  <i class="pi pi-circle"></i>
+                  Not used by payroll yet
+                }
+              </span>
+            </span>
+            <app-status-tag
+              [value]="statusOf(item).label"
+              [config]="statusOf(item).config"
+            />
+          </span>
+        </ng-template>
+
+        <ng-template #footer>
+          <div class="pr-picker__footer">
+            <span>Showing {{ versions().length }} of {{ totalVersions() }}</span>
+            @if (hasMoreVersions()) {
+              <button
+                type="button"
+                class="pr-picker__more"
+                [disabled]="loadingMore()"
+                (click)="loadMoreVersions()"
+              >
+                @if (loadingMore()) {
+                  <i class="pi pi-spin pi-spinner"></i>
+                } @else {
+                  <i class="pi pi-angle-down"></i>
+                }
+                Load more
+              </button>
+            }
           </div>
-          <p class="pr-summary__meta">
-            @if (v.payrollCount) {
-              Used by {{ v.payrollCount }} payroll(s) · locked
-            } @else {
-              Not used by any payroll yet
-            }
-            @if (v.createdByName) {
-              · Added by {{ v.createdByName }} on {{ v.createdAt | date: dateFormat }}
-            }
-          </p>
-          @if (previous() && !hasChanges()) {
-            <p class="pr-summary__note">Same rules as the previous version.</p>
+        </ng-template>
+      </p-select>
+    </div>
+
+    @if (detail(); as d) {
+      <div class="pr-picker__info">
+        <span class="pr-picker__meta">
+          @if (d.payrollCount) {
+            <i class="pi pi-lock"></i>
+            Used by {{ d.payrollCount }} payroll(s), so it can't be changed
+          } @else {
+            <i class="pi pi-check-circle"></i>
+            Not used by payroll yet
+          }
+        </span>
+        @if (d.createdByName) {
+          <span class="pr-picker__meta">
+            <i class="pi pi-user"></i>
+            Added by {{ d.createdByName }} on {{ d.createdAt | date: dateFormat }}
+          </span>
+        }
+        @if (hasChanges()) {
+          <span class="pr-was">Changed from the previous version</span>
+        } @else if (d.previousRules) {
+          <span class="pr-picker__meta">
+            <i class="pi pi-equals"></i>
+            Same as the previous version
+          </span>
+        }
+      </div>
+      @if (canManage) {
+        <div class="pr-picker__actions">
+          <app-button
+            [buttonConfig]="versionButtons.copy"
+            (onButtonClick)="copyAsNew(d)"
+          />
+          @if (d.editable) {
+            <app-button
+              [buttonConfig]="versionButtons.edit"
+              (onButtonClick)="editVersion(d)"
+            />
+            <app-button
+              [buttonConfig]="versionButtons.remove"
+              (onButtonClick)="confirmDelete(d)"
+            />
           }
         </div>
-        @if (canManage) {
-          <div class="pr-summary__actions">
-            <button
-              type="button"
-              class="pr-btn"
-              (click)="copyAsNew(v)"
-            >
-              <i class="pi pi-copy"></i>
-              Copy as new version
-            </button>
-            @if (v.editable) {
+      }
+    }
+  </section>
+
+  @if (!detail()) {
+    <div class="pr-state">
+      <i class="pi pi-spin pi-spinner pr-state__icon"></i>
+      <p class="pr-state__text">Loading this version's rules…</p>
+    </div>
+  } @else {
+    @let v = detail()!;
+    @let pf = v.rules.pf;
+    @let esic = v.rules.esic;
+    @let was = changes();
+
+    <div class="pr-body">
+      <!-- ── Rules ── -->
+      <div class="pr-rules">
+        <section class="pr-panel">
+          <header class="pr-panel__head">
+            <h3 class="pr-panel__title">Salary Split</h3>
+            <p class="pr-panel__sub">How a monthly gross is divided into salary components</p>
+            @if (was['salarySplit']) {
+              <span class="pr-was">changed</span>
+            }
+          </header>
+          <table class="pr-table">
+            <thead>
+              <tr>
+                <th>Monthly gross</th>
+                <th>Basic</th>
+                <th>HRA</th>
+                <th>Special Allowance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (slab of splitSlabs(); track slab.label) {
+                <tr>
+                  <td>{{ slab.label }}</td>
+                  <td>{{ slab.basicPercent }}%</td>
+                  <td>{{ slab.hraPercent }}%</td>
+                  <td>{{ slab.specialAllowancePercent }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="pr-panel">
+          <header class="pr-panel__head">
+            <h3 class="pr-panel__title">Provident Fund (PF)</h3>
+            <p class="pr-panel__sub">Worked out on Basic, up to the PF salary limit</p>
+            <app-status-tag
+              [value]="enabledTag[pf.enabled ? 'on' : 'off'].label"
+              [config]="enabledTag[pf.enabled ? 'on' : 'off'].config"
+            />
+          </header>
+          @if (pf.enabled) {
+            <dl class="pr-defs">
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'Employee share',
+                    meaning: 'Cut from the employee\'s salary',
+                    value: pf.employeeRate + '% of Basic',
+                    key: 'pf.employeeRate',
+                  }
+                "
+              />
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'Company share to PF account (EPF)',
+                    meaning: 'Paid by the company into the employee\'s PF',
+                    value: pf.employerEpfRate + '% of Basic',
+                    key: 'pf.employerEpfRate',
+                  }
+                "
+              />
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'Company share to pension (EPS)',
+                    meaning: 'Paid by the company into the pension scheme',
+                    value: pf.employerEpsRate + '% of Basic',
+                    key: 'pf.employerEpsRate',
+                  }
+                "
+              />
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'PF salary limit',
+                    meaning: 'Basic is counted up to this amount',
+                    value: pf.wageCeiling
+                      ? (pf.wageCeiling | currency: currencyFormat : 'symbol' : '1.0-0')
+                      : 'No limit',
+                    key: 'pf.wageCeiling',
+                  }
+                "
+              />
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'Pension salary limit',
+                    meaning: 'The pension share is counted up to this amount',
+                    value: (pf.epsWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0'),
+                    key: 'pf.epsWageCeiling',
+                  }
+                "
+              />
+            </dl>
+          } @else {
+            <p class="pr-off">Not deducted while this version is in force.</p>
+          }
+        </section>
+
+        <section class="pr-panel">
+          <header class="pr-panel__head">
+            <h3 class="pr-panel__title">ESIC (Employees' State Insurance)</h3>
+            <p class="pr-panel__sub">Worked out on monthly gross, for employees within the limit</p>
+            <app-status-tag
+              [value]="enabledTag[esic.enabled ? 'on' : 'off'].label"
+              [config]="enabledTag[esic.enabled ? 'on' : 'off'].config"
+            />
+          </header>
+          @if (esic.enabled) {
+            <dl class="pr-defs">
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'Employee share',
+                    meaning: 'Cut from the employee\'s salary',
+                    value: esic.employeeRate + '% of gross',
+                    key: 'esic.employeeRate',
+                  }
+                "
+              />
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'Company share',
+                    meaning: 'Paid by the company on top of salary',
+                    value: esic.employerRate + '% of gross',
+                    key: 'esic.employerRate',
+                  }
+                "
+              />
+              <ng-container
+                *ngTemplateOutlet="
+                  def;
+                  context: {
+                    label: 'Eligibility salary limit',
+                    meaning: 'Employees with monthly gross up to this are covered',
+                    value: (esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0'),
+                    key: 'esic.grossThreshold',
+                  }
+                "
+              />
+            </dl>
+          } @else {
+            <p class="pr-off">Not deducted while this version is in force.</p>
+          }
+        </section>
+      </div>
+
+      <!-- ── Calculation preview ── -->
+      <aside class="pr-panel pr-preview">
+        <header class="pr-panel__head">
+          <h3 class="pr-panel__title">Calculation Preview</h3>
+          <p class="pr-panel__sub">One full month under this version, for an employee with PF</p>
+        </header>
+        <div class="pr-preview__input">
+          <label
+            class="pr-bar__label"
+            for="payroll-rules-preview-gross"
+          >
+            Monthly gross
+          </label>
+          <p-inputnumber
+            inputId="payroll-rules-preview-gross"
+            [ngModel]="previewGross()"
+            (ngModelChange)="setPreviewGross($event)"
+            mode="currency"
+            [currency]="currencyFormat"
+            locale="en-IN"
+            [min]="0"
+            [maxFractionDigits]="0"
+            styleClass="pr-preview__field"
+          />
+          <div class="pr-preview__presets">
+            @for (amount of grossPresets; track amount) {
               <button
                 type="button"
-                class="pr-btn"
-                (click)="editVersion(v)"
+                class="pr-chip"
+                [class.pr-chip--active]="previewGross() === amount"
+                (click)="setPreviewGross(amount)"
               >
-                <i class="pi pi-pencil"></i>
-                Edit
-              </button>
-              <button
-                type="button"
-                class="pr-btn pr-btn--danger"
-                (click)="confirmDelete(v)"
-              >
-                <i class="pi pi-trash"></i>
-                Remove
+                {{ amount | currency: currencyFormat : 'symbol' : '1.0-0' }}
               </button>
             }
           </div>
+        </div>
+
+        @if (preview(); as p) {
+          <div class="pr-preview__group">
+            <p class="pr-preview__heading">Salary components</p>
+            <ng-container *ngTemplateOutlet="line; context: { label: 'Basic', value: p.basic }" />
+            <ng-container *ngTemplateOutlet="line; context: { label: 'HRA', value: p.hra }" />
+            <ng-container
+              *ngTemplateOutlet="line; context: { label: 'Special Allowance', value: p.specialAllowance }"
+            />
+          </div>
+          <div class="pr-preview__group">
+            <p class="pr-preview__heading">Deducted from salary</p>
+            <ng-container *ngTemplateOutlet="line; context: { label: 'PF (employee)', value: -p.employeePf }" />
+            <ng-container
+              *ngTemplateOutlet="
+                line;
+                context: { label: p.esicCovered ? 'ESIC (employee)' : 'ESIC (not covered)', value: -p.employeeEsic }
+              "
+            />
+          </div>
+          <div class="pr-preview__total">
+            <span>Take-home</span>
+            <strong>{{ p.takeHome | currency: currencyFormat : 'symbol' : '1.0-0' }}</strong>
+          </div>
+          <div class="pr-preview__group">
+            <p class="pr-preview__heading">Paid by the company</p>
+            <ng-container *ngTemplateOutlet="line; context: { label: 'PF (EPF + pension)', value: p.employerPf }" />
+            <ng-container *ngTemplateOutlet="line; context: { label: 'ESIC', value: p.employerEsic }" />
+          </div>
+          <div class="pr-preview__total pr-preview__total--muted">
+            <span>Cost to company (CTC)</span>
+            <strong>{{ p.ctc | currency: currencyFormat : 'symbol' : '1.0-0' }}</strong>
+          </div>
+        } @else {
+          <p class="pr-off">Enter a monthly gross to see the calculation.</p>
         }
-      </div>
-
-      <div class="pr-grid">
-        <!-- ── PF ── -->
-        <div
-          class="pr-card"
-          [class.pr-card--disabled]="!pf.enabled"
-        >
-          <div class="pr-card__header pr-card__header--pf">
-            <div class="pr-card__icon-wrap">
-              <i class="pi pi-shield"></i>
-            </div>
-            <div>
-              <h3 class="pr-card__title">Provident Fund (PF)</h3>
-              <span
-                class="pr-card__badge"
-                [class.pr-card__badge--on]="pf.enabled"
-              >
-                {{ pf.enabled ? 'Active' : 'Disabled' }}
-              </span>
-              @if (was['pf.enabled']) {
-                <span class="pr-was">was {{ was['pf.enabled'] }}</span>
-              }
-            </div>
-          </div>
-          <div class="pr-card__body">
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'Employee contribution',
-                  value: pf.employeeRate + '% of PF wage',
-                  key: 'pf.employeeRate',
-                }
-              "
-            />
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'Employer EPF',
-                  value: pf.employerEpfRate + '% of PF wage',
-                  key: 'pf.employerEpfRate',
-                }
-              "
-            />
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'Employer EPS',
-                  value: pf.employerEpsRate + '% of PF wage',
-                  key: 'pf.employerEpsRate',
-                }
-              "
-            />
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'PF wage ceiling',
-                  value: pf.wageCeiling ? (pf.wageCeiling | currency: currencyFormat : 'symbol' : '1.0-0') : 'No cap',
-                  key: 'pf.wageCeiling',
-                  strong: true,
-                }
-              "
-            />
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'EPS wage ceiling',
-                  value: (pf.epsWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0'),
-                  key: 'pf.epsWageCeiling',
-                  strong: true,
-                }
-              "
-            />
-          </div>
-          <div class="pr-card__note">
-            <i class="pi pi-info-circle"></i>
-            PF wage = Basic, capped at the PF wage ceiling. Only for employees with PF applicable.
-          </div>
-        </div>
-
-        <!-- ── ESIC ── -->
-        <div
-          class="pr-card"
-          [class.pr-card--disabled]="!esic.enabled"
-        >
-          <div class="pr-card__header pr-card__header--esic">
-            <div class="pr-card__icon-wrap">
-              <i class="pi pi-heart"></i>
-            </div>
-            <div>
-              <h3 class="pr-card__title">ESIC</h3>
-              <span
-                class="pr-card__badge"
-                [class.pr-card__badge--on]="esic.enabled"
-              >
-                {{ esic.enabled ? 'Active' : 'Disabled' }}
-              </span>
-              @if (was['esic.enabled']) {
-                <span class="pr-was">was {{ was['esic.enabled'] }}</span>
-              }
-            </div>
-          </div>
-          <div class="pr-card__body">
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'Employee contribution',
-                  value: esic.employeeRate + '% of gross',
-                  key: 'esic.employeeRate',
-                }
-              "
-            />
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'Employer contribution',
-                  value: esic.employerRate + '% of gross',
-                  key: 'esic.employerRate',
-                }
-              "
-            />
-            <ng-container
-              *ngTemplateOutlet="
-                row;
-                context: {
-                  label: 'Gross threshold',
-                  value: (esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0'),
-                  key: 'esic.grossThreshold',
-                  strong: true,
-                }
-              "
-            />
-          </div>
-          <div class="pr-card__note">
-            <i class="pi pi-info-circle"></i>
-            Applies while monthly gross is at or below the threshold (per contribution period).
-          </div>
-        </div>
-
-        <!-- ── Salary split ── -->
-        <div class="pr-card pr-card--full">
-          <div class="pr-card__header pr-card__header--split">
-            <div class="pr-card__icon-wrap">
-              <i class="pi pi-chart-pie"></i>
-            </div>
-            <div>
-              <h3 class="pr-card__title">Salary Split</h3>
-              <span class="pr-card__badge pr-card__badge--on">Active</span>
-              @if (was['salarySplit']) {
-                <span class="pr-was">changed from previous version</span>
-              }
-            </div>
-          </div>
-          <div class="pr-card__body">
-            <table class="pr-split-table">
-              <thead>
-                <tr>
-                  <th>Gross salary</th>
-                  <th>Basic</th>
-                  <th>HRA</th>
-                  <th>Special Allowance</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (slab of splitSlabs(); track slab.label) {
-                  <tr>
-                    <td>{{ slab.label }}</td>
-                    <td>{{ slab.basicPercent }}%</td>
-                    <td>{{ slab.hraPercent }}%</td>
-                    <td>{{ slab.specialAllowancePercent }}%</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <div class="pr-card__note">
-            <i class="pi pi-info-circle"></i>
-            Percent of gross. Fills Basic, HRA and Special Allowance on the salary form; adjustable per employee.
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <ng-template
-    #row
-    let-label="label"
-    let-value="value"
-    let-key="key"
-    let-strong="strong"
-  >
-    <div
-      class="pr-row"
-      [class.pr-row--highlight]="strong"
-      [class.pr-row--changed]="was[key]"
-    >
-      <span class="pr-row__label">{{ label }}</span>
-      <span class="pr-row__value">
-        {{ value }}
-        @if (was[key]) {
-          <span class="pr-was">was {{ was[key] }}</span>
-        }
-      </span>
+      </aside>
     </div>
-  </ng-template>
+
+    <ng-template
+      #def
+      let-label="label"
+      let-meaning="meaning"
+      let-value="value"
+      let-key="key"
+    >
+      <div
+        class="pr-def"
+        [class.pr-def--changed]="was[key]"
+      >
+        <dt>
+          <span class="pr-def__label">{{ label }}</span>
+          <span class="pr-def__meaning">{{ meaning }}</span>
+        </dt>
+        <dd>
+          <span class="pr-def__value">{{ value }}</span>
+          @if (was[key]) {
+            <span class="pr-was">was {{ was[key] }}</span>
+          }
+        </dd>
+      </div>
+    </ng-template>
+
+    <ng-template
+      #line
+      let-label="label"
+      let-value="value"
+    >
+      <div class="pr-line">
+        <span>{{ label }}</span>
+        <span [class.pr-line__neg]="value < 0">
+          {{ value < 0 ? '−' : '' }}{{ (value < 0 ? -value : value) | currency: currencyFormat : 'symbol' : '1.0-0' }}
+        </span>
+      </div>
+    </ng-template>
+  }
 }

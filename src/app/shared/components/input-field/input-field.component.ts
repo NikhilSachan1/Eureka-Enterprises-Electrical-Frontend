@@ -112,6 +112,7 @@ import {
   toUpperCase,
 } from '@shared/utility';
 import { ImageModule } from 'primeng/image';
+import { TooltipModule } from 'primeng/tooltip';
 import { NgClass } from '@angular/common';
 
 /** Phones get the centred touch calendar; larger screens get the popup anchored to the field. */
@@ -143,6 +144,7 @@ const TOUCH_DATEPICKER_QUERY =
     ButtonComponent,
     forwardRef(() => InputFieldComponent),
     ImageModule,
+    TooltipModule,
   ],
   templateUrl: './input-field.component.html',
   styleUrl: './input-field.component.scss',

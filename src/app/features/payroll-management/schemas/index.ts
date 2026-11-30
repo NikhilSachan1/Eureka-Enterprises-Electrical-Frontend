@@ -34,6 +34,8 @@ export {
 export {
   PayrollRulesGetResponseSchema,
   PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionsGetRequestSchema,
+  PayrollRulesVersionDetailGetResponseSchema,
   PayrollRulesVersionSaveRequestSchema,
   PayrollRulesVersionSaveResponseSchema,
 } from './payroll-rules.schema';

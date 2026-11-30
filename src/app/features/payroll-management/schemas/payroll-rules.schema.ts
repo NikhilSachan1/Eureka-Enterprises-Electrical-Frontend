@@ -34,21 +34,37 @@ export const PayrollRulesGetResponseSchema = z.looseObject({
   rules: PayrollRulesSchema,
 });
 
-/** Every payroll rules version (GET payroll/rules/versions), newest first. */
-export const PayrollRulesVersionsGetResponseSchema = z.array(
-  z.looseObject({
-    id: z.string(),
-    effectiveFrom: z.string().nullable(),
-    effectiveTo: z.string().nullable(),
-    status: z.enum(['CURRENT', 'UPCOMING', 'PAST']),
+/** A payroll rules version in the version picker (no rule values). */
+export const PayrollRulesVersionSummarySchema = z.looseObject({
+  id: z.string(),
+  effectiveFrom: z.string().nullable(),
+  effectiveTo: z.string().nullable(),
+  status: z.enum(['CURRENT', 'UPCOMING', 'PAST']),
+  payrollCount: z.number(),
+  editable: z.boolean(),
+  createdByName: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export const PayrollRulesVersionsGetRequestSchema = z.object({
+  page: z.number().int().min(1),
+  limit: z.number().int().min(1).max(100),
+});
+
+/** One page of versions (GET payroll/rules/versions), newest first. */
+export const PayrollRulesVersionsGetResponseSchema = z.looseObject({
+  records: z.array(PayrollRulesVersionSummarySchema),
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+});
+
+/** One version with its rules and the previous version's (GET payroll/rules/versions/:id). */
+export const PayrollRulesVersionDetailGetResponseSchema =
+  PayrollRulesVersionSummarySchema.extend({
     rules: PayrollRulesSchema,
-    payrollCount: z.number(),
-    editable: z.boolean(),
-    createdByName: z.string().nullable(),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-  })
-);
+    previousRules: PayrollRulesSchema.nullable(),
+  });
 
 export const PayrollRulesVersionSaveRequestSchema = z
   .object({

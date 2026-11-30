@@ -26,6 +26,8 @@ import {
   IPayslipGetBaseResponseDto,
   IPayrollRulesApplyFormDto,
   IPayrollRulesVersionsGetResponseDto,
+  IPayrollRulesVersionsGetRequestDto,
+  IPayrollRulesVersionDetail,
   IPayrollRulesVersionSaveRequestDto,
   IPayrollRulesVersionSaveResponseDto,
   IPayrollRulesApplyResponseDto,
@@ -53,6 +55,8 @@ import {
   PayslipPatchRequestSchema,
   PayrollRulesApplyRequestSchema,
   PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionsGetRequestSchema,
+  PayrollRulesVersionDetailGetResponseSchema,
   PayrollRulesVersionSaveRequestSchema,
   PayrollRulesVersionSaveResponseSchema,
   PayrollRulesApplyResponseSchema,
@@ -478,15 +482,36 @@ export class PayrollService {
       );
   }
 
-  /** Every payroll rules version, newest first. */
-  getPayrollRulesVersions(): Observable<IPayrollRulesVersionsGetResponseDto> {
+  /** One page of payroll rules versions, newest first (no rule values). */
+  getPayrollRulesVersions(
+    params: IPayrollRulesVersionsGetRequestDto
+  ): Observable<IPayrollRulesVersionsGetResponseDto> {
     return this.apiService
-      .getValidated(API_ROUTES.PAYROLL.RULES_VERSIONS, {
-        response: PayrollRulesVersionsGetResponseSchema,
-      })
+      .getValidated(
+        API_ROUTES.PAYROLL.RULES_VERSIONS,
+        {
+          response: PayrollRulesVersionsGetResponseSchema,
+          request: PayrollRulesVersionsGetRequestSchema,
+        },
+        params
+      )
       .pipe(
         catchError(error => {
           this.logger.logUserAction('Get Payroll Rules Versions Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** One version with its rules and the previous version's, fetched when it is opened. */
+  getPayrollRulesVersion(id: string): Observable<IPayrollRulesVersionDetail> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.RULES_VERSION(id), {
+        response: PayrollRulesVersionDetailGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Payroll Rules Version Error', error);
           return throwError(() => error);
         })
       );
@@ -502,16 +527,20 @@ export class PayrollService {
       response: PayrollRulesVersionSaveResponseSchema,
       request: PayrollRulesVersionSaveRequestSchema,
     };
+    // The open-ended salary split slab is sent as upTo: null, which cleaning would drop.
+    const options = { skipClean: true };
     const request$ = id
       ? this.apiService.patchValidated(
           API_ROUTES.PAYROLL.RULES_VERSION(id),
           schema,
-          payload
+          payload,
+          options
         )
       : this.apiService.postValidated(
           API_ROUTES.PAYROLL.RULES_VERSIONS,
           schema,
-          payload
+          payload,
+          options
         );
     return request$.pipe(
       tap(() => (this.payrollRules$ = null)),
