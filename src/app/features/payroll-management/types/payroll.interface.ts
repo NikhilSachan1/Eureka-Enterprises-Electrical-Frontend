@@ -1,3 +1,4 @@
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import {
   IPayslipGetBaseResponseDto,
   ISalaryStructureGetBaseResponseDto,
@@ -130,4 +131,38 @@ export interface IStoredSalaryAmounts {
   esic?: string | null;
   employerPf?: string | null;
   employerEsic?: string | null;
+}
+
+/** One salary split slab as shown on the Payroll Rules page. */
+export interface ISalarySplitSlabRow {
+  label: string;
+  basicPercent: number;
+  hraPercent: number;
+  specialAllowancePercent: number;
+}
+
+export interface ISalarySplitSlabForm {
+  upTo: FormControl<number | null>;
+  basicPercent: FormControl<number>;
+  hraPercent: FormControl<number>;
+  specialAllowancePercent: FormControl<number>;
+}
+
+export interface IPayrollRulesForm {
+  effectiveFrom: FormControl<Date | null>;
+  pf: FormGroup<{
+    enabled: FormControl<boolean>;
+    employeeRate: FormControl<number>;
+    employerEpfRate: FormControl<number>;
+    employerEpsRate: FormControl<number>;
+    wageCeiling: FormControl<number>;
+    epsWageCeiling: FormControl<number>;
+  }>;
+  esic: FormGroup<{
+    enabled: FormControl<boolean>;
+    employeeRate: FormControl<number>;
+    employerRate: FormControl<number>;
+    grossThreshold: FormControl<number>;
+  }>;
+  slabs: FormArray<FormGroup<ISalarySplitSlabForm>>;
 }

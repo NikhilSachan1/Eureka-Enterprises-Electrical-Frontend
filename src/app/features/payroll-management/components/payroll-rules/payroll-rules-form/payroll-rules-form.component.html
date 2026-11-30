@@ -1,0 +1,364 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
+
+@if (loading()) {
+  <div class="prf-loading">
+    <i class="pi pi-spin pi-spinner"></i>
+    Loading payroll rules…
+  </div>
+} @else {
+  <form
+    class="prf"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    @if (sourceLabel(); as source) {
+      <div class="prf-hint">
+        <i class="pi pi-copy"></i>
+        Prefilled from the version starting {{ source }}. Change only what is different.
+      </div>
+    }
+
+    <!-- ── Effective date ── -->
+    <section class="prf-card">
+      <header class="prf-card__head">
+        <span class="prf-card__step">1</span>
+        <div>
+          <h3 class="prf-card__title">Effective from</h3>
+          <p class="prf-card__sub">
+            Payroll for a month uses the version in force on the 1st of that month. Today or later.
+          </p>
+        </div>
+      </header>
+      <div class="prf-card__body prf-fields">
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-1"
+          >
+            Starts on
+          </label>
+          <p-datepicker
+            inputId="prf-field-1"
+            formControlName="effectiveFrom"
+            [minDate]="minDate"
+            dateFormat="dd M yy"
+            [showIcon]="true"
+            appendTo="body"
+          />
+          @if (submitted() && form.controls.effectiveFrom.invalid) {
+            <small class="prf-error">Pick the date this version starts.</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PF ── -->
+    <section
+      class="prf-card"
+      formGroupName="pf"
+    >
+      <header class="prf-card__head">
+        <span class="prf-card__step">2</span>
+        <div class="prf-card__head-main">
+          <h3 class="prf-card__title">Provident Fund (PF)</h3>
+          <p class="prf-card__sub">Percent of PF wage (Basic, capped at the PF wage ceiling).</p>
+        </div>
+        <div class="prf-toggle">
+          <p-toggleswitch formControlName="enabled" />
+          {{ form.controls.pf.controls.enabled.value ? 'Enabled' : 'Disabled' }}
+        </div>
+      </header>
+      <div
+        class="prf-card__body prf-fields"
+        [class.prf-fields--off]="!form.controls.pf.controls.enabled.value"
+      >
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-2"
+          >
+            Employee contribution
+          </label>
+          <p-inputnumber
+            inputId="prf-field-2"
+            formControlName="employeeRate"
+            suffix=" %"
+            [min]="0"
+            [max]="100"
+            [maxFractionDigits]="2"
+          />
+        </div>
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-3"
+          >
+            Employer EPF
+          </label>
+          <p-inputnumber
+            inputId="prf-field-3"
+            formControlName="employerEpfRate"
+            suffix=" %"
+            [min]="0"
+            [max]="100"
+            [maxFractionDigits]="2"
+          />
+        </div>
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-4"
+          >
+            Employer EPS (pension)
+          </label>
+          <p-inputnumber
+            inputId="prf-field-4"
+            formControlName="employerEpsRate"
+            suffix=" %"
+            [min]="0"
+            [max]="100"
+            [maxFractionDigits]="2"
+          />
+        </div>
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-5"
+          >
+            PF wage ceiling
+          </label>
+          <p-inputnumber
+            inputId="prf-field-5"
+            formControlName="wageCeiling"
+            mode="currency"
+            [currency]="currency"
+            locale="en-IN"
+            [min]="0"
+            [maxFractionDigits]="0"
+          />
+          <small class="prf-field__help">0 = no cap</small>
+        </div>
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-6"
+          >
+            EPS wage ceiling
+          </label>
+          <p-inputnumber
+            inputId="prf-field-6"
+            formControlName="epsWageCeiling"
+            mode="currency"
+            [currency]="currency"
+            locale="en-IN"
+            [min]="0"
+            [maxFractionDigits]="0"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ESIC ── -->
+    <section
+      class="prf-card"
+      formGroupName="esic"
+    >
+      <header class="prf-card__head">
+        <span class="prf-card__step">3</span>
+        <div class="prf-card__head-main">
+          <h3 class="prf-card__title">ESIC</h3>
+          <p class="prf-card__sub">Percent of gross, while monthly gross is at or below the threshold.</p>
+        </div>
+        <div class="prf-toggle">
+          <p-toggleswitch formControlName="enabled" />
+          {{ form.controls.esic.controls.enabled.value ? 'Enabled' : 'Disabled' }}
+        </div>
+      </header>
+      <div
+        class="prf-card__body prf-fields"
+        [class.prf-fields--off]="!form.controls.esic.controls.enabled.value"
+      >
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-7"
+          >
+            Employee contribution
+          </label>
+          <p-inputnumber
+            inputId="prf-field-7"
+            formControlName="employeeRate"
+            suffix=" %"
+            [min]="0"
+            [max]="100"
+            [maxFractionDigits]="2"
+          />
+        </div>
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-8"
+          >
+            Employer contribution
+          </label>
+          <p-inputnumber
+            inputId="prf-field-8"
+            formControlName="employerRate"
+            suffix=" %"
+            [min]="0"
+            [max]="100"
+            [maxFractionDigits]="2"
+          />
+        </div>
+        <div class="prf-field">
+          <label
+            class="prf-field__label"
+            for="prf-field-9"
+          >
+            Gross threshold
+          </label>
+          <p-inputnumber
+            inputId="prf-field-9"
+            formControlName="grossThreshold"
+            mode="currency"
+            [currency]="currency"
+            locale="en-IN"
+            [min]="0"
+            [maxFractionDigits]="0"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Salary split ── -->
+    <section class="prf-card">
+      <header class="prf-card__head">
+        <span class="prf-card__step">4</span>
+        <div class="prf-card__head-main">
+          <h3 class="prf-card__title">Salary split</h3>
+          <p class="prf-card__sub">
+            How a gross salary is divided into Basic, HRA and Special Allowance. Each slab must add up to 100%.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="prf-btn"
+          (click)="addSlab()"
+        >
+          <i class="pi pi-plus"></i>
+          Add slab
+        </button>
+      </header>
+      <div class="prf-card__body">
+        <div class="prf-slabs">
+          <div class="prf-slabs__row prf-slabs__row--head">
+            <span>Gross salary</span>
+            <span>Basic</span>
+            <span>HRA</span>
+            <span>Special</span>
+            <span>Total</span>
+            <span></span>
+          </div>
+          @for (slab of slabs.controls; track slab; let i = $index; let last = $last) {
+            <div
+              class="prf-slabs__row"
+              [formGroup]="slab"
+            >
+              <span class="prf-slabs__range">
+                @if (last) {
+                  <span class="prf-slabs__open">
+                    {{ previousUpTo(i) === null ? 'Any gross' : 'Above ₹' + previousUpTo(i)!.toLocaleString('en-IN') }}
+                  </span>
+                } @else {
+                  <span class="prf-slabs__prefix">Up to</span>
+                  <p-inputnumber
+                    formControlName="upTo"
+                    mode="currency"
+                    [currency]="currency"
+                    locale="en-IN"
+                    [min]="0"
+                    [maxFractionDigits]="0"
+                  />
+                }
+              </span>
+              <p-inputnumber
+                formControlName="basicPercent"
+                suffix=" %"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="2"
+              />
+              <p-inputnumber
+                formControlName="hraPercent"
+                suffix=" %"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="2"
+              />
+              <p-inputnumber
+                formControlName="specialAllowancePercent"
+                suffix=" %"
+                [min]="0"
+                [max]="100"
+                [maxFractionDigits]="2"
+              />
+              <span
+                class="prf-slabs__total"
+                [class.prf-slabs__total--ok]="slabTotals()[i] === 100"
+              >
+                {{ slabTotals()[i] }}%
+              </span>
+              <span>
+                @if (!last) {
+                  <button
+                    type="button"
+                    class="prf-icon-btn"
+                    title="Remove slab"
+                    (click)="removeSlab(i)"
+                  >
+                    <i class="pi pi-trash"></i>
+                  </button>
+                }
+              </span>
+            </div>
+          }
+        </div>
+        @if (slabProblems().length) {
+          <ul class="prf-problems">
+            @for (problem of slabProblems(); track problem) {
+              <li>{{ problem }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+
+    <!-- ── Actions ── -->
+    <div class="prf-actions">
+      <p class="prf-actions__note">
+        Saving does not change any salary structure. Use “Apply to All Salary Structures” afterwards to revise them.
+      </p>
+      <div class="prf-actions__buttons">
+        <button
+          type="button"
+          class="prf-btn"
+          (click)="goBack()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="prf-btn prf-btn--primary"
+          [disabled]="saving()"
+        >
+          @if (saving()) {
+            <i class="pi pi-spin pi-spinner"></i>
+          } @else {
+            <i class="pi pi-check"></i>
+          }
+          {{ editId ? 'Save Changes' : 'Add Version' }}
+        </button>
+      </div>
+    </div>
+  </form>
+}

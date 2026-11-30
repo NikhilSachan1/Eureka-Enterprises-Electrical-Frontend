@@ -31,7 +31,12 @@ export {
   GeneratePayrollRequestSchema,
   GeneratePayrollResponseSchema,
 } from './generate-payroll.schema';
-export { PayrollRulesGetResponseSchema } from './payroll-rules.schema';
+export {
+  PayrollRulesGetResponseSchema,
+  PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionSaveRequestSchema,
+  PayrollRulesVersionSaveResponseSchema,
+} from './payroll-rules.schema';
 export {
   PayrollRulesApplyRequestSchema,
   PayrollRulesApplyResponseSchema,

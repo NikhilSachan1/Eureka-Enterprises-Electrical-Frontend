@@ -49,6 +49,7 @@ import { ConfigurationService } from '../../services/configuration.service';
 import { ConfigurationSettingsViewComponent } from '../../shared/components/configuration-settings-view/configuration-settings-view.component';
 import { summarizeConfiguration } from '../../shared/utils/config-value-display.util';
 import { IConfigurationGetBaseResponseDto } from '../../types/configuration.dto';
+import { CONFIGURATION_KEYS_MANAGED_ELSEWHERE } from '../../configs/managed-elsewhere.config';
 
 const LIST_PAGE_SIZE = 500;
 const COMPACT_MAX_WIDTH = 1023;
@@ -321,7 +322,13 @@ export class GetConfigurationComponent {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: ({ records }) => this.configurations.set(records),
+        next: ({ records }) =>
+          this.configurations.set(
+            records.filter(
+              record =>
+                !CONFIGURATION_KEYS_MANAGED_ELSEWHERE.includes(record.key)
+            )
+          ),
         error: error => {
           this.configurations.set([]);
           this.logger.error('Failed to load configuration list', error);

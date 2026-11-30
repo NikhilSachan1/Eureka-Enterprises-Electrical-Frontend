@@ -70,6 +70,8 @@ export const PAYROLL_MESSAGES = {
     FOOD_ALLOWANCES_RESET:
       '{count} employee(s) moved back to the company food allowance',
     // Payroll Rules
+    RULES_VERSION_SAVED: 'Payroll rules version saved',
+    RULES_VERSION_DELETED: 'Payroll rules version removed',
     PAYROLL_RULES_APPLIED:
       'Payroll rules applied: {revised} salary structure(s) revised, {unchanged} already up to date',
     // Edit Payslip
@@ -99,6 +101,8 @@ export const PAYROLL_MESSAGES = {
     FOOD_ALLOWANCE_RESET_FAILED: 'Failed to reset food allowances',
     // Payroll Rules
     PAYROLL_RULES_LOAD_FAILED: 'Failed to load payroll rules',
+    RULES_VERSION_LOCKED:
+      'This rules version has started or is used by payroll. Copy it as a new version instead.',
     PAYROLL_RULES_APPLY_FAILED: 'Failed to apply payroll rules',
     // Edit Payslip
     PAYSLIP_UPDATE_FAILED: 'Failed to update payslip',

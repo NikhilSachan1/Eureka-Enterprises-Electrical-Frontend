@@ -185,6 +185,8 @@ export const API_ROUTES = {
     ACTION: 'payroll/bulk-status-update',
     CANCEL: 'payroll/bulk-cancel',
     RULES: 'payroll/rules',
+    RULES_VERSIONS: 'payroll/rules/versions',
+    RULES_VERSION: (id: string) => `payroll/rules/versions/${id}`,
     FOOD_ALLOWANCES: 'salary-structures/food-allowances',
     COMPANY_FOOD_ALLOWANCE: 'salary-structures/food-allowances/company',
     RESET_FOOD_ALLOWANCES: 'salary-structures/food-allowances/reset-to-company',

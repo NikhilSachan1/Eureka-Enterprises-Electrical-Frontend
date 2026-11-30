@@ -1,6 +1,6 @@
 <app-page-header
   [pageHeaderConfig]="pageHeaderConfig()"
-  (headerButtonClick)="openApplyRulesDialog()"
+  (headerButtonClick)="onHeaderButtonClick($event)"
 />
 
 @if (loading()) {
@@ -13,146 +13,316 @@
     <i class="pi pi-exclamation-circle pr-error__icon"></i>
     <p class="pr-error__text">Failed to load payroll rules. Please refresh the page.</p>
   </div>
+} @else if (!selected()) {
+  <div class="pr-loading">
+    <i class="pi pi-sliders-h pr-loading__icon"></i>
+    <p class="pr-loading__text">No payroll rules yet. Add the first version to start running payroll.</p>
+  </div>
 } @else {
-  @let d = rulesData();
-  @if (d) {
-    @let pf = d.rules.pf;
-    @let esic = d.rules.esic;
+  @let v = selected()!;
+  @let pf = v.rules.pf;
+  @let esic = v.rules.esic;
+  @let was = changes();
 
-    <div class="pr-grid">
-      <!-- ── PF Card ── -->
-      <div
-        class="pr-card"
-        [class.pr-card--disabled]="!pf.enabled"
-      >
-        <div class="pr-card__header pr-card__header--pf">
-          <div class="pr-card__icon-wrap">
-            <i class="pi pi-shield"></i>
-          </div>
-          <div>
-            <h2 class="pr-card__title">Provident Fund (PF)</h2>
-            <span
-              class="pr-card__badge"
-              [class.pr-card__badge--on]="pf.enabled"
+  <div class="pr-layout">
+    <!-- ── Versions timeline ── -->
+    <aside class="pr-versions">
+      <div class="pr-versions__head">
+        <h2 class="pr-versions__title">Versions</h2>
+        <span class="pr-versions__count">{{ versions().length }}</span>
+      </div>
+      <ol class="pr-timeline">
+        @for (item of versions(); track item.id) {
+          <li>
+            <button
+              type="button"
+              class="pr-timeline__item"
+              [class.pr-timeline__item--active]="item.id === v.id"
+              (click)="selectVersion(item)"
             >
-              {{ pf.enabled ? 'Active' : 'Disabled' }}
-            </span>
-          </div>
-        </div>
+              <span [class]="'pr-timeline__dot pr-timeline__dot--' + item.status.toLowerCase()"></span>
+              <span class="pr-timeline__body">
+                <span class="pr-timeline__dates">
+                  {{ item.effectiveFrom ? (item.effectiveFrom | date: dateFormat) : 'Start' }}
+                  <span class="pr-timeline__arrow">→</span>
+                  {{ item.effectiveTo ? (item.effectiveTo | date: dateFormat) : 'Onwards' }}
+                </span>
+                <span class="pr-timeline__meta">
+                  <span [class]="'pr-status pr-status--' + item.status.toLowerCase()">{{ item.status }}</span>
+                  {{ item.payrollCount ? item.payrollCount + ' payroll(s)' : 'Not used yet' }}
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      </ol>
+    </aside>
 
-        <div class="pr-card__body">
-          <div class="pr-row">
-            <span class="pr-row__label">Employee contribution</span>
-            <span class="pr-row__value">{{ pf.employeeRate }}% of Basic</span>
+    <!-- ── Selected version ── -->
+    <section class="pr-detail">
+      <div class="pr-summary">
+        <div class="pr-summary__main">
+          <div class="pr-summary__title-row">
+            <h2 class="pr-summary__title">
+              {{ v.effectiveFrom ? (v.effectiveFrom | date: dateFormat) : 'Start' }} –
+              {{ v.effectiveTo ? (v.effectiveTo | date: dateFormat) : 'Onwards' }}
+            </h2>
+            <span [class]="'pr-status pr-status--' + v.status.toLowerCase()">{{ v.status }}</span>
           </div>
-          <div class="pr-row">
-            <span class="pr-row__label">Employer EPF contribution</span>
-            <span class="pr-row__value">{{ pf.employerEpfRate }}% of Basic</span>
-          </div>
-          <div class="pr-row">
-            <span class="pr-row__label">Employer EPS contribution</span>
-            <span class="pr-row__value">{{ pf.employerEpsRate }}% of Basic</span>
-          </div>
-          <div class="pr-row pr-row--highlight">
-            <span class="pr-row__label">Wage ceiling (PF)</span>
-            <span class="pr-row__value">{{ pf.wageCeiling | currency: currencyFormat : 'symbol' : '1.0-0' }}</span>
-          </div>
-          <div class="pr-row pr-row--highlight">
-            <span class="pr-row__label">Wage ceiling (EPS)</span>
-            <span class="pr-row__value">{{ pf.epsWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0' }}</span>
-          </div>
+          <p class="pr-summary__meta">
+            @if (v.payrollCount) {
+              Used by {{ v.payrollCount }} payroll(s) · locked
+            } @else {
+              Not used by any payroll yet
+            }
+            @if (v.createdByName) {
+              · Added by {{ v.createdByName }} on {{ v.createdAt | date: dateFormat }}
+            }
+          </p>
+          @if (previous() && !hasChanges()) {
+            <p class="pr-summary__note">Same rules as the previous version.</p>
+          }
         </div>
-
-        <div class="pr-card__note">
-          <i class="pi pi-info-circle"></i>
-          PF is calculated on min(Basic, Wage Ceiling). Employee and employer contributions are both deducted from CTC
-          for net-pay computation.
-        </div>
+        @if (canManage) {
+          <div class="pr-summary__actions">
+            <button
+              type="button"
+              class="pr-btn"
+              (click)="copyAsNew(v)"
+            >
+              <i class="pi pi-copy"></i>
+              Copy as new version
+            </button>
+            @if (v.editable) {
+              <button
+                type="button"
+                class="pr-btn"
+                (click)="editVersion(v)"
+              >
+                <i class="pi pi-pencil"></i>
+                Edit
+              </button>
+              <button
+                type="button"
+                class="pr-btn pr-btn--danger"
+                (click)="confirmDelete(v)"
+              >
+                <i class="pi pi-trash"></i>
+                Remove
+              </button>
+            }
+          </div>
+        }
       </div>
 
-      <!-- ── ESIC Card ── -->
-      <div
-        class="pr-card"
-        [class.pr-card--disabled]="!esic.enabled"
-      >
-        <div class="pr-card__header pr-card__header--esic">
-          <div class="pr-card__icon-wrap">
-            <i class="pi pi-heart"></i>
-          </div>
-          <div>
-            <h2 class="pr-card__title">ESIC</h2>
-            <span
-              class="pr-card__badge"
-              [class.pr-card__badge--on]="esic.enabled"
-            >
-              {{ esic.enabled ? 'Active' : 'Disabled' }}
-            </span>
-          </div>
-        </div>
-
-        <div class="pr-card__body">
-          <div class="pr-row">
-            <span class="pr-row__label">Employee contribution</span>
-            <span class="pr-row__value">{{ esic.employeeRate }}% of Gross</span>
-          </div>
-          <div class="pr-row">
-            <span class="pr-row__label">Employer contribution</span>
-            <span class="pr-row__value">{{ esic.employerRate }}% of Gross</span>
-          </div>
-          <div class="pr-row pr-row--highlight">
-            <span class="pr-row__label">Gross threshold</span>
-            <span class="pr-row__value">{{ esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0' }}</span>
-          </div>
-        </div>
-
-        <div class="pr-card__note">
-          <i class="pi pi-info-circle"></i>
-          ESIC applies only when gross ≤ {{ esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0' }} per
-          month. Employees above this threshold are exempt.
-        </div>
-      </div>
-
-      <!-- ── Salary Split Card ── -->
-      <div class="pr-card pr-card--full">
-        <div class="pr-card__header pr-card__header--split">
-          <div class="pr-card__icon-wrap">
-            <i class="pi pi-chart-pie"></i>
-          </div>
-          <div>
-            <h2 class="pr-card__title">Salary Split</h2>
-            <span class="pr-card__badge pr-card__badge--on">Active</span>
-          </div>
-        </div>
-
-        <div class="pr-card__body">
-          <table class="pr-split-table">
-            <thead>
-              <tr>
-                <th>Gross salary</th>
-                <th>Basic</th>
-                <th>HRA</th>
-                <th>Special Allowance</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (slab of splitSlabs(); track slab.label) {
-                <tr>
-                  <td>{{ slab.label }}</td>
-                  <td>{{ slab.basicPercent }}%</td>
-                  <td>{{ slab.hraPercent }}%</td>
-                  <td>{{ slab.specialAllowancePercent }}%</td>
-                </tr>
+      <div class="pr-grid">
+        <!-- ── PF ── -->
+        <div
+          class="pr-card"
+          [class.pr-card--disabled]="!pf.enabled"
+        >
+          <div class="pr-card__header pr-card__header--pf">
+            <div class="pr-card__icon-wrap">
+              <i class="pi pi-shield"></i>
+            </div>
+            <div>
+              <h3 class="pr-card__title">Provident Fund (PF)</h3>
+              <span
+                class="pr-card__badge"
+                [class.pr-card__badge--on]="pf.enabled"
+              >
+                {{ pf.enabled ? 'Active' : 'Disabled' }}
+              </span>
+              @if (was['pf.enabled']) {
+                <span class="pr-was">was {{ was['pf.enabled'] }}</span>
               }
-            </tbody>
-          </table>
+            </div>
+          </div>
+          <div class="pr-card__body">
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'Employee contribution',
+                  value: pf.employeeRate + '% of PF wage',
+                  key: 'pf.employeeRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'Employer EPF',
+                  value: pf.employerEpfRate + '% of PF wage',
+                  key: 'pf.employerEpfRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'Employer EPS',
+                  value: pf.employerEpsRate + '% of PF wage',
+                  key: 'pf.employerEpsRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'PF wage ceiling',
+                  value: pf.wageCeiling ? (pf.wageCeiling | currency: currencyFormat : 'symbol' : '1.0-0') : 'No cap',
+                  key: 'pf.wageCeiling',
+                  strong: true,
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'EPS wage ceiling',
+                  value: (pf.epsWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0'),
+                  key: 'pf.epsWageCeiling',
+                  strong: true,
+                }
+              "
+            />
+          </div>
+          <div class="pr-card__note">
+            <i class="pi pi-info-circle"></i>
+            PF wage = Basic, capped at the PF wage ceiling. Only for employees with PF applicable.
+          </div>
         </div>
 
-        <div class="pr-card__note">
-          <i class="pi pi-info-circle"></i>
-          Percentages of gross salary. Used to fill Basic, HRA and Special Allowance when a gross salary is entered on
-          the salary form; they can still be adjusted per employee.
+        <!-- ── ESIC ── -->
+        <div
+          class="pr-card"
+          [class.pr-card--disabled]="!esic.enabled"
+        >
+          <div class="pr-card__header pr-card__header--esic">
+            <div class="pr-card__icon-wrap">
+              <i class="pi pi-heart"></i>
+            </div>
+            <div>
+              <h3 class="pr-card__title">ESIC</h3>
+              <span
+                class="pr-card__badge"
+                [class.pr-card__badge--on]="esic.enabled"
+              >
+                {{ esic.enabled ? 'Active' : 'Disabled' }}
+              </span>
+              @if (was['esic.enabled']) {
+                <span class="pr-was">was {{ was['esic.enabled'] }}</span>
+              }
+            </div>
+          </div>
+          <div class="pr-card__body">
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'Employee contribution',
+                  value: esic.employeeRate + '% of gross',
+                  key: 'esic.employeeRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'Employer contribution',
+                  value: esic.employerRate + '% of gross',
+                  key: 'esic.employerRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                row;
+                context: {
+                  label: 'Gross threshold',
+                  value: (esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0'),
+                  key: 'esic.grossThreshold',
+                  strong: true,
+                }
+              "
+            />
+          </div>
+          <div class="pr-card__note">
+            <i class="pi pi-info-circle"></i>
+            Applies while monthly gross is at or below the threshold (per contribution period).
+          </div>
+        </div>
+
+        <!-- ── Salary split ── -->
+        <div class="pr-card pr-card--full">
+          <div class="pr-card__header pr-card__header--split">
+            <div class="pr-card__icon-wrap">
+              <i class="pi pi-chart-pie"></i>
+            </div>
+            <div>
+              <h3 class="pr-card__title">Salary Split</h3>
+              <span class="pr-card__badge pr-card__badge--on">Active</span>
+              @if (was['salarySplit']) {
+                <span class="pr-was">changed from previous version</span>
+              }
+            </div>
+          </div>
+          <div class="pr-card__body">
+            <table class="pr-split-table">
+              <thead>
+                <tr>
+                  <th>Gross salary</th>
+                  <th>Basic</th>
+                  <th>HRA</th>
+                  <th>Special Allowance</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (slab of splitSlabs(); track slab.label) {
+                  <tr>
+                    <td>{{ slab.label }}</td>
+                    <td>{{ slab.basicPercent }}%</td>
+                    <td>{{ slab.hraPercent }}%</td>
+                    <td>{{ slab.specialAllowancePercent }}%</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="pr-card__note">
+            <i class="pi pi-info-circle"></i>
+            Percent of gross. Fills Basic, HRA and Special Allowance on the salary form; adjustable per employee.
+          </div>
         </div>
       </div>
+    </section>
+  </div>
+
+  <ng-template
+    #row
+    let-label="label"
+    let-value="value"
+    let-key="key"
+    let-strong="strong"
+  >
+    <div
+      class="pr-row"
+      [class.pr-row--highlight]="strong"
+      [class.pr-row--changed]="was[key]"
+    >
+      <span class="pr-row__label">{{ label }}</span>
+      <span class="pr-row__value">
+        {{ value }}
+        @if (was[key]) {
+          <span class="pr-was">was {{ was[key] }}</span>
+        }
+      </span>
     </div>
-  }
+  </ng-template>
 }

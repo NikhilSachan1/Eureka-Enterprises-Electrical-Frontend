@@ -79,4 +79,26 @@ export const PAYROLL_MANAGEMENT_ROUTES: Routes = [
       permissions: [APP_PERMISSION.PAYROLL_RULES.VIEW],
     },
   },
+  {
+    path: `${ROUTES.PAYROLL.RULES}/${ROUTES.PAYROLL.RULES_NEW}`,
+    loadComponent: () =>
+      import(
+        './components/payroll-rules/payroll-rules-form/payroll-rules-form.component'
+      ).then(m => m.PayrollRulesFormComponent),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.PAYROLL_RULES.MANAGE],
+    },
+  },
+  {
+    path: `${ROUTES.PAYROLL.RULES}/:id/${ROUTES.PAYROLL.RULES_EDIT}`,
+    loadComponent: () =>
+      import(
+        './components/payroll-rules/payroll-rules-form/payroll-rules-form.component'
+      ).then(m => m.PayrollRulesFormComponent),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.PAYROLL_RULES.MANAGE],
+    },
+  },
 ];

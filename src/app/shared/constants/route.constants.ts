@@ -237,6 +237,8 @@ export const ROUTES = {
     STRUCTURE: `structure`,
     FOOD_ALLOWANCE: `food-allowance`,
     RULES: `rules`,
+    RULES_NEW: `new`,
+    RULES_EDIT: `edit`,
   },
   PETRO_CARD: {
     LIST: `list`,

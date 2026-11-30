@@ -25,6 +25,9 @@ import {
   IPayslipPatchRequestDto,
   IPayslipGetBaseResponseDto,
   IPayrollRulesApplyFormDto,
+  IPayrollRulesVersionsGetResponseDto,
+  IPayrollRulesVersionSaveRequestDto,
+  IPayrollRulesVersionSaveResponseDto,
   IPayrollRulesApplyResponseDto,
   IFoodAllowanceResetFormDto,
   IFoodAllowanceResetResponseDto,
@@ -49,6 +52,9 @@ import {
   PayslipGetResponseSchema,
   PayslipPatchRequestSchema,
   PayrollRulesApplyRequestSchema,
+  PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionSaveRequestSchema,
+  PayrollRulesVersionSaveResponseSchema,
   PayrollRulesApplyResponseSchema,
   FoodAllowanceResetRequestSchema,
   FoodAllowanceResetResponseSchema,
@@ -467,6 +473,70 @@ export class PayrollService {
       .pipe(
         catchError(error => {
           this.logger.logUserAction('Get Food Allowance History Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Every payroll rules version, newest first. */
+  getPayrollRulesVersions(): Observable<IPayrollRulesVersionsGetResponseDto> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.RULES_VERSIONS, {
+        response: PayrollRulesVersionsGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Payroll Rules Versions Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Adds a version (id null) or edits an upcoming one; the cached rules in force are dropped. */
+  savePayrollRulesVersion(
+    id: string | null,
+    payload: IPayrollRulesVersionSaveRequestDto
+  ): Observable<IPayrollRulesVersionSaveResponseDto> {
+    this.logger.logUserAction('Save Payroll Rules Version Request', { id });
+    const schema = {
+      response: PayrollRulesVersionSaveResponseSchema,
+      request: PayrollRulesVersionSaveRequestSchema,
+    };
+    const request$ = id
+      ? this.apiService.patchValidated(
+          API_ROUTES.PAYROLL.RULES_VERSION(id),
+          schema,
+          payload
+        )
+      : this.apiService.postValidated(
+          API_ROUTES.PAYROLL.RULES_VERSIONS,
+          schema,
+          payload
+        );
+    return request$.pipe(
+      tap(() => (this.payrollRules$ = null)),
+      catchError(error => {
+        this.logger.logUserAction('Save Payroll Rules Version Error', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  deletePayrollRulesVersion(
+    id: string
+  ): Observable<IPayrollRulesVersionSaveResponseDto> {
+    this.logger.logUserAction('Delete Payroll Rules Version Request', { id });
+    return this.apiService
+      .deleteValidated(API_ROUTES.PAYROLL.RULES_VERSION(id), {
+        response: PayrollRulesVersionSaveResponseSchema,
+      })
+      .pipe(
+        tap(() => (this.payrollRules$ = null)),
+        catchError(error => {
+          this.logger.logUserAction(
+            'Delete Payroll Rules Version Error',
+            error
+          );
           return throwError(() => error);
         })
       );
