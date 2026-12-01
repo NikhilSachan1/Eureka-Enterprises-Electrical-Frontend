@@ -320,7 +320,7 @@ export function buildAssetTableRowActionsConfig(
     {
       id: EButtonActionType.QR_CODE,
       tooltip: 'Download QR Code',
-      permission: [APP_PERMISSION.ASSET.VIEW_DETAIL],
+      permission: [APP_PERMISSION.ASSET.QR_CODE],
     },
     {
       id: EButtonActionType.DOWNLOAD,
@@ -452,7 +452,7 @@ export const ASSET_TABLE_BULK_ACTIONS_CONFIG: Partial<
     id: EButtonActionType.QR_CODE,
     label: 'Print QR',
     tooltip: 'Print QR codes for selected assets',
-    permission: [APP_PERMISSION.ASSET.VIEW_DETAIL],
+    permission: [APP_PERMISSION.ASSET.QR_CODE],
   },
   {
     id: EButtonActionType.DOWNLOAD,

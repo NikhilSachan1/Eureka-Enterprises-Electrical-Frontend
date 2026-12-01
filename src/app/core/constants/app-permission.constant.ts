@@ -5,14 +5,14 @@ export type UIRolePermissionAccess = Record<EUserRole, boolean>;
 
 export const APP_PERMISSION = {
   ANNOUNCEMENT: {
-    VIEW_DETAIL: 'announcement.view-detail',
+    VIEW_DETAIL: 'announcement.view-list',
     TABLE_VIEW: 'announcement.view-list',
     ADD: 'announcement.add',
     EDIT: 'announcement.edit',
     DELETE: 'announcement.delete',
   },
   ASSET: {
-    VIEW_DETAIL: 'asset.view-detail',
+    VIEW_DETAIL: 'asset.view-list',
     TABLE_VIEW: 'asset.view-list',
     ADD: 'asset.add',
     EDIT: 'asset.edit',
@@ -30,15 +30,15 @@ export const APP_PERMISSION = {
     MARK_LOST: 'asset.mark-lost',
     MARK_RECOVERED: 'asset.mark-recovered',
     RETIRE: 'asset.retire',
-    EXPORT: 'asset.deallocate',
+    EXPORT: 'asset.export',
+    QR_CODE: 'asset.qr-code',
   },
   ATTENDANCE: {
-    VIEW_DETAIL: 'attendance.view-detail',
+    VIEW_DETAIL: 'attendance.view-list',
     TABLE_VIEW: 'attendance.view-list',
     VIEW_REGISTER: 'attendance.view-register',
     APPLY: 'attendance.apply',
     FORCE: 'attendance.force',
-    EDIT: 'attendance.edit',
     DELETE: 'attendance.delete',
     REGULARIZE: 'attendance.regularize',
     APPROVE: 'attendance.approve',
@@ -59,7 +59,7 @@ export const APP_PERMISSION = {
     DELETE: 'financials.company-bank-accounts.delete',
   },
   CONTRACTOR: {
-    VIEW_DETAIL: 'contractor.view-detail',
+    VIEW_DETAIL: 'contractor.view-list',
     TABLE_VIEW: 'contractor.view-list',
     ADD: 'contractor.add',
     EDIT: 'contractor.edit',
@@ -67,7 +67,7 @@ export const APP_PERMISSION = {
     CHANGE_STATUS: 'contractor.change-status',
   },
   VENDOR: {
-    VIEW_DETAIL: 'financials.vendors.view-detail',
+    VIEW_DETAIL: 'financials.vendors.view-list',
     TABLE_VIEW: 'financials.vendors.view-list',
     ADD: 'financials.vendors.create',
     EDIT: 'financials.vendors.update',
@@ -75,7 +75,7 @@ export const APP_PERMISSION = {
     CHANGE_STATUS: 'financials.vendors.change-status',
   },
   EMPLOYEE: {
-    VIEW_DETAIL: 'employee.view-detail',
+    VIEW_DETAIL: 'employee.view-list',
     TABLE_VIEW: 'employee.view-list',
     ADD: 'employee.add',
     EDIT: 'employee.edit',
@@ -91,7 +91,7 @@ export const APP_PERMISSION = {
     DELETE: 'system-user.delete',
   },
   EXPENSE: {
-    VIEW_DETAIL: 'expense.view-detail',
+    VIEW_DETAIL: 'expense.view-list',
     TABLE_VIEW: 'expense.view-list',
     ADD: 'expense.add',
     EDIT: 'expense.edit',
@@ -102,7 +102,7 @@ export const APP_PERMISSION = {
     REJECT: 'expense.reject',
   },
   FUEL_EXPENSE: {
-    VIEW_DETAIL: 'fuel.view-detail',
+    VIEW_DETAIL: 'fuel.view-list',
     TABLE_VIEW: 'fuel.view-list',
     ADD: 'fuel.add',
     EDIT: 'fuel.edit',
@@ -113,7 +113,7 @@ export const APP_PERMISSION = {
     REJECT: 'fuel.reject',
   },
   LEAVE: {
-    VIEW_DETAIL: 'leave.view-detail',
+    VIEW_DETAIL: 'leave.view-list',
     TABLE_VIEW: 'leave.view-list',
     APPLY: 'leave.apply',
     FORCE: 'leave.force',
@@ -123,10 +123,9 @@ export const APP_PERMISSION = {
     LEDGER_VIEW_ALL: 'leave.ledger.view-all',
   },
   PAYROLL: {
-    VIEW_DETAIL: 'payroll.view-detail',
+    VIEW_DETAIL: 'payroll.view-list',
     TABLE_VIEW: 'payroll.view-list',
     PAID: 'payroll.paid',
-    GENERATE_PAYSLIP: 'payroll.regenerate',
     GENERATE: 'payroll.generate',
     MONTHLY_REPORT: 'payroll.download-monthly-report',
     CANCEL: 'payroll.cancel',
@@ -150,7 +149,7 @@ export const APP_PERMISSION = {
     WALLET_BALANCE_CAP: 'petro-card.wallet-balance-cap',
   },
   SALARY_STRUCTURE: {
-    VIEW_DETAIL: 'salary-structure.view-detail',
+    VIEW_DETAIL: 'salary-structure.view-list',
     TABLE_VIEW: 'salary-structure.view-list',
     EDIT: 'salary-structure.edit',
     ADD_INCREMENT: 'salary-structure.add-increment',
@@ -179,7 +178,7 @@ export const APP_PERMISSION = {
     CHANGE_ROLE: 'permission.user.change-role',
   },
   VEHICLE: {
-    VIEW_DETAIL: 'vehicle.view-detail',
+    VIEW_DETAIL: 'vehicle.view-list',
     TABLE_VIEW: 'vehicle.view-list',
     ADD: 'vehicle.add',
     EDIT: 'vehicle.edit',
@@ -199,14 +198,14 @@ export const APP_PERMISSION = {
     UNLINK_PETRO_CARD: 'vehicle.unlink-petro-card',
   },
   VEHICLE_READING: {
-    VIEW_DETAIL: 'vehicle-reading.view-detail',
+    VIEW_DETAIL: 'vehicle-reading.view-list',
     TABLE_VIEW: 'vehicle-reading.view-list',
     ADD: 'vehicle-reading.add',
     EDIT: 'vehicle-reading.edit',
     FORCE: 'vehicle-reading.force',
   },
   VEHICLE_SERVICE: {
-    VIEW_DETAIL: 'vehicle-service.view-detail',
+    VIEW_DETAIL: 'vehicle-service.view-list',
     TABLE_VIEW: 'vehicle-service.view-list',
     ADD: 'vehicle-service.add',
     EDIT: 'vehicle-service.edit',
@@ -283,7 +282,7 @@ export const APP_PERMISSION = {
     EDIT: 'financials.advance-payments.update',
     DELETE: 'financials.advance-payments.delete',
     APPROVE: 'financials.advance-payments.approve',
-    REJECT: 'financials.advance-payments.approve',
+    REJECT: 'financials.advance-payments.reject',
     SETTLE: 'financials.advance-payments.settle',
   },
   JMC_DOC: {
@@ -329,7 +328,7 @@ export const APP_PERMISSION = {
     EDIT: 'financials.payment-requests.update',
     DELETE: 'financials.payment-requests.delete',
     APPROVE: 'financials.payment-requests.approve',
-    REJECT: 'financials.payment-requests.approve',
+    REJECT: 'financials.payment-requests.reject',
   },
   BOOK_PAYMENT_DOC: {
     VIEW_DETAIL: 'financials.book-payments.view-detail',
