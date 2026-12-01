@@ -36,21 +36,9 @@ export const EDIT_PAYSLIP_FIELDS: IEditPayslipField[] = [
     label: 'Special Allowance',
     section: 'earnings',
   },
-  {
-    key: 'holidayBonus',
-    label: 'Holiday Bonus',
-    section: 'earnings',
-    hideIfZero: true,
-  },
   // ── Deductions ────────────────────────────────────────────────────
   { key: 'employeePf', label: 'PF (Employee)', section: 'deductions' },
   { key: 'esic', label: 'ESIC (Employee)', section: 'deductions' },
-  {
-    key: 'lopAmount',
-    label: 'LOP Amount',
-    section: 'deductions',
-    hideIfZero: true,
-  },
 ];
 
 export const CURRENCY_INPUT_CONFIG = {

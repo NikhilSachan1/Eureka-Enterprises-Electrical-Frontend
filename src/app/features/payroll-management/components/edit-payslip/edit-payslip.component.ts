@@ -147,7 +147,7 @@ export class EditPayslipComponent implements OnInit {
       (v['conveyanceAllowanceProrated'] ?? 0) +
       (v['medicalAllowanceProrated'] ?? 0) +
       (v['specialAllowanceProrated'] ?? 0) +
-      (v['holidayBonus'] ?? 0)
+      Number(this.payslip.holidayBonus ?? 0)
     );
   }
 
@@ -156,7 +156,7 @@ export class EditPayslipComponent implements OnInit {
       return 0;
     }
     const v = this.form.value;
-    return (v['employeePf'] ?? 0) + (v['esic'] ?? 0) + (v['lopAmount'] ?? 0);
+    return (v['employeePf'] ?? 0) + (v['esic'] ?? 0);
   }
 
   protected save(): void {

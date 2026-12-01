@@ -116,9 +116,7 @@ export const PayslipPatchRequestSchema = z.object({
   conveyanceAllowanceProrated: z.number().min(0).optional(),
   medicalAllowanceProrated: z.number().min(0).optional(),
   specialAllowanceProrated: z.number().min(0).optional(),
-  holidayBonus: z.number().min(0).optional(),
   employeePf: z.number().min(0).optional(),
   esic: z.number().min(0).optional(),
-  lopAmount: z.number().min(0).optional(),
   remarks: z.string().optional(),
 });

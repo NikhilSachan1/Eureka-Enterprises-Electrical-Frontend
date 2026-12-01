@@ -71,7 +71,7 @@
       @if (+d.lopDays > 0) {
         <div class="payslip__lop-notice">
           <i class="pi pi-exclamation-circle"></i>
-          LOP: {{ d.lopDays }} day(s) — {{ d.lopAmount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} deducted
+          LOP: {{ d.lopDays }} day(s) — {{ d.lopAmount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} not paid
         </div>
       }
     </div>
@@ -203,20 +203,6 @@
                 }
               </span>
               <span>{{ d.esic | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
-            </div>
-          }
-          @if (+d.lopAmount > 0) {
-            <div
-              class="payslip__line payslip__line--lop"
-              [class.payslip__line--edited]="d.manualOverrides?.['lopAmount']"
-            >
-              <span>
-                LOP ({{ d.lopDays }} days)
-                @if (d.manualOverrides?.['lopAmount']) {
-                  <span class="payslip__edited-chip">Edited</span>
-                }
-              </span>
-              <span>{{ d.lopAmount | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
             </div>
           }
         </div>
