@@ -2,7 +2,7 @@ import { CONFIRMATION_DIALOG_CONFIG } from '@shared/config';
 import { ICONS } from '@shared/constants';
 import { EButtonActionType, IDialogActionConfig } from '@shared/types';
 import { EditFoodAllowanceComponent } from '../../components/food-allowance/edit-food-allowance/edit-food-allowance.component';
-import { ResetFoodAllowancesComponent } from '../../components/food-allowance/reset-food-allowances/reset-food-allowances.component';
+import { UpdateCompanyFoodAllowanceComponent } from '../../components/food-allowance/update-company-food-allowance/update-company-food-allowance.component';
 
 export const FOOD_ALLOWANCE_DIALOG_CONFIG_MAP: Record<
   string,
@@ -23,17 +23,17 @@ export const FOOD_ALLOWANCE_DIALOG_CONFIG_MAP: Record<
   },
 };
 
-export const FOOD_ALLOWANCE_RESET_DIALOG_CONFIG: IDialogActionConfig = {
+export const COMPANY_FOOD_ALLOWANCE_DIALOG_CONFIG: IDialogActionConfig = {
   dialogConfig: {
     ...CONFIRMATION_DIALOG_CONFIG,
-    header: 'Reset Custom Food Allowances',
-    icon: ICONS.COMMON.UNDO,
+    header: 'Update Company Food Allowance',
+    icon: ICONS.ACTIONS.PENCIL,
     message:
-      'Every employee with their own food allowance follows the company amount again from this date. Their history keeps the old amount.',
+      'Set the monthly amount paid to every employee who does not have their own amount.',
     labels: {
-      actionWord: 'reset',
-      singleLabel: 'Reset',
+      actionWord: 'update',
+      singleLabel: 'Update',
     },
   },
-  dynamicComponent: ResetFoodAllowancesComponent,
+  dynamicComponent: UpdateCompanyFoodAllowanceComponent,
 };

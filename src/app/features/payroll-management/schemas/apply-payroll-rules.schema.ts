@@ -22,16 +22,3 @@ export const PayrollRulesApplyResponseSchema = z.looseObject({
     })
   ),
 });
-
-export const FoodAllowanceResetRequestSchema = z
-  .object({
-    effectiveFrom: dateField,
-  })
-  .strict()
-  .transform(data => ({
-    effectiveFrom: transformDateFormat(data.effectiveFrom),
-  }));
-
-export const FoodAllowanceResetResponseSchema = z.looseObject({
-  reset: z.number(),
-});

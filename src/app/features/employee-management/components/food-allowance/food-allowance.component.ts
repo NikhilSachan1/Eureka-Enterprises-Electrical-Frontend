@@ -26,7 +26,7 @@ import {
 import { FOOD_ALLOWANCE_TABLE_ENHANCED_CONFIG } from '../../configs/table/food-allowance.table.config';
 import {
   FOOD_ALLOWANCE_DIALOG_CONFIG_MAP,
-  FOOD_ALLOWANCE_RESET_DIALOG_CONFIG,
+  COMPANY_FOOD_ALLOWANCE_DIALOG_CONFIG,
 } from '../../configs/dialog/food-allowance.dialog.config';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { ICONS } from '@shared/constants';
@@ -70,9 +70,9 @@ export class FoodAllowanceComponent implements OnInit {
     headerButtonConfig: [
       {
         ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,
-        label: 'Reset All to Company Amount',
-        icon: ICONS.COMMON.UNDO,
-        actionName: 'resetFoodAllowances',
+        label: 'Update Company Amount',
+        icon: ICONS.ACTIONS.PENCIL,
+        actionName: 'updateCompanyAmount',
         permission: [APP_PERMISSION.FOOD_ALLOWANCE.EDIT],
       },
     ],
@@ -168,15 +168,20 @@ export class FoodAllowanceComponent implements OnInit {
     );
   }
 
-  protected confirmResetFoodAllowances(): void {
-    this.confirmationDialogService.showConfirmationDialog(
-      EButtonActionType.PAGE_HEADER_BUTTON_1,
-      FOOD_ALLOWANCE_RESET_DIALOG_CONFIG,
-      null,
-      false,
-      false,
-      { onSuccess: () => this.loadFoodAllowances() }
-    );
+  protected onHeaderButtonClick(actionName: string): void {
+    if (actionName === 'updateCompanyAmount') {
+      this.confirmationDialogService.showConfirmationDialog(
+        EButtonActionType.PAGE_HEADER_BUTTON_1,
+        COMPANY_FOOD_ALLOWANCE_DIALOG_CONFIG,
+        null,
+        false,
+        false,
+        {
+          currentAmount: this.companyAmount(),
+          onSuccess: () => this.loadFoodAllowances(),
+        }
+      );
+    }
   }
 
   private openHistoryDrawer(row: IFoodAllowanceRow): void {

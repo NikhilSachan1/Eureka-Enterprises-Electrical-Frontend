@@ -1,6 +1,7 @@
 import { FormGroup } from '@angular/forms';
 import { parseAmount } from '@shared/utility';
 import {
+  ESalaryContributionParty,
   IEarningsFromGross,
   IEmployeeAnnexure,
   ISalaryEstimate,
@@ -243,7 +244,8 @@ const formatRupees = (value: number): string =>
 /** How the PF amount is worked out, in words (e.g. "12% of basic, up to ₹15,000"). */
 export function describePfRule(
   fields: ISalaryFields,
-  rules: IPayrollRules | null
+  rules: IPayrollRules | null,
+  party: ESalaryContributionParty = 'employee'
 ): string {
   if (!rules) {
     return 'Payroll rules not available';
@@ -255,13 +257,18 @@ export function describePfRule(
     rules.pf.wageCeiling > 0
       ? `, up to ${formatRupees(rules.pf.wageCeiling)}`
       : '';
-  return `${rules.pf.employeeRate}% of basic${cap}`;
+  const rate =
+    party === 'employer'
+      ? rules.pf.employerEpfRate + rules.pf.employerEpsRate
+      : rules.pf.employeeRate;
+  return `${rate}% of basic${cap}`;
 }
 
 /** How the ESIC amount is worked out, in words. */
 export function describeEsicRule(
   gross: number,
-  rules: IPayrollRules | null
+  rules: IPayrollRules | null,
+  party: ESalaryContributionParty = 'employee'
 ): string {
   if (!rules) {
     return 'Payroll rules not available';
@@ -271,6 +278,6 @@ export function describeEsicRule(
   }
   const limit = formatRupees(rules.esic.grossThreshold);
   return gross > 0 && gross <= rules.esic.grossThreshold
-    ? `${rules.esic.employeeRate}% of gross (gross up to ${limit})`
+    ? `${party === 'employer' ? rules.esic.employerRate : rules.esic.employeeRate}% of gross (gross up to ${limit})`
     : `Not applicable (gross above ${limit})`;
 }

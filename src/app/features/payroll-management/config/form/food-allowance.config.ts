@@ -7,7 +7,7 @@ import {
 } from '@shared/types';
 import { APP_CONFIG } from '@core/config';
 import {
-  IFoodAllowanceResetFormDto,
+  ICompanyFoodAllowanceUpdateFormDto,
   IFoodAllowanceUpdateFormDto,
 } from '@features/payroll-management/types/payroll.dto';
 
@@ -33,13 +33,27 @@ export const FOOD_ALLOWANCE_INLINE_FORM_CONFIG: IFormConfig<IFoodAllowanceUpdate
     fields: FOOD_ALLOWANCE_INLINE_FIELD_CONFIG,
   };
 
-const FOOD_ALLOWANCE_RESET_FIELDS_CONFIG: IFormInputFieldsConfig<IFoodAllowanceResetFormDto> =
+const COMPANY_FOOD_ALLOWANCE_FIELDS_CONFIG: IFormInputFieldsConfig<ICompanyFoodAllowanceUpdateFormDto> =
   {
+    amount: {
+      id: 'companyFoodAllowanceAmount',
+      fieldName: 'amount',
+      label: 'New Monthly Amount',
+      hint: 'Paid to every employee who does not have their own amount.',
+      fieldType: EDataType.NUMBER,
+      numberConfig: {
+        mode: EInputNumberMode.Currency,
+        currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+        minimumBoundaryValue: 0,
+      },
+      validators: [Validators.required, Validators.min(0)],
+    },
     effectiveFrom: {
       fieldType: EDataType.DATE,
-      id: 'foodAllowanceResetEffectiveFrom',
+      id: 'companyFoodAllowanceEffectiveFrom',
       fieldName: 'effectiveFrom',
-      label: 'Company amount applies from',
+      label: 'Applies From',
+      hint: 'Daily credits use the new amount from this date.',
       dateConfig: {
         minDate: new Date(),
       },
@@ -47,7 +61,7 @@ const FOOD_ALLOWANCE_RESET_FIELDS_CONFIG: IFormInputFieldsConfig<IFoodAllowanceR
     },
   };
 
-export const FOOD_ALLOWANCE_RESET_FORM_CONFIG: IFormConfig<IFoodAllowanceResetFormDto> =
+export const COMPANY_FOOD_ALLOWANCE_FORM_CONFIG: IFormConfig<ICompanyFoodAllowanceUpdateFormDto> =
   {
-    fields: FOOD_ALLOWANCE_RESET_FIELDS_CONFIG,
+    fields: COMPANY_FOOD_ALLOWANCE_FIELDS_CONFIG,
   };

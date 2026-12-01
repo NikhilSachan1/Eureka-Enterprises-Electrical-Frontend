@@ -6,6 +6,7 @@ import {
   input,
   OnInit,
 } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -15,20 +16,23 @@ import {
 } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
-import { IFoodAllowanceResetFormDto } from '@features/payroll-management/types/payroll.dto';
-import { FOOD_ALLOWANCE_RESET_FORM_CONFIG } from '@features/payroll-management/config/form/food-allowance.config';
+import { ICompanyFoodAllowanceUpdateFormDto } from '@features/payroll-management/types/payroll.dto';
+import { COMPANY_FOOD_ALLOWANCE_FORM_CONFIG } from '@features/payroll-management/config/form/food-allowance.config';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { IDialogActionHandler, IEnhancedForm } from '@shared/types';
+import { APP_CONFIG } from '@core/config';
 
+/** Sets the company monthly food allowance from a date (a new food_allowance version). */
 @Component({
-  selector: 'app-reset-food-allowances',
-  imports: [ReactiveFormsModule, InputFieldComponent],
-  templateUrl: './reset-food-allowances.component.html',
+  selector: 'app-update-company-food-allowance',
+  imports: [ReactiveFormsModule, InputFieldComponent, CurrencyPipe],
+  templateUrl: './update-company-food-allowance.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ResetFoodAllowancesComponent
+export class UpdateCompanyFoodAllowanceComponent
   implements OnInit, IDialogActionHandler
 {
+  readonly currentAmount = input.required<number>();
   readonly onSuccess = input.required<() => void>();
 
   private readonly formService = inject(FormService);
@@ -39,14 +43,18 @@ export class ResetFoodAllowancesComponent
   );
   private readonly destroyRef = inject(DestroyRef);
 
-  protected form!: IEnhancedForm<IFoodAllowanceResetFormDto>;
+  protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
+  protected form!: IEnhancedForm<ICompanyFoodAllowanceUpdateFormDto>;
 
   ngOnInit(): void {
-    this.form = this.formService.createForm<IFoodAllowanceResetFormDto>(
-      FOOD_ALLOWANCE_RESET_FORM_CONFIG,
+    this.form = this.formService.createForm<ICompanyFoodAllowanceUpdateFormDto>(
+      COMPANY_FOOD_ALLOWANCE_FORM_CONFIG,
       {
         destroyRef: this.destroyRef,
-        defaultValues: { effectiveFrom: new Date() },
+        defaultValues: {
+          amount: this.currentAmount(),
+          effectiveFrom: new Date(),
+        },
       }
     );
   }
@@ -58,24 +66,21 @@ export class ResetFoodAllowancesComponent
     }
 
     this.payrollService
-      .resetFoodAllowancesToCompany(
-        this.form.formGroup.getRawValue() as IFoodAllowanceResetFormDto
+      .updateCompanyFoodAllowance(
+        this.form.formGroup.getRawValue() as ICompanyFoodAllowanceUpdateFormDto
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ reset }) => {
+        next: () => {
           this.notificationService.success(
-            PAYROLL_MESSAGES.SUCCESS.FOOD_ALLOWANCES_RESET.replace(
-              '{count}',
-              String(reset)
-            )
+            PAYROLL_MESSAGES.SUCCESS.COMPANY_FOOD_ALLOWANCE_UPDATED
           );
           this.onSuccess()();
           this.confirmationDialogService.closeDialog();
         },
         error: () => {
           this.notificationService.error(
-            PAYROLL_MESSAGES.ERROR.FOOD_ALLOWANCE_RESET_FAILED
+            PAYROLL_MESSAGES.ERROR.COMPANY_FOOD_ALLOWANCE_UPDATE_FAILED
           );
         },
       });

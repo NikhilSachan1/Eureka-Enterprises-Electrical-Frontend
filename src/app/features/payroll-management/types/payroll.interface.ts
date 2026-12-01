@@ -198,3 +198,6 @@ export interface IPayrollRulesVersionPickerFormDto
   extends Record<string, unknown> {
   version: string | null;
 }
+
+/** Whose PF / ESIC share a preview shows: deducted from the employee, or paid by the company. */
+export type ESalaryContributionParty = 'employee' | 'employer';

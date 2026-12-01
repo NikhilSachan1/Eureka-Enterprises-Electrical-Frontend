@@ -17,6 +17,8 @@ import {
   IPayslipDetailGetResponseDto,
   IPayrollRulesGetResponseDto,
   ICompanyFoodAllowanceGetResponseDto,
+  ICompanyFoodAllowanceUpdateFormDto,
+  ICompanyFoodAllowanceUpdateResponseDto,
   IFoodAllowanceListGetResponseDto,
   IFoodAllowanceListGetRequestDto,
   IFoodAllowanceUpdateFormDto,
@@ -31,8 +33,6 @@ import {
   IPayrollRulesVersionSaveRequestDto,
   IPayrollRulesVersionSaveResponseDto,
   IPayrollRulesApplyResponseDto,
-  IFoodAllowanceResetFormDto,
-  IFoodAllowanceResetResponseDto,
 } from '../types/payroll.dto';
 import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
@@ -45,6 +45,8 @@ import {
   GeneratePayrollResponseSchema,
   PayrollRulesGetResponseSchema,
   CompanyFoodAllowanceGetResponseSchema,
+  CompanyFoodAllowanceUpdateRequestSchema,
+  CompanyFoodAllowanceUpdateResponseSchema,
   FoodAllowanceListGetResponseSchema,
   FoodAllowanceListGetRequestSchema,
   FoodAllowanceUpdateRequestSchema,
@@ -62,8 +64,6 @@ import {
   PayrollRulesVersionSaveRequestSchema,
   PayrollRulesVersionSaveResponseSchema,
   PayrollRulesApplyResponseSchema,
-  FoodAllowanceResetRequestSchema,
-  FoodAllowanceResetResponseSchema,
   SalaryEditRequestSchema,
   SalaryEditResponseSchema,
   SalaryIncrementAddRequestSchema,
@@ -419,6 +419,31 @@ export class PayrollService {
       );
   }
 
+  /** Company monthly food allowance from a date (a new food_allowance version). */
+  updateCompanyFoodAllowance(
+    formData: ICompanyFoodAllowanceUpdateFormDto
+  ): Observable<ICompanyFoodAllowanceUpdateResponseDto> {
+    this.logger.logUserAction('Update Company Food Allowance Request');
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.COMPANY_FOOD_ALLOWANCE,
+        {
+          response: CompanyFoodAllowanceUpdateResponseSchema,
+          request: CompanyFoodAllowanceUpdateRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction(
+            'Update Company Food Allowance Error',
+            error
+          );
+          return throwError(() => error);
+        })
+      );
+  }
+
   /** Every employee on payroll with the food allowance they get. */
   getFoodAllowances(
     params?: IFoodAllowanceListGetRequestDto
@@ -591,28 +616,6 @@ export class PayrollService {
       .pipe(
         catchError(error => {
           this.logger.logUserAction('Apply Payroll Rules Error', error);
-          return throwError(() => error);
-        })
-      );
-  }
-
-  /** Puts every employee with their own food allowance back on the company amount from a date. */
-  resetFoodAllowancesToCompany(
-    formData: IFoodAllowanceResetFormDto
-  ): Observable<IFoodAllowanceResetResponseDto> {
-    this.logger.logUserAction('Reset Food Allowances Request');
-    return this.apiService
-      .postValidated(
-        API_ROUTES.PAYROLL.RESET_FOOD_ALLOWANCES,
-        {
-          response: FoodAllowanceResetResponseSchema,
-          request: FoodAllowanceResetRequestSchema,
-        },
-        formData
-      )
-      .pipe(
-        catchError(error => {
-          this.logger.logUserAction('Reset Food Allowances Error', error);
           return throwError(() => error);
         })
       );

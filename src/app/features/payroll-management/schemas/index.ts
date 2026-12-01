@@ -42,11 +42,11 @@ export {
 export {
   PayrollRulesApplyRequestSchema,
   PayrollRulesApplyResponseSchema,
-  FoodAllowanceResetRequestSchema,
-  FoodAllowanceResetResponseSchema,
 } from './apply-payroll-rules.schema';
 export {
   CompanyFoodAllowanceGetResponseSchema,
+  CompanyFoodAllowanceUpdateRequestSchema,
+  CompanyFoodAllowanceUpdateResponseSchema,
   FoodAllowanceListGetResponseSchema,
   FoodAllowanceListGetRequestSchema,
   FoodAllowanceUpdateRequestSchema,

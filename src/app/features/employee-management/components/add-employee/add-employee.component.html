@@ -412,6 +412,18 @@
         <app-salary-deductions [salaryFields]="salaryFields()" />
       </div>
     </div>
+    <!-- Employer Benefits Section -->
+    <div class="form-section">
+      <div class="form-section__header form-section__header--bordered">
+        <h3 class="form-section__title">Employer Benefits</h3>
+      </div>
+      <div class="form-section__content">
+        <app-salary-deductions
+          [salaryFields]="salaryFields()"
+          party="employer"
+        />
+      </div>
+    </div>
 
     <!-- Summary Section -->
     <app-salary-summary [salaryFields]="salaryFields()" />

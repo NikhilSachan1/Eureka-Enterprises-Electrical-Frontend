@@ -67,8 +67,7 @@ export const PAYROLL_MESSAGES = {
       'Salary revision history loaded successfully',
     // Food Allowance
     FOOD_ALLOWANCE_UPDATED: 'Food allowance updated successfully',
-    FOOD_ALLOWANCES_RESET:
-      '{count} employee(s) moved back to the company food allowance',
+    COMPANY_FOOD_ALLOWANCE_UPDATED: 'Company food allowance updated',
     // Payroll Rules
     RULES_VERSION_SAVED: 'Payroll rules version saved',
     RULES_VERSION_DELETED: 'Payroll rules version removed',
@@ -98,7 +97,8 @@ export const PAYROLL_MESSAGES = {
     // Food Allowance
     FOOD_ALLOWANCE_LOAD_FAILED: 'Failed to load food allowances',
     FOOD_ALLOWANCE_UPDATE_FAILED: 'Failed to update food allowance',
-    FOOD_ALLOWANCE_RESET_FAILED: 'Failed to reset food allowances',
+    COMPANY_FOOD_ALLOWANCE_UPDATE_FAILED:
+      'Failed to update the company food allowance',
     // Payroll Rules
     PAYROLL_RULES_LOAD_FAILED: 'Failed to load payroll rules',
     RULES_VERSION_LOCKED:

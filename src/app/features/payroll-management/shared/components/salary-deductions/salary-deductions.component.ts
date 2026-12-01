@@ -9,7 +9,10 @@ import { CurrencyPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import { APP_CONFIG } from '@core/config/app.config';
-import { ISalaryFields } from '@features/payroll-management/types/payroll.interface';
+import {
+  ESalaryContributionParty,
+  ISalaryFields,
+} from '@features/payroll-management/types/payroll.interface';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import {
   describeEsicRule,
@@ -18,8 +21,9 @@ import {
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 
 /**
- * Employee PF and ESIC of the structure, worked out from the payroll rules in force (read-only:
- * nobody types these amounts).
+ * PF and ESIC of the structure, worked out from the payroll rules in force (read-only: nobody
+ * types these amounts). `party` picks the employee's share (deductions) or the company's
+ * (employer benefits).
  */
 @Component({
   selector: 'app-salary-deductions',
@@ -32,6 +36,7 @@ export class SalaryDeductionsComponent {
   private readonly payrollService = inject(PayrollService);
 
   readonly salaryFields = input.required<ISalaryFields>();
+  readonly party = input<ESalaryContributionParty>('employee');
 
   protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
 
@@ -47,11 +52,21 @@ export class SalaryDeductionsComponent {
     estimateSalary(this.salaryFields(), this.rules())
   );
 
+  protected readonly isEmployer = computed(() => this.party() === 'employer');
+
+  protected readonly pfAmount = computed(() =>
+    this.isEmployer() ? this.estimate().employerPf : this.estimate().employeePf
+  );
+
+  protected readonly esicAmount = computed(() =>
+    this.isEmployer() ? this.estimate().employerEsic : this.estimate().esic
+  );
+
   protected readonly pfRule = computed(() =>
-    describePfRule(this.salaryFields(), this.rules())
+    describePfRule(this.salaryFields(), this.rules(), this.party())
   );
 
   protected readonly esicRule = computed(() =>
-    describeEsicRule(this.estimate().gross, this.rules())
+    describeEsicRule(this.estimate().gross, this.rules(), this.party())
   );
 }

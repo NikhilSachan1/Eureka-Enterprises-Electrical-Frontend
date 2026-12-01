@@ -1,9 +1,25 @@
 import * as z from 'zod';
-import { uuidField } from '@shared/schemas';
+import { transformDateFormat } from '@shared/utility';
+import { dateField, uuidField } from '@shared/schemas';
 
 /** Company monthly food allowance in force today. */
 export const CompanyFoodAllowanceGetResponseSchema = z.looseObject({
   amount: z.number(),
+});
+
+export const CompanyFoodAllowanceUpdateRequestSchema = z
+  .object({
+    amount: z.number().min(0),
+    effectiveFrom: dateField,
+  })
+  .strict()
+  .transform(data => ({
+    amount: data.amount,
+    effectiveFrom: transformDateFormat(data.effectiveFrom),
+  }));
+
+export const CompanyFoodAllowanceUpdateResponseSchema = z.looseObject({
+  message: z.string(),
 });
 
 export const FoodAllowanceRowSchema = z.looseObject({

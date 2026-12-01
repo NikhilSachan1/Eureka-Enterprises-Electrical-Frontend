@@ -189,7 +189,6 @@ export const API_ROUTES = {
     RULES_VERSION: (id: string) => `payroll/rules/versions/${id}`,
     FOOD_ALLOWANCES: 'salary-structures/food-allowances',
     COMPANY_FOOD_ALLOWANCE: 'salary-structures/food-allowances/company',
-    RESET_FOOD_ALLOWANCES: 'salary-structures/food-allowances/reset-to-company',
     APPLY_PAYROLL_RULES: 'salary-structures/apply-payroll-rules',
     UPDATE_FOOD_ALLOWANCE: (userId: string) =>
       `salary-structures/food-allowances/${userId}`,
