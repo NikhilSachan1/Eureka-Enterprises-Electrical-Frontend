@@ -1,5 +1,4 @@
 import { Validators } from '@angular/forms';
-import { FinancialYearService } from '@core/services/financial-year.service';
 import { REIMBURSE_EXPENSE_FORM_CONFIG } from '@features/expense-management/config/form/reimburse-expense.config';
 import {
   CONFIGURATION_KEYS,
@@ -17,8 +16,6 @@ import { IPayPaymentSheetItemFormDto } from '../../types/payment-sheet.dto';
 const {
   fields: { paymentMode },
 } = REIMBURSE_EXPENSE_FORM_CONFIG;
-
-const financialYearService = new FinancialYearService();
 
 /** Cash leaves no bank trail: no source account and no UTR. */
 export const isCashPaymentMode = (mode: unknown): boolean =>
@@ -54,9 +51,8 @@ const PAY_PAYMENT_SHEET_ITEM_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IPayPaym
       id: 'paidDate',
       fieldName: 'paidDate',
       label: 'Paid Date',
-      // Same window as the expense date: this financial year, nothing in the future.
+      // Any past date (old payments get recorded late); nothing in the future.
       dateConfig: {
-        minDate: financialYearService.getFinancialYearStartDate(),
         maxDate: new Date(),
         touchUI: false,
       },
