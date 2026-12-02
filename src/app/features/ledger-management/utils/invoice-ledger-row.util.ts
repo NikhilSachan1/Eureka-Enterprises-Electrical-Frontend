@@ -9,6 +9,12 @@ import {
   formatLedgerStatus,
 } from './invoice-ledger-format.util';
 
+const INR = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 2,
+});
+
 const percent = (rate: number | null): string =>
   rate === null || rate === undefined ? '' : `${Number(rate)}%`;
 
@@ -51,7 +57,10 @@ function outstandingNote(record: IInvoiceLedgerRecordDto): string {
   return share === null ? '' : `${share}% due`;
 }
 
-/** "50.8% received · 2 transfers"; empty when nothing was received / paid yet. */
+/**
+ * "50.8% received · 2 transfers · ₹40,000.00 earlier"; empty when nothing was received / paid.
+ * "Earlier" is what was received / paid on the invoice before the chosen period.
+ */
 function paidNote(
   record: IInvoiceLedgerRecordDto,
   sideConfig: IInvoiceLedgerSideConfig
@@ -62,6 +71,7 @@ function paidNote(
   return [
     share === null ? '' : `${share}% ${sideConfig.paidLabel.toLowerCase()}`,
     transfersNote(record.payments.length),
+    record.paidEarlier > 0 ? `${INR.format(record.paidEarlier)} earlier` : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -85,8 +95,14 @@ export function buildLedgerTableRow(
     },
     invoiceNumber: record.invoiceNumber ?? '—',
     invoiceDate: record.invoiceDate,
+    // A row from another period is here only for its payment in the chosen period.
     periodLabel:
-      formatLedgerPeriod(record.financialYear, record.quarter) || '—',
+      [
+        formatLedgerPeriod(record.financialYear, record.quarter),
+        record.isOutsidePeriod ? 'Payment in period' : '',
+      ]
+        .filter(Boolean)
+        .join(' · ') || '—',
     poNumber: record.poNumber ?? '—',
     taxableAmount: record.taxableAmount,
     cgstAmount: record.cgstAmount,
