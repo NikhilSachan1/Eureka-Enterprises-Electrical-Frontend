@@ -112,7 +112,9 @@ export class GetBankTransferDetailComponent extends DrawerDetailBase {
           invoiceNumber: invoiceRef?.invoiceNumber,
           advanceNumber: record.bookPayment?.advancePayment?.advanceNumber,
           bookPayment:
-            record.partyType === EDocContext.PURCHASE ? record.createdAt : null,
+            record.partyType === EDocContext.PURCHASE
+              ? (record.bookPayment?.bookingDate ?? null)
+              : null,
         }),
         customTemplateKey: 'documentReferenceHierarchy',
         detailTemplateFullRow: false,
