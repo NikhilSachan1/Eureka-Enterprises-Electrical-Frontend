@@ -184,3 +184,23 @@ export interface IInvoiceLedgerBalanceView {
   /** What a positive / negative closing means for this side, e.g. "Payable to vendors". */
   closingMeaning: string;
 }
+
+/** One row of the account statement table (Marg / Tally style). */
+export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
+  id: string;
+  date: string | null;
+  partyName: string;
+  /** The other side of the entry, e.g. "Purchase 18% IGST", "TDS deducted", "HDFC Bank". */
+  particulars: string;
+  /** Bill split, PO and project, or the bills a payment went to. */
+  narration: string;
+  voucherType: string;
+  voucherNo: string;
+  debit: number;
+  credit: number;
+  balance: number;
+  /** "Dr" or "Cr", from the side and the sign of the balance; empty at zero. */
+  balanceSide: string;
+  /** Opening, total and closing lines, drawn bold. */
+  isSummary: boolean;
+}

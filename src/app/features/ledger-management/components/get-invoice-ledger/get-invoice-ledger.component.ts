@@ -6,12 +6,13 @@ import {
   inject,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TableLazyLoadEvent } from 'primeng/table';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { APP_CONFIG } from '@core/config';
 import { AppPermissionService, LoggerService } from '@core/services';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
@@ -22,6 +23,7 @@ import { DocWorkspaceContextComponent } from '@features/site-management/doc-mana
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import { NavTabsComponent } from '@shared/components/nav-tabs/nav-tabs.component';
 import {
   GalleryService,
   LoadingService,
@@ -29,8 +31,10 @@ import {
   TableService,
 } from '@shared/services';
 import {
+  ETabMode,
   IEnhancedTable,
   IPageHeaderConfig,
+  ITabChange,
   ITableSearchFilterFormConfig,
 } from '@shared/types';
 import {
@@ -43,6 +47,9 @@ import {
   createInvoiceLedgerTableEnhancedConfig,
   INVOICE_LEDGER_AMOUNT_TONES,
   INVOICE_LEDGER_SIDE_CONFIG,
+  createInvoiceLedgerStatementTableEnhancedConfig,
+  INVOICE_LEDGER_STATEMENT_BAR,
+  INVOICE_LEDGER_VIEW_TABS,
 } from '../../config';
 import { InvoiceLedgerService } from '../../services/invoice-ledger.service';
 import {
@@ -50,30 +57,35 @@ import {
   IInvoiceLedgerBalanceDto,
   IInvoiceLedgerGetResponseDto,
   IInvoiceLedgerRecordDto,
+  IInvoiceLedgerStatementResponseDto,
 } from '../../types/invoice-ledger.dto';
 import {
   EInvoiceLedgerExportFormat,
   EInvoiceLedgerSide,
+  EInvoiceLedgerView,
 } from '../../types/invoice-ledger.enum';
 import {
   IInvoiceLedgerSummarySource,
   IInvoiceLedgerTableRow,
 } from '../../types/invoice-ledger.interface';
 import { buildLedgerTableRow } from '../../utils/invoice-ledger-row.util';
+import { buildLedgerStatementRows } from '../../utils/invoice-ledger-statement-row.util';
 import {
   ledgerExportFileName,
   saveLedgerExport,
 } from '../../utils/invoice-ledger-export.util';
 
 /**
- * Invoice-wise ledger for one side — contractor (SALE) or vendor (PURCHASE), picked by the
- * route. The summary covers every invoice matching the filters, not just the visible page.
+ * Ledger for one side — contractor (SALE) or vendor (PURCHASE), picked by the route — read
+ * invoice-wise or as the party's account statement (Marg / Tally style); both use the same
+ * filters. The summary covers every invoice matching the filters, not just the visible page.
  */
 @Component({
   selector: 'app-get-invoice-ledger',
   imports: [
     PageHeaderComponent,
     SearchFilterComponent,
+    NavTabsComponent,
     ButtonComponent,
     InvoiceLedgerSummaryComponent,
     InvoiceLedgerBalanceComponent,
@@ -108,8 +120,25 @@ export class GetInvoiceLedgerComponent implements OnInit {
         EInvoiceLedgerSide.CONTRACTOR
     ];
 
-  protected table!: IEnhancedTable;
+  private readonly dataTable = viewChild<DataTableComponent>('dataTable');
+  private invoiceTable!: IEnhancedTable;
+  private statementTable!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
+
+  /** Invoice-wise or account statement; one table on the page, its columns follow the view. */
+  protected readonly view = signal(EInvoiceLedgerView.INVOICES);
+  protected readonly EInvoiceLedgerView = EInvoiceLedgerView;
+  protected readonly viewTabs = INVOICE_LEDGER_VIEW_TABS;
+  protected readonly tabContentMode = ETabMode.CONTENT;
+  protected readonly statementBar = INVOICE_LEDGER_STATEMENT_BAR;
+  /** Vouchers in the account for the filters; null until the statement is loaded. */
+  protected readonly statementCount = signal<number | null>(null);
+
+  protected get table(): IEnhancedTable {
+    return this.view() === EInvoiceLedgerView.STATEMENT
+      ? this.statementTable
+      : this.invoiceTable;
+  }
   protected readonly searchFilterConfig: ITableSearchFilterFormConfig =
     createInvoiceLedgerSearchFilterConfig(this.sideConfig);
 
@@ -198,32 +227,114 @@ export class GetInvoiceLedgerComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.table = this.dataTableService.createTable(
+    this.invoiceTable = this.dataTableService.createTable(
       createInvoiceLedgerTableEnhancedConfig(this.sideConfig)
+    );
+    this.statementTable = this.dataTableService.createTable(
+      createInvoiceLedgerStatementTableEnhancedConfig(this.sideConfig)
     );
   }
 
   protected onTableStateChange(tableFilterData: TableLazyLoadEvent): void {
     this.tableFilterData = tableFilterData;
-    this.loadInvoiceLedger();
+    this.loadCurrentView();
+  }
+
+  protected onViewTabChanged({ tab }: ITabChange): void {
+    this.switchView(tab.route as EInvoiceLedgerView);
+  }
+
+  /** Switches between invoice-wise and the account statement, keeping the filters, from page 1. */
+  private switchView(view: EInvoiceLedgerView): void {
+    if (view === this.view()) {
+      return;
+    }
+    this.view.set(view);
+    this.tableFilterData = { ...this.tableFilterData, first: 0 };
+    const dt = this.dataTable()?.dt();
+    if (dt) {
+      dt.first = 0;
+    }
+    this.loadCurrentView();
+    this.logger.logUserAction('Invoice ledger view changed', { view });
+  }
+
+  private loadCurrentView(): void {
+    if (this.view() === EInvoiceLedgerView.STATEMENT) {
+      this.loadStatement();
+    } else {
+      this.loadInvoiceLedger();
+    }
+  }
+
+  /**
+   * The account statement page, plus the invoice ledger's first row only so the balance strip
+   * and summary above stay in step with the filters.
+   */
+  private loadStatement(): void {
+    const table = this.statementTable;
+    table.setLoading(true);
+    const paramData = this.prepareParamData();
+    const firstIndex = this.tableFilterData?.first ?? 0;
+
+    forkJoin({
+      statement: this.invoiceLedgerService.getInvoiceLedgerStatement(paramData),
+      ledger: this.invoiceLedgerService.getInvoiceLedger({
+        ...paramData,
+        page: 1,
+        pageSize: 1,
+      }),
+    })
+      .pipe(
+        finalize(() => table.setLoading(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: ({
+          statement,
+          ledger,
+        }: {
+          statement: IInvoiceLedgerStatementResponseDto;
+          ledger: IInvoiceLedgerGetResponseDto;
+        }) => {
+          table.setData(
+            buildLedgerStatementRows(statement, this.sideConfig, firstIndex)
+          );
+          table.updateTableConfig({ totalRecords: statement.totalRecords });
+          this.statementCount.set(statement.totalRecords);
+          const { totals, insights, totalRecords, balance } = ledger;
+          this.summarySource.set({ totals, insights, totalRecords, balance });
+          this.balance.set(balance ?? null);
+          this.logger.logUserAction('Invoice ledger statement loaded');
+        },
+        error: error => {
+          table.setLoadError();
+          this.statementCount.set(null);
+          this.logger.logUserAction(
+            'Failed to load invoice ledger statement',
+            error
+          );
+        },
+      });
   }
 
   private loadInvoiceLedger(): void {
-    this.table.setLoading(true);
+    const table = this.invoiceTable;
+    table.setLoading(true);
     const paramData = this.prepareParamData();
 
     this.invoiceLedgerService
       .getInvoiceLedger(paramData)
       .pipe(
-        finalize(() => this.table.setLoading(false)),
+        finalize(() => table.setLoading(false)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (response: IInvoiceLedgerGetResponseDto) => {
           const { records, totals, insights, totalRecords, balance } = response;
 
-          this.table.setData(this.mapTableData(records));
-          this.table.updateTableConfig({ totalRecords });
+          table.setData(this.mapTableData(records));
+          table.updateTableConfig({ totalRecords });
           // Payment status and search only narrow the rows; the closing balance stays the whole
           // account, so the outstanding is bridged to it only when nothing narrows the rows.
           const isNarrowed =
@@ -238,7 +349,7 @@ export class GetInvoiceLedgerComponent implements OnInit {
           this.logger.logUserAction('Invoice ledger loaded successfully');
         },
         error: error => {
-          this.table.setLoadError();
+          table.setLoadError();
           this.summarySource.set(null);
           this.balance.set(null);
           this.logger.logUserAction('Failed to load invoice ledger', error);

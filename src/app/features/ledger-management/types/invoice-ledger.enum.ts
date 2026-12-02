@@ -33,3 +33,17 @@ export enum EInvoiceLedgerAgeingBucket {
   D90_PLUS = 'D90_PLUS',
   UNDATED = 'UNDATED',
 }
+
+/** How the ledger is read: invoice-wise, or as the party's account statement (Marg / Tally). */
+export enum EInvoiceLedgerView {
+  INVOICES = 'invoices',
+  STATEMENT = 'statement',
+}
+
+/** One account statement line: a bill, its TDS, a payment / receipt, or a GST transfer. */
+export enum EInvoiceLedgerStatementKind {
+  BILL = 'BILL',
+  TDS = 'TDS',
+  PAYMENT = 'PAYMENT',
+  GST = 'GST',
+}
