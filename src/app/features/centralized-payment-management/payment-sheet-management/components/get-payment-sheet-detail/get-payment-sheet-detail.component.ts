@@ -598,6 +598,7 @@ export class GetPaymentSheetDetailComponent implements OnInit {
         paidFromAccount: row.paidFromAccount,
         paymentAdvice: row.paymentAdvice,
         utrNumber: row.utrNumber,
+        paidAt: row.paidAt,
         sheetNumber: detail?.sheetNumber ?? '—',
         contextSubtitle: `${row.beneficiaryName} · ${row.beneficiaryCode}`,
       },
