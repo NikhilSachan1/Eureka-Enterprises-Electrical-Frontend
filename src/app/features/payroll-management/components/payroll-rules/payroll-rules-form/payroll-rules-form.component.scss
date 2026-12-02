@@ -1,3 +1,24 @@
+// Form on the left, live calculation preview on the right
+.prf-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prf-preview {
+  position: sticky;
+  top: 1rem;
+
+  @media (max-width: 1200px) {
+    position: static;
+  }
+}
+
 .prf-copied {
   display: flex;
   align-items: center;

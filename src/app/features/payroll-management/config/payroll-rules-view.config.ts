@@ -70,6 +70,13 @@ export const PAYROLL_RULES_VERSION_BUTTONS: Record<
 };
 
 /** Sample monthly gross amounts offered in the calculation preview. */
+export const PAYROLL_RULES_PREVIEW_SUBTITLE =
+  'One full month under this version, for an employee with PF';
+
+/** Preview beside the rules form: follows the values as they are typed. */
+export const PAYROLL_RULES_FORM_PREVIEW_SUBTITLE =
+  'Updates as you change the rules — one full month, for an employee with PF';
+
 export const PAYROLL_RULES_PREVIEW_GROSS_PRESETS: readonly number[] = [
   15000, 25000, 40000,
 ];

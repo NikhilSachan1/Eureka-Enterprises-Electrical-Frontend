@@ -18,18 +18,13 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import {
   PAYROLL_RULES_ENABLED_TAG,
-  PAYROLL_RULES_PREVIEW_GROSS_FIELD,
-  PAYROLL_RULES_PREVIEW_GROSS_PRESETS,
   PAYROLL_RULES_STATUS_TAG,
   PAYROLL_RULES_VERSION_BUTTONS,
   PAYROLL_RULES_VERSION_PICKER_FORM_CONFIG,
 } from '@features/payroll-management/config/payroll-rules-view.config';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import { IPayrollRulesVersionDetail } from '@features/payroll-management/types/payroll.dto';
-import {
-  IPayrollRulesPreview,
-  IPayrollRulesVersionPickerFormDto,
-} from '@features/payroll-management/types/payroll.interface';
+import { IPayrollRulesVersionPickerFormDto } from '@features/payroll-management/types/payroll.interface';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { APP_CONFIG } from '@core/config';
 import {
@@ -51,7 +46,6 @@ import {
 } from '@features/payroll-management/config/dialog/payroll-rules.dialog.config';
 import { AppPermissionService, LoggerService } from '@core/services';
 import {
-  buildRulesPreview,
   buildSplitSlabRows,
   describeRuleChanges,
 } from '@features/payroll-management/shared/utils/payroll-rules.util';
@@ -60,6 +54,8 @@ import {
  * Payroll rules versions. The shared paginated select lists the versions (dates, status, usage);
  * a version's rules are fetched when it is picked. Opens on the rules in force today.
  */
+import { PayrollRulesPreviewComponent } from '@features/payroll-management/shared/components/payroll-rules-preview/payroll-rules-preview.component';
+
 @Component({
   selector: 'app-payroll-rules',
   imports: [
@@ -71,6 +67,7 @@ import {
     DatePipe,
     NgTemplateOutlet,
     ReactiveFormsModule,
+    PayrollRulesPreviewComponent,
   ],
   templateUrl: './payroll-rules.component.html',
   styleUrl: './payroll-rules.component.scss',
@@ -93,8 +90,6 @@ export class PayrollRulesComponent implements OnInit {
   protected readonly statusTag = PAYROLL_RULES_STATUS_TAG;
   protected readonly enabledTag = PAYROLL_RULES_ENABLED_TAG;
   protected readonly versionButtons = PAYROLL_RULES_VERSION_BUTTONS;
-  protected readonly grossPresets = PAYROLL_RULES_PREVIEW_GROSS_PRESETS;
-  protected readonly previewGrossField = PAYROLL_RULES_PREVIEW_GROSS_FIELD;
   protected readonly canManage = this.appPermissionService.hasPermission(
     APP_PERMISSION.PAYROLL_RULES.MANAGE
   );
@@ -104,9 +99,6 @@ export class PayrollRulesComponent implements OnInit {
   protected readonly detailLoading = signal(false);
   protected readonly loading = signal(true);
   protected readonly noRules = signal(false);
-  protected readonly previewGross = signal<number>(
-    PAYROLL_RULES_PREVIEW_GROSS_PRESETS[1]
-  );
 
   protected readonly changes = computed<Record<string, string>>(() => {
     const detail = this.detail();
@@ -122,12 +114,6 @@ export class PayrollRulesComponent implements OnInit {
   protected readonly splitSlabs = computed(() =>
     buildSplitSlabRows(this.detail()?.rules.salarySplit.slabs ?? [])
   );
-
-  protected readonly preview = computed<IPayrollRulesPreview | null>(() => {
-    const detail = this.detail();
-    const gross = Number(this.previewGross() ?? 0);
-    return detail && gross > 0 ? buildRulesPreview(gross, detail.rules) : null;
-  });
 
   protected readonly pageHeaderConfig = computed<IPageHeaderConfig>(() => ({
     title: PAYROLL_MESSAGES.PAGE_HEADER.PAYROLL_RULES_TITLE,
@@ -172,10 +158,6 @@ export class PayrollRulesComponent implements OnInit {
     } else if (actionName === 'applyPayrollRules') {
       this.openApplyRulesDialog();
     }
-  }
-
-  protected setPreviewGross(gross: number | null | undefined): void {
-    this.previewGross.set(Number(gross ?? 0));
   }
 
   protected copyAsNew(version: IPayrollRulesVersionDetail): void {

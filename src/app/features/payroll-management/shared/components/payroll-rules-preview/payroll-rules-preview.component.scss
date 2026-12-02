@@ -1,0 +1,135 @@
+:host {
+  display: block;
+}
+
+// ── Panel ─────────────────────────────────────────────────────────
+.pr-panel {
+  background: var(--background-paper-color);
+  border: 1px solid var(--surface-200);
+  border-radius: 0.75rem;
+
+  &__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title tag"
+      "sub tag";
+    column-gap: 1rem;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--surface-200);
+
+    > app-status-tag,
+    > .pr-was {
+      grid-area: tag;
+    }
+  }
+
+  &__title {
+    grid-area: title;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-color);
+  }
+
+  &__sub {
+    grid-area: sub;
+    margin: 0.15rem 0 0;
+    font-size: 0.78rem;
+    color: var(--text-color-secondary);
+  }
+}
+
+.pr-off {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: 0.8rem;
+  color: var(--text-color-secondary);
+}
+
+// ── Calculation preview ───────────────────────────────────────────
+.pr-preview {
+  &__input {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--surface-100);
+  }
+
+  &__presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+
+  &__group {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--surface-100);
+  }
+
+  &__heading {
+    margin: 0 0 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-color-secondary);
+  }
+
+  &__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--surface-100);
+    background: var(--surface-50);
+    font-size: 0.875rem;
+    color: var(--text-color);
+
+    strong {
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--muted {
+      border-bottom: none;
+      border-radius: 0 0 0.75rem 0.75rem;
+    }
+  }
+}
+
+.pr-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+  font-size: 0.83rem;
+  color: var(--text-color);
+  font-variant-numeric: tabular-nums;
+
+  &__neg {
+    color: #dc2626;
+  }
+}
+
+.pr-chip {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--surface-300);
+  border-radius: 999px;
+  background: var(--background-paper-color);
+  font-size: 0.75rem;
+  color: var(--text-color-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-50);
+  }
+
+  &--active {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+}

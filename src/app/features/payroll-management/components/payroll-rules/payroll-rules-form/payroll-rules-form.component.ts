@@ -9,13 +9,15 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, map, Observable } from 'rxjs';
+import { finalize, map, Observable, startWith } from 'rxjs';
 import { FormBase } from '@shared/base/form.base';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import { IPayrollRules } from '@features/payroll-management/types/payroll.dto';
+import { PayrollRulesPreviewComponent } from '@features/payroll-management/shared/components/payroll-rules-preview/payroll-rules-preview.component';
+import { PAYROLL_RULES_FORM_PREVIEW_SUBTITLE } from '@features/payroll-management/config/payroll-rules-view.config';
 import {
   IPayrollRulesFormSource,
   IPayrollRulesUiFormDto,
@@ -38,6 +40,7 @@ import {
     PageHeaderComponent,
     InputFieldComponent,
     ButtonComponent,
+    PayrollRulesPreviewComponent,
   ],
   templateUrl: './payroll-rules-form.component.html',
   styleUrl: './payroll-rules-form.component.scss',
@@ -57,6 +60,9 @@ export class PayrollRulesFormComponent
   protected readonly loading = signal(true);
   protected readonly sourceDate = signal<string | null>(null);
   protected readonly slabProblems = signal<string[]>([]);
+  /** Rules as currently typed in the form, for the live preview. */
+  protected readonly previewRules = signal<IPayrollRules | null>(null);
+  protected readonly previewSubtitle = PAYROLL_RULES_FORM_PREVIEW_SUBTITLE;
 
   /** Keeps any rule sections this form does not edit. */
   private baseRules: IPayrollRules | null = null;
@@ -166,6 +172,18 @@ export class PayrollRulesFormComponent
         defaultValues: this.initialValues ?? { effectiveFrom },
       }
     );
+    this.followFormForPreview();
+  }
+
+  /** Recomputes the preview rules on every form change. */
+  private followFormForPreview(): void {
+    this.form.formGroup.valueChanges
+      .pipe(startWith(null), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.previewRules.set(
+          formValuesToRules(this.form.getRawData(), this.baseRules)
+        );
+      });
   }
 
   private firstOfNextMonth(): Date {

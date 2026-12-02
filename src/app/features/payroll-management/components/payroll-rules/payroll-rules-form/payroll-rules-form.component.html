@@ -2,134 +2,142 @@
 
 @if (!loading() && form) {
   @let controls = form.formGroup.controls;
-  <form
-    (ngSubmit)="onSubmit()"
-    [formGroup]="form.formGroup"
-    class="form"
-  >
-    @if (sourceDate(); as source) {
-      <p class="prf-copied">
-        <i class="pi pi-copy"></i>
-        Copied from the version starting {{ source }}. Change only what is different.
-      </p>
-    }
+  <div class="prf-body">
+    <form
+      (ngSubmit)="onSubmit()"
+      [formGroup]="form.formGroup"
+      class="form"
+    >
+      @if (sourceDate(); as source) {
+        <p class="prf-copied">
+          <i class="pi pi-copy"></i>
+          Copied from the version starting {{ source }}. Change only what is different.
+        </p>
+      }
 
-    <!-- ── Salary split ── -->
-    <div class="form-section">
-      <div class="form-section__header form-section__header--bordered">
-        <h3 class="form-section__title">Salary Split</h3>
+      <!-- ── Salary split ── -->
+      <div class="form-section">
+        <div class="form-section__header form-section__header--bordered">
+          <h3 class="form-section__title">Salary Split</h3>
+        </div>
+        <div class="form-section__content">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.slabs"
+          />
+          @if (slabProblems().length) {
+            <ul class="prf-problems">
+              @for (problem of slabProblems(); track problem) {
+                <li>{{ problem }}</li>
+              }
+            </ul>
+          }
+        </div>
       </div>
-      <div class="form-section__content">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.slabs"
+
+      <!-- ── PF ── -->
+      <div class="form-section">
+        <div class="form-section__header form-section__header--bordered">
+          <h3 class="form-section__title">Provident Fund (PF)</h3>
+        </div>
+        <div class="form-section__content">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.pfEnabled"
+          />
+          @if (controls['pfEnabled'].value) {
+            <div class="grid grid-cols-1 md:grid-cols-3">
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.pfEmployeeRate"
+              />
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.pfEmployerEpfRate"
+              />
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.pfEmployerEpsRate"
+              />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2">
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.pfWageCeiling"
+              />
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.pfEpsWageCeiling"
+              />
+            </div>
+          } @else {
+            <p class="prf-off">PF will not be deducted for anyone while this version is in force.</p>
+          }
+        </div>
+      </div>
+
+      <!-- ── ESIC ── -->
+      <div class="form-section">
+        <div class="form-section__header form-section__header--bordered">
+          <h3 class="form-section__title">ESIC (Employees' State Insurance)</h3>
+        </div>
+        <div class="form-section__content">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.esicEnabled"
+          />
+          @if (controls['esicEnabled'].value) {
+            <div class="grid grid-cols-1 md:grid-cols-3">
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.esicEmployeeRate"
+              />
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.esicEmployerRate"
+              />
+              <app-input-field
+                [formGroup]="form.formGroup"
+                [inputFieldConfig]="form.fieldConfigs.esicGrossThreshold"
+              />
+            </div>
+          } @else {
+            <p class="prf-off">ESIC will not be deducted for anyone while this version is in force.</p>
+          }
+        </div>
+      </div>
+
+      <!-- ── Effective date ── -->
+      <div class="form-section">
+        <div class="form-section__header form-section__header--bordered">
+          <h3 class="form-section__title">When These Rules Start</h3>
+        </div>
+        <div class="form-section__content">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.effectiveFrom"
+          />
+        </div>
+      </div>
+
+      <div class="button-container">
+        <app-button
+          class="form-reset-action"
+          [buttonConfig]="resetButtonConfig()"
+          [showDisabledButton]="!formDirty()"
+          (onButtonClick)="onReset()"
         />
-        @if (slabProblems().length) {
-          <ul class="prf-problems">
-            @for (problem of slabProblems(); track problem) {
-              <li>{{ problem }}</li>
-            }
-          </ul>
-        }
-      </div>
-    </div>
-
-    <!-- ── PF ── -->
-    <div class="form-section">
-      <div class="form-section__header form-section__header--bordered">
-        <h3 class="form-section__title">Provident Fund (PF)</h3>
-      </div>
-      <div class="form-section__content">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.pfEnabled"
-        />
-        @if (controls['pfEnabled'].value) {
-          <div class="grid grid-cols-1 md:grid-cols-3">
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.pfEmployeeRate"
-            />
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.pfEmployerEpfRate"
-            />
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.pfEmployerEpsRate"
-            />
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2">
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.pfWageCeiling"
-            />
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.pfEpsWageCeiling"
-            />
-          </div>
-        } @else {
-          <p class="prf-off">PF will not be deducted for anyone while this version is in force.</p>
-        }
-      </div>
-    </div>
-
-    <!-- ── ESIC ── -->
-    <div class="form-section">
-      <div class="form-section__header form-section__header--bordered">
-        <h3 class="form-section__title">ESIC (Employees' State Insurance)</h3>
-      </div>
-      <div class="form-section__content">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.esicEnabled"
-        />
-        @if (controls['esicEnabled'].value) {
-          <div class="grid grid-cols-1 md:grid-cols-3">
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.esicEmployeeRate"
-            />
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.esicEmployerRate"
-            />
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.esicGrossThreshold"
-            />
-          </div>
-        } @else {
-          <p class="prf-off">ESIC will not be deducted for anyone while this version is in force.</p>
-        }
-      </div>
-    </div>
-
-    <!-- ── Effective date ── -->
-    <div class="form-section">
-      <div class="form-section__header form-section__header--bordered">
-        <h3 class="form-section__title">When These Rules Start</h3>
-      </div>
-      <div class="form-section__content">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.effectiveFrom"
+        <app-button
+          [buttonConfig]="form.buttonConfigs['submit']"
+          [showButtonLoader]="isSubmitting()"
         />
       </div>
-    </div>
+    </form>
 
-    <div class="button-container">
-      <app-button
-        class="form-reset-action"
-        [buttonConfig]="resetButtonConfig()"
-        [showDisabledButton]="!formDirty()"
-        (onButtonClick)="onReset()"
-      />
-      <app-button
-        [buttonConfig]="form.buttonConfigs['submit']"
-        [showButtonLoader]="isSubmitting()"
-      />
-    </div>
-  </form>
+    <app-payroll-rules-preview
+      class="prf-preview"
+      [rules]="previewRules()"
+      [subtitle]="previewSubtitle"
+    />
+  </div>
 }

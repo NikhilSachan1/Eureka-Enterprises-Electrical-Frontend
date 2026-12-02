@@ -224,99 +224,6 @@
   color: var(--text-color-secondary);
 }
 
-// ── Calculation preview ───────────────────────────────────────────
-.pr-preview {
-  position: sticky;
-  top: 1rem;
-
-  @media (max-width: 1200px) {
-    position: static;
-  }
-
-  &__input {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--surface-100);
-  }
-
-  &__presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.25rem;
-  }
-
-  &__group {
-    padding: 0.75rem 1.25rem;
-    border-bottom: 1px solid var(--surface-100);
-  }
-
-  &__heading {
-    margin: 0 0 0.35rem;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-color-secondary);
-  }
-
-  &__total {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.85rem 1.25rem;
-    border-bottom: 1px solid var(--surface-100);
-    background: var(--surface-50);
-    font-size: 0.875rem;
-    color: var(--text-color);
-
-    strong {
-      font-size: 1.05rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    &--muted {
-      border-bottom: none;
-      border-radius: 0 0 0.75rem 0.75rem;
-    }
-  }
-}
-
-.pr-line {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.25rem 0;
-  font-size: 0.83rem;
-  color: var(--text-color);
-  font-variant-numeric: tabular-nums;
-
-  &__neg {
-    color: #dc2626;
-  }
-}
-
-.pr-chip {
-  padding: 0.25rem 0.65rem;
-  border: 1px solid var(--surface-300);
-  border-radius: 999px;
-  background: var(--background-paper-color);
-  font-size: 0.75rem;
-  color: var(--text-color-secondary);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--surface-50);
-  }
-
-  &--active {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-    font-weight: 600;
-  }
-}
-
 // ── "was …" marker for values changed from the previous version ──
 .pr-was {
   display: inline-block;
@@ -327,4 +234,13 @@
   font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.pr-preview-slot {
+  position: sticky;
+  top: 1rem;
+
+  @media (max-width: 1200px) {
+    position: static;
+  }
 }

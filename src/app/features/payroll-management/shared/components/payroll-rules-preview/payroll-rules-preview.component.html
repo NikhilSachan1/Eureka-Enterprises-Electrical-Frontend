@@ -1,0 +1,72 @@
+<aside class="pr-panel pr-preview">
+  <header class="pr-panel__head">
+    <h3 class="pr-panel__title">Calculation Preview</h3>
+    <p class="pr-panel__sub">{{ subtitle() }}</p>
+  </header>
+  <div class="pr-preview__input">
+    <app-input-field
+      [inputFieldConfig]="previewGrossField"
+      [fieldValue]="previewGross()"
+      (onFieldChange)="setPreviewGross($any($event))"
+    />
+    <div class="pr-preview__presets">
+      @for (amount of grossPresets; track amount) {
+        <button
+          type="button"
+          class="pr-chip"
+          [class.pr-chip--active]="previewGross() === amount"
+          (click)="setPreviewGross(amount)"
+        >
+          {{ amount | currency: currencyFormat : 'symbol' : '1.0-0' }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (preview(); as p) {
+    <div class="pr-preview__group">
+      <p class="pr-preview__heading">Salary components</p>
+      <ng-container *ngTemplateOutlet="line; context: { label: 'Basic', value: p.basic }" />
+      <ng-container *ngTemplateOutlet="line; context: { label: 'HRA', value: p.hra }" />
+      <ng-container *ngTemplateOutlet="line; context: { label: 'Special Allowance', value: p.specialAllowance }" />
+    </div>
+    <div class="pr-preview__group">
+      <p class="pr-preview__heading">Deducted from salary</p>
+      <ng-container *ngTemplateOutlet="line; context: { label: 'PF (employee)', value: -p.employeePf }" />
+      <ng-container
+        *ngTemplateOutlet="
+          line;
+          context: { label: p.esicCovered ? 'ESIC (employee)' : 'ESIC (not covered)', value: -p.employeeEsic }
+        "
+      />
+    </div>
+    <div class="pr-preview__total">
+      <span>Take-home</span>
+      <strong>{{ p.takeHome | currency: currencyFormat : 'symbol' : '1.0-0' }}</strong>
+    </div>
+    <div class="pr-preview__group">
+      <p class="pr-preview__heading">Paid by the company</p>
+      <ng-container *ngTemplateOutlet="line; context: { label: 'PF (EPF + pension)', value: p.employerPf }" />
+      <ng-container *ngTemplateOutlet="line; context: { label: 'ESIC', value: p.employerEsic }" />
+    </div>
+    <div class="pr-preview__total pr-preview__total--muted">
+      <span>Cost to company (CTC)</span>
+      <strong>{{ p.ctc | currency: currencyFormat : 'symbol' : '1.0-0' }}</strong>
+    </div>
+  } @else {
+    <p class="pr-off">Enter a monthly gross to see the calculation.</p>
+  }
+</aside>
+
+<ng-template
+  #line
+  let-label="label"
+  let-value="value"
+>
+  <div class="pr-line">
+    <span>{{ label }}</span>
+    <span [class.pr-line__neg]="value < 0">
+      {{ value < 0 ? '−' : '' }}{{ (value < 0 ? -value : value) | currency: currencyFormat : 'symbol' : '1.0-0' }}
+    </span>
+  </div>
+</ng-template>
