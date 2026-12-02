@@ -330,7 +330,7 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
             advanceNumber: record.bookPayment?.advancePayment?.advanceNumber,
             bookPayment:
               record.partyType === EDocContext.PURCHASE
-                ? record.createdAt
+                ? (record.bookPayment?.bookingDate ?? null)
                 : null,
           }),
         transferProofAttachmentKeys: this.proofKeysForBankTransferRow(record),

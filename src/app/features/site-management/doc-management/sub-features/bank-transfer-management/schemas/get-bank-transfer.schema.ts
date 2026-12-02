@@ -3,6 +3,7 @@ import {
   dateField,
   FilterSchema,
   isoDateTimeField,
+  onlyDateStringField,
   uuidField,
 } from '@shared/schemas';
 import * as z from 'zod';
@@ -99,6 +100,8 @@ export const BankTransferGetBaseResponseSchema = z.looseObject({
       /** INVOICE | ADVANCE | GST_RELEASE */
       sourceType: z.string().nullable().optional(),
       paymentTotalAmount: z.string(),
+      /** Date the payment was booked (shown in the doc reference), not the record time. */
+      bookingDate: onlyDateStringField.nullable().optional(),
       createdAt: isoDateTimeField,
       invoice: z
         .looseObject({

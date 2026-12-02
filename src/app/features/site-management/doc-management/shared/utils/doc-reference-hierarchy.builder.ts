@@ -158,7 +158,7 @@ export class DocReferenceHierarchy {
    * Bank transfer (list + detail doc-ref): **PO → JMC → Invoice** (advance transfer: **PO → Advance**)
    * → optional **Book payment** only (no bank-transfer leaf).
    *
-   * `bookPayment` is the **raw** datetime for that tier (e.g. bank transfer `record.createdAt`); pass `null` / omit for sales.
+   * `bookPayment` is the book payment's **booking date** (`bookPayment.bookingDate`); pass `null` / omit for sales.
    * It is formatted inside; unparseable / empty values omit the book-payment link.
    */
   static forBankTransferDetailReference(context: {
