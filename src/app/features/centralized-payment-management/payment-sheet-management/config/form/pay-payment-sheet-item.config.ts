@@ -54,8 +54,10 @@ const PAY_PAYMENT_SHEET_ITEM_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IPayPaym
       id: 'paidDate',
       fieldName: 'paidDate',
       label: 'Paid Date',
+      // Same window as the expense date: this financial year, nothing in the future.
       dateConfig: {
         minDate: financialYearService.getFinancialYearStartDate(),
+        maxDate: new Date(),
         touchUI: false,
       },
       validators: [Validators.required],

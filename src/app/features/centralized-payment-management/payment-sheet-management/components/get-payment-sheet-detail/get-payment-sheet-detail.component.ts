@@ -126,8 +126,8 @@ export class GetPaymentSheetDetailComponent implements OnInit {
   protected readonly EPaymentReceiptVariant = EPaymentReceiptVariant;
   protected readonly PAYMENT_MODE_CASH_LABEL = PAYMENT_SHEET_CASH_MODE_LABEL;
 
-  protected readonly paidAtDateFormat =
-    APP_CONFIG.DATE_FORMATS.DEFAULT_WITH_TIME;
+  /** paidAt is the date picked on the form (expense / fill / transfer / paid date), so no time. */
+  protected readonly paidAtDateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
   protected readonly paidAtDateLocale = APP_CONFIG.DATE_FORMATS.DISPLAY_LOCALE;
   protected readonly verifiedAtDateFormat =
     APP_CONFIG.DATE_FORMATS.DEFAULT_WITH_TIME;
