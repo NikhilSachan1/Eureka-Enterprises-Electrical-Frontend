@@ -72,10 +72,15 @@ export interface IInvoiceLedgerTableRow extends Record<string, unknown> {
   payments: IInvoiceLedgerPaymentRow[];
 }
 
-/** The part of a ledger response the summary is built from (everything but the page rows). */
+/**
+ * The part of a ledger response the summary is built from (everything but the page rows).
+ * `balance` is only set when the listed invoices are the whole account for the filters — not
+ * while a payment status or search filter narrows them — since only then can the outstanding be
+ * bridged to the closing balance.
+ */
 export type IInvoiceLedgerSummarySource = Pick<
   IInvoiceLedgerGetResponseDto,
-  'totals' | 'insights' | 'totalRecords'
+  'totals' | 'insights' | 'totalRecords' | 'balance'
 >;
 
 /** One slice of "where the money stands" (the ring). */

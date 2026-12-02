@@ -100,7 +100,7 @@
               <li
                 class="ls-statement__line"
                 [class.ls-statement__line--total]="line.isTotal"
-                [class.ls-statement__line--final]="line.key === 'outstanding'"
+                [class.ls-statement__line--final]="line.key === 'outstanding' || line.key === 'closing'"
                 [class.ls-statement__line--part]="line.variant === 'part'"
                 [class.ls-statement__line--group-total]="line.variant === 'groupTotal'"
                 [style.--ls-tone]="line.isTotal ? line.color : null"
