@@ -10,6 +10,7 @@ import {
   compactInr,
 } from '@features/site-management/project-profitability/utility/profitability-chart.util';
 import {
+  IInvoiceLedgerBalanceDto,
   IInvoiceLedgerInsightsDto,
   IInvoiceLedgerTotalsDto,
 } from '../../types/invoice-ledger.dto';
@@ -190,11 +191,68 @@ function buildMoneySlices(
     .map(part => ({ ...part, percent: shareOf(part.amount, gross) }));
 }
 
-/** Basic + GST = gross − TDS − GST held = net payable − received − advance = outstanding. */
+/**
+ * From the invoice-wise outstanding to the account closing balance above the ledger: less the
+ * advances paid and not yet adjusted against any invoice, plus or less whatever else is in the
+ * account but on none of these invoices (earlier balance, GST on hold, paid above a bill). Not
+ * shown while a payment status or search filter narrows the rows (the caller passes no balance).
+ * Empty without a balance, or when there is nothing to bridge.
+ */
+function buildClosingBridge(
+  outstanding: number,
+  balance: IInvoiceLedgerBalanceDto | null | undefined
+): IInvoiceLedgerStatementLine[] {
+  if (!balance) {
+    return [];
+  }
+  const advance = balance.advanceUnadjusted;
+  const other =
+    Math.round((balance.closing - (outstanding - advance)) * 100) / 100;
+  if (Math.abs(advance) < 1 && Math.abs(other) < 1) {
+    return [];
+  }
+  const lines: IInvoiceLedgerStatementLine[] = [];
+  if (advance >= 1) {
+    lines.push({
+      key: 'advanceUnadjusted',
+      label: 'Advance not yet adjusted',
+      amount: advance,
+      sign: '−',
+      isTotal: false,
+      hint: 'paid in advance, not set off against any invoice yet',
+    });
+  }
+  if (Math.abs(other) >= 1) {
+    lines.push({
+      key: 'otherEntries',
+      label: 'Other account entries',
+      amount: Math.abs(other),
+      sign: other > 0 ? '+' : '−',
+      isTotal: false,
+      hint: 'earlier balance, GST on hold or paid above a bill',
+    });
+  }
+  lines.push({
+    key: 'closing',
+    label: 'Account closing balance',
+    amount: balance.closing,
+    sign: '=',
+    isTotal: true,
+    color: INVOICE_LEDGER_CHART_COLORS.outstanding,
+    hint: 'same as the closing balance above',
+  });
+  return lines;
+}
+
+/**
+ * Basic + GST = gross − TDS − GST held = net payable − received − advance = outstanding, then
+ * the bridge from the outstanding to the account closing balance.
+ */
 function buildStatement(
   totals: IInvoiceLedgerTotalsDto,
   slices: IInvoiceLedgerMoneySlice[],
-  sideConfig: IInvoiceLedgerSideConfig
+  sideConfig: IInvoiceLedgerSideConfig,
+  balance?: IInvoiceLedgerBalanceDto | null
 ): IInvoiceLedgerStatementLine[] {
   const slice = (key: string): IInvoiceLedgerMoneySlice | undefined =>
     slices.find(s => s.key === key);
@@ -311,7 +369,10 @@ function buildStatement(
       hint: ofNetPayable(totals.outstandingAmount, 'still outstanding'),
     },
   ];
-  return lines.filter((line): line is IInvoiceLedgerStatementLine => !!line);
+  return [
+    ...lines.filter((line): line is IInvoiceLedgerStatementLine => !!line),
+    ...buildClosingBridge(totals.outstandingAmount, balance),
+  ];
 }
 
 /** Outstanding by age; empty bands are left out. */
@@ -412,7 +473,8 @@ function buildTrendChart(
 export function buildInvoiceLedgerSummaryView(
   totals: IInvoiceLedgerTotalsDto,
   insights: IInvoiceLedgerInsightsDto | undefined,
-  sideConfig: IInvoiceLedgerSideConfig
+  sideConfig: IInvoiceLedgerSideConfig,
+  balance?: IInvoiceLedgerBalanceDto | null
 ): IInvoiceLedgerSummaryView {
   const slices = buildMoneySlices(totals, sideConfig);
   const settled = Math.max(totals.netPayable - totals.outstandingAmount, 0);
@@ -432,7 +494,7 @@ export function buildInvoiceLedgerSummaryView(
       slices.map(s => ({ label: s.label, amount: s.amount, color: s.color })),
       { cutout: '74%', title: 'Amount' }
     ),
-    statement: buildStatement(totals, slices, sideConfig),
+    statement: buildStatement(totals, slices, sideConfig, balance),
     ageing,
     ageingSummary: `Outstanding by age: ${ageing
       .map(band => `${band.label} ${band.percent}%`)

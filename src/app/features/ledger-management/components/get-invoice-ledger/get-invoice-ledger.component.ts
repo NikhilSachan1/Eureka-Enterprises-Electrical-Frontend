@@ -124,7 +124,8 @@ export class GetInvoiceLedgerComponent implements OnInit {
       ? buildInvoiceLedgerSummaryView(
           source.totals,
           source.insights,
-          this.sideConfig
+          this.sideConfig,
+          source.balance
         )
       : null;
   });
@@ -223,7 +224,16 @@ export class GetInvoiceLedgerComponent implements OnInit {
 
           this.table.setData(this.mapTableData(records));
           this.table.updateTableConfig({ totalRecords });
-          this.summarySource.set({ totals, insights, totalRecords });
+          // Payment status and search only narrow the rows; the closing balance stays the whole
+          // account, so the outstanding is bridged to it only when nothing narrows the rows.
+          const isNarrowed =
+            !!paramData.paymentStatus?.length || !!paramData.search?.trim();
+          this.summarySource.set({
+            totals,
+            insights,
+            totalRecords,
+            balance: isNarrowed ? undefined : balance,
+          });
           this.balance.set(balance ?? null);
           this.logger.logUserAction('Invoice ledger loaded successfully');
         },

@@ -173,6 +173,8 @@ export const InvoiceLedgerBalanceSchema = z.looseObject({
   paidTransfers: z.number().default(0),
   paidTds: z.number().default(0),
   closing: z.number(),
+  /** Advances paid by the period end, not yet adjusted against an invoice (on no invoice row). */
+  advanceUnadjusted: z.number().default(0),
 });
 
 export const InvoiceLedgerGetResponseSchema = z.looseObject({
