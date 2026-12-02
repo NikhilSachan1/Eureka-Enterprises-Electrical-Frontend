@@ -86,9 +86,17 @@ export const InvoiceLedgerRecordSchema = z.looseObject({
   /** Received / paid in the period when one is chosen, else everything so far. */
   paidAmount: z.number(),
   outstandingAmount: z.number(),
+  /** As at the period end (where it stands today when no period is chosen). */
   paymentStatus: z.enum(EInvoiceLedgerPaymentStatus),
+  /** Where the bill stands today, whatever the period. */
+  paymentStatusToday: z
+    .enum(EInvoiceLedgerPaymentStatus)
+    .nullable()
+    .default(null),
   /** Listed only for a payment in the period; the invoice date is outside it. */
   isOutsidePeriod: z.boolean().default(false),
+  /** Where that invoice date falls: BEFORE / AFTER the period, BETWEEN chosen quarters, UNDATED. */
+  outsidePeriodSide: z.string().nullable().default(null),
   poNumber: z.string().nullable(),
   siteName: z.string(),
   siteCity: z.string().nullable().optional(),

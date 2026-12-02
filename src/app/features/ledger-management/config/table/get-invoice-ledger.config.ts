@@ -154,8 +154,8 @@ function buildInvoiceLedgerHeaders(
     }),
     {
       field: 'paymentStatusLabel',
-      // Where the bill stands today, whatever period is filtered (amounts follow the period).
-      header: 'Status today',
+      // As at the period end, like the outstanding beside it (today when no period is chosen).
+      header: 'Status',
       // Colour comes from the shared status map: paid / partial / unpaid.
       bodyTemplate: EDataType.STATUS,
       showSort: false,

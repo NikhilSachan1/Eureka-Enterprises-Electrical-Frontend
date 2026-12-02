@@ -1,3 +1,4 @@
+import { EInvoiceLedgerPaymentStatus } from '../types/invoice-ledger.enum';
 import { IInvoiceLedgerRecordDto } from '../types/invoice-ledger.dto';
 import {
   IInvoiceLedgerPaymentRow,
@@ -49,12 +50,38 @@ function shareOfNetPayable(
   return netPayable > 0 ? Math.round((amount / netPayable) * 1000) / 10 : null;
 }
 
-/** "64.2% due"; empty once nothing is due. */
+/**
+ * "64.2% due"; empty once nothing is due. "· cleared later" when the bill was still due at the
+ * period end but is fully paid today (e.g. raised in FY 25-26, cleared in FY 26-27).
+ */
 function outstandingNote(record: IInvoiceLedgerRecordDto): string {
   const share = record.outstandingAmount
     ? shareOfNetPayable(record, record.outstandingAmount)
     : null;
-  return share === null ? '' : `${share}% due`;
+  const clearedLater =
+    record.paymentStatus !== EInvoiceLedgerPaymentStatus.PAID &&
+    record.paymentStatusToday === EInvoiceLedgerPaymentStatus.PAID;
+  return [
+    share === null ? '' : `${share}% due`,
+    clearedLater ? 'cleared later' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** Why a bill dated outside the chosen period is listed: it was paid / received in the period. */
+function outsidePeriodNote(record: IInvoiceLedgerRecordDto): string {
+  if (!record.isOutsidePeriod) {
+    return '';
+  }
+  switch (record.outsidePeriodSide) {
+    case 'BEFORE':
+      return 'earlier bill, paid in this period';
+    case 'AFTER':
+      return 'later bill, paid in this period';
+    default:
+      return 'bill outside the period, paid in it';
+  }
 }
 
 /**
@@ -95,14 +122,14 @@ export function buildLedgerTableRow(
     },
     invoiceNumber: record.invoiceNumber ?? '—',
     invoiceDate: record.invoiceDate,
-    // A row from another period is here only for its payment in the chosen period.
+    // A bill from another period is here only for its payment in the chosen period.
     periodLabel:
       [
         formatLedgerPeriod(record.financialYear, record.quarter),
-        record.isOutsidePeriod ? 'Payment in period' : '',
+        outsidePeriodNote(record),
       ]
         .filter(Boolean)
-        .join(' · ') || '—',
+        .join(' — ') || '—',
     poNumber: record.poNumber ?? '—',
     taxableAmount: record.taxableAmount,
     cgstAmount: record.cgstAmount,
