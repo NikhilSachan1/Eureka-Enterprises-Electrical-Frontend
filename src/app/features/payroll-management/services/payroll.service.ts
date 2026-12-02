@@ -10,11 +10,11 @@ import {
   ISalaryEditResponseDto,
   IPayslipGetFormDto,
   IPayslipGetResponseDto,
+  IPayslipTimelineGetResponseDto,
   IActionPayrollFormDto,
   IActionPayrollResponseDto,
   IGeneratePayrollFormDto,
   IGeneratePayrollResponseDto,
-  IPayslipDetailGetResponseDto,
   IPayrollRulesGetResponseDto,
   ICompanyFoodAllowanceGetResponseDto,
   ICompanyFoodAllowanceUpdateFormDto,
@@ -52,10 +52,10 @@ import {
   FoodAllowanceUpdateRequestSchema,
   FoodAllowanceUpdateResponseSchema,
   FoodAllowanceHistoryGetResponseSchema,
-  PayslipDetailGetResponseSchema,
   PayslipGetBaseResponseSchema,
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
+  PayslipTimelineGetResponseSchema,
   PayslipPatchRequestSchema,
   PayrollRulesApplyRequestSchema,
   PayrollRulesVersionsGetResponseSchema,
@@ -330,30 +330,27 @@ export class PayrollService {
       );
   }
 
-  getPayslipDetailById(
+  getPayslipTimeline(
     payslipId: string
-  ): Observable<IPayslipDetailGetResponseDto> {
-    this.logger.logUserAction('Get Payslip Detail By Id Request');
+  ): Observable<IPayslipTimelineGetResponseDto> {
+    this.logger.logUserAction('Get Payslip Timeline Request', { payslipId });
 
     return this.apiService
-      .getValidated(API_ROUTES.PAYROLL.GET_PAYSLIP_BY_ID(payslipId), {
-        response: PayslipDetailGetResponseSchema,
+      .getValidated(API_ROUTES.PAYROLL.GET_PAYSLIP_TIMELINE(payslipId), {
+        response: PayslipTimelineGetResponseSchema,
       })
       .pipe(
-        tap((response: IPayslipDetailGetResponseDto) => {
-          this.logger.logUserAction(
-            'Get Payslip Detail By Id Response',
-            response
-          );
+        tap((response: IPayslipTimelineGetResponseDto) => {
+          this.logger.logUserAction('Get Payslip Timeline Response', response);
         }),
         catchError(error => {
           if (error?.name === 'ZodError') {
             this.logger.logDtoValidationErrors(
-              'Get Payslip Detail By Id Error',
+              'Get Payslip Timeline Error',
               error
             );
           } else {
-            this.logger.logUserAction('Get Payslip Detail By Id Error', error);
+            this.logger.logUserAction('Get Payslip Timeline Error', error);
           }
           return throwError(() => error);
         })

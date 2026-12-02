@@ -1,3 +1,13 @@
+/** Event in a payslip's activity timeline (backend payroll_status_logs.action). */
+export enum EPayslipLogAction {
+  GENERATED = 'GENERATED',
+  EDITED = 'EDITED',
+  STATUS_CHANGED = 'STATUS_CHANGED',
+  APPROVED = 'APPROVED',
+  PAID = 'PAID',
+  CANCELLED = 'CANCELLED',
+}
+
 export enum EPayrollChangeType {
   UPDATE = 'UPDATE',
   CREATE = 'CREATE',

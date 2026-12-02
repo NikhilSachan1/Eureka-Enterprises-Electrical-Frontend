@@ -11,6 +11,16 @@ import { dateField } from '@shared/schemas/common.schema';
 
 const { sortOrder, sortField, pageSize, page } = FilterSchema.shape;
 
+/** Name of the person who moved a payslip through a status (list timeline). */
+const PayslipActorSchema = z
+  .looseObject({
+    id: uuidField,
+    firstName: z.string(),
+    lastName: z.string().nullable().optional(),
+  })
+  .nullable()
+  .optional();
+
 export const PayslipGetRequestSchema = z
   .object({
     sortOrder,
@@ -84,6 +94,13 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   approvedAt: isoDateTimeField.nullable(),
   approvedBy: uuidField.nullable(),
   paidAt: isoDateTimeField.nullable(),
+  paidBy: uuidField.nullable().optional(),
+  cancelledAt: isoDateTimeField.nullable().optional(),
+  cancelledBy: uuidField.nullable().optional(),
+  generator: PayslipActorSchema,
+  approver: PayslipActorSchema,
+  payer: PayslipActorSchema,
+  canceller: PayslipActorSchema,
   remarks: z.string().nullable(),
   manualOverrides: z
     .record(

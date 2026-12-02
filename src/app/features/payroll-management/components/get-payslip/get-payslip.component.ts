@@ -1,3 +1,4 @@
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoggerService } from '@core/services';
 import {
   PAYROLL_ACTION_CONFIG_MAP,
-  PAYSLIP_TABLE_ENHANCED_CONFIG,
+  createPayslipTableEnhancedConfig,
   SEARCH_FILTER_PAYSLIP_FORM_CONFIG,
 } from '@features/payroll-management/config';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
@@ -19,7 +20,10 @@ import {
   IPayslipGetFormDto,
   IPayslipGetResponseDto,
 } from '@features/payroll-management/types/payroll.dto';
-import { IPayslip } from '@features/payroll-management/types/payroll.interface';
+import {
+  IPayslip,
+  IPayslipTimelineDrawerData,
+} from '@features/payroll-management/types/payroll.interface';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
@@ -45,27 +49,34 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import { finalize } from 'rxjs';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { ChipComponent } from '@shared/components/chip/chip.component';
 import {
   getMappedValueFromArrayOfObjects,
-  StatusUtil,
   formatMonthYear,
 } from '@shared/utility';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { APP_CONFIG } from '@core/config';
-import { GetPayslipDetailComponent } from '../get-payslip-detail/get-payslip-detail.component';
 import { EditPayslipComponent } from '../edit-payslip/edit-payslip.component';
+import { PayslipTimelineDrawerComponent } from '../payslip-timeline-drawer/payslip-timeline-drawer.component';
+import { PAYSLIP_TIMELINE_DRAWER_TEXT } from '@features/payroll-management/config/payslip-timeline.config';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { ICONS } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
+import { AuthService } from '@features/auth-management/services/auth.service';
+import {
+  buildPayslipAttendanceView,
+  buildPayslipSalaryView,
+  buildPayslipStatusTimeline,
+} from '@features/payroll-management/shared/utils/payslip-list-view.util';
 
 @Component({
   selector: 'app-get-payslip',
   imports: [
     PageHeaderComponent,
     DataTableComponent,
-    ChipComponent,
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
     SearchFilterComponent,
   ],
   templateUrl: './get-payslip.component.html',
@@ -87,16 +98,20 @@ export class GetPayslipComponent implements OnInit {
   );
   private readonly drawerService = inject(DrawerService);
   private readonly appConfigurationService = inject(AppConfigurationService);
+  private readonly authService = inject(AuthService);
 
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   protected searchFilterConfig!: ITableSearchFilterFormConfig;
 
+  protected readonly APP_CONFIG = APP_CONFIG;
+
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
 
   ngOnInit(): void {
+    const loggedInUserId = this.authService.getCurrentUser()?.userId;
     this.table = this.dataTableService.createTable(
-      PAYSLIP_TABLE_ENHANCED_CONFIG
+      createPayslipTableEnhancedConfig(loggedInUserId)
     );
     this.searchFilterConfig = SEARCH_FILTER_PAYSLIP_FORM_CONFIG;
   }
@@ -146,15 +161,9 @@ export class GetPayslipComponent implements OnInit {
           `${record.user?.firstName ?? ''} ${record.user?.lastName ?? ''}`.trim(),
         employeeCode: record.user?.employeeId ?? '',
         period: formatMonthYear(record.month, record.year),
-        attendanceDetails: {
-          totalDays: record.totalDays,
-          payDays: Number(record.payDays),
-          presentDays: record.presentDays,
-          absentDays: record.absentDays,
-          paidLeaveDays: record.paidLeaveDays,
-          holidays: record.holidays,
-          holidaysWorked: record.holidaysWorked,
-        },
+        attendanceDetails: buildPayslipAttendanceView(record),
+        salaryDetails: buildPayslipSalaryView(record),
+        statusTimeline: buildPayslipStatusTimeline(record),
         grossEarnings: record.grossEarnings,
         totalDeductions: record.totalDeductions,
         netPayable: record.netPayable,
@@ -181,8 +190,8 @@ export class GetPayslipComponent implements OnInit {
       selectedFirstRow,
     });
 
-    if (actionType === EButtonActionType.VIEW) {
-      this.showPayslipDetailsDrawer(selectedFirstRow);
+    if (actionType === EButtonActionType.WORKFLOW_JOURNEY) {
+      this.openTimelineDrawer(selectedFirstRow);
       return;
     }
 
@@ -311,15 +320,17 @@ export class GetPayslipComponent implements OnInit {
       });
   }
 
-  private showPayslipDetailsDrawer(rowData: IPayslipGetBaseResponseDto): void {
-    this.logger.logUserAction('Opening payslip details drawer', rowData);
-
-    this.drawerService.showDrawer(GetPayslipDetailComponent, {
-      header: `Payslip Details`,
-      subtitle: PAYROLL_MESSAGES.DRAWER.PAYSLIP_DETAIL_SUBTITLE,
+  private openTimelineDrawer(row: IPayslipGetBaseResponseDto): void {
+    this.drawerService.showDrawer(PayslipTimelineDrawerComponent, {
+      header: PAYSLIP_TIMELINE_DRAWER_TEXT.HEADER,
+      subtitle: PAYSLIP_TIMELINE_DRAWER_TEXT.SUBTITLE,
+      size: EDrawerSize.SMALL,
       componentData: {
-        payslip: rowData,
-      },
+        payslipId: row.id,
+        employeeName:
+          `${row.user?.firstName ?? ''} ${row.user?.lastName ?? ''}`.trim(),
+        period: formatMonthYear(row.month, row.year),
+      } satisfies IPayslipTimelineDrawerData,
     });
   }
 
@@ -408,10 +419,5 @@ export class GetPayslipComponent implements OnInit {
         },
       ],
     };
-  }
-
-  protected getChipStyleClass(statusKey: string): string {
-    const colorClass = StatusUtil.getColorClass(statusKey);
-    return `text-xs font-medium ${colorClass.bg}`;
   }
 }

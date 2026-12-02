@@ -58,7 +58,6 @@ export const PAYROLL_MESSAGES = {
     // Get Payslip
     PAYSLIP_LIST_LOADED: 'Payslip list loaded successfully',
     PAYSLIP_DETAIL_LOADED: 'Payslip loaded successfully',
-    PAYSLIP_DETAILS_LOADED: 'Payslip details loaded successfully',
     // Get Salary Structure
     SALARY_STRUCTURE_LIST_LOADED:
       'Salary structure records loaded successfully',
@@ -87,7 +86,6 @@ export const PAYROLL_MESSAGES = {
     // Get Payslip
     PAYSLIP_LIST_LOAD_FAILED: 'Failed to load payslip list',
     PAYSLIP_DETAIL_LOAD_FAILED: 'Failed to load payslip',
-    PAYSLIP_DETAILS_LOAD_FAILED: 'Payslip details loading failed',
     // Get Salary Structure
     SALARY_STRUCTURE_LIST_LOAD_FAILED: 'Failed to load salary structure',
     NAVIGATION_ERROR: 'Navigation error while editing salary structure',
@@ -137,9 +135,21 @@ export const PAYROLL_MESSAGES = {
     PAYROLL_RULES_TITLE: 'Payroll Rules',
     PAYROLL_RULES_SUBTITLE: 'Active PF and ESIC rules applied every month',
   },
+  ACTION_BLOCKED: {
+    ALREADY_PAID: 'Payslip is already paid.',
+    ALREADY_CANCELLED: 'Payslip is cancelled.',
+    ALREADY_APPROVED: 'Payslip is already approved.',
+    EDIT_NOT_DRAFT: 'Only draft payslips can be edited.',
+    PAID_NOT_APPROVED: 'Approve the payslip before marking it paid.',
+    REGENERATE_NOT_CANCELLED:
+      'Only a cancelled payslip can be generated again. Cancel this one first.',
+    OWN_EDIT: 'You cannot edit your own payslip.',
+    OWN_APPROVE: 'You cannot approve your own payslip.',
+    OWN_PAID: 'You cannot mark your own payslip as paid.',
+    BULK_PREFIX: 'Some selected payslips cannot be changed:',
+  },
   DRAWER: {
     // Get Payslip
-    PAYSLIP_DETAIL_SUBTITLE: 'Detailed view of payslip',
     EDIT_PAYSLIP_SUBTITLE:
       'Override individual salary components for this DRAFT payslip',
     // Get Salary Structure

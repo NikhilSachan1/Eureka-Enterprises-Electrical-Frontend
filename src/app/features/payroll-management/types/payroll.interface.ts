@@ -1,3 +1,4 @@
+import { TActivityTimelineTone } from '@shared/types';
 import {
   IPayslipGetBaseResponseDto,
   ISalaryStructureGetBaseResponseDto,
@@ -111,16 +112,114 @@ export interface IPayslip {
   employeeName: string;
   employeeCode: string;
   period: string; // Formatted as "Month Year" (e.g., "January 2024")
-  attendanceDetails: {
-    totalDays: number;
-    payDays: number;
-    presentDays: number;
-    absentDays: number;
-    paidLeaveDays: number;
-    holidays: number;
-    holidaysWorked: number;
-  };
+  attendanceDetails: IPayslipAttendanceView;
+  salaryDetails: IPayslipSalaryView;
+  statusTimeline: IPayslipTimelineStep[];
   originalRawData: IPayslipGetBaseResponseDto;
+}
+
+/** Data the payslip activity timeline drawer opens with. */
+export interface IPayslipTimelineDrawerData {
+  payslipId: string;
+  employeeName: string;
+  period: string;
+}
+
+/** Title, icon and colour of one payslip timeline event. */
+export interface IPayslipLogPresentation {
+  title: string;
+  icon: string;
+  tone: TActivityTimelineTone;
+}
+
+export type TPayslipTimelineState = 'done' | 'pending' | 'cancelled';
+
+/** One step of the payslip status timeline: Generated → Approved → Paid (or Cancelled). */
+export interface IPayslipTimelineStep {
+  key: string;
+  label: string;
+  state: TPayslipTimelineState;
+  at: string | null;
+  by: string | null;
+  note: string | null;
+}
+
+export type TPayslipAttendanceTone =
+  | 'present'
+  | 'leave'
+  | 'holiday'
+  | 'absent'
+  | 'unpaid'
+  | 'worked';
+
+/** One attendance figure; `inBar` ones also draw a slice of the month bar. */
+export interface IPayslipAttendanceItemConfig {
+  tone: TPayslipAttendanceTone;
+  label: string;
+  shortLabel: string;
+  field: keyof Pick<
+    IPayslipGetBaseResponseDto,
+    | 'presentDays'
+    | 'paidLeaveDays'
+    | 'holidays'
+    | 'absentDays'
+    | 'unpaidLeaveDays'
+    | 'holidaysWorked'
+  >;
+  inBar: boolean;
+  /** Hidden from the legend when the count is 0. */
+  hideWhenZero: boolean;
+}
+
+export interface IPayslipAttendanceItem {
+  tone: TPayslipAttendanceTone;
+  label: string;
+  shortLabel: string;
+  value: number;
+  percent: number;
+}
+
+export interface IPayslipAttendanceView {
+  totalDays: number;
+  payDays: number;
+  lopDays: number;
+  bar: IPayslipAttendanceItem[];
+  legend: IPayslipAttendanceItem[];
+}
+
+/** One salary component (Basic, HRA, PF…) read from a payslip amount field. */
+export interface IPayslipSalaryLineConfig {
+  label: string;
+  field: keyof Pick<
+    IPayslipGetBaseResponseDto,
+    | 'basicProrated'
+    | 'hraProrated'
+    | 'conveyanceAllowanceProrated'
+    | 'medicalAllowanceProrated'
+    | 'specialAllowanceProrated'
+    | 'holidayBonus'
+    | 'employeePf'
+    | 'esic'
+    | 'employerPf'
+    | 'employerEsic'
+  >;
+}
+
+export interface IPayslipSalaryLine {
+  label: string;
+  amount: number;
+}
+
+export interface IPayslipSalaryView {
+  gross: number;
+  deductions: number;
+  net: number;
+  lopAmount: number;
+  netPercent: number;
+  deductionPercent: number;
+  earningLines: IPayslipSalaryLine[];
+  deductionLines: IPayslipSalaryLine[];
+  employerLines: IPayslipSalaryLine[];
 }
 
 export interface IStoredSalaryAmounts {

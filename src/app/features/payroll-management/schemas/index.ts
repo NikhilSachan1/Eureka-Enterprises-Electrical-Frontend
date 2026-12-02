@@ -20,9 +20,9 @@ export {
   PayslipPatchRequestSchema,
 } from './get-payslip.schema';
 export {
-  PayslipDetailGetRequestSchema,
-  PayslipDetailGetResponseSchema,
-} from './get-payslip-detail.schema';
+  PayslipTimelineGetResponseSchema,
+  PayslipTimelineLogSchema,
+} from './get-payslip-timeline.schema';
 export {
   ActionPayrollRequestSchema,
   ActionPayrollResponseSchema,

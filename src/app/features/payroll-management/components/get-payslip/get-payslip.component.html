@@ -18,7 +18,11 @@
   [loading]="table.loading()"
   [bulkActionButtons]="table.bulkActions()"
   [rowActions]="table.rowActions()"
-  [customBodyTemplates]="{ attendanceDetails: attendanceDetailsTemplate }"
+  [customBodyTemplates]="{
+    attendanceDetails: attendanceDetailsTemplate,
+    salaryDetails: salaryDetailsTemplate,
+    statusTimeline: statusTimelineTemplate,
+  }"
   (rowActionClick)="handlePayslipTableActionClick($any($event), false)"
   (bulkActionClick)="handlePayslipTableActionClick($any($event), true)"
   (filterData)="onTableStateChange($event)"
@@ -29,43 +33,188 @@
   #attendanceDetailsTemplate
   let-rowData
 >
-  @let attendance = rowData.attendanceDetails;
-  <div class="flex flex-col gap-1.5">
-    <div class="flex items-center gap-1.5">
-      <app-chip
-        [label]="`Total Days: ${attendance.totalDays}`"
-        [styleClass]="getChipStyleClass('total')"
-      />
-      <app-chip
-        [label]="`Paid Days: ${attendance.payDays}`"
-        [styleClass]="getChipStyleClass('working')"
-      />
-      <app-chip
-        [label]="`Present: ${attendance.presentDays}`"
-        [styleClass]="getChipStyleClass('present')"
-      />
+  @let att = rowData.attendanceDetails;
+  <div class="psl-att">
+    <div class="psl-att__head">
+      <span class="psl-att__label">Paid days</span>
+      <span class="psl-att__days">
+        <strong>{{ att.payDays | number: '1.0-1' }}</strong>
+        <span class="psl-att__total">/ {{ att.totalDays }}</span>
+      </span>
     </div>
 
-    <div class="flex items-center gap-1.5">
-      <app-chip
-        [label]="`Absent: ${attendance.absentDays}`"
-        [styleClass]="getChipStyleClass('absent')"
-      />
-      <app-chip
-        [label]="`On Leave: ${attendance.paidLeaveDays}`"
-        [styleClass]="getChipStyleClass('leave')"
-      />
-      <app-chip
-        [label]="`Holidays: ${attendance.holidays}`"
-        [styleClass]="getChipStyleClass('holiday')"
-      />
+    <div
+      class="psl-att__bar"
+      role="img"
+      [attr.aria-label]="'Paid ' + att.payDays + ' of ' + att.totalDays + ' days'"
+    >
+      @for (item of att.bar; track item.tone) {
+        <span
+          [class]="'psl-att__slice psl-tone--' + item.tone"
+          [style.width.%]="item.percent"
+          [title]="item.label + ': ' + item.value"
+        ></span>
+      }
     </div>
 
-    <div class="flex items-center gap-1.5">
-      <app-chip
-        [label]="`Holiday Worked: ${attendance.holidaysWorked}`"
-        [styleClass]="getChipStyleClass('holiday_worked')"
-      />
-    </div>
+    <ul class="psl-att__legend">
+      @for (item of att.legend; track item.tone) {
+        <li
+          [class]="'psl-att__stat psl-tone--' + item.tone"
+          [title]="item.label"
+        >
+          <span
+            class="psl-att__dot"
+            aria-hidden="true"
+          ></span>
+          <span class="psl-att__stat-label">{{ item.shortLabel }}</span>
+          <span class="psl-att__stat-value">{{ item.value }}</span>
+        </li>
+      }
+    </ul>
+
+    @if (att.lopDays > 0) {
+      <span class="psl-att__lop">LOP {{ att.lopDays | number: '1.0-1' }} days</span>
+    }
   </div>
+</ng-template>
+
+<ng-template
+  #salaryDetailsTemplate
+  let-rowData
+>
+  @let sal = rowData.salaryDetails;
+  @let cur = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
+  @let fmt = APP_CONFIG.NUMBER_FORMATS.WITH_DECIMALS;
+  @let loc = APP_CONFIG.NUMBER_FORMATS.LOCALE;
+  <div class="psl-sal">
+    <div class="psl-sal__head">
+      <span class="psl-sal__label">Net payable</span>
+      <span class="psl-sal__net">{{ sal.net | currency: cur : 'symbol' : fmt : loc }}</span>
+    </div>
+
+    <div
+      class="psl-sal__bar"
+      role="img"
+      [attr.aria-label]="'Net ' + sal.netPercent.toFixed(0) + '% of gross'"
+    >
+      <span
+        class="psl-sal__slice psl-sal__slice--net"
+        [style.width.%]="sal.netPercent"
+      ></span>
+      @if (sal.deductions > 0) {
+        <span
+          class="psl-sal__slice psl-sal__slice--deduction"
+          [style.width.%]="sal.deductionPercent"
+        ></span>
+      }
+    </div>
+
+    <div class="psl-sal__cols">
+      <section class="psl-sal__col psl-sal__col--earn">
+        <header class="psl-sal__col-head">
+          <span>Earnings</span>
+          <span>{{ sal.gross | currency: cur : 'symbol' : fmt : loc }}</span>
+        </header>
+        <dl class="psl-sal__lines">
+          @for (line of sal.earningLines; track line.label) {
+            <div class="psl-sal__line">
+              <dt>{{ line.label }}</dt>
+              <dd>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</dd>
+            </div>
+          } @empty {
+            <div class="psl-sal__line psl-sal__line--empty"><dt>—</dt></div>
+          }
+        </dl>
+      </section>
+
+      <section class="psl-sal__col psl-sal__col--deduct">
+        <header class="psl-sal__col-head">
+          <span>Deductions</span>
+          <span>− {{ sal.deductions | currency: cur : 'symbol' : fmt : loc }}</span>
+        </header>
+        <dl class="psl-sal__lines">
+          @for (line of sal.deductionLines; track line.label) {
+            <div class="psl-sal__line">
+              <dt>{{ line.label }}</dt>
+              <dd>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</dd>
+            </div>
+          } @empty {
+            <div class="psl-sal__line psl-sal__line--empty"><dt>No deductions</dt></div>
+          }
+        </dl>
+      </section>
+    </div>
+
+    @if (sal.employerLines.length || sal.lopAmount > 0) {
+      <footer class="psl-sal__foot">
+        @for (line of sal.employerLines; track line.label) {
+          <span class="psl-sal__chip">
+            {{ line.label }}
+            <strong>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</strong>
+          </span>
+        }
+        @if (sal.lopAmount > 0) {
+          <span
+            class="psl-sal__chip psl-sal__chip--lop"
+            title="Salary not earned for LOP days (already left out of earnings)"
+          >
+            LOP
+            <strong>{{ sal.lopAmount | currency: cur : 'symbol' : fmt : loc }}</strong>
+          </span>
+        }
+      </footer>
+    }
+  </div>
+</ng-template>
+
+<ng-template
+  #statusTimelineTemplate
+  let-rowData
+>
+  @let dateFmt = APP_CONFIG.DATE_FORMATS.DEFAULT;
+  @let dateTimeFmt = APP_CONFIG.DATE_FORMATS.DEFAULT_WITH_TIME;
+  <ol class="psl-tl">
+    @for (step of rowData.statusTimeline; track step.key) {
+      <li [class]="'psl-tl__step psl-tl__step--' + step.state">
+        <span
+          class="psl-tl__dot"
+          aria-hidden="true"
+        >
+          @if (step.state === 'done') {
+            <i class="pi pi-check"></i>
+          } @else if (step.state === 'cancelled') {
+            <i class="pi pi-times"></i>
+          }
+        </span>
+        <div class="psl-tl__body">
+          <div class="psl-tl__head">
+            <span class="psl-tl__label">{{ step.label }}</span>
+            @if (step.at) {
+              <time
+                class="psl-tl__at"
+                [attr.datetime]="step.at"
+                [title]="step.at | date: dateTimeFmt"
+              >
+                {{ step.at | date: dateFmt }}
+              </time>
+            } @else if (step.state === 'pending') {
+              <span class="psl-tl__at">Pending</span>
+            }
+          </div>
+          @if (step.by) {
+            <span class="psl-tl__by">by {{ step.by }}</span>
+          }
+          @if (step.note) {
+            <p
+              class="psl-tl__note"
+              [title]="step.note"
+            >
+              “{{ step.note }}”
+            </p>
+          }
+        </div>
+      </li>
+    }
+  </ol>
 </ng-template>
