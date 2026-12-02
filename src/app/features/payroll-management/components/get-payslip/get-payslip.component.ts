@@ -20,10 +20,7 @@ import {
   IPayslipGetFormDto,
   IPayslipGetResponseDto,
 } from '@features/payroll-management/types/payroll.dto';
-import {
-  IPayslip,
-  IPayslipTimelineDrawerData,
-} from '@features/payroll-management/types/payroll.interface';
+import { IPayslip } from '@features/payroll-management/types/payroll.interface';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
@@ -57,8 +54,6 @@ import { SearchFilterComponent } from '@shared/components/search-filter/search-f
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { APP_CONFIG } from '@core/config';
 import { EditPayslipComponent } from '../edit-payslip/edit-payslip.component';
-import { PayslipTimelineDrawerComponent } from '../payslip-timeline-drawer/payslip-timeline-drawer.component';
-import { PAYSLIP_TIMELINE_DRAWER_TEXT } from '@features/payroll-management/config/payslip-timeline.config';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { ICONS } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
@@ -190,11 +185,6 @@ export class GetPayslipComponent implements OnInit {
       selectedFirstRow,
     });
 
-    if (actionType === EButtonActionType.WORKFLOW_JOURNEY) {
-      this.openTimelineDrawer(selectedFirstRow);
-      return;
-    }
-
     if (actionType === EButtonActionType.EDIT) {
       this.openEditPayslipDrawer(selectedFirstRow);
       return;
@@ -318,20 +308,6 @@ export class GetPayslipComponent implements OnInit {
           });
         },
       });
-  }
-
-  private openTimelineDrawer(row: IPayslipGetBaseResponseDto): void {
-    this.drawerService.showDrawer(PayslipTimelineDrawerComponent, {
-      header: PAYSLIP_TIMELINE_DRAWER_TEXT.HEADER,
-      subtitle: PAYSLIP_TIMELINE_DRAWER_TEXT.SUBTITLE,
-      size: EDrawerSize.SMALL,
-      componentData: {
-        payslipId: row.id,
-        employeeName:
-          `${row.user?.firstName ?? ''} ${row.user?.lastName ?? ''}`.trim(),
-        period: formatMonthYear(row.month, row.year),
-      } satisfies IPayslipTimelineDrawerData,
-    });
   }
 
   private generatePayroll(): void {

@@ -146,23 +146,35 @@
       </section>
     </div>
 
-    @if (sal.employerLines.length || sal.lopAmount > 0) {
+    @if (sal.employerLines.length) {
+      <section
+        class="psl-sal__col psl-sal__col--employer"
+        title="Paid by the company on top of gross; not taken from net pay"
+      >
+        <header class="psl-sal__col-head">
+          <span>Employer contribution</span>
+          <span>{{ sal.employerTotal | currency: cur : 'symbol' : fmt : loc }}</span>
+        </header>
+        <dl class="psl-sal__lines psl-sal__lines--grid">
+          @for (line of sal.employerLines; track line.label) {
+            <div class="psl-sal__line">
+              <dt>{{ line.label }}</dt>
+              <dd>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+
+    @if (sal.lopAmount > 0) {
       <footer class="psl-sal__foot">
-        @for (line of sal.employerLines; track line.label) {
-          <span class="psl-sal__chip">
-            {{ line.label }}
-            <strong>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</strong>
-          </span>
-        }
-        @if (sal.lopAmount > 0) {
-          <span
-            class="psl-sal__chip psl-sal__chip--lop"
-            title="Salary not earned for LOP days (already left out of earnings)"
-          >
-            LOP
-            <strong>{{ sal.lopAmount | currency: cur : 'symbol' : fmt : loc }}</strong>
-          </span>
-        }
+        <span
+          class="psl-sal__chip psl-sal__chip--lop"
+          title="Salary not earned for LOP days (already left out of earnings)"
+        >
+          LOP
+          <strong>{{ sal.lopAmount | currency: cur : 'symbol' : fmt : loc }}</strong>
+        </span>
       </footer>
     }
   </div>
@@ -172,49 +184,34 @@
   #statusTimelineTemplate
   let-rowData
 >
-  @let dateFmt = APP_CONFIG.DATE_FORMATS.DEFAULT;
   @let dateTimeFmt = APP_CONFIG.DATE_FORMATS.DEFAULT_WITH_TIME;
-  <ol class="psl-tl">
+  @let dateLocale = APP_CONFIG.DATE_FORMATS.DISPLAY_LOCALE;
+  <div class="psl-tl">
     @for (step of rowData.statusTimeline; track step.key) {
-      <li [class]="'psl-tl__step psl-tl__step--' + step.state">
-        <span
-          class="psl-tl__dot"
+      <div [class]="'psl-tl__step psl-tl__step--' + step.state">
+        <div
+          class="psl-tl__marker"
           aria-hidden="true"
         >
-          @if (step.state === 'done') {
-            <i class="pi pi-check"></i>
-          } @else if (step.state === 'cancelled') {
-            <i class="pi pi-times"></i>
-          }
-        </span>
-        <div class="psl-tl__body">
-          <div class="psl-tl__head">
-            <span class="psl-tl__label">{{ step.label }}</span>
-            @if (step.at) {
-              <time
-                class="psl-tl__at"
-                [attr.datetime]="step.at"
-                [title]="step.at | date: dateTimeFmt"
-              >
-                {{ step.at | date: dateFmt }}
-              </time>
-            } @else if (step.state === 'pending') {
-              <span class="psl-tl__at">Pending</span>
+          <span class="psl-tl__dot"></span>
+        </div>
+        <div class="psl-tl__panel">
+          <span class="psl-tl__title">{{ step.label }}</span>
+          @if (step.state === 'pending') {
+            <span class="psl-tl__meta">Pending</span>
+          } @else {
+            @if (step.by) {
+              <span class="psl-tl__meta">{{ step.by }}</span>
             }
-          </div>
-          @if (step.by) {
-            <span class="psl-tl__by">by {{ step.by }}</span>
+            @if (step.at) {
+              <span class="psl-tl__meta">{{ step.at | date: dateTimeFmt : undefined : dateLocale }}</span>
+            }
           }
           @if (step.note) {
-            <p
-              class="psl-tl__note"
-              [title]="step.note"
-            >
-              “{{ step.note }}”
-            </p>
+            <span class="psl-tl__meta">Reason · {{ step.note }}</span>
           }
         </div>
-      </li>
+      </div>
     }
-  </ol>
+  </div>
 </ng-template>

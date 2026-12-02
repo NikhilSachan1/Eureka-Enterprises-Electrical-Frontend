@@ -1,4 +1,3 @@
-import { ICONS } from '@shared/constants';
 import { IPayslipGetResponseDto } from '@features/payroll-management/types/payroll.dto';
 import { COMMON_BULK_ACTIONS, COMMON_ROW_ACTIONS } from '@shared/config';
 import {
@@ -7,7 +6,6 @@ import {
 } from '@features/payroll-management/types/payroll.interface';
 import {
   EButtonActionType,
-  EButtonSeverity,
   EDataType,
   IDataTableConfig,
   IDataTableHeaderConfig,
@@ -70,6 +68,7 @@ export const PAYSLIP_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     field: 'statusTimeline',
     header: 'Timeline',
     customTemplateKey: 'statusTimeline',
+    columnStyleClass: 'cell-allow-wrap',
     showSort: false,
     showFilter: false,
   },
@@ -112,13 +111,6 @@ export function buildPayslipTableRowActionsConfig(
   loggedInUserId: string | null | undefined
 ): TPayslipAction[] {
   return [
-    {
-      id: EButtonActionType.WORKFLOW_JOURNEY,
-      icon: ICONS.COMMON.HISTORY,
-      tooltip: 'Activity Timeline',
-      severity: EButtonSeverity.INFO,
-      permission: [APP_PERMISSION.PAYROLL.VIEW_DETAIL],
-    },
     {
       ...COMMON_ROW_ACTIONS.EDIT,
       tooltip: 'Edit Payslip',

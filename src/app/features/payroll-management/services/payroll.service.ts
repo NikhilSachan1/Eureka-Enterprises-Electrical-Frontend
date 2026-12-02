@@ -10,7 +10,6 @@ import {
   ISalaryEditResponseDto,
   IPayslipGetFormDto,
   IPayslipGetResponseDto,
-  IPayslipTimelineGetResponseDto,
   IActionPayrollFormDto,
   IActionPayrollResponseDto,
   IGeneratePayrollFormDto,
@@ -55,7 +54,6 @@ import {
   PayslipGetBaseResponseSchema,
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
-  PayslipTimelineGetResponseSchema,
   PayslipPatchRequestSchema,
   PayrollRulesApplyRequestSchema,
   PayrollRulesVersionsGetResponseSchema,
@@ -324,33 +322,6 @@ export class PayrollService {
             this.logger.logDtoValidationErrors('Get Payslip List Error', error);
           } else {
             this.logger.logUserAction('Get Payslip List Error', error);
-          }
-          return throwError(() => error);
-        })
-      );
-  }
-
-  getPayslipTimeline(
-    payslipId: string
-  ): Observable<IPayslipTimelineGetResponseDto> {
-    this.logger.logUserAction('Get Payslip Timeline Request', { payslipId });
-
-    return this.apiService
-      .getValidated(API_ROUTES.PAYROLL.GET_PAYSLIP_TIMELINE(payslipId), {
-        response: PayslipTimelineGetResponseSchema,
-      })
-      .pipe(
-        tap((response: IPayslipTimelineGetResponseDto) => {
-          this.logger.logUserAction('Get Payslip Timeline Response', response);
-        }),
-        catchError(error => {
-          if (error?.name === 'ZodError') {
-            this.logger.logDtoValidationErrors(
-              'Get Payslip Timeline Error',
-              error
-            );
-          } else {
-            this.logger.logUserAction('Get Payslip Timeline Error', error);
           }
           return throwError(() => error);
         })

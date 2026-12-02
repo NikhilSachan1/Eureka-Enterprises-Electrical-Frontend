@@ -1,4 +1,3 @@
-import { TActivityTimelineTone } from '@shared/types';
 import {
   IPayslipGetBaseResponseDto,
   ISalaryStructureGetBaseResponseDto,
@@ -118,20 +117,6 @@ export interface IPayslip {
   originalRawData: IPayslipGetBaseResponseDto;
 }
 
-/** Data the payslip activity timeline drawer opens with. */
-export interface IPayslipTimelineDrawerData {
-  payslipId: string;
-  employeeName: string;
-  period: string;
-}
-
-/** Title, icon and colour of one payslip timeline event. */
-export interface IPayslipLogPresentation {
-  title: string;
-  icon: string;
-  tone: TActivityTimelineTone;
-}
-
 export type TPayslipTimelineState = 'done' | 'pending' | 'cancelled';
 
 /** One step of the payslip status timeline: Generated → Approved → Paid (or Cancelled). */
@@ -220,6 +205,8 @@ export interface IPayslipSalaryView {
   earningLines: IPayslipSalaryLine[];
   deductionLines: IPayslipSalaryLine[];
   employerLines: IPayslipSalaryLine[];
+  /** Employer PF + ESIC: paid by the company on top of gross. */
+  employerTotal: number;
 }
 
 export interface IStoredSalaryAmounts {

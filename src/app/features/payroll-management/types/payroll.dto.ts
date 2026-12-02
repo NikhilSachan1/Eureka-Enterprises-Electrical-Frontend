@@ -10,8 +10,6 @@ import {
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
   PayslipGetBaseResponseSchema,
-  PayslipTimelineGetResponseSchema,
-  PayslipTimelineLogSchema,
   ActionPayrollResponseSchema,
   ActionPayrollRequestSchema,
   GeneratePayrollResponseSchema,
@@ -105,10 +103,6 @@ export type IPayslipGetResponseDto = z.infer<typeof PayslipGetResponseSchema>;
 export type IPayslipGetBaseResponseDto = z.infer<
   typeof PayslipGetBaseResponseSchema
 >;
-export type IPayslipTimelineGetResponseDto = z.infer<
-  typeof PayslipTimelineGetResponseSchema
->;
-export type IPayslipTimelineLogDto = z.infer<typeof PayslipTimelineLogSchema>;
 
 /**
  * Action Payroll

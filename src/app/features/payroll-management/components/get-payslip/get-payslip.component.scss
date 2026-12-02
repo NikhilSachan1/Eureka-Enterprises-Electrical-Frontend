@@ -8,6 +8,7 @@
   --psl-worked: #0891b2;
   --psl-net: #059669;
   --psl-deduction: #e11d48;
+  --psl-employer: #2563eb;
   --psl-track: color-mix(in srgb, var(--text-secondary-color) 12%, var(--background-paper-color));
   --psl-border: var(--border-light-color);
 }
@@ -21,6 +22,7 @@
   --psl-worked: #22d3ee;
   --psl-net: #34d399;
   --psl-deduction: #fb7185;
+  --psl-employer: #60a5fa;
   --psl-track: color-mix(in srgb, var(--text-secondary-color) 18%, var(--background-paper-color));
   --psl-border: var(--border-dark-color);
 }
@@ -203,6 +205,10 @@
   &--deduct {
     --psl-col: var(--psl-deduction);
   }
+
+  &--employer {
+    --psl-col: var(--psl-employer);
+  }
 }
 
 .psl-sal__col-head {
@@ -251,6 +257,13 @@
   }
 }
 
+// Employer contribution card: lines side by side to keep the cell short
+.psl-sal__lines--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+
 .psl-sal__foot {
   display: flex;
   flex-wrap: wrap;
@@ -285,134 +298,95 @@
   }
 }
 
-// Status timeline
+// Status timeline (same look as the payment sheet verification column)
 .psl-tl {
   display: flex;
   flex-direction: column;
-  min-width: 11rem;
-  max-width: 15rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  width: 100%;
+  min-width: 9rem;
+  max-width: 14rem;
 }
 
 .psl-tl__step {
-  --psl-step: var(--psl-net);
-  position: relative;
   display: grid;
-  grid-template-columns: 1rem minmax(0, 1fr);
-  gap: 0.5rem;
-  padding-bottom: 0.45rem;
-
-  &:last-child {
-    padding-bottom: 0;
-  }
-
-  // Connector to the next step
-  &:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 1.05rem;
-    bottom: 0.05rem;
-    left: calc(0.5rem - 1px);
-    width: 2px;
-    border-radius: 1px;
-    background: color-mix(in srgb, var(--psl-step) 55%, transparent);
-  }
-
-  &--pending {
-    --psl-step: var(--text-secondary-color);
-
-    &::after {
-      background: color-mix(in srgb, var(--psl-step) 25%, transparent) !important;
-    }
-
-    .psl-tl__label,
-    .psl-tl__at {
-      color: color-mix(in srgb, var(--text-secondary-color) 75%, transparent);
-      font-weight: 500;
-    }
-  }
-
-  &--cancelled {
-    --psl-step: var(--psl-deduction);
-
-    .psl-tl__label {
-      color: var(--psl-deduction);
-    }
-  }
-}
-
-.psl-tl__dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.05rem;
-  border-radius: 50%;
-  background: var(--psl-step);
-  color: var(--background-paper-color);
-
-  i {
-    font-size: 0.5rem;
-    font-weight: 700;
-  }
-
-  .psl-tl__step--pending & {
-    background: var(--background-paper-color);
-    border: 2px dashed color-mix(in srgb, var(--psl-step) 45%, transparent);
-  }
-}
-
-.psl-tl__body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
+  grid-template-columns: 0.55rem minmax(0, 1fr);
+  gap: 0.45rem;
   min-width: 0;
 }
 
-.psl-tl__head {
+.psl-tl__marker {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0.28rem;
+
+  &::after {
+    content: "";
+    flex: 1;
+    width: 1px;
+    min-height: 0.55rem;
+    margin-top: 0.18rem;
+    background: color-mix(in srgb, var(--border-light-color) 85%, transparent);
+  }
 }
 
-.psl-tl__label {
-  font-size: 0.72rem;
+.psl-tl__step:last-child .psl-tl__marker::after {
+  display: none;
+}
+
+.psl-tl__dot {
+  display: block;
+  flex-shrink: 0;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--success-color, #22c55e);
+
+  .psl-tl__step--pending & {
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--text-disabled-color) 75%, transparent);
+  }
+
+  .psl-tl__step--cancelled & {
+    background: var(--danger-color, #ef4444);
+  }
+}
+
+.psl-tl__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+  padding-bottom: 0.7rem;
+
+  .psl-tl__step:last-child & {
+    padding-bottom: 0;
+  }
+}
+
+.psl-tl__title {
+  font-size: 0.68rem;
   font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.3;
   color: var(--text-primary-color);
+
+  .psl-tl__step--pending & {
+    color: var(--text-secondary-color);
+  }
+
+  .psl-tl__step--cancelled & {
+    color: var(--danger-color, #ef4444);
+  }
 }
 
-.psl-tl__at {
-  font-size: 0.66rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: var(--text-secondary-color);
-}
-
-.psl-tl__by {
-  overflow: hidden;
-  font-size: 0.66rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--text-secondary-color);
-}
-
-.psl-tl__note {
-  display: -webkit-box;
-  margin: 0.15rem 0 0;
-  padding: 0.2rem 0.4rem;
-  overflow: hidden;
-  border-radius: 0.35rem;
-  font-size: 0.64rem;
-  font-style: italic;
+.psl-tl__meta {
+  font-size: 0.68rem;
   line-height: 1.35;
-  color: var(--psl-deduction);
-  background: color-mix(in srgb, var(--psl-deduction) 8%, var(--background-paper-color));
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  color: var(--text-secondary-color);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 @media (hover: hover) {

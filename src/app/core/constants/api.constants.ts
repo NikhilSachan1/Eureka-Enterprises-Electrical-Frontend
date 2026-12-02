@@ -175,8 +175,6 @@ export const API_ROUTES = {
     GENERATE: 'payroll/generate-bulk',
     GET_PAYSLIP_LIST: 'payroll',
     GET_PAYSLIP_BLOB: (payslipId: string) => `payroll/${payslipId}/payslip`,
-    GET_PAYSLIP_TIMELINE: (payslipId: string) =>
-      `payroll/${payslipId}/timeline`,
     STRUCTURE: 'salary-structures',
     GET_STRUCTURE_HISTORY: (structureId: string) =>
       `salary-structures/${structureId}/change-history`,

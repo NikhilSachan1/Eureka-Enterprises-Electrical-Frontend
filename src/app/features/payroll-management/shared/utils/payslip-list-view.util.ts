@@ -84,6 +84,7 @@ export function buildPayslipSalaryView(
   const deductions = parseAmount(record.totalDeductions);
   const net = parseAmount(record.netPayable);
   const base = net + deductions;
+  const employerLines = buildSalaryLines(record, PAYSLIP_EMPLOYER_LINES_CONFIG);
   return {
     gross,
     deductions,
@@ -97,7 +98,8 @@ export function buildPayslipSalaryView(
       PAYSLIP_DEDUCTION_LINES_CONFIG,
       deductions
     ),
-    employerLines: buildSalaryLines(record, PAYSLIP_EMPLOYER_LINES_CONFIG),
+    employerLines,
+    employerTotal: employerLines.reduce((sum, line) => sum + line.amount, 0),
   };
 }
 
