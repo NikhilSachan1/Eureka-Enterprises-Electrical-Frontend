@@ -39,6 +39,7 @@ export const INVOICE_LEDGER_CHART_COLORS = {
   tds: '#4f46e5',
   advance: '#0284c7',
   received: '#16a34a',
+  earlier: '#86efac',
   outstanding: '#dc2626',
   other: '#94a3b8',
   count: '#475569',
@@ -137,6 +138,13 @@ function buildMoneySlices(
   const advance = sideConfig.showAdvance ? totals.advanceAdjusted : 0;
   const gstHeld = gstHeldOf(totals);
   const parts: Omit<IInvoiceLedgerMoneySlice, 'percent'>[] = [
+    {
+      // Only with a period filter: received / paid on listed invoices before the period.
+      key: 'earlier',
+      label: `${sideConfig.paidLabel} earlier`,
+      amount: totals.paidEarlier,
+      color: INVOICE_LEDGER_CHART_COLORS.earlier,
+    },
     {
       key: 'received',
       label: sideConfig.paidLabel,
@@ -271,6 +279,14 @@ function buildStatement(
       sign: '=',
       isTotal: true,
     },
+    totals.paidEarlier > 0
+      ? settlement(
+          'earlier',
+          `${sideConfig.paidLabel} before this period`,
+          totals.paidEarlier,
+          `${sideConfig.paidLabel.toLowerCase()} earlier`
+        )
+      : null,
     settlement(
       'received',
       sideConfig.paidLabel,

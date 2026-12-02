@@ -81,9 +81,14 @@ export const InvoiceLedgerRecordSchema = z.looseObject({
   grossAmount: z.number(),
   tdsAmount: z.number(),
   advanceAdjusted: z.number(),
+  /** With a period filter: received / paid outside the period, up to its end. */
+  paidEarlier: z.number().default(0),
+  /** Received / paid in the period when one is chosen, else everything so far. */
   paidAmount: z.number(),
   outstandingAmount: z.number(),
   paymentStatus: z.enum(EInvoiceLedgerPaymentStatus),
+  /** Listed only for a payment in the period; the invoice date is outside it. */
+  isOutsidePeriod: z.boolean().default(false),
   poNumber: z.string().nullable(),
   siteName: z.string(),
   siteCity: z.string().nullable().optional(),
@@ -103,6 +108,7 @@ export const InvoiceLedgerTotalsSchema = z.looseObject({
   tdsAmount: z.number(),
   netPayable: z.number(),
   advanceAdjusted: z.number(),
+  paidEarlier: z.number().default(0),
   paidAmount: z.number(),
   outstandingAmount: z.number(),
 });
@@ -158,8 +164,14 @@ export const InvoiceLedgerBalanceSchema = z.looseObject({
   from: z.string().nullable(),
   to: z.string().nullable(),
   opening: z.number(),
+  /** Gross billing: basic + GST (held or not). */
   billed: z.number(),
+  billedBasic: z.number().default(0),
+  billedGst: z.number().default(0),
+  /** Settled: bank transfers + TDS deducted on the period's invoices. */
   paid: z.number(),
+  paidTransfers: z.number().default(0),
+  paidTds: z.number().default(0),
   closing: z.number(),
 });
 

@@ -18,9 +18,17 @@ const dayLabel = (isoDate: string): string => {
   return DAY_LABEL.format(new Date(Date.UTC(year, month - 1, day)));
 };
 
+const INR = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 2,
+});
+
 /**
  * The account strip above the ledger, Tally style: opening + billed − paid = closing for the
  * party / company / project / period chosen. Payment status never changes these figures.
+ * Billed is the gross bill (basic + GST, held or not); paid is the bank transfers plus the TDS
+ * deducted on the period's invoices, since TDS settles the party's account like a payment.
  */
 export const buildInvoiceLedgerBalanceView = (
   balance: IInvoiceLedgerBalanceDto,
@@ -45,14 +53,14 @@ export const buildInvoiceLedgerBalanceView = (
       {
         label: isVendor ? 'Purchases' : 'Sales',
         value: balance.billed,
-        hint: 'invoices in the period (incl. GST, less TDS)',
+        hint: `Basic ${INR.format(balance.billedBasic)} + GST ${INR.format(balance.billedGst)}`,
         sign: '+',
         tone: 'billed',
       },
       {
-        label: sideConfig.paidLabel,
+        label: `${sideConfig.paidLabel} + TDS`,
         value: balance.paid,
-        hint: 'bank transfers in the period, advances included',
+        hint: `Transfers ${INR.format(balance.paidTransfers)} + TDS ${INR.format(balance.paidTds)}`,
         sign: '−',
         tone: 'paid',
       },

@@ -112,7 +112,8 @@ export function createInvoiceLedgerSearchFilterConfig(
       },
       dateRange: {
         ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.dateRange,
-        label: 'Invoice date range',
+        label: 'Date range',
+        hint: 'Applies to invoice dates and payment dates',
       },
       globalSearch: {
         ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.globalSearch,
