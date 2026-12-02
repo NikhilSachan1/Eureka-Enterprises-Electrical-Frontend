@@ -55,10 +55,12 @@ export const payslipCancelBlockReason: TPayslipBlockReason = row =>
   finalStateReason(row);
 
 /** Regenerate only replaces a cancelled payslip. */
-export const payslipRegenerateBlockReason: TPayslipBlockReason = row =>
-  row.status !== EPayslipStatus.CANCELLED
-    ? BLOCKED.REGENERATE_NOT_CANCELLED
-    : undefined;
+export const payslipRegenerateBlockReason: TPayslipBlockReason = row => {
+  if (row.status !== EPayslipStatus.CANCELLED) {
+    return BLOCKED.REGENERATE_NOT_CANCELLED;
+  }
+  return row.hasActivePayroll ? BLOCKED.REGENERATE_ALREADY_ACTIVE : undefined;
+};
 
 /** First reason among the selected rows, worded for a bulk action. */
 export function payslipBulkBlockReason(

@@ -141,6 +141,8 @@ export const PAYROLL_MESSAGES = {
     ALREADY_APPROVED: 'Payslip is already approved.',
     EDIT_NOT_DRAFT: 'Only draft payslips can be edited.',
     PAID_NOT_APPROVED: 'Approve the payslip before marking it paid.',
+    REGENERATE_ALREADY_ACTIVE:
+      'A newer payslip for this month has already been generated.',
     REGENERATE_NOT_CANCELLED:
       'Only a cancelled payslip can be generated again. Cancel this one first.',
     OWN_EDIT: 'You cannot edit your own payslip.',

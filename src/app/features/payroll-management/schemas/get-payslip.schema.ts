@@ -97,6 +97,8 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   paidBy: uuidField.nullable().optional(),
   cancelledAt: isoDateTimeField.nullable().optional(),
   cancelledBy: uuidField.nullable().optional(),
+  /** Cancelled, and the employee already has a newer payslip for this month. */
+  hasActivePayroll: z.boolean().optional(),
   generator: PayslipActorSchema,
   approver: PayslipActorSchema,
   payer: PayslipActorSchema,
