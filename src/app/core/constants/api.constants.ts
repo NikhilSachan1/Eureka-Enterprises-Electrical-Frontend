@@ -363,6 +363,8 @@ export const API_ROUTES = {
           VENDOR_PDF: 'site-invoices/ledger/vendor/pdf',
           CONTRACTOR_INTERACTIVE: 'site-invoices/ledger/contractor/interactive',
           VENDOR_INTERACTIVE: 'site-invoices/ledger/vendor/interactive',
+          CONTRACTOR_STATEMENT: 'site-invoices/ledger/contractor/statement',
+          VENDOR_STATEMENT: 'site-invoices/ledger/vendor/statement',
         },
         DROPDOWN: 'site-invoices/dropdown',
         GET_INVOICE_BY_ID: (invoiceId: string) => `site-invoices/${invoiceId}`,

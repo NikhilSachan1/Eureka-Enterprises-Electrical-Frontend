@@ -6,9 +6,11 @@ import {
   InvoiceLedgerGetRequestSchema,
   InvoiceLedgerGetResponseSchema,
 } from '../schemas/get-invoice-ledger.schema';
+import { InvoiceLedgerStatementResponseSchema } from '../schemas/get-invoice-ledger-statement.schema';
 import {
   IInvoiceLedgerGetFormDto,
   IInvoiceLedgerGetResponseDto,
+  IInvoiceLedgerStatementResponseDto,
 } from '../types/invoice-ledger.dto';
 import {
   EInvoiceLedgerExportFormat,
@@ -55,6 +57,54 @@ export class InvoiceLedgerService {
             );
           } else {
             this.logger.logUserAction('Get Invoice Ledger Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /**
+   * The party account statement (Marg / Tally style) for the same filters: vouchers in date order
+   * with a running balance. Payment status and search do not apply to an account.
+   */
+  getInvoiceLedgerStatement(
+    params: IInvoiceLedgerGetFormDto
+  ): Observable<IInvoiceLedgerStatementResponseDto> {
+    this.logger.logUserAction('Get Invoice Ledger Statement Request');
+
+    const { LEDGER } = API_ROUTES.SITE.DOCUMENT.INVOICE;
+    const endpoint =
+      params.partyType === EInvoiceLedgerSide.CONTRACTOR
+        ? LEDGER.CONTRACTOR_STATEMENT
+        : LEDGER.VENDOR_STATEMENT;
+
+    return this.apiService
+      .getValidated(
+        endpoint,
+        {
+          response: InvoiceLedgerStatementResponseSchema,
+          request: InvoiceLedgerGetRequestSchema,
+        },
+        params
+      )
+      .pipe(
+        tap((response: IInvoiceLedgerStatementResponseDto) => {
+          this.logger.logUserAction(
+            'Get Invoice Ledger Statement Response',
+            response
+          );
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Invoice Ledger Statement Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction(
+              'Get Invoice Ledger Statement Error',
+              error
+            );
           }
           return throwError(() => error);
         })

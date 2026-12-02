@@ -71,6 +71,38 @@
   }
 }
 
+.ledger-particulars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 14rem;
+
+  &__narration {
+    color: var(--text-secondary-color);
+    font-size: 0.75rem;
+  }
+}
+
+.ledger-balance-cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  white-space: nowrap;
+
+  &__side {
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  &__side--cr {
+    color: var(--blue-600, #2563eb);
+  }
+
+  &__side--dr {
+    color: var(--orange-600, #ea580c);
+  }
+}
+
 .ledger-payments {
   display: flex;
   flex-direction: column;

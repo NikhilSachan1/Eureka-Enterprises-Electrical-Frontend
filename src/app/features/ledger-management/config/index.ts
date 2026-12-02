@@ -5,6 +5,11 @@ export {
 } from './table/get-invoice-ledger.config';
 export { createInvoiceLedgerSearchFilterConfig } from './form/search-filter-invoice-ledger.config';
 export { buildInvoiceLedgerSummaryView } from './summary/invoice-ledger-summary.config';
+export { createInvoiceLedgerStatementTableEnhancedConfig } from './table/get-invoice-ledger-statement.config';
+export {
+  INVOICE_LEDGER_STATEMENT_BAR,
+  INVOICE_LEDGER_VIEW_TABS,
+} from './invoice-ledger-view.config';
 export {
   createInvoiceLedgerExportButtonConfigs,
   createInvoiceLedgerPageHeaderConfig,
