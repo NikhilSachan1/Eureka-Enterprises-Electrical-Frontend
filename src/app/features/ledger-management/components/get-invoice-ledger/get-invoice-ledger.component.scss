@@ -329,6 +329,49 @@
   }
 }
 
+/* Invoice-wise tags: "Earlier bill" on the FY / quarter, "Cleared later" under the outstanding. */
+.ledger-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--ledger-tag-tone) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ledger-tag-tone) 10%, transparent);
+  color: var(--ledger-tag-tone);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: help;
+
+  i {
+    font-size: 0.65rem;
+  }
+
+  &--info {
+    --ledger-tag-tone: #2563eb;
+  }
+
+  &--success {
+    --ledger-tag-tone: #16a34a;
+  }
+}
+
+.ledger-period {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 9rem;
+
+  &__hint {
+    max-width: 12rem;
+    color: var(--text-secondary-color);
+    font-size: 0.7rem;
+    line-height: 1.3;
+  }
+}
+
 .ledger-amount {
   display: flex;
   flex-direction: column;

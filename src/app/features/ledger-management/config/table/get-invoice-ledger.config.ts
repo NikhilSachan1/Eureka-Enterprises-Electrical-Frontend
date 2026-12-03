@@ -105,6 +105,8 @@ function buildInvoiceLedgerHeaders(
     {
       field: 'periodLabel',
       header: 'FY / Quarter',
+      // FY and quarter, with a tag when the bill is from another period ("Earlier bill").
+      customTemplateKey: 'ledgerPeriod',
       showSort: false,
     },
     {

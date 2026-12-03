@@ -25,6 +25,46 @@
     @if (note) {
       <small class="ledger-amount__note">({{ note }})</small>
     }
+    @if (row[column.field + 'Tag']; as tag) {
+      <ng-container
+        [ngTemplateOutlet]="ledgerTag"
+        [ngTemplateOutletContext]="{ $implicit: tag }"
+      />
+    }
+  </div>
+</ng-template>
+
+<!-- A small tag with its meaning on hover: "Earlier bill", "Cleared later". -->
+<ng-template
+  #ledgerTag
+  let-tag
+>
+  <span
+    [class]="'ledger-tag ledger-tag--' + tag.tone"
+    [attr.title]="tag.hint"
+  >
+    <i
+      [class]="tag.icon"
+      aria-hidden="true"
+    ></i>
+    {{ tag.label }}
+  </span>
+</ng-template>
+
+<!-- FY / quarter, and a tag when the bill is from another period. -->
+<ng-template
+  #ledgerPeriod
+  let-row
+>
+  <div class="ledger-period">
+    <span class="whitespace-nowrap">{{ row.periodLabel }}</span>
+    @if (row.periodTag; as tag) {
+      <ng-container
+        [ngTemplateOutlet]="ledgerTag"
+        [ngTemplateOutletContext]="{ $implicit: tag }"
+      />
+      <small class="ledger-period__hint">{{ tag.hint }}</small>
+    }
   </div>
 </ng-template>
 
@@ -272,6 +312,7 @@
     docWorkspaceContext: docWorkspaceContext,
     ledgerAmount: ledgerAmount,
     ledgerPayments: ledgerPayments,
+    ledgerPeriod: ledgerPeriod,
     statementWorkspace: statementWorkspace,
     statementParticulars: statementParticulars,
     statementVoucherType: statementVoucherType,

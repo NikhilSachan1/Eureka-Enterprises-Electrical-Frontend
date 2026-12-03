@@ -1,7 +1,9 @@
+import { ICONS } from '@shared/constants';
 import { EInvoiceLedgerPaymentStatus } from '../types/invoice-ledger.enum';
 import { IInvoiceLedgerRecordDto } from '../types/invoice-ledger.dto';
 import {
   IInvoiceLedgerPaymentRow,
+  IInvoiceLedgerRowTag,
   IInvoiceLedgerSideConfig,
   IInvoiceLedgerTableRow,
 } from '../types/invoice-ledger.interface';
@@ -50,37 +52,66 @@ function shareOfNetPayable(
   return netPayable > 0 ? Math.round((amount / netPayable) * 1000) / 10 : null;
 }
 
-/**
- * "64.2% due"; empty once nothing is due. "· cleared later" when the bill was still due at the
- * period end but is fully paid today (e.g. raised in FY 25-26, cleared in FY 26-27).
- */
+/** "64.2% due"; empty once nothing is due. */
 function outstandingNote(record: IInvoiceLedgerRecordDto): string {
   const share = record.outstandingAmount
     ? shareOfNetPayable(record, record.outstandingAmount)
     : null;
+  return share === null ? '' : `${share}% due`;
+}
+
+/**
+ * "Cleared later" when the bill was still due at the period end but is fully paid today (e.g.
+ * raised in FY 25-26, cleared in FY 26-27).
+ */
+function clearedLaterTag(
+  record: IInvoiceLedgerRecordDto,
+  sideConfig: IInvoiceLedgerSideConfig
+): IInvoiceLedgerRowTag | null {
   const clearedLater =
     record.paymentStatus !== EInvoiceLedgerPaymentStatus.PAID &&
     record.paymentStatusToday === EInvoiceLedgerPaymentStatus.PAID;
-  return [
-    share === null ? '' : `${share}% due`,
-    clearedLater ? 'cleared later' : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return clearedLater
+    ? {
+        label: 'Cleared later',
+        hint: `Still due at the end of this period; fully ${sideConfig.paidLabel.toLowerCase()} since`,
+        icon: ICONS.ACTIONS.CHECK_CIRCLE,
+        tone: 'success',
+      }
+    : null;
 }
 
 /** Why a bill dated outside the chosen period is listed: it was paid / received in the period. */
-function outsidePeriodNote(record: IInvoiceLedgerRecordDto): string {
+function outsidePeriodTag(
+  record: IInvoiceLedgerRecordDto,
+  sideConfig: IInvoiceLedgerSideConfig
+): IInvoiceLedgerRowTag | null {
   if (!record.isOutsidePeriod) {
-    return '';
+    return null;
   }
+  const paid = sideConfig.paidLabel.toLowerCase();
   switch (record.outsidePeriodSide) {
     case 'BEFORE':
-      return 'earlier bill, paid in this period';
+      return {
+        label: 'Earlier bill',
+        hint: `Billed before this period; listed because it was ${paid} in it`,
+        icon: ICONS.COMMON.HISTORY,
+        tone: 'info',
+      };
     case 'AFTER':
-      return 'later bill, paid in this period';
+      return {
+        label: 'Later bill',
+        hint: `Billed after this period; listed because it was ${paid} in it`,
+        icon: ICONS.COMMON.CLOCK,
+        tone: 'info',
+      };
     default:
-      return 'bill outside the period, paid in it';
+      return {
+        label: 'Outside period',
+        hint: `Billed outside the chosen period; listed because it was ${paid} in it`,
+        icon: ICONS.COMMON.CLOCK,
+        tone: 'info',
+      };
   }
 }
 
@@ -124,12 +155,8 @@ export function buildLedgerTableRow(
     invoiceDate: record.invoiceDate,
     // A bill from another period is here only for its payment in the chosen period.
     periodLabel:
-      [
-        formatLedgerPeriod(record.financialYear, record.quarter),
-        outsidePeriodNote(record),
-      ]
-        .filter(Boolean)
-        .join(' — ') || '—',
+      formatLedgerPeriod(record.financialYear, record.quarter) || '—',
+    periodTag: outsidePeriodTag(record, sideConfig),
     poNumber: record.poNumber ?? '—',
     taxableAmount: record.taxableAmount,
     cgstAmount: record.cgstAmount,
@@ -145,6 +172,7 @@ export function buildLedgerTableRow(
     paidAmountNote: paidNote(record, sideConfig),
     outstandingAmount: record.outstandingAmount,
     outstandingAmountNote: outstandingNote(record),
+    outstandingAmountTag: clearedLaterTag(record, sideConfig),
     paymentStatusLabel: formatLedgerStatus(record.paymentStatus),
     payments: buildLedgerPaymentRows(record),
   };
