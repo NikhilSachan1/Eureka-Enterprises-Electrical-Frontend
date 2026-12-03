@@ -55,15 +55,10 @@
   #statementParticulars
   let-row
 >
-  <!-- stmt-row--opening / --closing also lights the whole row (see the page styles). -->
-  <div
-    class="stmt-part"
-    [class.stmt-row--opening]="row.summaryKind === 'opening'"
-    [class.stmt-row--closing]="row.summaryKind === 'closing'"
-  >
+  <div class="stmt-part">
     <div class="stmt-part__head">
       <span
-        [class]="'stmt-part__icon stmt-tone--' + (row.voucherTone || 'summary')"
+        [class]="'stmt-part__icon stmt-tone--' + row.voucherTone"
         aria-hidden="true"
       >
         <i [class]="row.particularsIcon"></i>
@@ -122,10 +117,7 @@
 >
   @let amount = row[column.field];
   @if (amount) {
-    <span
-      [class]="'stmt-amount stmt-amount--' + column.field"
-      [class.font-bold]="row.isSummary"
-    >
+    <span [class]="'stmt-amount stmt-amount--' + column.field">
       {{ amount | currency: column.currencyFormat }}
     </span>
   }
@@ -137,11 +129,7 @@
   let-row
   let-column="column"
 >
-  <span
-    class="ledger-balance-cell"
-    [class.ledger-balance-cell--summary]="row.isSummary"
-    [class.ledger-balance-cell--closing]="row.summaryKind === 'closing'"
-  >
+  <span class="ledger-balance-cell">
     {{ row.balance | currency: column.currencyFormat }}
     @if (row.balanceSide) {
       <b [class]="'ledger-balance-cell__side ledger-balance-cell__side--' + row.balanceSide.toLowerCase()">

@@ -88,10 +88,6 @@
   --stmt-tone: #d97706;
 }
 
-.stmt-tone--summary {
-  --stmt-tone: var(--primary-color);
-}
-
 .stmt-part {
   display: flex;
   flex-direction: column;
@@ -224,26 +220,6 @@
   gap: 0.35rem;
   white-space: nowrap;
 
-  /* Opening and closing balance read as a figure of their own. */
-  &--summary {
-    padding: 0.2rem 0.65rem;
-    border: 1px solid color-mix(in srgb, var(--primary-color) 30%, transparent);
-    border-radius: 999px;
-    background: var(--background-paper-color);
-    font-weight: 700;
-  }
-
-  &--closing {
-    border-color: var(--primary-color);
-    background: var(--primary-color);
-    color: var(--primary-contrast-color, #fff);
-    font-size: 0.95rem;
-
-    .ledger-balance-cell__side {
-      color: inherit;
-    }
-  }
-
   &__side {
     font-size: 0.72rem;
     font-weight: 700;
@@ -346,27 +322,5 @@
 
   .p-datatable-tbody > tr > td.ledger-col {
     background: color-mix(in srgb, var(--ledger-col-tone) 5%, transparent);
-  }
-
-  /*
-   * Account statement: the opening balance (brought forward) and the closing balance (carried
-   * forward) are lit across the whole row, over the column tints: the opening lightly, the
-   * closing stronger with a rule above it. The marker class sits in the particulars cell.
-   */
-  .p-datatable-tbody > tr:has(.stmt-row--opening) > td,
-  .p-datatable-tbody > tr:has(.stmt-row--opening) > td.ledger-col {
-    background: color-mix(in srgb, var(--primary-color) 7%, var(--background-paper-color));
-  }
-
-  .p-datatable-tbody > tr:has(.stmt-row--closing) > td,
-  .p-datatable-tbody > tr:has(.stmt-row--closing) > td.ledger-col {
-    border-top: 2px solid var(--primary-color);
-    background: color-mix(in srgb, var(--primary-color) 14%, var(--background-paper-color));
-    font-weight: 600;
-  }
-
-  .p-datatable-tbody > tr:has(.stmt-row--opening) > td:first-child,
-  .p-datatable-tbody > tr:has(.stmt-row--closing) > td:first-child {
-    box-shadow: inset 4px 0 0 var(--primary-color);
   }
 }

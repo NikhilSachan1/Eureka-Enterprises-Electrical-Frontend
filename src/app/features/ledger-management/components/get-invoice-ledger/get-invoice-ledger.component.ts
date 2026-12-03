@@ -318,12 +318,7 @@ export class GetInvoiceLedgerComponent implements OnInit {
           ledger: IInvoiceLedgerGetResponseDto;
         }) => {
           table.setData(
-            buildLedgerStatementRows(
-              statement,
-              this.sideConfig,
-              firstIndex,
-              paramData.sortField === 'date' && paramData.sortOrder === 'DESC'
-            )
+            buildLedgerStatementRows(statement, this.sideConfig, firstIndex)
           );
           table.updateTableConfig({ totalRecords: statement.totalRecords });
           this.statementCount.set(statement.totalRecords);
