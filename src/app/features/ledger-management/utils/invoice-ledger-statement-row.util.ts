@@ -34,52 +34,51 @@ function bankLabel(bank: string | null | undefined): string {
     .join(' ');
 }
 
-/** A voucher's transfers, summed per bill (one bill can get two transfers in one voucher). */
+/**
+ * A voucher's transfers, summed per bill and PO (one bill can get two transfers in one voucher),
+ * each with the PO it was paid against.
+ */
 function allocationsOf(
   entry: IInvoiceLedgerStatementEntryDto
 ): IInvoiceLedgerStatementFigure[] {
-  const totals = new Map<string, number>();
+  const totals = new Map<string, IInvoiceLedgerStatementFigure>();
   for (const part of entry.info.against ?? []) {
-    const ref = part.ref ?? 'On account';
-    totals.set(ref, (totals.get(ref) ?? 0) + part.amount);
+    const label = part.ref ?? 'On account';
+    const key = `${label}|${part.po ?? ''}`;
+    const line = totals.get(key) ?? { label, amount: 0, po: part.po ?? null };
+    line.amount += part.amount;
+    totals.set(key, line);
   }
-  return [...totals].map(([label, amount]) => ({ label, amount }));
+  return [...totals.values()];
 }
 
 /**
- * Client and project, as on the invoice-wise table. A payment that paid bills of several
- * projects reads "3 projects" with their names underneath.
+ * Client and project, as on the invoice-wise table: one for a bill or TDS line, one per project
+ * (each with its own client) for a payment that paid bills of several projects.
  */
-function workspaceOf(
+function workspacesOf(
   entry: IInvoiceLedgerStatementEntryDto
-): IDocWorkspaceContextView | null {
+): IDocWorkspaceContextView[] {
   const sites: IStatementSite[] = entry.info.sites?.length
     ? entry.info.sites
     : [entry.info];
-  const named = sites.filter(site => site.siteName);
-  if (!named.length) {
-    return null;
-  }
-  const companies = [
-    ...new Set(named.map(site => site.companyName).filter(Boolean)),
-  ];
-  const companyName =
-    companies.length === 1 ? (companies[0] ?? '—') : 'Several clients';
-  if (named.length === 1) {
-    const [site] = named;
-    return {
-      companyName,
-      projectName: site.siteName?.trim() ?? '—',
-      siteLocationSubtitle: [site.siteCity, site.siteState]
-        .filter(Boolean)
-        .join(', '),
-    };
-  }
-  return {
-    companyName,
-    projectName: `${named.length} projects`,
-    siteLocationSubtitle: named.map(site => site.siteName?.trim()).join(' · '),
-  };
+  const seen = new Set<string>();
+  return sites.flatMap(site => {
+    const projectName = site.siteName?.trim();
+    if (!projectName || seen.has(projectName)) {
+      return [];
+    }
+    seen.add(projectName);
+    return [
+      {
+        companyName: site.companyName ?? '—',
+        projectName,
+        siteLocationSubtitle: [site.siteCity, site.siteState]
+          .filter(Boolean)
+          .join(', '),
+      },
+    ];
+  });
 }
 
 /**
@@ -111,12 +110,18 @@ function gstLines(
   ];
 }
 
-/** Every PO an entry belongs to: its own for a bill / TDS line, all of a payment's. */
-function poNumbersOf(entry: IInvoiceLedgerStatementEntryDto): string[] {
-  if (entry.info.poNumbers?.length) {
-    return entry.info.poNumbers;
+/** Invoice number for a bill, UTR for a payment, the challan for a released TDS journal. */
+function voucherNoOf(entry: IInvoiceLedgerStatementEntryDto): string {
+  const ref = entry.ref ?? '—';
+  switch (entry.kind) {
+    case EInvoiceLedgerStatementKind.PAYMENT:
+    case EInvoiceLedgerStatementKind.GST:
+      return `UTR ${ref}`;
+    case EInvoiceLedgerStatementKind.TDS:
+      return entry.info.released ? `Challan ${ref}` : ref;
+    default:
+      return ref;
   }
-  return entry.info.poNumber ? [entry.info.poNumber] : [];
 }
 
 /** Particulars, voucher type and the figures / notes drawn under the particulars. */
@@ -152,23 +157,32 @@ function describe(
         voucherTone: 'bill',
       };
     }
-    case EInvoiceLedgerStatementKind.TDS:
+    case EInvoiceLedgerStatementKind.TDS: {
+      // One journal per date: a single bill shows its basic and TDS, several are listed by bill.
+      const bills = info.against ?? [];
+      const [only] = bills;
       return {
-        particulars: 'TDS deducted',
+        particulars: info.released ? 'TDS released' : 'TDS deducted',
         particularsIcon: ICONS.PAYMENT.TAX,
-        figures: [
-          { label: 'On basic value', amount: info.basic ?? 0, sign: '' },
-          {
-            label: info.tdsPercentage ? `TDS @ ${info.tdsPercentage}%` : 'TDS',
-            amount: entry.amountOut,
-            sign: '=',
-          },
-        ],
-        allocations: [],
-        notes: [],
-        voucherType: 'TDS',
+        figures:
+          bills.length === 1
+            ? [
+                { label: 'On basic value', amount: only.basic ?? 0, sign: '' },
+                {
+                  label: only.tdsPercentage
+                    ? `TDS @ ${only.tdsPercentage}%`
+                    : 'TDS',
+                  amount: entry.amountOut,
+                  sign: '=',
+                },
+              ]
+            : [],
+        allocations: bills.length > 1 ? allocationsOf(entry) : [],
+        notes: info.released ? [] : ['Not released yet: on the bill date'],
+        voucherType: 'TDS journal',
         voucherTone: 'tds',
       };
+    }
     case EInvoiceLedgerStatementKind.GST:
       return {
         particulars: bankLabel(info.bank) || 'Bank',
@@ -216,14 +230,15 @@ export function buildLedgerStatementRows(
       id: `${firstIndex + index}-${entry.kind}-${entry.ref ?? ''}`,
       date: entry.date,
       partyName: entry.party ?? '—',
-      docWorkspaceContext: workspaceOf(entry),
-      poNumbers: poNumbersOf(entry),
+      workspaces: workspacesOf(entry),
+      // A bill's PO; a one-bill TDS journal takes its bill's (several are shown per bill).
+      poNumber:
+        entry.info.poNumber ??
+        (entry.info.against?.length === 1
+          ? (entry.info.against[0].po ?? null)
+          : null),
       ...describe(entry, isVendor),
-      voucherNo:
-        entry.kind === EInvoiceLedgerStatementKind.PAYMENT ||
-        entry.kind === EInvoiceLedgerStatementKind.GST
-          ? `UTR ${entry.ref ?? '—'}`
-          : (entry.ref ?? '—'),
+      voucherNo: voucherNoOf(entry),
       debit: isVendor ? entry.amountOut : entry.amountIn,
       credit: isVendor ? entry.amountIn : entry.amountOut,
       balance: Math.abs(entry.balance),

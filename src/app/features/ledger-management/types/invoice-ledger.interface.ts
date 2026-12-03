@@ -190,15 +190,18 @@ export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
   id: string;
   date: string | null;
   partyName: string;
-  /** Client and project, shown by the shared workspace-context cell; null on summary rows. */
-  docWorkspaceContext: IDocWorkspaceContextView | null;
+  /**
+   * Client and project, each shown by the shared workspace-context cell, one under the other: a
+   * payment can pay bills of several projects (and clients).
+   */
+  workspaces: IDocWorkspaceContextView[];
   /** The other side of the entry, e.g. "Purchase 18% IGST", "TDS deducted", "RBL Bank". */
   particulars: string;
   particularsIcon: string;
   /** Bill: basic and GST, each as an amount chip. */
   figures: IInvoiceLedgerStatementFigure[];
-  /** The PO(s) the entry belongs to: a bill's or TDS line's PO, every PO a payment touched. */
-  poNumbers: string[];
+  /** A bill's or TDS line's PO, shown under the particulars (a payment shows one per bill). */
+  poNumber: string | null;
   /** Payment / GST voucher: the bills (or advance) each part of it went to. */
   allocations: IInvoiceLedgerStatementFigure[];
   /** Small print, e.g. GST on hold. */
@@ -218,6 +221,8 @@ export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
 export interface IInvoiceLedgerStatementFigure {
   label: string;
   amount: number;
+  /** A payment's part: the PO it was paid against. */
+  po?: string | null;
   /** How the line adds up in a breakdown: added (+) or the total (=); none for the first line. */
   sign?: '' | '+' | '=';
 }
