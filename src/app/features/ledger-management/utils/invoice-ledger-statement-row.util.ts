@@ -14,12 +14,6 @@ import {
   IInvoiceLedgerStatementRow,
 } from '../types/invoice-ledger.interface';
 
-const INR = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 2,
-});
-
 type IStatementSite = NonNullable<
   IInvoiceLedgerStatementEntryDto['info']['sites']
 >[number];
@@ -88,6 +82,43 @@ function workspaceOf(
   };
 }
 
+/**
+ * A bill's GST as breakdown lines: IGST whole, or CGST and SGST at half the rate each (SGST takes
+ * the odd paisa, as the invoice-wise split does). None when the bill carries no GST.
+ */
+function gstLines(
+  entry: IInvoiceLedgerStatementEntryDto
+): IInvoiceLedgerStatementFigure[] {
+  const gst = entry.info.gst ?? 0;
+  if (!gst) {
+    return [];
+  }
+  const rate = entry.info.gstPercentage ?? 0;
+  if (entry.info.gstType === 'IGST') {
+    return [
+      { label: `IGST${rate ? ` @ ${rate}%` : ''}`, amount: gst, sign: '+' },
+    ];
+  }
+  const half = rate ? ` @ ${rate / 2}%` : '';
+  const cgst = Math.round((gst / 2) * 100) / 100;
+  return [
+    { label: `CGST${half}`, amount: cgst, sign: '+' },
+    {
+      label: `SGST${half}`,
+      amount: Math.round((gst - cgst) * 100) / 100,
+      sign: '+',
+    },
+  ];
+}
+
+/** Every PO an entry belongs to: its own for a bill / TDS line, all of a payment's. */
+function poNumbersOf(entry: IInvoiceLedgerStatementEntryDto): string[] {
+  if (entry.info.poNumbers?.length) {
+    return entry.info.poNumbers;
+  }
+  return entry.info.poNumber ? [entry.info.poNumber] : [];
+}
+
 /** Particulars, voucher type and the figures / notes drawn under the particulars. */
 function describe(
   entry: IInvoiceLedgerStatementEntryDto,
@@ -105,21 +136,18 @@ function describe(
   const { info } = entry;
   switch (entry.kind) {
     case EInvoiceLedgerStatementKind.BILL: {
+      const basic = info.basic ?? 0;
       const gst = info.gst ?? 0;
-      const tax = info.gstType === 'IGST' ? 'IGST' : 'CGST + SGST';
-      const rate = gst && info.gstPercentage ? ` ${info.gstPercentage}%` : '';
       return {
-        particulars: `${isVendor ? 'Purchase' : 'Sales'}${rate}${gst ? ` · ${tax}` : ''}`,
+        particulars: isVendor ? 'Purchase bill' : 'Sales bill',
         particularsIcon: ICONS.COMMON.FILE,
         figures: [
-          { label: 'Basic', amount: info.basic ?? 0 },
-          ...(gst ? [{ label: `${tax}${rate}`, amount: gst }] : []),
+          { label: 'Basic value', amount: basic, sign: '' },
+          ...gstLines(entry),
+          { label: 'Gross bill', amount: basic + gst, sign: '=' },
         ],
         allocations: [],
-        notes: [
-          info.poNumber ? `PO ${info.poNumber}` : '',
-          info.isGstHold && gst ? 'GST on hold' : '',
-        ].filter(Boolean),
+        notes: info.isGstHold && gst ? ['GST on hold'] : [],
         voucherType: isVendor ? 'Purchase' : 'Sales',
         voucherTone: 'bill',
       };
@@ -128,16 +156,16 @@ function describe(
       return {
         particulars: 'TDS deducted',
         particularsIcon: ICONS.PAYMENT.TAX,
-        figures: [],
+        figures: [
+          { label: 'On basic value', amount: info.basic ?? 0, sign: '' },
+          {
+            label: info.tdsPercentage ? `TDS @ ${info.tdsPercentage}%` : 'TDS',
+            amount: entry.amountOut,
+            sign: '=',
+          },
+        ],
         allocations: [],
-        notes: [
-          [
-            info.tdsPercentage ? `@ ${info.tdsPercentage}%` : '',
-            info.basic ? `on basic ${INR.format(info.basic)}` : '',
-          ]
-            .filter(Boolean)
-            .join(' '),
-        ].filter(Boolean),
+        notes: [],
         voucherType: 'TDS',
         voucherTone: 'tds',
       };
@@ -189,6 +217,7 @@ export function buildLedgerStatementRows(
       date: entry.date,
       partyName: entry.party ?? '—',
       docWorkspaceContext: workspaceOf(entry),
+      poNumbers: poNumbersOf(entry),
       ...describe(entry, isVendor),
       voucherNo:
         entry.kind === EInvoiceLedgerStatementKind.PAYMENT ||
