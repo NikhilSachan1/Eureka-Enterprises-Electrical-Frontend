@@ -55,7 +55,12 @@
   #statementParticulars
   let-row
 >
-  <div class="stmt-part">
+  <!-- stmt-row--opening / --closing also lights the whole row (see the page styles). -->
+  <div
+    class="stmt-part"
+    [class.stmt-row--opening]="row.summaryKind === 'opening'"
+    [class.stmt-row--closing]="row.summaryKind === 'closing'"
+  >
     <div class="stmt-part__head">
       <span
         [class]="'stmt-part__icon stmt-tone--' + (row.voucherTone || 'summary')"
@@ -134,7 +139,8 @@
 >
   <span
     class="ledger-balance-cell"
-    [class.font-semibold]="row.isSummary"
+    [class.ledger-balance-cell--summary]="row.isSummary"
+    [class.ledger-balance-cell--closing]="row.summaryKind === 'closing'"
   >
     {{ row.balance | currency: column.currencyFormat }}
     @if (row.balanceSide) {
