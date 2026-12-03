@@ -212,6 +212,8 @@ export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
   balanceSide: string;
   /** Opening, total and closing lines, drawn bold. */
   isSummary: boolean;
+  /** Which summary line, so the opening and the closing rows get their own highlight. */
+  summaryKind: 'opening' | 'closing' | '';
 }
 
 /** One labelled amount on an account statement line (a bill's basic / GST, a payment's bill). */

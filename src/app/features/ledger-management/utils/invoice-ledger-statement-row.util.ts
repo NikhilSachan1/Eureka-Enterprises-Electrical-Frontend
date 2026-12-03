@@ -185,7 +185,7 @@ export function buildLedgerStatementRows(
     return balance > 0 === isVendor ? 'Cr' : 'Dr';
   };
   const summary = (
-    id: string,
+    id: 'opening' | 'closing',
     date: string | null,
     label: string,
     balance: number,
@@ -197,10 +197,12 @@ export function buildLedgerStatementRows(
     partyName: '',
     docWorkspaceContext: null,
     particulars: label,
-    particularsIcon: ICONS.COMMON.BOOK,
+    particularsIcon:
+      id === 'opening' ? ICONS.COMMON.BOOK : ICONS.ACTIONS.CHECK_CIRCLE,
     figures: [],
     allocations: [],
-    notes: [],
+    // The ledger words: what comes in from before the period, and what goes on after it.
+    notes: [id === 'opening' ? 'Brought forward' : 'Carried forward'],
     voucherType: '',
     voucherTone: '',
     voucherNo: '',
@@ -209,6 +211,7 @@ export function buildLedgerStatementRows(
     balance: Math.abs(balance),
     balanceSide: sideOf(balance),
     isSummary: true,
+    summaryKind: id,
   });
 
   const rows = response.records.map(
@@ -228,6 +231,7 @@ export function buildLedgerStatementRows(
       balance: Math.abs(entry.balance),
       balanceSide: sideOf(entry.balance),
       isSummary: false,
+      summaryKind: '',
     })
   );
 
