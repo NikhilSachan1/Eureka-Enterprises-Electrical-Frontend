@@ -117,7 +117,40 @@ export interface IPayslip {
   originalRawData: IPayslipGetBaseResponseDto;
 }
 
-export type TPayslipTimelineState = 'done' | 'pending' | 'cancelled';
+/** Editable payslip amount fields (PATCH payroll/:id). */
+export type TEditPayslipAmountKey =
+  | 'basicProrated'
+  | 'hraProrated'
+  | 'conveyanceAllowanceProrated'
+  | 'medicalAllowanceProrated'
+  | 'specialAllowanceProrated'
+  | 'employeePf'
+  | 'esic';
+
+/** One editable amount of the edit payslip dialog. */
+export interface IEditPayslipField {
+  key: TEditPayslipAmountKey;
+  label: string;
+  section: 'earnings' | 'deductions';
+  /** Shown only when its value is above 0 or it was edited before. */
+  hideIfZero?: boolean;
+}
+
+export type IEditPayslipUIFormDto = Record<TEditPayslipAmountKey, number> & {
+  remarks: string | null;
+};
+
+/** Live totals of the edit payslip dialog against the saved payslip. */
+export interface IEditPayslipTotals {
+  gross: number;
+  deductions: number;
+  net: number;
+  netChange: number;
+  /** Amounts typed but not saved yet. */
+  changedCount: number;
+}
+
+export type TPayslipTimelineState = 'done' | 'pending' | 'cancelled' | 'edited';
 
 /** One step of the payslip status timeline: Generated → Approved → Paid (or Cancelled). */
 export interface IPayslipTimelineStep {
@@ -193,9 +226,13 @@ export interface IPayslipSalaryLineConfig {
 export interface IPayslipSalaryLine {
   label: string;
   amount: number;
+  /** Amount the payroll rules worked out, when this line was changed by hand. */
+  calculated?: number | null;
 }
 
 export interface IPayslipSalaryView {
+  /** Number of amounts changed by hand (0 = as calculated). */
+  editedCount: number;
   gross: number;
   deductions: number;
   net: number;

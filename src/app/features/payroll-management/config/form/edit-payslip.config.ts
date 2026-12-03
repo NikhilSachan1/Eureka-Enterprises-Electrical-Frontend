@@ -1,22 +1,18 @@
 import { APP_CONFIG } from '@core/config';
-import { COMMON_FORM_ACTIONS } from '@shared/config';
 import {
   EDataType,
+  EFieldSize,
   EInputNumberMode,
-  IButtonConfig,
+  IFormConfig,
+  IFormInputFieldsConfig,
   IInputFieldsConfig,
 } from '@shared/types';
-
-export interface IEditPayslipField {
-  key: string;
-  label: string;
-  section: 'earnings' | 'deductions';
-  /** If true, show it only when value > 0 (or when overridden). */
-  hideIfZero?: boolean;
-}
+import {
+  IEditPayslipField,
+  IEditPayslipUIFormDto,
+} from '@features/payroll-management/types/payroll.interface';
 
 export const EDIT_PAYSLIP_FIELDS: IEditPayslipField[] = [
-  // ── Earnings ──────────────────────────────────────────────────────
   { key: 'basicProrated', label: 'Basic', section: 'earnings' },
   { key: 'hraProrated', label: 'HRA', section: 'earnings' },
   {
@@ -36,41 +32,43 @@ export const EDIT_PAYSLIP_FIELDS: IEditPayslipField[] = [
     label: 'Special Allowance',
     section: 'earnings',
   },
-  // ── Deductions ────────────────────────────────────────────────────
   { key: 'employeePf', label: 'PF (Employee)', section: 'deductions' },
   { key: 'esic', label: 'ESIC (Employee)', section: 'deductions' },
 ];
 
-export const CURRENCY_INPUT_CONFIG = {
-  fieldType: EDataType.NUMBER,
-  numberConfig: {
-    mode: EInputNumberMode.Currency,
-    currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+const amountField = (field: IEditPayslipField): IInputFieldsConfig =>
+  ({
+    fieldType: EDataType.NUMBER,
+    id: `payslip-${field.key}`,
+    fieldName: field.key,
+    // Row label is drawn by the popup itself; the input stays compact on the right.
+    label: '',
+    showStandardLabel: true,
+    fieldSize: EFieldSize.Small,
+    numberConfig: {
+      mode: EInputNumberMode.Currency,
+      currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+      minimumBoundaryValue: 0,
+      maximumFractionDigits: 2,
+    },
+  }) as IInputFieldsConfig;
+
+const EDIT_PAYSLIP_FORM_FIELDS_CONFIG = {
+  ...Object.fromEntries(
+    EDIT_PAYSLIP_FIELDS.map(field => [field.key, amountField(field)])
+  ),
+  remarks: {
+    fieldType: EDataType.TEXT_AREA,
+    id: 'payslip-edit-remarks',
+    fieldName: 'remarks',
+    // Title is drawn by the popup next to the changed-amounts count.
+    label: '',
+    showStandardLabel: true,
+    placeholder:
+      'Why are these amounts being changed? e.g. arrears for last month, PF opted out…',
   },
-};
+} as IFormInputFieldsConfig<IEditPayslipUIFormDto>;
 
-/** Shared input config of each editable payslip amount, keyed by field. */
-export const EDIT_PAYSLIP_FIELD_CONFIGS: Record<string, IInputFieldsConfig> =
-  Object.fromEntries(
-    EDIT_PAYSLIP_FIELDS.map(field => [
-      field.key,
-      {
-        fieldType: EDataType.NUMBER,
-        id: `payslip-${field.key}`,
-        fieldName: field.key,
-        label: field.label,
-        numberConfig: {
-          mode: EInputNumberMode.Currency,
-          currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-          minimumBoundaryValue: 0,
-          maximumFractionDigits: 2,
-        },
-      } as IInputFieldsConfig,
-    ])
-  );
-
-export const EDIT_PAYSLIP_SAVE_BUTTON: Partial<IButtonConfig> = {
-  ...COMMON_FORM_ACTIONS.SUBMIT,
-  label: 'Save Changes',
-  tooltip: 'Save the edited payslip amounts',
+export const EDIT_PAYSLIP_FORM_CONFIG: IFormConfig<IEditPayslipUIFormDto> = {
+  fields: EDIT_PAYSLIP_FORM_FIELDS_CONFIG,
 };

@@ -1,243 +1,409 @@
+// One quiet statement: component | calculated | payslip amount | action.
+:host {
+  --ep-earn: #059669;
+  --ep-deduct: #e11d48;
+  --ep-change: #d97706;
+  --ep-border: var(--border-light-color);
+  --ep-soft: color-mix(in srgb, var(--text-secondary-color) 5%, var(--background-paper-color));
+  display: block;
+}
+
+:host-context(.dark-theme) {
+  --ep-earn: #34d399;
+  --ep-deduct: #fb7185;
+  --ep-change: #fbbf24;
+  --ep-border: var(--border-dark-color);
+  --ep-soft: color-mix(in srgb, var(--text-secondary-color) 10%, var(--background-paper-color));
+}
+
 .ep {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
 
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 1.25rem;
-    background: var(--surface-50);
-    border-bottom: 1px solid var(--surface-200);
-  }
+.ep-num {
+  text-align: right;
+}
 
-  &__avatar {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: var(--primary-color);
-    color: #fff;
-    font-weight: 700;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
+// ── Who / when ──
+.ep-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 
-  &__info {
-    flex: 1;
-    min-width: 0;
-  }
+.ep-head__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-secondary-color);
+  background: var(--ep-soft);
+  border: 1px solid var(--ep-border);
+}
 
-  &__name {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--text-color);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+.ep-head__text {
+  flex: 1;
+  min-width: 0;
+}
 
-  &__period {
-    margin: 0.1rem 0 0;
-    font-size: 0.75rem;
-    color: var(--text-color-secondary);
-  }
+.ep-head__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary-color);
+}
 
-  &__draft-badge {
+.ep-head__meta {
+  margin: 0.1rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary-color);
+}
+
+// Period / paid days / LOP, right of the name
+.ep-facts {
+  display: flex;
+  flex: none;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.ep-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+
+  dt {
     font-size: 0.65rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.06em;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    background: var(--yellow-100, #fef9c3);
-    color: var(--yellow-700, #a16207);
-    flex-shrink: 0;
-  }
-
-  &__notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.6rem 1.25rem;
-    background: var(--blue-50, #eff6ff);
-    border-bottom: 1px solid var(--blue-100, #dbeafe);
-    font-size: 0.75rem;
-    color: var(--blue-700, #1d4ed8);
-
-    .pi {
-      margin-top: 0.1rem;
-      font-size: 0.75rem;
-      flex-shrink: 0;
-    }
-  }
-
-  &__section {
-    padding: 1rem 1.25rem 0.5rem;
-    border-bottom: 1px solid var(--surface-100);
-  }
-
-  &__section-title {
-    margin: 0 0 0.75rem;
-    font-size: 0.775rem;
-    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-color-secondary);
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+    color: var(--text-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary-color);
+  }
+
+  &--lop dd {
+    color: var(--ep-deduct);
+  }
+}
+
+.ep-fact__of {
+  font-weight: 400;
+  color: var(--text-secondary-color);
+}
+
+@media (max-width: 640px) {
+  .ep-head {
     flex-wrap: wrap;
-
-    .pi {
-      font-size: 0.75rem;
-    }
   }
 
-  &__rate-chip {
-    font-size: 0.65rem;
-    font-weight: 600;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: var(--red-100, #fee2e2);
-    color: var(--red-700, #b91c1c);
-    text-transform: none;
-    letter-spacing: 0;
-
-    &--esic {
-      background: var(--orange-100, #ffedd5);
-      color: var(--orange-700, #c2410c);
-    }
-  }
-
-  &__fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-  }
-
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-
-    &--overridden .ep__input {
-      :deep(.p-inputnumber-input) {
-        border-color: var(--primary-300, #93c5fd);
-        background: var(--primary-50, #eff6ff);
-      }
-    }
-  }
-
-  &__label {
-    font-size: 0.775rem;
-    font-weight: 600;
-    color: var(--text-color-secondary);
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  &__edited-badge {
-    font-size: 0.6rem;
-    font-weight: 700;
-    padding: 0.1rem 0.4rem;
-    border-radius: 999px;
-    background: var(--primary-100, #dbeafe);
-    color: var(--primary-700, #1d4ed8);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  &__input {
+  .ep-facts {
     width: 100%;
-    :deep(.p-inputnumber) {
-      width: 100%;
-    }
-    :deep(.p-inputnumber-input) {
-      width: 100%;
-      font-size: 0.875rem;
-    }
+    padding-left: 3.15rem;
   }
 
-  &__original {
-    margin: 0;
-    font-size: 0.72rem;
-    color: var(--text-color-secondary);
-    font-style: italic;
+  .ep-fact {
+    align-items: flex-start;
   }
+}
 
-  &__totals {
-    padding: 1rem 1.25rem;
-    background: var(--surface-50);
-    border-top: 1px solid var(--surface-200);
-    display: flex;
-    flex-direction: column;
+// ── Last edit ──
+.ep-last {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid var(--ep-change);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--ep-change) 6%, var(--background-paper-color));
+
+  > i {
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+    color: var(--ep-change);
+  }
+}
+
+.ep-last__text {
+  min-width: 0;
+}
+
+.ep-last__who {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary-color);
+
+  strong {
+    font-weight: 600;
+    color: var(--text-primary-color);
+  }
+}
+
+.ep-last__why {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-primary-color);
+  overflow-wrap: anywhere;
+
+  em {
+    color: var(--text-secondary-color);
+  }
+}
+
+// ── Statement grid ──
+.ep-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ep-sheet {
+  border: 1px solid var(--ep-border);
+  border-radius: 0.75rem;
+  background: var(--background-paper-color);
+  overflow: hidden;
+}
+
+.ep-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem 10rem 2rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.75rem 0 1rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr) 6.5rem 8.5rem 1.75rem;
     gap: 0.5rem;
   }
 
-  &__total-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.8rem;
-    color: var(--text-color-secondary);
+  &--cols {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary-color);
+    background: var(--ep-soft);
+    border-bottom: 1px solid var(--ep-border);
+  }
 
-    &--net {
-      border-top: 1px solid var(--surface-200);
-      padding-top: 0.5rem;
-      margin-top: 0.25rem;
-      font-size: 0.925rem;
-      font-weight: 700;
-      color: var(--text-color);
+  &--group {
+    padding-top: 0.75rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
+.ep-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary-color);
+}
+
+.ep-group__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+
+  &--earn {
+    background: var(--ep-earn);
+  }
+
+  &--deduct {
+    background: var(--ep-deduct);
+  }
+}
+
+.ep-group__total {
+  padding-right: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary-color);
+}
+
+// ── Amount row ──
+.ep-row {
+  position: relative;
+  min-height: 2.75rem;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+
+  &--changed {
+    background: color-mix(in srgb, var(--ep-change) 5%, transparent);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: var(--ep-change);
     }
   }
+}
 
-  &__total-earn {
-    color: var(--green-600, #16a34a);
-    font-weight: 600;
+.ep-row__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+  padding-left: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-primary-color);
+}
+
+.ep-row__delta {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ep-earn);
+
+  &--down {
+    color: var(--ep-deduct);
   }
-  &__total-deduct {
-    color: var(--red-600, #dc2626);
-    font-weight: 600;
+}
+
+.ep-row__calc {
+  font-size: 0.8rem;
+  color: var(--text-secondary-color);
+
+  &--off {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--text-secondary-color) 50%, transparent);
   }
-  &__total-net {
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: var(--primary-700, #1d4ed8);
+}
+
+.ep-row__input {
+  min-width: 0;
+}
+
+:host ::ng-deep .ep-row__input .p-inputnumber-input {
+  text-align: right;
+}
+
+.ep-row__fixed {
+  padding-right: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-primary-color);
+}
+
+.ep-row--fixed .ep-row__label::after {
+  content: "fixed";
+  font-size: 0.65rem;
+  color: var(--text-secondary-color);
+}
+
+.ep-row__actions {
+  display: flex;
+  justify-content: center;
+}
+
+.ep-row__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text-secondary-color);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+
+  i {
+    font-size: 0.75rem;
   }
 
-  &__actions {
-    padding: 1rem 1.25rem;
-    display: flex;
-    justify-content: flex-end;
+  &:hover {
+    color: var(--text-primary-color);
+    background: var(--ep-soft);
   }
 
-  &__save-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.6rem 1.5rem;
-    border: none;
-    border-radius: 0.5rem;
-    background: var(--primary-color);
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.15s;
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    &:not(:disabled):hover {
-      opacity: 0.9;
-    }
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
   }
+}
+
+// ── Net ──
+.ep-net {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-top: 1px solid var(--ep-border);
+  background: var(--ep-soft);
+}
+
+.ep-net__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary-color);
+}
+
+.ep-net__calc {
+  font-size: 0.8rem;
+  color: var(--text-secondary-color);
+}
+
+.ep-net__value {
+  padding-right: 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary-color);
+}
+
+.ep-foot {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary-color);
+}
+
+.ep-foot__delta {
+  font-weight: 600;
+  color: var(--ep-earn);
+
+  &--down {
+    color: var(--ep-deduct);
+  }
+}
+
+// ── Reason ──
+.ep-reason {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ep-reason__title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary-color);
+}
+
+.ep-reason__hint {
+  font-size: 0.7rem;
+  color: var(--text-secondary-color);
 }

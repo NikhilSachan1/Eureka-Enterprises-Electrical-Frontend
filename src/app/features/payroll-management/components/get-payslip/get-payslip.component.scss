@@ -9,6 +9,7 @@
   --psl-net: #059669;
   --psl-deduction: #e11d48;
   --psl-employer: #2563eb;
+  --psl-edited: #d97706;
   --psl-track: color-mix(in srgb, var(--text-secondary-color) 12%, var(--background-paper-color));
   --psl-border: var(--border-light-color);
 }
@@ -23,6 +24,7 @@
   --psl-net: #34d399;
   --psl-deduction: #fb7185;
   --psl-employer: #60a5fa;
+  --psl-edited: #fbbf24;
   --psl-track: color-mix(in srgb, var(--text-secondary-color) 18%, var(--background-paper-color));
   --psl-border: var(--border-dark-color);
 }
@@ -255,6 +257,38 @@
   &--empty dt {
     font-style: italic;
   }
+
+  // Changed by hand: amber dot before the label
+  &--edited dt::before {
+    content: "";
+    display: inline-block;
+    width: 0.32rem;
+    height: 0.32rem;
+    margin-right: 0.3rem;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: var(--psl-edited);
+  }
+
+  &--edited dd {
+    color: var(--psl-edited);
+  }
+}
+
+.psl-sal__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.psl-sal__edited {
+  padding: 0 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  color: var(--psl-edited);
+  background: color-mix(in srgb, var(--psl-edited) 12%, var(--background-paper-color));
+  cursor: help;
 }
 
 // Employer contribution card: lines side by side to keep the cell short
@@ -350,6 +384,10 @@
   .psl-tl__step--cancelled & {
     background: var(--danger-color, #ef4444);
   }
+
+  .psl-tl__step--edited & {
+    background: var(--psl-edited);
+  }
 }
 
 .psl-tl__panel {
@@ -378,6 +416,10 @@
 
   .psl-tl__step--cancelled & {
     color: var(--danger-color, #ef4444);
+  }
+
+  .psl-tl__step--edited & {
+    color: var(--psl-edited);
   }
 }
 

@@ -104,6 +104,16 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   payer: PayslipActorSchema,
   canceller: PayslipActorSchema,
   remarks: z.string().nullable(),
+  /** Latest manual edit since the payslip was (re)generated. */
+  lastEdit: z
+    .looseObject({
+      at: isoDateTimeField,
+      by: z.string().nullable(),
+      remarks: z.string().nullable(),
+      edits: z.number(),
+    })
+    .nullable()
+    .optional(),
   manualOverrides: z
     .record(
       z.string(),

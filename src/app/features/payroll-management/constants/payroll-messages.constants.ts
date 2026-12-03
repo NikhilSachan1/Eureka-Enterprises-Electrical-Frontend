@@ -106,6 +106,8 @@ export const PAYROLL_MESSAGES = {
     PAYSLIP_UPDATE_FAILED: 'Failed to update payslip',
   },
   VALIDATION: {
+    PAYSLIP_NO_CHANGES:
+      'Nothing changed: edit an amount or add a reason first.',
     // Payroll Rules
     PAYROLL_RULES_SKIPPED: 'Not revised: {employees}',
     // Action Payroll
@@ -152,8 +154,6 @@ export const PAYROLL_MESSAGES = {
   },
   DRAWER: {
     // Get Payslip
-    EDIT_PAYSLIP_SUBTITLE:
-      'Override individual salary components for this DRAFT payslip',
     // Get Salary Structure
     SALARY_STRUCTURE_REVISION_SUBTITLE: 'View all salary structure revisions',
   },

@@ -63,6 +63,7 @@ function buildSalaryLines(
     .map(config => ({
       label: config.label,
       amount: parseAmount(record[config.field]),
+      calculated: record.manualOverrides?.[config.field]?.original ?? null,
     }))
     .filter(line => Math.abs(line.amount) >= MIN_LINE_AMOUNT);
 
@@ -70,7 +71,7 @@ function buildSalaryLines(
     const listed = lines.reduce((sum, line) => sum + line.amount, 0);
     const other = Math.round((total - listed) * 100) / 100;
     if (Math.abs(other) >= MIN_LINE_AMOUNT) {
-      lines.push({ label: 'Other', amount: other });
+      lines.push({ label: 'Other', amount: other, calculated: null });
     }
   }
   return lines;
@@ -86,6 +87,7 @@ export function buildPayslipSalaryView(
   const base = net + deductions;
   const employerLines = buildSalaryLines(record, PAYSLIP_EMPLOYER_LINES_CONFIG);
   return {
+    editedCount: Object.keys(record.manualOverrides ?? {}).length,
     gross,
     deductions,
     net,
@@ -108,9 +110,32 @@ type TPayslipActor = IPayslipGetBaseResponseDto['approver'];
 const actorName = (actor: TPayslipActor): string | null =>
   actor ? `${actor.firstName} ${actor.lastName ?? ''}`.trim() || null : null;
 
+/** Manual edit of the amounts (latest one; the label counts earlier ones). */
+function editedStep(
+  record: IPayslipGetBaseResponseDto
+): IPayslipTimelineStep[] {
+  const edit = record.lastEdit;
+  if (!edit) {
+    return [];
+  }
+  return [
+    {
+      key: 'edited',
+      label:
+        edit.edits > 1
+          ? `${PAYSLIP_TIMELINE_LABELS.EDITED} (${edit.edits} times)`
+          : PAYSLIP_TIMELINE_LABELS.EDITED,
+      state: 'edited',
+      at: edit.at,
+      by: edit.by,
+      note: edit.remarks?.trim() ? edit.remarks : null,
+    },
+  ];
+}
+
 /**
- * Generated → Approved → Paid, each with when and by whom. A cancelled payslip keeps the
- * steps it reached and ends with the cancel step (its reason is the payslip remarks).
+ * Generated → (Edited) → Approved → Paid, each with when and by whom. A cancelled payslip keeps
+ * the steps it reached and ends with the cancel step (its reason is the payslip remarks).
  */
 export function buildPayslipStatusTimeline(
   record: IPayslipGetBaseResponseDto
@@ -128,6 +153,7 @@ export function buildPayslipStatusTimeline(
       by: actorName(record.generator),
       note: null,
     },
+    ...editedStep(record),
     {
       key: 'approved',
       label: PAYSLIP_TIMELINE_LABELS.APPROVED,
@@ -150,7 +176,7 @@ export function buildPayslipStatusTimeline(
     return steps;
   }
   return [
-    ...steps.filter(step => step.state === 'done'),
+    ...steps.filter(step => step.state !== 'pending'),
     {
       key: 'cancelled',
       label: PAYSLIP_TIMELINE_LABELS.CANCELLED,

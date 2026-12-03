@@ -259,6 +259,7 @@ export const PAYSLIP_EMPLOYER_LINES_CONFIG: IPayslipSalaryLineConfig[] = [
 export const PAYSLIP_TIMELINE_LABELS = {
   GENERATED: 'Generated',
   DRAFT: 'Generated (draft)',
+  EDITED: 'Edited',
   APPROVED: 'Approved',
   PAID: 'Paid',
   CANCELLED: 'Cancelled',

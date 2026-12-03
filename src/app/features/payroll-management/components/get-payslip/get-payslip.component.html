@@ -89,7 +89,17 @@
   @let loc = APP_CONFIG.NUMBER_FORMATS.LOCALE;
   <div class="psl-sal">
     <div class="psl-sal__head">
-      <span class="psl-sal__label">Net payable</span>
+      <span class="psl-sal__label">
+        Net payable
+        @if (sal.editedCount > 0) {
+          <span
+            class="psl-sal__edited"
+            title="Amounts changed by hand: see the timeline for who, when and why"
+          >
+            Edited
+          </span>
+        }
+      </span>
       <span class="psl-sal__net">{{ sal.net | currency: cur : 'symbol' : fmt : loc }}</span>
     </div>
 
@@ -118,7 +128,15 @@
         </header>
         <dl class="psl-sal__lines">
           @for (line of sal.earningLines; track line.label) {
-            <div class="psl-sal__line">
+            <div
+              class="psl-sal__line"
+              [class.psl-sal__line--edited]="line.calculated !== null && line.calculated !== undefined"
+              [title]="
+                line.calculated !== null && line.calculated !== undefined
+                  ? 'Edited · calculated ' + (line.calculated | currency: cur : 'symbol' : fmt : loc)
+                  : ''
+              "
+            >
               <dt>{{ line.label }}</dt>
               <dd>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</dd>
             </div>
@@ -135,7 +153,15 @@
         </header>
         <dl class="psl-sal__lines">
           @for (line of sal.deductionLines; track line.label) {
-            <div class="psl-sal__line">
+            <div
+              class="psl-sal__line"
+              [class.psl-sal__line--edited]="line.calculated !== null && line.calculated !== undefined"
+              [title]="
+                line.calculated !== null && line.calculated !== undefined
+                  ? 'Edited · calculated ' + (line.calculated | currency: cur : 'symbol' : fmt : loc)
+                  : ''
+              "
+            >
               <dt>{{ line.label }}</dt>
               <dd>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</dd>
             </div>

@@ -1,8 +1,22 @@
-import { EButtonActionType, IDialogActionConfig } from '@shared/types';
+import {
+  EButtonActionType,
+  EDialogSize,
+  IDialogActionConfig,
+} from '@shared/types';
+import { EditPayslipComponent } from '@features/payroll-management/components/edit-payslip/edit-payslip.component';
 import { ActionPayrollComponent } from '@features/payroll-management/components/action-payroll/action-payroll.component';
 import { GeneratePayrollComponent } from '@features/payroll-management/components/generate-payroll/generate-payroll.component';
 
 export const PAYROLL_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
+  [EButtonActionType.EDIT]: {
+    dynamicComponent: EditPayslipComponent,
+    dialogConfig: {
+      header: 'Edit payslip',
+      message:
+        'Change the amounts of this draft payslip. Totals update as you type.',
+      size: EDialogSize.LARGE,
+    },
+  },
   [EButtonActionType.PAID]: {
     dynamicComponent: ActionPayrollComponent,
     dialogConfig: {
