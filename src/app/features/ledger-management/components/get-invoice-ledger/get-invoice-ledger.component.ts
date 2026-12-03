@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { TableLazyLoadEvent } from 'primeng/table';
-import { finalize, forkJoin } from 'rxjs';
+import { filter, finalize, forkJoin } from 'rxjs';
 import { APP_CONFIG } from '@core/config';
 import { AppPermissionService, LoggerService } from '@core/services';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
@@ -31,10 +31,8 @@ import {
   TableService,
 } from '@shared/services';
 import {
-  ETabMode,
   IEnhancedTable,
   IPageHeaderConfig,
-  ITabChange,
   ITableSearchFilterFormConfig,
 } from '@shared/types';
 import {
@@ -102,6 +100,7 @@ export class GetInvoiceLedgerComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly dataTableService = inject(TableService);
   private readonly tableServerSideFilterAndSortService = inject(
     TableServerSideParamsBuilderService
@@ -125,11 +124,13 @@ export class GetInvoiceLedgerComponent implements OnInit {
   private statementTable!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
 
-  /** Invoice-wise or account statement; one table on the page, its columns follow the view. */
+  /**
+   * Invoice-wise or account statement, from the active child route (…/invoices, …/statement);
+   * one table on the page, its columns follow the view.
+   */
   protected readonly view = signal(EInvoiceLedgerView.INVOICES);
   protected readonly EInvoiceLedgerView = EInvoiceLedgerView;
   protected readonly viewTabs = INVOICE_LEDGER_VIEW_TABS;
-  protected readonly tabContentMode = ETabMode.CONTENT;
   protected readonly statementBar = INVOICE_LEDGER_STATEMENT_BAR;
   /** Vouchers in the account for the filters; null until the statement is loaded. */
   protected readonly statementCount = signal<number | null>(null);
@@ -233,15 +234,30 @@ export class GetInvoiceLedgerComponent implements OnInit {
     this.statementTable = this.dataTableService.createTable(
       createInvoiceLedgerStatementTableEnhancedConfig(this.sideConfig)
     );
+
+    // The tab is a child route; this page stays (filters and all) while it changes.
+    this.view.set(this.viewFromRoute());
+    this.router.events
+      .pipe(
+        filter(
+          (event): event is NavigationEnd => event instanceof NavigationEnd
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.switchView(this.viewFromRoute()));
+  }
+
+  private viewFromRoute(): EInvoiceLedgerView {
+    return (
+      (this.route.firstChild?.snapshot.data['ledgerView'] as
+        | EInvoiceLedgerView
+        | undefined) ?? EInvoiceLedgerView.INVOICES
+    );
   }
 
   protected onTableStateChange(tableFilterData: TableLazyLoadEvent): void {
     this.tableFilterData = tableFilterData;
     this.loadCurrentView();
-  }
-
-  protected onViewTabChanged({ tab }: ITabChange): void {
-    this.switchView(tab.route as EInvoiceLedgerView);
   }
 
   /** Switches between invoice-wise and the account statement, keeping the filters, from page 1. */
@@ -250,6 +266,10 @@ export class GetInvoiceLedgerComponent implements OnInit {
       return;
     }
     this.view.set(view);
+    // Before the table's first load there is nothing to reload; it loads this view itself.
+    if (!this.tableFilterData) {
+      return;
+    }
     this.tableFilterData = { ...this.tableFilterData, first: 0 };
     const dt = this.dataTable()?.dt();
     if (dt) {
@@ -298,7 +318,12 @@ export class GetInvoiceLedgerComponent implements OnInit {
           ledger: IInvoiceLedgerGetResponseDto;
         }) => {
           table.setData(
-            buildLedgerStatementRows(statement, this.sideConfig, firstIndex)
+            buildLedgerStatementRows(
+              statement,
+              this.sideConfig,
+              firstIndex,
+              paramData.sortField === 'date' && paramData.sortOrder === 'DESC'
+            )
           );
           table.updateTableConfig({ totalRecords: statement.totalRecords });
           this.statementCount.set(statement.totalRecords);

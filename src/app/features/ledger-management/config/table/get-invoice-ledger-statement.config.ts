@@ -14,13 +14,17 @@ const INVOICE_LEDGER_STATEMENT_TABLE_CONFIG: Partial<IDataTableConfig> = {
   emptyMessage: 'No entries in this account for the selected filters.',
 };
 
-/** Debit / credit column, drawn by the page's `ledgerAmount` cell (blank when zero). */
+/**
+ * Debit / credit column, drawn by the page's `statementAmount` cell (blank when zero), tinted as
+ * a section like the invoice-wise amounts: debit red, credit green.
+ */
 const moneyColumn = (
-  field: string,
+  field: 'debit' | 'credit',
   header: string
 ): Partial<IDataTableHeaderConfig> => ({
   field,
   header,
+  columnStyleClass: `ledger-col ledger-col--${field}`,
   bodyTemplate: EDataType.CURRENCY,
   dataType: EDataType.NUMBER,
   currencyFormat: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
@@ -28,7 +32,10 @@ const moneyColumn = (
   showSort: false,
 });
 
-/** Marg / Tally ledger columns; the order of vouchers is fixed (date order), so nothing sorts. */
+/**
+ * Marg / Tally ledger columns. Only the date sorts (oldest or newest first); the running
+ * balance is always worked out oldest first, so it stays right either way.
+ */
 function buildInvoiceLedgerStatementHeaders(
   sideConfig: IInvoiceLedgerSideConfig
 ): Partial<IDataTableHeaderConfig>[] {
@@ -38,11 +45,25 @@ function buildInvoiceLedgerStatementHeaders(
       header: 'Date',
       bodyTemplate: EDataType.DATE,
       dataType: EDataType.DATE,
+      showSort: true,
+      serverSideFilterAndSortConfig: { sortField: 'date' },
+    },
+    {
+      // Party shown the same way as on the invoice-wise table and the contractor / vendor lists.
+      field: 'partyName',
+      header: `${sideConfig.partyLabel} Name`,
+      bodyTemplate: EDataType.TEXT_WITH_SUBTITLE,
+      showImage: true,
+      dummyImageField: 'partyName',
+      primaryFieldHighlight: true,
       showSort: false,
     },
     {
-      field: 'partyName',
-      header: `${sideConfig.partyLabel} Name`,
+      // Same client / project cell as the invoice-wise table.
+      field: 'docWorkspaceContext',
+      header: 'Workspace overview',
+      bodyTemplate: EDataType.TEXT,
+      customTemplateKey: 'docWorkspaceContext',
       showSort: false,
     },
     {
@@ -51,8 +72,18 @@ function buildInvoiceLedgerStatementHeaders(
       customTemplateKey: 'statementParticulars',
       showSort: false,
     },
-    { field: 'voucherType', header: 'Vch type', showSort: false },
-    { field: 'voucherNo', header: 'Vch no.', showSort: false },
+    {
+      field: 'voucherType',
+      header: 'Vch type',
+      customTemplateKey: 'statementVoucherType',
+      showSort: false,
+    },
+    {
+      field: 'voucherNo',
+      header: 'Vch no.',
+      customTemplateKey: 'statementVoucherNo',
+      showSort: false,
+    },
     moneyColumn('debit', 'Debit'),
     moneyColumn('credit', 'Credit'),
     {

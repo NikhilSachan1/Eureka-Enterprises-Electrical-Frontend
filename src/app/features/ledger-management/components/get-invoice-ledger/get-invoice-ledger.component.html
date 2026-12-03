@@ -2,7 +2,9 @@
   #docWorkspaceContext
   let-row
 >
-  <app-doc-workspace-context [view]="row.docWorkspaceContext" />
+  @if (row.docWorkspaceContext) {
+    <app-doc-workspace-context [view]="row.docWorkspaceContext" />
+  }
 </ng-template>
 
 <!--
@@ -45,20 +47,69 @@
   }
 </ng-template>
 
-<!-- Account statement: the other side of the entry, with its narration underneath. -->
+<!--
+  Account statement particulars: the other side of the entry with an icon, a bill's basic and
+  GST as amount chips, a payment's bills with what each got, and small print (PO, GST on hold).
+-->
 <ng-template
   #statementParticulars
   let-row
 >
-  <div class="ledger-particulars">
-    <span [class.font-semibold]="row.isSummary">{{ row.particulars }}</span>
-    @if (row.narration) {
-      <small class="ledger-particulars__narration">{{ row.narration }}</small>
+  <div class="stmt-part">
+    <div class="stmt-part__head">
+      <span
+        [class]="'stmt-part__icon stmt-tone--' + (row.voucherTone || 'summary')"
+        aria-hidden="true"
+      >
+        <i [class]="row.particularsIcon"></i>
+      </span>
+      <span class="stmt-part__title">{{ row.particulars }}</span>
+    </div>
+    @if (row.figures.length) {
+      <div class="stmt-part__chips">
+        @for (figure of row.figures; track figure.label) {
+          <span class="stmt-chip">
+            <small>{{ figure.label }}</small>
+            {{ figure.amount | currency: currencyCode }}
+          </span>
+        }
+      </div>
+    }
+    @if (row.allocations.length) {
+      <ul class="stmt-part__alloc">
+        @for (part of row.allocations; track part.label) {
+          <li>
+            <span class="stmt-part__ref">{{ part.label }}</span>
+            <span class="stmt-part__amt">{{ part.amount | currency: currencyCode }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (row.notes.length) {
+      <small class="stmt-part__notes">{{ row.notes.join(' · ') }}</small>
     }
   </div>
 </ng-template>
 
-<!-- Account statement debit / credit: blank when zero, as in a printed ledger. -->
+<!-- Voucher type as a coloured badge. -->
+<ng-template
+  #statementVoucherType
+  let-row
+>
+  @if (row.voucherType) {
+    <span [class]="'stmt-badge stmt-tone--' + row.voucherTone">{{ row.voucherType }}</span>
+  }
+</ng-template>
+
+<!-- Voucher no. (invoice number or UTR) wraps instead of stretching the column. -->
+<ng-template
+  #statementVoucherNo
+  let-row
+>
+  <span class="stmt-vno">{{ row.voucherNo }}</span>
+</ng-template>
+
+<!-- Debit in red, credit in green; blank when zero, as in a printed ledger. -->
 <ng-template
   #statementAmount
   let-row
@@ -66,7 +117,10 @@
 >
   @let amount = row[column.field];
   @if (amount) {
-    <span [class]="'whitespace-nowrap ' + (row.isSummary ? 'font-semibold' : '')">
+    <span
+      [class]="'stmt-amount stmt-amount--' + column.field"
+      [class.font-bold]="row.isSummary"
+    >
       {{ amount | currency: column.currencyFormat }}
     </span>
   }
@@ -105,94 +159,91 @@
   exactly that list. It exists for the export, so without the export permission it is not shown.
 -->
 <!--
-  How to read the ledger: invoice-wise, or as the party's account statement. One table below,
-  its columns follow the tab; the filters above apply to both.
+  How to read the ledger: invoice-wise (…/invoices) or the party's account statement
+  (…/statement). The tabs are routes; one table below, its columns follow the tab, and the
+  filters above apply to both.
 -->
-<app-nav-tabs
-  [tabs]="viewTabs"
-  [tabMode]="tabContentMode"
-  [syncUrl]="false"
-  [activeRoute]="view()"
-  (tabChanged)="onViewTabChanged($event)"
->
-  @if (view() === EInvoiceLedgerView.STATEMENT) {
-    <div class="ledger-table-bar">
-      <span
-        class="ledger-table-bar__icon"
-        aria-hidden="true"
-      >
-        <i [class]="tableBar.icon"></i>
-      </span>
-      <div class="ledger-table-bar__title">
-        <h2>
-          {{ statementBar.title }}
-          @if (statementCount() !== null) {
-            <span class="ledger-table-bar__count">
-              {{ statementCount() }} {{ statementCount() === 1 ? 'entry' : 'entries' }}
-            </span>
-          }
-        </h2>
-        <p>{{ statementBar.subtitle }}</p>
-      </div>
-    </div>
-  } @else if (canExport) {
-    <div class="ledger-table-bar">
-      <span
-        class="ledger-table-bar__icon"
-        aria-hidden="true"
-      >
-        <i [class]="tableBar.icon"></i>
-      </span>
-      <div class="ledger-table-bar__title">
-        <h2>
-          {{ sideConfig.partyLabel }} invoices
-          @if (matchingCount() !== null) {
-            <span class="ledger-table-bar__count">
-              {{ matchingCount() }} {{ matchingCount() === 1 ? 'invoice' : 'invoices' }}
-            </span>
-          }
-        </h2>
-        <p>{{ tableBar.subtitle }}</p>
-      </div>
-      <div class="ledger-table-bar__actions">
-        @for (item of exportButtons(); track item.format) {
-          <app-button
-            [buttonConfig]="item.button"
-            (onButtonClick)="exportLedger(item.format)"
-          />
+<app-nav-tabs [tabs]="viewTabs" />
+
+@if (view() === EInvoiceLedgerView.STATEMENT) {
+  <div class="ledger-table-bar">
+    <span
+      class="ledger-table-bar__icon"
+      aria-hidden="true"
+    >
+      <i [class]="tableBar.icon"></i>
+    </span>
+    <div class="ledger-table-bar__title">
+      <h2>
+        {{ statementBar.title }}
+        @if (statementCount() !== null) {
+          <span class="ledger-table-bar__count">
+            {{ statementCount() }} {{ statementCount() === 1 ? 'entry' : 'entries' }}
+          </span>
         }
-      </div>
+      </h2>
+      <p>{{ statementBar.subtitle }}</p>
     </div>
-  }
+  </div>
+} @else if (canExport) {
+  <div class="ledger-table-bar">
+    <span
+      class="ledger-table-bar__icon"
+      aria-hidden="true"
+    >
+      <i [class]="tableBar.icon"></i>
+    </span>
+    <div class="ledger-table-bar__title">
+      <h2>
+        {{ sideConfig.partyLabel }} invoices
+        @if (matchingCount() !== null) {
+          <span class="ledger-table-bar__count">
+            {{ matchingCount() }} {{ matchingCount() === 1 ? 'invoice' : 'invoices' }}
+          </span>
+        }
+      </h2>
+      <p>{{ tableBar.subtitle }}</p>
+    </div>
+    <div class="ledger-table-bar__actions">
+      @for (item of exportButtons(); track item.format) {
+        <app-button
+          [buttonConfig]="item.button"
+          (onButtonClick)="exportLedger(item.format)"
+        />
+      }
+    </div>
+  </div>
+}
 
-  <app-invoice-ledger-balance
-    [view]="balanceView()"
+<app-invoice-ledger-balance
+  [view]="balanceView()"
+  [loading]="table.loading()"
+/>
+
+@if (view() === EInvoiceLedgerView.INVOICES) {
+  <app-invoice-ledger-summary
+    [view]="summaryView()"
     [loading]="table.loading()"
   />
+}
 
-  @if (view() === EInvoiceLedgerView.INVOICES) {
-    <app-invoice-ledger-summary
-      [view]="summaryView()"
-      [loading]="table.loading()"
-    />
-  }
-
-  <app-data-table
-    #dataTable
-    [tableConfig]="table.tableConfig()"
-    [tableHeader]="table.headers()"
-    [tableData]="table.data()"
-    [loading]="table.loading()"
-    [bulkActionButtons]="table.bulkActions()"
-    [rowActions]="table.rowActions()"
-    [customBodyTemplates]="{
-      docWorkspaceContext: docWorkspaceContext,
-      ledgerAmount: ledgerAmount,
-      ledgerPayments: ledgerPayments,
-      statementParticulars: statementParticulars,
-      statementAmount: statementAmount,
-      statementBalance: statementBalance,
-    }"
-    (filterData)="onTableStateChange($event)"
-  />
-</app-nav-tabs>
+<app-data-table
+  #dataTable
+  [tableConfig]="table.tableConfig()"
+  [tableHeader]="table.headers()"
+  [tableData]="table.data()"
+  [loading]="table.loading()"
+  [bulkActionButtons]="table.bulkActions()"
+  [rowActions]="table.rowActions()"
+  [customBodyTemplates]="{
+    docWorkspaceContext: docWorkspaceContext,
+    ledgerAmount: ledgerAmount,
+    ledgerPayments: ledgerPayments,
+    statementParticulars: statementParticulars,
+    statementVoucherType: statementVoucherType,
+    statementVoucherNo: statementVoucherNo,
+    statementAmount: statementAmount,
+    statementBalance: statementBalance,
+  }"
+  (filterData)="onTableStateChange($event)"
+/>

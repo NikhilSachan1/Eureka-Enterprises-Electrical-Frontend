@@ -259,6 +259,9 @@ export const ROUTES = {
   LEDGER: {
     CONTRACTOR: `contractor`,
     VENDOR: `vendor`,
+    /** Ledger tabs, under contractor / vendor. */
+    INVOICES: `invoices`,
+    STATEMENT: `statement`,
   },
 
   SETTINGS: {
