@@ -190,11 +190,20 @@ export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
   id: string;
   date: string | null;
   partyName: string;
-  /** The other side of the entry, e.g. "Purchase 18% IGST", "TDS deducted", "HDFC Bank". */
+  /** Client and project, shown by the shared workspace-context cell; null on summary rows. */
+  docWorkspaceContext: IDocWorkspaceContextView | null;
+  /** The other side of the entry, e.g. "Purchase 18% IGST", "TDS deducted", "RBL Bank". */
   particulars: string;
-  /** Bill split, PO and project, or the bills a payment went to. */
-  narration: string;
+  particularsIcon: string;
+  /** Bill: basic and GST, each as an amount chip. */
+  figures: IInvoiceLedgerStatementFigure[];
+  /** Payment / GST voucher: the bills (or advance) each part of it went to. */
+  allocations: IInvoiceLedgerStatementFigure[];
+  /** Small print: PO, GST on hold, TDS rate and basic. */
+  notes: string[];
   voucherType: string;
+  /** Badge colour of the voucher type. */
+  voucherTone: 'bill' | 'tds' | 'payment' | 'gst' | '';
   voucherNo: string;
   debit: number;
   credit: number;
@@ -203,4 +212,10 @@ export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
   balanceSide: string;
   /** Opening, total and closing lines, drawn bold. */
   isSummary: boolean;
+}
+
+/** One labelled amount on an account statement line (a bill's basic / GST, a payment's bill). */
+export interface IInvoiceLedgerStatementFigure {
+  label: string;
+  amount: number;
 }

@@ -7,19 +7,29 @@ export const InvoiceLedgerStatementAgainstSchema = z.looseObject({
   amount: z.coerce.number(),
 });
 
-/** Narration details; which fields are present depends on the line's kind. */
-export const InvoiceLedgerStatementInfoSchema = z.looseObject({
-  basic: z.coerce.number().optional(),
-  gst: z.coerce.number().optional(),
-  gstPercentage: z.coerce.number().nullable().optional(),
-  gstType: z.string().optional(),
-  isGstHold: z.boolean().nullable().optional(),
-  tdsPercentage: z.coerce.number().nullable().optional(),
-  poNumber: z.string().nullable().optional(),
+/** Where an entry belongs: project (site) and client company. */
+export const InvoiceLedgerStatementSiteSchema = z.looseObject({
   siteName: z.string().nullable().optional(),
-  bank: z.string().nullable().optional(),
-  against: z.array(InvoiceLedgerStatementAgainstSchema).optional(),
+  siteCity: z.string().nullable().optional(),
+  siteState: z.string().nullable().optional(),
+  companyName: z.string().nullable().optional(),
 });
+
+/** Narration details; which fields are present depends on the line's kind. */
+export const InvoiceLedgerStatementInfoSchema =
+  InvoiceLedgerStatementSiteSchema.extend({
+    basic: z.coerce.number().optional(),
+    gst: z.coerce.number().optional(),
+    gstPercentage: z.coerce.number().nullable().optional(),
+    gstType: z.string().optional(),
+    isGstHold: z.boolean().nullable().optional(),
+    tdsPercentage: z.coerce.number().nullable().optional(),
+    poNumber: z.string().nullable().optional(),
+    bank: z.string().nullable().optional(),
+    against: z.array(InvoiceLedgerStatementAgainstSchema).optional(),
+    /** Payment / GST voucher: every project whose bills it paid. */
+    sites: z.array(InvoiceLedgerStatementSiteSchema).nullable().optional(),
+  });
 
 export const InvoiceLedgerStatementEntrySchema = z.looseObject({
   date: z.string(),

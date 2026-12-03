@@ -1,17 +1,16 @@
-import { ICONS } from '@shared/constants';
+import { ICONS, ROUTES } from '@shared/constants';
 import { ITabItem } from '@shared/types';
-import { EInvoiceLedgerView } from '../types/invoice-ledger.enum';
 
-/** The ledger's view tabs (shared nav tabs, content mode): invoice-wise or account statement. */
+/** The ledger's view tabs (shared nav tabs, router mode): invoice-wise or account statement. */
 export const INVOICE_LEDGER_VIEW_TABS: ITabItem[] = [
   {
-    route: EInvoiceLedgerView.INVOICES,
+    route: ROUTES.LEDGER.INVOICES,
     label: 'Invoice-wise',
     icon: ICONS.COMMON.TABLE,
     tooltip: 'One row per bill: GST, TDS, paid and outstanding',
   },
   {
-    route: EInvoiceLedgerView.STATEMENT,
+    route: ROUTES.LEDGER.STATEMENT,
     label: 'Account statement',
     icon: ICONS.COMMON.BOOK,
     tooltip:
