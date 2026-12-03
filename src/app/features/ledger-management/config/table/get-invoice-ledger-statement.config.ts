@@ -60,17 +60,10 @@ function buildInvoiceLedgerStatementHeaders(
     },
     {
       // Same client / project cell as the invoice-wise table.
-      field: 'docWorkspaceContext',
+      field: 'workspaces',
       header: 'Workspace overview',
       bodyTemplate: EDataType.TEXT,
-      customTemplateKey: 'docWorkspaceContext',
-      showSort: false,
-    },
-    {
-      // The PO(s) of the entry; a payment can touch several.
-      field: 'poNumbers',
-      header: 'PO No.',
-      customTemplateKey: 'statementPo',
+      customTemplateKey: 'statementWorkspace',
       showSort: false,
     },
     {

@@ -65,6 +65,15 @@
       </span>
       <span class="stmt-part__title">{{ row.particulars }}</span>
     </div>
+    @if (row.poNumber) {
+      <span class="stmt-po-chip">
+        <i
+          class="pi pi-file"
+          aria-hidden="true"
+        ></i>
+        PO {{ row.poNumber }}
+      </span>
+    }
     @if (row.figures.length) {
       <dl class="stmt-break">
         @for (figure of row.figures; track figure.label) {
@@ -90,7 +99,12 @@
       <ul class="stmt-part__alloc">
         @for (part of row.allocations; track part.label) {
           <li>
-            <span class="stmt-part__ref">{{ part.label }}</span>
+            <span class="stmt-part__ref">
+              {{ part.label }}
+              @if (part.po) {
+                <span class="stmt-po-chip stmt-po-chip--small">PO {{ part.po }}</span>
+              }
+            </span>
             <span class="stmt-part__amt">{{ part.amount | currency: currencyCode }}</span>
           </li>
         }
@@ -102,20 +116,18 @@
   </div>
 </ng-template>
 
-<!-- PO number(s): one chip each, wrapping. -->
+<!-- Account statement client / project: one workspace cell per project, one under the other. -->
 <ng-template
-  #statementPo
+  #statementWorkspace
   let-row
 >
-  @if (row.poNumbers.length) {
-    <div class="stmt-po">
-      @for (po of row.poNumbers; track po) {
-        <span class="stmt-po__chip">{{ po }}</span>
-      }
-    </div>
-  } @else {
-    <span class="text-content-secondary">—</span>
-  }
+  <div class="stmt-ws">
+    @for (workspace of row.workspaces; track workspace.projectName) {
+      <app-doc-workspace-context [view]="workspace" />
+    } @empty {
+      <span class="text-content-secondary">—</span>
+    }
+  </div>
 </ng-template>
 
 <!-- Voucher type as a coloured badge. -->
@@ -260,8 +272,8 @@
     docWorkspaceContext: docWorkspaceContext,
     ledgerAmount: ledgerAmount,
     ledgerPayments: ledgerPayments,
+    statementWorkspace: statementWorkspace,
     statementParticulars: statementParticulars,
-    statementPo: statementPo,
     statementVoucherType: statementVoucherType,
     statementVoucherNo: statementVoucherNo,
     statementAmount: statementAmount,
