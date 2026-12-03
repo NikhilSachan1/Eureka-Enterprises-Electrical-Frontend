@@ -27,6 +27,8 @@ export const InvoiceLedgerStatementInfoSchema =
     poNumber: z.string().nullable().optional(),
     bank: z.string().nullable().optional(),
     against: z.array(InvoiceLedgerStatementAgainstSchema).optional(),
+    /** Payment / GST voucher: every PO it was paid against. */
+    poNumbers: z.array(z.string()).nullable().optional(),
     /** Payment / GST voucher: every project whose bills it paid. */
     sites: z.array(InvoiceLedgerStatementSiteSchema).nullable().optional(),
   });

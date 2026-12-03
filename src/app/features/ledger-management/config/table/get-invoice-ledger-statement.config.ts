@@ -67,6 +67,13 @@ function buildInvoiceLedgerStatementHeaders(
       showSort: false,
     },
     {
+      // The PO(s) of the entry; a payment can touch several.
+      field: 'poNumbers',
+      header: 'PO No.',
+      customTemplateKey: 'statementPo',
+      showSort: false,
+    },
+    {
       field: 'particulars',
       header: 'Particulars',
       customTemplateKey: 'statementParticulars',

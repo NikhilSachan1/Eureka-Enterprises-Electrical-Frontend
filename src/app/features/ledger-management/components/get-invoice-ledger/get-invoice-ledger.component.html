@@ -66,14 +66,25 @@
       <span class="stmt-part__title">{{ row.particulars }}</span>
     </div>
     @if (row.figures.length) {
-      <div class="stmt-part__chips">
+      <dl class="stmt-break">
         @for (figure of row.figures; track figure.label) {
-          <span class="stmt-chip">
-            <small>{{ figure.label }}</small>
-            {{ figure.amount | currency: currencyCode }}
-          </span>
+          <div
+            class="stmt-break__line"
+            [class.stmt-break__line--total]="figure.sign === '='"
+          >
+            <dt>
+              <span
+                class="stmt-break__sign"
+                aria-hidden="true"
+              >
+                {{ figure.sign }}
+              </span>
+              {{ figure.label }}
+            </dt>
+            <dd>{{ figure.amount | currency: currencyCode }}</dd>
+          </div>
         }
-      </div>
+      </dl>
     }
     @if (row.allocations.length) {
       <ul class="stmt-part__alloc">
@@ -89,6 +100,22 @@
       <small class="stmt-part__notes">{{ row.notes.join(' · ') }}</small>
     }
   </div>
+</ng-template>
+
+<!-- PO number(s): one chip each, wrapping. -->
+<ng-template
+  #statementPo
+  let-row
+>
+  @if (row.poNumbers.length) {
+    <div class="stmt-po">
+      @for (po of row.poNumbers; track po) {
+        <span class="stmt-po__chip">{{ po }}</span>
+      }
+    </div>
+  } @else {
+    <span class="text-content-secondary">—</span>
+  }
 </ng-template>
 
 <!-- Voucher type as a coloured badge. -->
@@ -234,6 +261,7 @@
     ledgerAmount: ledgerAmount,
     ledgerPayments: ledgerPayments,
     statementParticulars: statementParticulars,
+    statementPo: statementPo,
     statementVoucherType: statementVoucherType,
     statementVoucherNo: statementVoucherNo,
     statementAmount: statementAmount,

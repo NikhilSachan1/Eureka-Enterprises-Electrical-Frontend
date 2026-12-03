@@ -118,12 +118,6 @@
     font-weight: 600;
   }
 
-  &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
   &__alloc {
     display: flex;
     flex-direction: column;
@@ -162,21 +156,70 @@
   }
 }
 
-.stmt-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  padding: 0.1rem 0.5rem;
+/* A bill's (or TDS line's) breakdown: sign, label, amount, the total ruled off and bold. */
+.stmt-break {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 13rem;
+  max-width: 17rem;
+  margin: 0;
+  padding: 0.35rem 0.55rem;
   border: 1px solid var(--border-light-color);
-  border-radius: 999px;
-  color: var(--text-primary-color);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--text-secondary-color) 4%, transparent);
   font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 
-  small {
+  &__line {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    dt {
+      display: flex;
+      gap: 0.3rem;
+      color: var(--text-secondary-color);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--text-primary-color);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+
+  &__line--total {
+    margin-top: 0.15rem;
+    padding-top: 0.2rem;
+    border-top: 1px dashed var(--border-light-color);
+
+    dt,
+    dd {
+      color: var(--text-primary-color);
+      font-weight: 600;
+    }
+  }
+
+  &__sign {
+    width: 0.6rem;
     color: var(--text-secondary-color);
-    font-size: 0.7rem;
+    text-align: center;
+  }
+}
+
+.stmt-po {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  max-width: 10rem;
+
+  &__chip {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--border-light-color);
+    border-radius: 0.4rem;
+    color: var(--text-primary-color);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
   }
 }
 
