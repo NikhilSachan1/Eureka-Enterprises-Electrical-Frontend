@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { filter, finalize, forkJoin } from 'rxjs';
@@ -91,6 +91,7 @@ import {
     DocWorkspaceContextComponent,
     CurrencyPipe,
     DatePipe,
+    NgTemplateOutlet,
   ],
   templateUrl: './get-invoice-ledger.component.html',
   styleUrl: './get-invoice-ledger.component.scss',

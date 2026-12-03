@@ -48,6 +48,8 @@ export interface IInvoiceLedgerTableRow extends Record<string, unknown> {
   invoiceDate: string | null;
   /** "FY 2025-26 · Q3". */
   periodLabel: string;
+  /** A bill dated outside the chosen period, listed for its payment in it ("Earlier bill"). */
+  periodTag: IInvoiceLedgerRowTag | null;
   /** The PO this invoice was raised against. */
   poNumber: string;
   taxableAmount: number;
@@ -68,6 +70,8 @@ export interface IInvoiceLedgerTableRow extends Record<string, unknown> {
   outstandingAmount: number;
   /** Share of the net payable still due, e.g. "64.2% due". */
   outstandingAmountNote: string;
+  /** "Cleared later": still due at the period end, fully paid since. */
+  outstandingAmountTag: IInvoiceLedgerRowTag | null;
   paymentStatusLabel: string;
   payments: IInvoiceLedgerPaymentRow[];
 }
@@ -225,4 +229,12 @@ export interface IInvoiceLedgerStatementFigure {
   po?: string | null;
   /** How the line adds up in a breakdown: added (+) or the total (=); none for the first line. */
   sign?: '' | '+' | '=';
+}
+
+/** A small labelled tag on an invoice-wise row, with its meaning on hover. */
+export interface IInvoiceLedgerRowTag {
+  label: string;
+  hint: string;
+  icon: string;
+  tone: 'info' | 'success';
 }
