@@ -167,15 +167,13 @@ function describe(
 /**
  * Account statement rows, Marg / Tally style. A vendor is a creditor: bills credit the account,
  * payments and TDS debit it, and a balance still owed is Cr. A contractor is a debtor: the other
- * way round, and a balance still owed is Dr. Oldest first, the first page opens with the
- * opening balance and the last one ends with the totals and the closing balance; newest first,
- * the closing comes first and the opening last.
+ * way round, and a balance still owed is Dr. Opening and closing are not rows: the account
+ * balance strip above the table shows them.
  */
 export function buildLedgerStatementRows(
   response: IInvoiceLedgerStatementResponseDto,
   sideConfig: IInvoiceLedgerSideConfig,
-  firstIndex: number,
-  newestFirst = false
+  firstIndex: number
 ): IInvoiceLedgerStatementRow[] {
   const isVendor = sideConfig.side === EInvoiceLedgerSide.VENDOR;
   const sideOf = (balance: number): string => {
@@ -184,37 +182,8 @@ export function buildLedgerStatementRows(
     }
     return balance > 0 === isVendor ? 'Cr' : 'Dr';
   };
-  const summary = (
-    id: 'opening' | 'closing',
-    date: string | null,
-    label: string,
-    balance: number,
-    debit = 0,
-    credit = 0
-  ): IInvoiceLedgerStatementRow => ({
-    id,
-    date,
-    partyName: '',
-    docWorkspaceContext: null,
-    particulars: label,
-    particularsIcon:
-      id === 'opening' ? ICONS.COMMON.BOOK : ICONS.ACTIONS.CHECK_CIRCLE,
-    figures: [],
-    allocations: [],
-    // The ledger words: what comes in from before the period, and what goes on after it.
-    notes: [id === 'opening' ? 'Brought forward' : 'Carried forward'],
-    voucherType: '',
-    voucherTone: '',
-    voucherNo: '',
-    debit,
-    credit,
-    balance: Math.abs(balance),
-    balanceSide: sideOf(balance),
-    isSummary: true,
-    summaryKind: id,
-  });
 
-  const rows = response.records.map(
+  return response.records.map(
     (entry, index): IInvoiceLedgerStatementRow => ({
       id: `${firstIndex + index}-${entry.kind}-${entry.ref ?? ''}`,
       date: entry.date,
@@ -230,32 +199,6 @@ export function buildLedgerStatementRows(
       credit: isVendor ? entry.amountIn : entry.amountOut,
       balance: Math.abs(entry.balance),
       balanceSide: sideOf(entry.balance),
-      isSummary: false,
-      summaryKind: '',
     })
   );
-
-  const isFirstPage = firstIndex === 0;
-  const isLastPage =
-    firstIndex + response.records.length >= response.totalRecords;
-  const opening = summary(
-    'opening',
-    response.from,
-    'Opening balance',
-    response.opening
-  );
-  const closing = summary(
-    'closing',
-    response.to,
-    'Total · closing balance',
-    response.closing,
-    isVendor ? response.totalOut : response.totalIn,
-    isVendor ? response.totalIn : response.totalOut
-  );
-  const [top, bottom] = newestFirst ? [closing, opening] : [opening, closing];
-  return [
-    ...(isFirstPage ? [top] : []),
-    ...rows,
-    ...(isLastPage ? [bottom] : []),
-  ];
 }
