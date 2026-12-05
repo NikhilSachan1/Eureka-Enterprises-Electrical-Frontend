@@ -1,0 +1,215 @@
+@let p = payslip();
+@let t = totals();
+@let edit = p.lastEdit;
+<div class="ep">
+  <!-- ── Who / when ── -->
+  <header class="ep-head">
+    <span class="ep-head__avatar">{{ employeeName().charAt(0).toUpperCase() }}</span>
+    <div class="ep-head__text">
+      <p class="ep-head__name">{{ employeeName() }}</p>
+      @if (p.user?.employeeId) {
+        <p class="ep-head__meta">{{ p.user?.employeeId }}</p>
+      }
+    </div>
+
+    <dl class="ep-facts">
+      <div class="ep-fact">
+        <dt>Period</dt>
+        <dd>{{ period() }}</dd>
+      </div>
+      <div class="ep-fact">
+        <dt>Paid days</dt>
+        <dd>
+          {{ p.payDays | number: '1.0-1' }}
+          <span class="ep-fact__of">/ {{ p.totalDays }}</span>
+        </dd>
+      </div>
+      @if (lopDays() > 0) {
+        <div class="ep-fact ep-fact--lop">
+          <dt>LOP</dt>
+          <dd>{{ lopDays() | number: '1.0-1' }} days</dd>
+        </div>
+      }
+    </dl>
+  </header>
+
+  <!-- ── Last edit: who, when, why ── -->
+  @if (edit) {
+    <div class="ep-last">
+      <i class="pi pi-history"></i>
+      <div class="ep-last__text">
+        <p class="ep-last__who">
+          Last edited by
+          <strong>{{ edit.by ?? 'someone' }}</strong>
+          ·
+          {{ edit.at | date: dateTimeFormat : undefined : dateLocale }}
+          @if (edit.edits > 1) {
+            <span class="ep-last__count">· {{ edit.edits }} edits</span>
+          }
+        </p>
+        <p class="ep-last__why">
+          @if (edit.remarks?.trim()) {
+            “{{ edit.remarks }}”
+          } @else {
+            <em>No reason given</em>
+          }
+        </p>
+      </div>
+    </div>
+  }
+
+  <form
+    [formGroup]="form.formGroup"
+    class="ep-form"
+  >
+    <div class="ep-sheet">
+      <div
+        class="ep-grid ep-grid--cols"
+        aria-hidden="true"
+      >
+        <span>Component</span>
+        <span class="ep-num">Calculated</span>
+        <span class="ep-num">Payslip amount</span>
+        <span></span>
+      </div>
+
+      <!-- ── Earnings ── -->
+      <div class="ep-grid ep-grid--group">
+        <span class="ep-group">
+          <span class="ep-group__dot ep-group__dot--earn"></span>
+          Earnings
+        </span>
+        <span></span>
+        <span class="ep-num ep-group__total">{{ t.gross | currency: currencyFormat : 'symbol' : '1.2-2' }}</span>
+        <span></span>
+      </div>
+      @for (field of earningFields; track field.key) {
+        @if (isVisible(field)) {
+          <ng-container *ngTemplateOutlet="amountRow; context: { $implicit: field }" />
+        }
+      }
+      @if (holidayBonus() > 0) {
+        <div class="ep-grid ep-row ep-row--fixed">
+          <span class="ep-row__label">Holiday bonus</span>
+          <span class="ep-num ep-row__calc">{{ holidayBonus() | currency: currencyFormat : 'symbol' : '1.2-2' }}</span>
+          <span class="ep-num ep-row__fixed">{{ holidayBonus() | currency: currencyFormat : 'symbol' : '1.2-2' }}</span>
+          <span></span>
+        </div>
+      }
+
+      <!-- ── Deductions ── -->
+      <div class="ep-grid ep-grid--group">
+        <span class="ep-group">
+          <span class="ep-group__dot ep-group__dot--deduct"></span>
+          Deductions
+        </span>
+        <span></span>
+        <span class="ep-num ep-group__total">− {{ t.deductions | currency: currencyFormat : 'symbol' : '1.2-2' }}</span>
+        <span></span>
+      </div>
+      @for (field of deductionFields; track field.key) {
+        @if (isVisible(field)) {
+          <ng-container *ngTemplateOutlet="amountRow; context: { $implicit: field }" />
+        }
+      }
+
+      <!-- ── Net ── -->
+      <div class="ep-grid ep-net">
+        <span class="ep-net__label">Net payable</span>
+        <span class="ep-num ep-net__calc">{{ calculatedNet() | currency: currencyFormat : 'symbol' : '1.2-2' }}</span>
+        <span class="ep-num ep-net__value">{{ t.net | currency: currencyFormat : 'symbol' : '1.2-2' }}</span>
+        <span></span>
+      </div>
+    </div>
+
+    <p class="ep-foot">
+      @if (t.netChange !== 0) {
+        Net pay goes
+        <strong
+          class="ep-foot__delta"
+          [class.ep-foot__delta--down]="t.netChange < 0"
+        >
+          {{ t.netChange > 0 ? 'up' : 'down' }} by
+          {{ (t.netChange < 0 ? -t.netChange : t.netChange) | currency: currencyFormat : 'symbol' : '1.2-2' }}
+        </strong>
+        from the saved payslip ({{ t.changedCount }} {{ t.changedCount === 1 ? 'amount' : 'amounts' }} changed).
+      } @else if (t.changedCount > 0) {
+        {{ t.changedCount }} {{ t.changedCount === 1 ? 'amount' : 'amounts' }} changed; net pay stays the same.
+      } @else {
+        Change any amount; the calculated column shows what the payroll rules worked out.
+      }
+    </p>
+
+    <!-- ── Reason ── -->
+    <section class="ep-reason">
+      <span class="ep-reason__title">Reason for change</span>
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.remarks"
+      />
+      <span class="ep-reason__hint">Shown in the payslip list timeline with your name and the time.</span>
+    </section>
+  </form>
+</div>
+
+<ng-template
+  #amountRow
+  let-field
+>
+  @let delta = fieldDelta(field);
+  @let offRules = isOffCalculated(field);
+  <div
+    class="ep-grid ep-row"
+    [class.ep-row--changed]="delta !== 0"
+  >
+    <span class="ep-row__label">
+      {{ field.label }}
+      @if (delta !== 0) {
+        <span
+          class="ep-row__delta"
+          [class.ep-row__delta--down]="delta < 0"
+        >
+          {{ delta > 0 ? '+' : '−' }}{{ (delta < 0 ? -delta : delta) | currency: currencyFormat : 'symbol' : '1.2-2' }}
+        </span>
+      }
+    </span>
+
+    <span
+      class="ep-num ep-row__calc"
+      [class.ep-row__calc--off]="offRules"
+    >
+      {{ calculatedOf(field) | currency: currencyFormat : 'symbol' : '1.2-2' }}
+    </span>
+
+    <div class="ep-row__input">
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="fieldConfig(field)"
+      />
+    </div>
+
+    <div class="ep-row__actions">
+      @if (delta !== 0) {
+        <button
+          type="button"
+          class="ep-row__btn"
+          title="Undo: back to the saved amount"
+          aria-label="Undo"
+          (click)="resetField(field)"
+        >
+          <i class="pi pi-undo"></i>
+        </button>
+      } @else if (offRules) {
+        <button
+          type="button"
+          class="ep-row__btn"
+          title="Use the calculated amount"
+          aria-label="Use calculated amount"
+          (click)="useCalculated(field)"
+        >
+          <i class="pi pi-replay"></i>
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>

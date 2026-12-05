@@ -2,86 +2,84 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
 } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { CardModule } from 'primeng/card';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of } from 'rxjs';
+// CardModule removed — using plain CSS card now
 import { APP_CONFIG } from '@core/config/app.config';
 import { ICONS } from '@shared/constants';
 import {
   ISalaryFields,
   IEmployeeSalarySummaryItem,
 } from '@features/payroll-management/types/payroll.interface';
+import { PayrollService } from '@features/payroll-management/services/payroll.service';
+import { estimateSalary } from '@features/payroll-management/shared/utils/salary-calculation.util';
 
 @Component({
   selector: 'app-salary-summary',
-  imports: [CardModule, CurrencyPipe],
+  imports: [CurrencyPipe],
   templateUrl: './salary-summary.component.html',
   styleUrl: './salary-summary.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SalarySummaryComponent {
+  private readonly payrollService = inject(PayrollService);
+
   readonly salaryFields = input.required<ISalaryFields>();
 
   protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
   protected readonly totalCtcIcon = ICONS.EXPENSE.MONEY;
 
+  /** Payroll rules in force today; without them no deduction is shown. */
+  private readonly rules = toSignal(
+    this.payrollService.getPayrollRules().pipe(
+      map(response => response.rules),
+      catchError(() => of(null))
+    ),
+    { initialValue: null }
+  );
+
+  private readonly estimate = computed(() =>
+    estimateSalary(this.salaryFields(), this.rules())
+  );
+
   protected readonly summaryItems = computed(() =>
     this.getSalarySummaryItems()
   );
 
-  protected readonly totalCTC = computed(() => this.getTotalCTC());
+  protected readonly totalCTC = computed(() => this.estimate().ctc);
 
   private getSalarySummaryItems(): IEmployeeSalarySummaryItem[] {
-    const fields = this.salaryFields();
-    const basic = fields.basic ?? 0;
-    const hra = fields.hra ?? 0;
-    const specialAllowance = fields.specialAllowance ?? 0;
-    const esic = fields.esic ?? 0;
-    const employeePf = fields.employeePf ?? 0;
-    const employerPf = employeePf;
-
-    const grossSalary = basic + hra + specialAllowance;
-    const totalDeductions = employeePf + esic;
-    const inHandSalary = grossSalary - totalDeductions;
-    const totalEmployerBenefits = employerPf;
+    const estimate = this.estimate();
 
     return [
       {
         label: 'Gross Salary',
-        value: grossSalary,
+        value: estimate.gross,
         description: 'Basic + HRA + Special Allowance',
         icon: ICONS.EXPENSE.MONEY,
       },
       {
         label: 'Deductions',
-        value: totalDeductions,
-        description: 'PF (Employee) + ESIC',
+        value: estimate.totalDeductions,
+        description: `PF ₹${estimate.employeePf} + ESIC ₹${estimate.esic} (full month, payroll rules)`,
         icon: ICONS.COMMON.ARROW_DOWN,
       },
       {
         label: 'In-Hand Salary',
-        value: inHandSalary,
-        description: 'Gross - Deductions',
+        value: estimate.inHand,
+        description: 'Gross - Deductions (full month present)',
         icon: ICONS.PAYROLL.WALLET,
       },
       {
         label: 'Employer Benefits',
-        value: totalEmployerBenefits,
-        description: 'Employer PF',
+        value: estimate.employerContribution,
+        description: 'Employer PF + Employer ESIC',
         icon: ICONS.COMMON.GIFT,
       },
     ];
-  }
-
-  private getTotalCTC(): number {
-    const fields = this.salaryFields();
-    const basic = fields.basic ?? 0;
-    const hra = fields.hra ?? 0;
-    const specialAllowance = fields.specialAllowance ?? 0;
-    const employerPf = fields.employeePf ?? 0;
-    const grossSalary = basic + hra + specialAllowance;
-
-    return grossSalary + employerPf;
   }
 }

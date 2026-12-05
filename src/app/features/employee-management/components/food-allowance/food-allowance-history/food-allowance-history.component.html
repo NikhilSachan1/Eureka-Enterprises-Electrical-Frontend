@@ -1,0 +1,67 @@
+@if (loading()) {
+  <div class="fah-loading">
+    <i class="pi pi-spin pi-spinner fah-loading__icon"></i>
+    <p class="fah-loading__text">Loading history…</p>
+  </div>
+} @else if (loadError()) {
+  <div class="fah-error">
+    <i class="pi pi-exclamation-circle fah-error__icon"></i>
+    <p>Failed to load history. Please close and try again.</p>
+  </div>
+} @else if (history().length === 0) {
+  <div class="fah-empty">
+    <i class="pi pi-history fah-empty__icon"></i>
+    <p class="fah-empty__text">No change history yet.</p>
+    <p class="fah-empty__sub">Changes made from now on will appear here.</p>
+  </div>
+} @else {
+  <div class="fah-employee">
+    <i class="pi pi-user fah-employee__icon"></i>
+    <div>
+      <p class="fah-employee__name">{{ drawerData.row.employeeName }}</p>
+    </div>
+  </div>
+
+  <div class="fah-timeline">
+    @for (item of history(); track item.id) {
+      <div
+        class="fah-entry"
+        [class.fah-entry--current]="isCurrentRow(item)"
+      >
+        <div class="fah-entry__dot"></div>
+
+        <div class="fah-entry__card">
+          <div class="fah-entry__header">
+            <span class="fah-entry__amount">
+              {{ displayAmount(item) | currency: currencyFormat : 'symbol' : '1.0-0' }}/mo
+            </span>
+            @if (isCurrentRow(item)) {
+              <span class="fah-entry__badge fah-entry__badge--active">Current</span>
+            }
+          </div>
+
+          <div class="fah-entry__dates">
+            <span class="fah-entry__date-row">
+              <i class="pi pi-calendar-plus"></i>
+              Effective from {{ item.effectiveFrom | date: 'dd MMM yyyy' }}
+            </span>
+            @if (item.effectiveTo) {
+              <span class="fah-entry__date-row">
+                <i class="pi pi-calendar-minus"></i>
+                Until {{ item.effectiveTo | date: 'dd MMM yyyy' }}
+              </span>
+            }
+          </div>
+
+          <p class="fah-entry__by">
+            Changed by {{ item.changedBy.name }}
+            @if (item.changedBy.employeeId) {
+              <span class="fah-entry__emp-id">({{ item.changedBy.employeeId }})</span>
+            }
+            &nbsp;·&nbsp;{{ item.changedAt | date: 'dd MMM yyyy, hh:mm a' }}
+          </p>
+        </div>
+      </div>
+    }
+  </div>
+}

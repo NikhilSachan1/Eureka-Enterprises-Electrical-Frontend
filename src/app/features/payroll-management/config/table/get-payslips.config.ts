@@ -1,6 +1,9 @@
 import { IPayslipGetResponseDto } from '@features/payroll-management/types/payroll.dto';
 import { COMMON_BULK_ACTIONS, COMMON_ROW_ACTIONS } from '@shared/config';
-import { APP_CONFIG } from '@core/config/app.config';
+import {
+  IPayslipAttendanceItemConfig,
+  IPayslipSalaryLineConfig,
+} from '@features/payroll-management/types/payroll.interface';
 import {
   EButtonActionType,
   EDataType,
@@ -10,6 +13,14 @@ import {
   ITableActionConfig,
 } from '@shared/types';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
+import {
+  payslipApproveBlockReason,
+  payslipBulkBlockReason,
+  payslipCancelBlockReason,
+  payslipEditBlockReason,
+  payslipPaidBlockReason,
+  payslipRegenerateBlockReason,
+} from '@features/payroll-management/shared/utils/payslip-action.util';
 
 export const PAYSLIP_TABLE_CONFIG: Partial<IDataTableConfig> = {
   emptyMessage: 'No payslip record found.',
@@ -47,37 +58,19 @@ export const PAYSLIP_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     showSort: false,
   },
   {
-    field: 'grossEarnings',
-    header: 'Gross Earnings',
-    bodyTemplate: EDataType.CURRENCY,
-    dataType: EDataType.NUMBER,
-    currencyFormat: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+    field: 'salaryDetails',
+    header: 'Salary',
+    customTemplateKey: 'salaryDetails',
     showSort: false,
+    showFilter: false,
   },
   {
-    field: 'totalDeductions',
-    header: 'Total Deductions',
-    bodyTemplate: EDataType.CURRENCY,
-    dataType: EDataType.NUMBER,
-    currencyFormat: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+    field: 'statusTimeline',
+    header: 'Timeline',
+    customTemplateKey: 'statusTimeline',
+    columnStyleClass: 'cell-allow-wrap',
     showSort: false,
-  },
-  {
-    field: 'netPayable',
-    header: 'Net Payable',
-    bodyTemplate: EDataType.CURRENCY,
-    dataType: EDataType.NUMBER,
-    currencyFormat: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-    showSort: false,
-  },
-  {
-    field: 'status',
-    header: 'Status',
-    bodyTemplate: EDataType.STATUS,
-    serverSideFilterAndSortConfig: {
-      filterField: 'payrollStatus',
-    },
-    showSort: false,
+    showFilter: false,
   },
   {
     field: 'viewPayslip',
@@ -89,62 +82,185 @@ export const PAYSLIP_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] = [
   },
 ];
 
-export const PAYSLIP_TABLE_ROW_ACTIONS_CONFIG: Partial<
-  ITableActionConfig<IPayslipGetResponseDto['records'][number]>
->[] = [
+type TPayslipRow = IPayslipGetResponseDto['records'][number];
+type TPayslipAction = Partial<ITableActionConfig<TPayslipRow>>;
+
+/** disableWhen / disableReason pair from one block-reason rule. */
+function rowRule(
+  reasonOf: typeof payslipEditBlockReason,
+  loggedInUserId: string | null | undefined
+): Pick<TPayslipAction, 'disableWhen' | 'disableReason'> {
+  return {
+    disableWhen: (row: TPayslipRow) => !!reasonOf(row, loggedInUserId),
+    disableReason: (row: TPayslipRow) => reasonOf(row, loggedInUserId),
+  };
+}
+
+function bulkRule(
+  reasonOf: typeof payslipEditBlockReason,
+  loggedInUserId: string | null | undefined
+): Pick<TPayslipAction, 'disableWhen' | 'bulkDisableReason'> {
+  return {
+    disableWhen: (row: TPayslipRow) => !!reasonOf(row, loggedInUserId),
+    bulkDisableReason: (rows: TPayslipRow[]) =>
+      payslipBulkBlockReason(rows, reasonOf, loggedInUserId),
+  };
+}
+
+export function buildPayslipTableRowActionsConfig(
+  loggedInUserId: string | null | undefined
+): TPayslipAction[] {
+  return [
+    {
+      ...COMMON_ROW_ACTIONS.EDIT,
+      tooltip: 'Edit Payslip',
+      permission: [APP_PERMISSION.PAYROLL.EDIT],
+      ...rowRule(payslipEditBlockReason, loggedInUserId),
+    },
+    {
+      ...COMMON_ROW_ACTIONS.APPROVE,
+      tooltip: 'Approve Payslip',
+      permission: [APP_PERMISSION.PAYROLL.APPROVE],
+      ...rowRule(payslipApproveBlockReason, loggedInUserId),
+    },
+    {
+      id: EButtonActionType.PAID,
+      tooltip: 'Mark as Paid',
+      permission: [APP_PERMISSION.PAYROLL.PAID],
+      ...rowRule(payslipPaidBlockReason, loggedInUserId),
+    },
+    {
+      ...COMMON_ROW_ACTIONS.CANCEL,
+      tooltip: 'Cancel Payslip',
+      permission: [APP_PERMISSION.PAYROLL.CANCEL],
+      ...rowRule(payslipCancelBlockReason, loggedInUserId),
+    },
+    {
+      id: EButtonActionType.GENERATE,
+      tooltip: 'Generate Payslip Again',
+      permission: [APP_PERMISSION.PAYROLL.GENERATE],
+      ...rowRule(payslipRegenerateBlockReason, loggedInUserId),
+    },
+  ];
+}
+
+export function buildPayslipTableBulkActionsConfig(
+  loggedInUserId: string | null | undefined
+): TPayslipAction[] {
+  return [
+    {
+      ...COMMON_BULK_ACTIONS.APPROVE,
+      tooltip: 'Approve Selected Payslips',
+      permission: [APP_PERMISSION.PAYROLL.APPROVE],
+      ...bulkRule(payslipApproveBlockReason, loggedInUserId),
+    },
+    {
+      id: EButtonActionType.PAID,
+      tooltip: 'Mark Selected as Paid',
+      label: 'Mark as Paid',
+      permission: [APP_PERMISSION.PAYROLL.PAID],
+      ...bulkRule(payslipPaidBlockReason, loggedInUserId),
+    },
+    {
+      ...COMMON_BULK_ACTIONS.CANCEL,
+      tooltip: 'Cancel Selected Payslips',
+      permission: [APP_PERMISSION.PAYROLL.CANCEL],
+      ...bulkRule(payslipCancelBlockReason, loggedInUserId),
+    },
+  ];
+}
+
+export function createPayslipTableEnhancedConfig(
+  loggedInUserId: string | null | undefined
+): IEnhancedTableConfig<TPayslipRow> {
+  return {
+    tableConfig: PAYSLIP_TABLE_CONFIG,
+    headers: PAYSLIP_TABLE_HEADER_CONFIG,
+    rowActions: buildPayslipTableRowActionsConfig(loggedInUserId),
+    bulkActions: buildPayslipTableBulkActionsConfig(loggedInUserId),
+  };
+}
+
+/** Order here is the order of the attendance bar slices and legend. */
+export const PAYSLIP_ATTENDANCE_ITEMS_CONFIG: IPayslipAttendanceItemConfig[] = [
   {
-    ...COMMON_ROW_ACTIONS.VIEW,
-    tooltip: 'View Payslip Details',
-    permission: [APP_PERMISSION.PAYROLL.VIEW_DETAIL],
+    tone: 'present',
+    label: 'Present',
+    shortLabel: 'P',
+    field: 'presentDays',
+    inBar: true,
+    hideWhenZero: false,
   },
   {
-    ...COMMON_ROW_ACTIONS.APPROVE,
-    tooltip: 'Approve Payslip',
-    permission: [APP_PERMISSION.PAYROLL.APPROVE],
+    tone: 'leave',
+    label: 'Paid leave',
+    shortLabel: 'L',
+    field: 'paidLeaveDays',
+    inBar: true,
+    hideWhenZero: false,
   },
   {
-    id: EButtonActionType.PAID,
-    tooltip: 'Mark as Paid',
-    permission: [APP_PERMISSION.PAYROLL.PAID],
+    tone: 'holiday',
+    label: 'Holidays',
+    shortLabel: 'H',
+    field: 'holidays',
+    inBar: true,
+    hideWhenZero: false,
   },
   {
-    ...COMMON_ROW_ACTIONS.CANCEL,
-    tooltip: 'Cancel Payslip',
-    permission: [APP_PERMISSION.PAYROLL.CANCEL],
+    tone: 'absent',
+    label: 'Absent',
+    shortLabel: 'A',
+    field: 'absentDays',
+    inBar: true,
+    hideWhenZero: false,
   },
   {
-    id: EButtonActionType.GENERATE,
-    tooltip: 'Generate Payslip',
-    permission: [APP_PERMISSION.PAYROLL.GENERATE],
+    tone: 'unpaid',
+    label: 'Unpaid leave',
+    shortLabel: 'UL',
+    field: 'unpaidLeaveDays',
+    inBar: true,
+    hideWhenZero: true,
+  },
+  {
+    tone: 'worked',
+    label: 'Holiday worked',
+    shortLabel: 'HW',
+    field: 'holidaysWorked',
+    inBar: false,
+    hideWhenZero: true,
   },
 ];
 
-export const PAYSLIP_TABLE_BULK_ACTIONS_CONFIG: Partial<
-  ITableActionConfig<IPayslipGetResponseDto['records'][number]>
->[] = [
-  {
-    ...COMMON_BULK_ACTIONS.APPROVE,
-    tooltip: 'Approve Payslip',
-    permission: [APP_PERMISSION.PAYROLL.APPROVE],
-  },
-  {
-    id: EButtonActionType.PAID,
-    tooltip: 'Mark as Paid',
-    label: 'Mark as Paid',
-    permission: [APP_PERMISSION.PAYROLL.PAID],
-  },
-  {
-    ...COMMON_BULK_ACTIONS.CANCEL,
-    tooltip: 'Cancel Payslip',
-    permission: [APP_PERMISSION.PAYROLL.CANCEL],
-  },
+/** Earnings shown in the salary cell; zero amounts are left out. */
+export const PAYSLIP_EARNING_LINES_CONFIG: IPayslipSalaryLineConfig[] = [
+  { label: 'Basic', field: 'basicProrated' },
+  { label: 'HRA', field: 'hraProrated' },
+  { label: 'Conveyance', field: 'conveyanceAllowanceProrated' },
+  { label: 'Medical', field: 'medicalAllowanceProrated' },
+  { label: 'Special', field: 'specialAllowanceProrated' },
+  { label: 'Holiday bonus', field: 'holidayBonus' },
 ];
 
-export const PAYSLIP_TABLE_ENHANCED_CONFIG: IEnhancedTableConfig<
-  IPayslipGetResponseDto['records'][number]
-> = {
-  tableConfig: PAYSLIP_TABLE_CONFIG,
-  headers: PAYSLIP_TABLE_HEADER_CONFIG,
-  rowActions: PAYSLIP_TABLE_ROW_ACTIONS_CONFIG,
-  bulkActions: PAYSLIP_TABLE_BULK_ACTIONS_CONFIG,
-};
+/** Employee deductions shown in the salary cell; zero amounts are left out. */
+export const PAYSLIP_DEDUCTION_LINES_CONFIG: IPayslipSalaryLineConfig[] = [
+  { label: 'PF', field: 'employeePf' },
+  { label: 'ESIC', field: 'esic' },
+];
+
+/** Employer contributions (not taken from net pay). */
+export const PAYSLIP_EMPLOYER_LINES_CONFIG: IPayslipSalaryLineConfig[] = [
+  { label: 'Employer PF', field: 'employerPf' },
+  { label: 'Employer ESIC', field: 'employerEsic' },
+];
+
+/** Labels of the payslip status timeline steps. */
+export const PAYSLIP_TIMELINE_LABELS = {
+  GENERATED: 'Generated',
+  DRAFT: 'Generated (draft)',
+  EDITED: 'Edited',
+  APPROVED: 'Approved',
+  PAID: 'Paid',
+  CANCELLED: 'Cancelled',
+} as const;

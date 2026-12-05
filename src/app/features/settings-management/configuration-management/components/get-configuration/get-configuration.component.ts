@@ -217,6 +217,19 @@ export class GetConfigurationComponent {
     actionName: EButtonActionType.DELETE,
   };
 
+  /** Locked configurations (managed on their own screen) show the actions greyed out. */
+  protected readonly lockedEditButtonConfig: Partial<IButtonConfig> = {
+    ...this.editButtonConfig,
+    disabled: true,
+    disabledTooltip: 'Locked: managed on its own screen',
+  };
+
+  protected readonly lockedDeleteButtonConfig: Partial<IButtonConfig> = {
+    ...this.deleteButtonConfig,
+    disabled: true,
+    disabledTooltip: 'Locked: managed on its own screen',
+  };
+
   constructor() {
     this.loadConfigurationList();
   }

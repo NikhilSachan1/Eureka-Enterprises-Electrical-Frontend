@@ -16,6 +16,7 @@
       educationDetailsTemplate: educationDetailsTemplate,
       bankDetailsTemplate: bankDetailsTemplate,
       documentsDetailsTemplate: documentsDetailsTemplate,
+      allowanceDetailsTemplate: allowanceDetailsTemplate,
       salaryDetailsTemplate: salaryDetailsTemplate,
     }"
   />
@@ -338,9 +339,34 @@
   </form>
 </ng-template>
 
-<!-- Step 6: Salary Details -->
-<ng-template #salaryDetailsTemplate>
+<!-- Step 6: Allowances (not part of CTC) -->
+<ng-template #allowanceDetailsTemplate>
   @let form = multiStepForm.forms['6'];
+  <form
+    (ngSubmit)="onSubmit()"
+    [formGroup]="form.formGroup"
+    class="form"
+  >
+    <div class="form-section">
+      <div class="form-section__header form-section__header--bordered">
+        <h3 class="form-section__title">Monthly Fooding</h3>
+        <span class="form-section__subtitle">(Not part of CTC — credited day by day to the expense wallet)</span>
+      </div>
+      <div class="form-section__content">
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.foodAllowanceMonthly"
+          />
+        </div>
+      </div>
+    </div>
+  </form>
+</ng-template>
+
+<!-- Step 7: Salary Details -->
+<ng-template #salaryDetailsTemplate>
+  @let form = multiStepForm.forms['7'];
   <form
     (ngSubmit)="onSubmit()"
     [formGroup]="form.formGroup"
@@ -383,35 +409,19 @@
         <h3 class="form-section__title">Deductions</h3>
       </div>
       <div class="form-section__content">
-        <div class="grid grid-cols-1 md:grid-cols-2">
-          <app-input-field
-            [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.employerEsicContribution"
-          />
-
-          <app-input-field
-            [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.employeePfContribution"
-          />
-        </div>
+        <app-salary-deductions [salaryFields]="salaryFields()" />
       </div>
     </div>
-
-    <!-- Monthly Fooding Section -->
+    <!-- Employer Benefits Section -->
     <div class="form-section">
-      <div
-        class="form-section__header form-section__header--bordered form-section__header form-section__header--bordered--bordered"
-      >
-        <h3 class="form-section__title">Monthly Fooding</h3>
-        <span class="form-section__subtitle">(Not part of CTC)</span>
+      <div class="form-section__header form-section__header--bordered">
+        <h3 class="form-section__title">Employer Benefits</h3>
       </div>
       <div class="form-section__content">
-        <div class="grid grid-cols-1 md:grid-cols-1">
-          <app-input-field
-            [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.foodAllowance"
-          />
-        </div>
+        <app-salary-deductions
+          [salaryFields]="salaryFields()"
+          party="employer"
+        />
       </div>
     </div>
 

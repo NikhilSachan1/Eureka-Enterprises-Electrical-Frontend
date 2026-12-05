@@ -17,6 +17,7 @@ import {
 } from '@shared/constants';
 import {
   EDataType,
+  EInputNumberMode,
   ETextCase,
   IFormButtonConfig,
   IMultiStepFormConfig,
@@ -640,17 +641,29 @@ const DOCUMENTS_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
   },
 };
 
-// Step 6: Salary Details Form Config
+// Step 6: Allowances (not part of CTC) — prefilled with the company amount, can be changed
 
-const {
-  grossSalary,
-  basicSalary,
-  hra,
-  specialAllowance,
-  employerEsicContribution,
-  employeePfContribution,
-  foodAllowance,
-} = EDIT_SALARY_FORM_CONFIG.fields;
+export const ALLOWANCE_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
+  Partial<IEmployeeAddUiFormDto>
+> = {
+  foodAllowanceMonthly: {
+    id: 'foodAllowanceMonthly',
+    fieldName: 'foodAllowanceMonthly',
+    label: 'Monthly Food Allowance',
+    placeholder: 'Company amount',
+    fieldType: EDataType.NUMBER,
+    numberConfig: {
+      mode: EInputNumberMode.Currency,
+      currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+    },
+    validators: [Validators.required],
+  },
+};
+
+// Step 7: Salary Details Form Config
+
+const { grossSalary, basicSalary, hra, specialAllowance, pfApplicable } =
+  EDIT_SALARY_FORM_CONFIG.fields;
 
 export const SALARY_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
   Partial<IEmployeeAddUiFormDto>
@@ -659,9 +672,7 @@ export const SALARY_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
   basicSalary,
   hra,
   specialAllowance,
-  employerEsicContribution,
-  employeePfContribution,
-  foodAllowance,
+  pfApplicable,
 };
 
 export const ADD_EMPLOYEE_STEPPER_CONFIG: IStepperConfig = {
@@ -709,6 +720,14 @@ export const ADD_EMPLOYEE_STEPPER_CONFIG: IStepperConfig = {
     },
     {
       value: 6,
+      icon: ICONS.COMMON.GIFT,
+      label: 'Allowances',
+      panelConfig: {
+        templateKey: 'allowanceDetailsTemplate',
+      },
+    },
+    {
+      value: 7,
       icon: ICONS.EXPENSE.MONEY,
       label: 'Salary',
       panelConfig: {
@@ -737,7 +756,8 @@ export const ADD_EMPLOYEE_FORM_CONFIG: IMultiStepFormConfig<IEmployeeAddUiFormDt
       3: EDUCATION_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG,
       4: BANK_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG,
       5: DOCUMENTS_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG,
-      6: SALARY_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG,
+      6: ALLOWANCE_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG,
+      7: SALARY_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG,
     },
     buttons: ADD_EMPLOYEE_FORM_BUTTONS_CONFIG,
   };

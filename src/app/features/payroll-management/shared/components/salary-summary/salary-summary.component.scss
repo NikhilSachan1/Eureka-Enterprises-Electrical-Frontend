@@ -1,14 +1,163 @@
-.salary-summary__title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+.ss-card {
+  margin-top: 1.5rem;
+  border: 1px solid var(--surface-200);
+  border-radius: 0.875rem;
+  overflow: hidden;
+  background: var(--surface-0);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface-50);
+    border-bottom: 1px solid var(--surface-200);
+  }
+
+  &__header-icon {
+    color: var(--primary-color);
+    font-size: 1rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &__note {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--text-color-secondary);
+    font-style: italic;
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
-.salary-summary__icon {
-  color: var(--primary-color);
-  font-size: 0.95rem;
+.ss-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--surface-100);
+  transition: background 0.15s;
+  flex-wrap: wrap;
 
-  &--ctc {
+  &:hover {
+    background: var(--surface-50);
+  }
+
+  &__info {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__icon {
+    color: var(--primary-color);
+    font-size: 0.875rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  &__label {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-color);
+  }
+
+  &__desc {
+    margin: 0.125rem 0 0;
+    font-size: 0.7rem;
+    color: var(--text-color-secondary);
+    line-height: 1.4;
+  }
+
+  &__amounts {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__amount-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 90px;
+  }
+
+  &__period {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-color-secondary);
+    margin-bottom: 0.125rem;
+  }
+
+  &__value {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &__divider {
+    width: 1px;
+    height: 2rem;
+    background: var(--surface-200);
+  }
+}
+
+// CTC footer row
+.ss-ctc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--primary-50, #eff6ff);
+  border-top: 2px solid var(--primary-100, #dbeafe);
+  flex-wrap: wrap;
+
+  &__info {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  &__icon {
+    color: var(--primary-color);
     font-size: 1rem;
+    margin-top: 0.1rem;
+  }
+
+  &__label {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &__desc {
+    margin: 0.125rem 0 0;
+    font-size: 0.7rem;
+    color: var(--text-color-secondary);
+  }
+
+  &__value {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--primary-700, #1d4ed8);
   }
 }

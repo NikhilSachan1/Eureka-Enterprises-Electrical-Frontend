@@ -57,4 +57,48 @@ export const PAYROLL_MANAGEMENT_ROUTES: Routes = [
       permissions: [APP_PERMISSION.PAYROLL.TABLE_VIEW],
     },
   },
+  {
+    path: ROUTES.PAYROLL.FOOD_ALLOWANCE,
+    loadComponent: () =>
+      import(
+        '@features/employee-management/components/food-allowance/food-allowance.component'
+      ).then(m => m.FoodAllowanceComponent),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.FOOD_ALLOWANCE.TABLE_VIEW],
+    },
+  },
+  {
+    path: ROUTES.PAYROLL.RULES,
+    loadComponent: () =>
+      import('./components/payroll-rules/payroll-rules.component').then(
+        m => m.PayrollRulesComponent
+      ),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.PAYROLL_RULES.VIEW],
+    },
+  },
+  {
+    path: `${ROUTES.PAYROLL.RULES}/${ROUTES.PAYROLL.RULES_NEW}`,
+    loadComponent: () =>
+      import(
+        './components/payroll-rules/payroll-rules-form/payroll-rules-form.component'
+      ).then(m => m.PayrollRulesFormComponent),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.PAYROLL_RULES.MANAGE],
+    },
+  },
+  {
+    path: `${ROUTES.PAYROLL.RULES}/:id/${ROUTES.PAYROLL.RULES_EDIT}`,
+    loadComponent: () =>
+      import(
+        './components/payroll-rules/payroll-rules-form/payroll-rules-form.component'
+      ).then(m => m.PayrollRulesFormComponent),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.PAYROLL_RULES.MANAGE],
+    },
+  },
 ];

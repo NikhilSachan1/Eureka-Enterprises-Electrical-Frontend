@@ -1,0 +1,25 @@
+<div class="sd-row">
+  <!-- Employee PF -->
+  <div class="sd-card sd-card--pf">
+    <div class="sd-card__icon-wrap">
+      <i class="pi pi-shield sd-card__icon"></i>
+    </div>
+    <div class="sd-card__body">
+      <p class="sd-card__label">{{ isEmployer() ? 'Employer PF (EPF + Pension)' : 'Employee PF' }}</p>
+      <p class="sd-card__value">{{ pfAmount() | currency: currencyFormat }}</p>
+      <p class="sd-card__rule">{{ pfRule() }}</p>
+    </div>
+  </div>
+
+  <!-- ESIC -->
+  <div class="sd-card sd-card--esic">
+    <div class="sd-card__icon-wrap">
+      <i class="pi pi-heart sd-card__icon"></i>
+    </div>
+    <div class="sd-card__body">
+      <p class="sd-card__label">{{ isEmployer() ? 'Employer ESIC' : 'ESIC' }}</p>
+      <p class="sd-card__value">{{ esicAmount() | currency: currencyFormat }}</p>
+      <p class="sd-card__rule">{{ esicRule() }}</p>
+    </div>
+  </div>
+</div>

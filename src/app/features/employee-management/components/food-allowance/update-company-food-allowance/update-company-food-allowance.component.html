@@ -1,0 +1,20 @@
+<form
+  [formGroup]="form.formGroup"
+  class="form"
+>
+  <p class="text-sm text-text-secondary m-0 mb-3">
+    Current company amount:
+    <strong>{{ currentAmount() | currency: currencyFormat : 'symbol' : '1.0-0' }}</strong>
+    per month
+  </p>
+  <div class="form-section__content">
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.amount"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.effectiveFrom"
+    />
+  </div>
+</form>

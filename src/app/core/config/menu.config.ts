@@ -512,6 +512,18 @@ export const appMenu: ApplicationMenu = {
               routerLink: ROUTES.PAYROLL.INCREMENT,
               permission: [APP_PERMISSION.SALARY_STRUCTURE.ADD_INCREMENT],
             },
+            {
+              label: 'Food Allowance',
+              icon: ICONS.COMMON.GIFT,
+              routerLink: ROUTES.PAYROLL.FOOD_ALLOWANCE,
+              permission: [APP_PERMISSION.FOOD_ALLOWANCE.TABLE_VIEW],
+            },
+            {
+              label: 'Payroll Rules',
+              icon: ICONS.SETTINGS.SLIDERS,
+              routerLink: ROUTES.PAYROLL.RULES,
+              permission: [APP_PERMISSION.PAYROLL_RULES.VIEW],
+            },
           ],
         },
         {

@@ -175,7 +175,6 @@ export const API_ROUTES = {
     GENERATE: 'payroll/generate-bulk',
     GET_PAYSLIP_LIST: 'payroll',
     GET_PAYSLIP_BLOB: (payslipId: string) => `payroll/${payslipId}/payslip`,
-    GET_PAYSLIP_BY_ID: (payslipId: string) => `payroll/${payslipId}`,
     STRUCTURE: 'salary-structures',
     GET_STRUCTURE_HISTORY: (structureId: string) =>
       `salary-structures/${structureId}/change-history`,
@@ -184,6 +183,17 @@ export const API_ROUTES = {
       `salary-structures/${salaryStructureId}`,
     ACTION: 'payroll/bulk-status-update',
     CANCEL: 'payroll/bulk-cancel',
+    RULES: 'payroll/rules',
+    RULES_VERSIONS: 'payroll/rules/versions',
+    RULES_VERSION: (id: string) => `payroll/rules/versions/${id}`,
+    FOOD_ALLOWANCES: 'salary-structures/food-allowances',
+    COMPANY_FOOD_ALLOWANCE: 'salary-structures/food-allowances/company',
+    APPLY_PAYROLL_RULES: 'salary-structures/apply-payroll-rules',
+    UPDATE_FOOD_ALLOWANCE: (userId: string) =>
+      `salary-structures/food-allowances/${userId}`,
+    FOOD_ALLOWANCE_HISTORY: (userId: string) =>
+      `salary-structures/food-allowances/${userId}/history`,
+    PATCH_PAYSLIP: (payslipId: string) => `payroll/${payslipId}`,
   },
   SETTINGS: {
     PERMISSION: {

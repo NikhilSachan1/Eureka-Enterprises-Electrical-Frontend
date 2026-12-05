@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,25 +6,16 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { APP_CONFIG } from '@core/config';
 import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
-import { BankDetailsCellComponent } from '@shared/components/bank-details-cell/bank-details-cell.component';
-import { TimelineComponent } from '@shared/components/timeline/timeline.component';
+import { ActivityTimelineComponent } from '@shared/components/activity-timeline/activity-timeline.component';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import { ICONS } from '@shared/constants';
+import { AppConfigurationService } from '@shared/services';
 import {
-  AppConfigurationService,
-  AvatarService,
-  GalleryService,
-} from '@shared/services';
-import {
-  EBankDetailsDisplayMode,
-  ETimelineAlign,
-  ETimelineLayout,
-  IGalleryInputData,
-  ITimelineConfig,
-} from '@shared/types';
-import { getMappedValueFromArrayOfObjects } from '@shared/utility';
+  getMappedValueFromArrayOfObjects,
+  transformDateFormat,
+} from '@shared/utility';
+import { APP_CONFIG } from '@core/config';
 import { finalize } from 'rxjs';
 import { PaymentSheetService } from '../../services/payment-sheet.service';
 import {
@@ -55,7 +45,7 @@ const REMOVED_ACTION_ALIASES = new Set(['REMOVED', 'ITEM_DELETED', 'DELETED']);
 
 @Component({
   selector: 'app-payment-sheet-timeline-drawer',
-  imports: [DatePipe, TimelineComponent, BankDetailsCellComponent],
+  imports: [ActivityTimelineComponent],
   templateUrl: './payment-sheet-timeline-drawer.component.html',
   styleUrl: './payment-sheet-timeline-drawer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,8 +56,6 @@ export class PaymentSheetTimelineDrawerComponent extends DrawerDetailBase {
   ) as IPaymentSheetTimelineDrawerData;
 
   private readonly appConfigurationService = inject(AppConfigurationService);
-  private readonly avatarService = inject(AvatarService);
-  private readonly galleryService = inject(GalleryService);
   private readonly paymentSheetService = inject(PaymentSheetService);
 
   private readonly shouldFetchStageLogs =
@@ -76,28 +64,9 @@ export class PaymentSheetTimelineDrawerComponent extends DrawerDetailBase {
 
   protected readonly isDrawerLoading = this.drawerService.loading;
 
-  protected readonly ICONS = ICONS;
-  protected readonly EBankDetailsDisplayMode = EBankDetailsDisplayMode;
-  protected readonly dateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT_WITH_TIME;
-  protected readonly dateLocale = APP_CONFIG.DATE_FORMATS.DISPLAY_LOCALE;
-
   protected readonly contextSheetNumber = signal(this.drawerData.sheetNumber);
   protected readonly contextSubtitle = signal(this.drawerData.contextSubtitle);
   protected readonly events = signal<IPaymentSheetTimelineEventView[]>([]);
-
-  protected readonly contextAvatarUrl = computed(() =>
-    this.avatarService.getAvatarFromName(
-      this.contextSubtitle() || this.contextSheetNumber()
-    )
-  );
-
-  protected readonly timelineConfig = computed(
-    (): Partial<ITimelineConfig> => ({
-      value: this.events(),
-      layout: ETimelineLayout.VERTICAL,
-      align: ETimelineAlign.LEFT,
-    })
-  );
 
   protected readonly emptyState = computed(() =>
     this.drawerData.mode === EPaymentSheetTimelineMode.WORKFLOW
@@ -358,6 +327,16 @@ export class PaymentSheetTimelineDrawerComponent extends DrawerDetailBase {
             variant: 'emphasis',
           },
         ];
+        const paidOn = this.resolvePaidOn();
+
+        if (paidOn) {
+          // When the money went out; the entry's own time is when it was recorded.
+          details.push({
+            icon: ICONS.COMMON.CALENDAR,
+            label: 'Paid on',
+            value: paidOn,
+          });
+        }
         const utrNumber = this.resolvePaidUtrNumber(entry);
 
         if (utrNumber) {
@@ -630,6 +609,16 @@ export class PaymentSheetTimelineDrawerComponent extends DrawerDetailBase {
     return undefined;
   }
 
+  private resolvePaidOn(): string | null {
+    if (this.drawerData.mode !== EPaymentSheetTimelineMode.ITEM_HISTORY) {
+      return null;
+    }
+    const { paidAt } = this.drawerData;
+    return paidAt
+      ? transformDateFormat(paidAt, APP_CONFIG.DATE_FORMATS.DEFAULT)
+      : null;
+  }
+
   private formatPaymentAmount(amount: number | null | undefined): string {
     if (amount === null || amount === undefined || Number.isNaN(amount)) {
       return '—';
@@ -641,23 +630,6 @@ export class PaymentSheetTimelineDrawerComponent extends DrawerDetailBase {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount);
-  }
-
-  protected viewTimelineAttachments(
-    attachmentKeys: string[] | undefined
-  ): void {
-    const keys = attachmentKeys?.map(key => key.trim()).filter(Boolean) ?? [];
-
-    if (!keys.length) {
-      return;
-    }
-
-    const media: IGalleryInputData[] = keys.map(mediaKey => ({
-      mediaKey,
-      actualMediaUrl: '',
-    }));
-
-    this.galleryService.show(media);
   }
 
   private initLoadingForFetch(): null {

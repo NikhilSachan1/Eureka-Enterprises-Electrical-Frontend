@@ -11,6 +11,16 @@ import { dateField } from '@shared/schemas/common.schema';
 
 const { sortOrder, sortField, pageSize, page } = FilterSchema.shape;
 
+/** Name of the person who moved a payslip through a status (list timeline). */
+const PayslipActorSchema = z
+  .looseObject({
+    id: uuidField,
+    firstName: z.string(),
+    lastName: z.string().nullable().optional(),
+  })
+  .nullable()
+  .optional();
+
 export const PayslipGetRequestSchema = z
   .object({
     sortOrder,
@@ -42,31 +52,39 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   month: z.number().int().nonnegative(),
   year: z.number().int().nonnegative(),
   totalDays: z.number().int().nonnegative(),
-  workingDays: z.number().int().nonnegative(),
   presentDays: z.number().int().nonnegative(),
   absentDays: z.number().int().nonnegative(),
   paidLeaveDays: z.number().int().nonnegative(),
   unpaidLeaveDays: z.number().int().nonnegative(),
   holidays: z.number().int().nonnegative(),
   holidaysWorked: z.number().int().nonnegative(),
-  weekoffs: z.number().int().nonnegative(),
+  /** present + half day × 0.5 + paid leave + holidays */
+  payDays: z.string(),
+  /** absent + unpaid leave + half of half days */
+  lopDays: z.string(),
+  /** Salary not earned for the LOP days (already left out of earnings) */
+  lopAmount: z.string(),
   basicProrated: z.string(),
   hraProrated: z.string(),
-  foodAllowanceProrated: z.string(),
   conveyanceAllowanceProrated: z.string(),
   medicalAllowanceProrated: z.string(),
   specialAllowanceProrated: z.string(),
   employeePf: z.string(),
   employerPf: z.string(),
   esic: z.string(),
-  tds: z.string(),
-  professionalTax: z.string(),
-  lopDeduction: z.string(),
-  totalBonus: z.string(),
+  employerEsic: z.string(),
+  pfWage: z.string(),
+  esicWage: z.string(),
   holidayBonus: z.string(),
-  holidayLeavesCredited: z.number().int().nonnegative(),
-  bonusDetails: z.array(z.object({})), // ToDo kya aayga ismeh
-  leaveDetails: z.array(z.object({})), // ToDo kya aayga ismeh
+  leaveDetails: z
+    .array(
+      z.looseObject({
+        leaveCategory: z.string(),
+        leaveType: z.string(),
+        count: z.number(),
+      })
+    )
+    .nullable(),
   halfDays: z.string(),
   grossEarnings: z.string(),
   totalDeductions: z.string(),
@@ -76,7 +94,38 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   approvedAt: isoDateTimeField.nullable(),
   approvedBy: uuidField.nullable(),
   paidAt: isoDateTimeField.nullable(),
+  paidBy: uuidField.nullable().optional(),
+  cancelledAt: isoDateTimeField.nullable().optional(),
+  cancelledBy: uuidField.nullable().optional(),
+  /** Cancelled, and the employee already has a newer payslip for this month. */
+  hasActivePayroll: z.boolean().optional(),
+  generator: PayslipActorSchema,
+  approver: PayslipActorSchema,
+  payer: PayslipActorSchema,
+  canceller: PayslipActorSchema,
   remarks: z.string().nullable(),
+  /** Latest manual edit since the payslip was (re)generated. */
+  lastEdit: z
+    .looseObject({
+      at: isoDateTimeField,
+      by: z.string().nullable(),
+      remarks: z.string().nullable(),
+      edits: z.number(),
+    })
+    .nullable()
+    .optional(),
+  manualOverrides: z
+    .record(
+      z.string(),
+      z.looseObject({
+        original: z.number(),
+        value: z.number(),
+        editedBy: z.string(),
+        editedAt: z.string(),
+      })
+    )
+    .nullable()
+    .optional(),
   user: UserSchema.nullable(),
   salaryStructure: z.object({
     id: uuidField,
@@ -88,4 +137,15 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
 export const PayslipGetResponseSchema = z.looseObject({
   records: z.array(PayslipGetBaseResponseSchema),
   totalRecords: z.number().int().nonnegative(),
+});
+
+export const PayslipPatchRequestSchema = z.object({
+  basicProrated: z.number().min(0).optional(),
+  hraProrated: z.number().min(0).optional(),
+  conveyanceAllowanceProrated: z.number().min(0).optional(),
+  medicalAllowanceProrated: z.number().min(0).optional(),
+  specialAllowanceProrated: z.number().min(0).optional(),
+  employeePf: z.number().min(0).optional(),
+  esic: z.number().min(0).optional(),
+  remarks: z.string().optional(),
 });

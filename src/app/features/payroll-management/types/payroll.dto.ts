@@ -10,17 +10,32 @@ import {
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
   PayslipGetBaseResponseSchema,
-  PayslipDetailGetResponseSchema,
-  PayslipDetailGetRequestSchema,
   ActionPayrollResponseSchema,
   ActionPayrollRequestSchema,
   GeneratePayrollResponseSchema,
   GeneratePayrollRequestSchema,
+  PayrollRulesGetResponseSchema,
+  PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionsGetRequestSchema,
+  PayrollRulesVersionDetailGetResponseSchema,
+  PayrollRulesVersionSaveRequestSchema,
+  PayrollRulesVersionSaveResponseSchema,
+  CompanyFoodAllowanceGetResponseSchema,
+  CompanyFoodAllowanceUpdateRequestSchema,
+  CompanyFoodAllowanceUpdateResponseSchema,
+  FoodAllowanceListGetResponseSchema,
+  FoodAllowanceUpdateRequestSchema,
+  FoodAllowanceUpdateResponseSchema,
+  FoodAllowanceListGetRequestSchema,
+  PayslipPatchRequestSchema,
+  PayrollRulesApplyRequestSchema,
+  PayrollRulesApplyResponseSchema,
 } from '../schemas';
 import {
   SalaryStructureHistoryGetRequestSchema,
   SalaryStructureHistoryGetResponseSchema,
 } from '../schemas/get-salary-change-history.schema';
+import { FoodAllowanceHistoryGetResponseSchema } from '../schemas/food-allowance.schema';
 import { ISalaryGrossUiFormField } from './payroll.interface';
 
 /**
@@ -90,19 +105,6 @@ export type IPayslipGetBaseResponseDto = z.infer<
 >;
 
 /**
- * Payslip Detail
- */
-export type IPayslipDetailGetRequestDto = z.infer<
-  typeof PayslipDetailGetRequestSchema
->;
-export type IPayslipDetailGetFormDto = z.input<
-  typeof PayslipDetailGetRequestSchema
->;
-export type IPayslipDetailGetResponseDto = z.infer<
-  typeof PayslipDetailGetResponseSchema
->;
-
-/**
  * Action Payroll
  */
 export type IActionPayrollRequestDto = z.infer<
@@ -126,3 +128,77 @@ export type IGeneratePayrollFormDto = z.input<
 export type IGeneratePayrollResponseDto = z.infer<
   typeof GeneratePayrollResponseSchema
 >;
+
+/**
+ * Payroll rules in force
+ */
+export type IPayrollRulesGetResponseDto = z.infer<
+  typeof PayrollRulesGetResponseSchema
+>;
+export type IPayrollRules = IPayrollRulesGetResponseDto['rules'];
+export type IPayrollRulesVersionsGetResponseDto = z.infer<
+  typeof PayrollRulesVersionsGetResponseSchema
+>;
+export type IPayrollRulesVersion =
+  IPayrollRulesVersionsGetResponseDto['records'][number];
+export type IPayrollRulesVersionsGetRequestDto = z.infer<
+  typeof PayrollRulesVersionsGetRequestSchema
+>;
+export type IPayrollRulesVersionDetail = z.infer<
+  typeof PayrollRulesVersionDetailGetResponseSchema
+>;
+export type IPayrollRulesVersionSaveRequestDto = z.infer<
+  typeof PayrollRulesVersionSaveRequestSchema
+>;
+export type IPayrollRulesVersionSaveResponseDto = z.infer<
+  typeof PayrollRulesVersionSaveResponseSchema
+>;
+export type IPayrollRulesApplyFormDto = z.input<
+  typeof PayrollRulesApplyRequestSchema
+>;
+export type IPayrollRulesApplyResponseDto = z.infer<
+  typeof PayrollRulesApplyResponseSchema
+>;
+
+/**
+ * Food allowance (employee-level, not part of the salary structure)
+ */
+export type ICompanyFoodAllowanceUpdateFormDto = z.input<
+  typeof CompanyFoodAllowanceUpdateRequestSchema
+>;
+export type ICompanyFoodAllowanceUpdateResponseDto = z.infer<
+  typeof CompanyFoodAllowanceUpdateResponseSchema
+>;
+export type ICompanyFoodAllowanceGetResponseDto = z.infer<
+  typeof CompanyFoodAllowanceGetResponseSchema
+>;
+export type IFoodAllowanceListGetResponseDto = z.infer<
+  typeof FoodAllowanceListGetResponseSchema
+>;
+export type IFoodAllowanceRow =
+  IFoodAllowanceListGetResponseDto['records'][number];
+export type IFoodAllowanceListGetRequestDto = z.infer<
+  typeof FoodAllowanceListGetRequestSchema
+>;
+export type IFoodAllowanceUpdateFormDto = z.input<
+  typeof FoodAllowanceUpdateRequestSchema
+>;
+export type IFoodAllowanceUpdateResponseDto = z.infer<
+  typeof FoodAllowanceUpdateResponseSchema
+>;
+export type IFoodAllowanceHistoryGetResponseDto = z.infer<
+  typeof FoodAllowanceHistoryGetResponseSchema
+>;
+export type IFoodAllowanceHistoryItem =
+  IFoodAllowanceHistoryGetResponseDto[number];
+
+/**
+ * Edit DRAFT payslip
+ */
+export type IPayslipPatchRequestDto = z.infer<typeof PayslipPatchRequestSchema>;
+export interface IPayslipManualOverride {
+  original: number;
+  value: number;
+  editedBy: string;
+  editedAt: string;
+}

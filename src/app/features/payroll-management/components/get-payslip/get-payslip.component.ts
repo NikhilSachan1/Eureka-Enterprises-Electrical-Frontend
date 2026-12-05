@@ -1,3 +1,4 @@
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoggerService } from '@core/services';
 import {
   PAYROLL_ACTION_CONFIG_MAP,
-  PAYSLIP_TABLE_ENHANCED_CONFIG,
+  createPayslipTableEnhancedConfig,
   SEARCH_FILTER_PAYSLIP_FORM_CONFIG,
 } from '@features/payroll-management/config';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
@@ -23,7 +24,6 @@ import { IPayslip } from '@features/payroll-management/types/payroll.interface';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
-  DrawerService,
   GalleryService,
   LoadingService,
   TableServerSideParamsBuilderService,
@@ -44,26 +44,31 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import { finalize } from 'rxjs';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { ChipComponent } from '@shared/components/chip/chip.component';
 import {
   getMappedValueFromArrayOfObjects,
-  StatusUtil,
   formatMonthYear,
 } from '@shared/utility';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { APP_CONFIG } from '@core/config';
-import { GetPayslipDetailComponent } from '../get-payslip-detail/get-payslip-detail.component';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { ICONS } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
+import { AuthService } from '@features/auth-management/services/auth.service';
+import {
+  buildPayslipAttendanceView,
+  buildPayslipSalaryView,
+  buildPayslipStatusTimeline,
+} from '@features/payroll-management/shared/utils/payslip-list-view.util';
 
 @Component({
   selector: 'app-get-payslip',
   imports: [
     PageHeaderComponent,
     DataTableComponent,
-    ChipComponent,
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
     SearchFilterComponent,
   ],
   templateUrl: './get-payslip.component.html',
@@ -83,18 +88,21 @@ export class GetPayslipComponent implements OnInit {
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
   );
-  private readonly drawerService = inject(DrawerService);
   private readonly appConfigurationService = inject(AppConfigurationService);
+  private readonly authService = inject(AuthService);
 
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   protected searchFilterConfig!: ITableSearchFilterFormConfig;
 
+  protected readonly APP_CONFIG = APP_CONFIG;
+
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
 
   ngOnInit(): void {
+    const loggedInUserId = this.authService.getCurrentUser()?.userId;
     this.table = this.dataTableService.createTable(
-      PAYSLIP_TABLE_ENHANCED_CONFIG
+      createPayslipTableEnhancedConfig(loggedInUserId)
     );
     this.searchFilterConfig = SEARCH_FILTER_PAYSLIP_FORM_CONFIG;
   }
@@ -144,15 +152,9 @@ export class GetPayslipComponent implements OnInit {
           `${record.user?.firstName ?? ''} ${record.user?.lastName ?? ''}`.trim(),
         employeeCode: record.user?.employeeId ?? '',
         period: formatMonthYear(record.month, record.year),
-        attendanceDetails: {
-          totalDays: record.totalDays,
-          workingDays: record.workingDays,
-          presentDays: record.presentDays,
-          absentDays: record.absentDays,
-          paidLeaveDays: record.paidLeaveDays,
-          holidays: record.holidays,
-          holidaysWorked: record.holidaysWorked,
-        },
+        attendanceDetails: buildPayslipAttendanceView(record),
+        salaryDetails: buildPayslipSalaryView(record),
+        statusTimeline: buildPayslipStatusTimeline(record),
         grossEarnings: record.grossEarnings,
         totalDeductions: record.totalDeductions,
         netPayable: record.netPayable,
@@ -179,11 +181,6 @@ export class GetPayslipComponent implements OnInit {
       selectedFirstRow,
     });
 
-    if (actionType === EButtonActionType.VIEW) {
-      this.showPayslipDetailsDrawer(selectedFirstRow);
-      return;
-    }
-
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dynamicComponentInputs: any = {
       selectedRecord: selectedRows,
@@ -201,14 +198,17 @@ export class GetPayslipComponent implements OnInit {
       dynamicComponentInputs.dialogActionType = actionType;
     }
 
-    const recordDetail = this.preparePayslipRecordDetail(selectedFirstRow);
+    const isEdit = actionType === EButtonActionType.EDIT;
+    const recordDetail = isEdit
+      ? null
+      : this.preparePayslipRecordDetail(selectedFirstRow);
 
     this.confirmationDialogService.showConfirmationDialog(
       actionType,
       PAYROLL_ACTION_CONFIG_MAP[actionType],
       recordDetail,
       isBulk,
-      !isBulk,
+      !isBulk && !isEdit,
       dynamicComponentInputs
     );
   }
@@ -265,18 +265,6 @@ export class GetPayslipComponent implements OnInit {
         subtitle: selectedRow.user?.employeeId ?? '',
       },
     };
-  }
-
-  private showPayslipDetailsDrawer(rowData: IPayslipGetBaseResponseDto): void {
-    this.logger.logUserAction('Opening payslip details drawer', rowData);
-
-    this.drawerService.showDrawer(GetPayslipDetailComponent, {
-      header: `Payslip Details`,
-      subtitle: PAYROLL_MESSAGES.DRAWER.PAYSLIP_DETAIL_SUBTITLE,
-      componentData: {
-        payslip: rowData,
-      },
-    });
   }
 
   private generatePayroll(): void {
@@ -364,10 +352,5 @@ export class GetPayslipComponent implements OnInit {
         },
       ],
     };
-  }
-
-  protected getChipStyleClass(statusKey: string): string {
-    const colorClass = StatusUtil.getColorClass(statusKey);
-    return `text-xs font-medium ${colorClass.bg}`;
   }
 }

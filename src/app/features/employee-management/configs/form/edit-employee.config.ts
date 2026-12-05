@@ -55,9 +55,10 @@ const EDIT_DOCUMENTS_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig
 };
 
 export const EDIT_EMPLOYEE_STEPPER_CONFIG: IStepperConfig = {
-  // Salary (step 6) is not edited here; each step's reset restores the saved details.
+  // Allowances (6) and salary (7) are not edited here: food allowance has its own page,
+  // salary its own screens. Each step's reset restores the saved details.
   steps: ADD_EMPLOYEE_STEPPER_CONFIG.steps
-    .filter(step => step.value !== 6)
+    .filter(step => step.value < 6)
     .map(step => ({
       ...step,
       panelConfig: {

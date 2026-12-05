@@ -17,11 +17,8 @@ export {
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
   PayslipGetBaseResponseSchema,
+  PayslipPatchRequestSchema,
 } from './get-payslip.schema';
-export {
-  PayslipDetailGetRequestSchema,
-  PayslipDetailGetResponseSchema,
-} from './get-payslip-detail.schema';
 export {
   ActionPayrollRequestSchema,
   ActionPayrollResponseSchema,
@@ -30,3 +27,25 @@ export {
   GeneratePayrollRequestSchema,
   GeneratePayrollResponseSchema,
 } from './generate-payroll.schema';
+export {
+  PayrollRulesGetResponseSchema,
+  PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionsGetRequestSchema,
+  PayrollRulesVersionDetailGetResponseSchema,
+  PayrollRulesVersionSaveRequestSchema,
+  PayrollRulesVersionSaveResponseSchema,
+} from './payroll-rules.schema';
+export {
+  PayrollRulesApplyRequestSchema,
+  PayrollRulesApplyResponseSchema,
+} from './apply-payroll-rules.schema';
+export {
+  CompanyFoodAllowanceGetResponseSchema,
+  CompanyFoodAllowanceUpdateRequestSchema,
+  CompanyFoodAllowanceUpdateResponseSchema,
+  FoodAllowanceListGetResponseSchema,
+  FoodAllowanceListGetRequestSchema,
+  FoodAllowanceUpdateRequestSchema,
+  FoodAllowanceUpdateResponseSchema,
+  FoodAllowanceHistoryGetResponseSchema,
+} from './food-allowance.schema';

@@ -25,35 +25,19 @@
 @let data = employeeAnnexureData();
 @if (data) {
   <app-salary-annexure [annexureData]="data">
-    <div footer>
-      <div class="px-6 sm:px-8 py-6 bg-gradient-to-b from-surface-50/30 to-bg-paper flex flex-col gap-5">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div class="flex-1">
-            <h4 class="text-sm font-semibold text-content mb-2 flex items-center gap-2">
-              <i [class]="ICONS.COMMON.BOLT + ' text-primary'"></i>
-              Quick Actions
-            </h4>
-            <p class="text-xs text-content-secondary m-0 mt-1">
-              View complete salary revision history and track all changes over time
-            </p>
-          </div>
-          <app-button
-            [buttonConfig]="getRevisionHistoryButtonConfig()"
-            (onButtonClick)="showRevisionHistory()"
-          />
-        </div>
-
-        <!-- Contact HR Section -->
-        <div
-          class="border-t border-border pt-5"
-          *appHasPermission="APP_PERMISSION.UI.SALARY_STRUCTURE.CONTACT_ANNEXURE"
-        >
-          <p class="text-xs text-content-secondary text-center m-0 italic">
-            If you face any discrepancy or have questions about your salary structure, feel free to reach out to our HR
-            department.
-          </p>
-        </div>
-      </div>
+    <div
+      footer
+      class="sal-footer"
+    >
+      <p class="sal-footer__hint">
+        <span *appHasPermission="APP_PERMISSION.UI.SALARY_STRUCTURE.CONTACT_ANNEXURE">
+          Questions about your salary? Reach out to HR.
+        </span>
+      </p>
+      <app-button
+        [buttonConfig]="getRevisionHistoryButtonConfig()"
+        (onButtonClick)="showRevisionHistory()"
+      />
     </div>
   </app-salary-annexure>
 }

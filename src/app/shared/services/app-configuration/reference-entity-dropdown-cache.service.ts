@@ -34,6 +34,7 @@ import type { IVendorGetResponseDto } from '@features/site-management/vendor-man
 import type { ILinkedUserVehicleDetailGetResponseDto } from '@features/transport-management/fuel-expense-management/types/fuel-expense.dto';
 import type { IPetroCardGetResponseDto } from '@features/transport-management/petro-card-management/types/petro-card.dto';
 import type { IVehicleGetResponseDto } from '@features/transport-management/vehicle-management/types/vehicle.dto';
+import type { IPayrollRulesVersion } from '@features/payroll-management/types/payroll.dto';
 import { CONFIGURATION_KEYS, MODULE_NAMES } from '@shared/constants';
 import { PaginatedDropdownService } from '@shared/services/paginated-dropdown.service';
 import { IOptionDropdown } from '@shared/types';
@@ -46,6 +47,7 @@ import {
   toCompanyDropdownOption,
   toContractorDropdownOption,
   toEmployeeDropdownOption,
+  toPayrollRulesVersionDropdownOption,
   toPetroCardDropdownOption,
   toProjectDropdownOption,
   toVehicleDropdownOption,
@@ -214,7 +216,9 @@ export class ReferenceEntityDropdownCacheService {
     this.lazyReferenceDropdownLoadScheduledKeys.delete(
       CONFIGURATION_KEYS.ASSET.ASSET_LIST
     );
-    this.paginatedDropdownService.invalidate(CONFIGURATION_KEYS.ASSET.ASSET_LIST);
+    this.paginatedDropdownService.invalidate(
+      CONFIGURATION_KEYS.ASSET.ASSET_LIST
+    );
   }
 
   refreshVehicleDropdowns(): void {
@@ -252,7 +256,9 @@ export class ReferenceEntityDropdownCacheService {
     this.lazyReferenceDropdownLoadScheduledKeys.delete(
       CONFIGURATION_KEYS.VENDOR.VENDOR_LIST
     );
-    this.paginatedDropdownService.invalidate(CONFIGURATION_KEYS.VENDOR.VENDOR_LIST);
+    this.paginatedDropdownService.invalidate(
+      CONFIGURATION_KEYS.VENDOR.VENDOR_LIST
+    );
   }
 
   refreshProjectListDropdowns(): void {
@@ -313,9 +319,9 @@ export class ReferenceEntityDropdownCacheService {
     return this.withDropdownLoading(
       CONFIGURATION_KEYS.EMPLOYEE.EMPLOYEE_LIST,
       this.injectAfterLoad(() =>
-        import(
-          '@features/employee-management/services/employee.service'
-        ).then(m => m.EmployeeService)
+        import('@features/employee-management/services/employee.service').then(
+          m => m.EmployeeService
+        )
       ).pipe(
         switchMap(employeeService =>
           employeeService.getEmployeeList(this.referenceDropdownListPayload)
@@ -660,36 +666,34 @@ export class ReferenceEntityDropdownCacheService {
         ).then(m => m.ProjectService)
       ).pipe(
         switchMap(projectService =>
-          projectService
-            .getProjectList(this.siteAssetDropdownListPayload)
-            .pipe(
-              switchMap(response =>
-                this.configCache
-                  .afterTouchedConfiguration(() => {
-                    this.logger.logUserAction(
-                      'Project List loaded successfully',
-                      {
-                        count: response.totalRecords,
-                      }
-                    );
+          projectService.getProjectList(this.siteAssetDropdownListPayload).pipe(
+            switchMap(response =>
+              this.configCache
+                .afterTouchedConfiguration(() => {
+                  this.logger.logUserAction(
+                    'Project List loaded successfully',
+                    {
+                      count: response.totalRecords,
+                    }
+                  );
 
-                    return response.records
-                      .map(project =>
-                        toProjectDropdownOption(
-                          project,
-                          this.configCache.projectSiteTypes()
-                        )
+                  return response.records
+                    .map(project =>
+                      toProjectDropdownOption(
+                        project,
+                        this.configCache.projectSiteTypes()
                       )
-                      .sort(sortDropdownByLabel);
-                  })
-                  .pipe(
-                    tap(projectOptions => {
-                      this._projectList.set(projectOptions);
-                    }),
-                    map(() => response)
-                  )
-              )
+                    )
+                    .sort(sortDropdownByLabel);
+                })
+                .pipe(
+                  tap(projectOptions => {
+                    this._projectList.set(projectOptions);
+                  }),
+                  map(() => response)
+                )
             )
+          )
         ),
         catchError(error => {
           this.projectListCache$ = undefined;
@@ -788,9 +792,9 @@ export class ReferenceEntityDropdownCacheService {
             toPetroCardDropdownOption(record)
           );
         case CONFIGURATION_KEYS.COMPANY_BANK_ACCOUNT.COMPANY_BANK_ACCOUNT_LIST:
-          return (
-            records as ICompanyBankAccountGetResponseDto['records']
-          ).map(record => toCompanyBankAccountDropdownOption(record));
+          return (records as ICompanyBankAccountGetResponseDto['records']).map(
+            record => toCompanyBankAccountDropdownOption(record)
+          );
         case CONFIGURATION_KEYS.COMPANY.COMPANY_LIST:
           return (records as ICompanyGetResponseDto['records']).map(record =>
             toCompanyDropdownOption(record)
@@ -806,6 +810,10 @@ export class ReferenceEntityDropdownCacheService {
         case CONFIGURATION_KEYS.PROJECT.PROJECT_LIST:
           return (records as IProjectGetResponseDto['records']).map(record =>
             toProjectDropdownOption(record, this.configCache.projectSiteTypes())
+          );
+        case CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST:
+          return (records as IPayrollRulesVersion[]).map(record =>
+            toPayrollRulesVersionDropdownOption(record)
           );
         default:
           return [];
@@ -860,7 +868,9 @@ export class ReferenceEntityDropdownCacheService {
     options.forEach(option => {
       const roles =
         (
-          option.data as { roles?: { name?: string | null }[] | null } | undefined
+          option.data as
+            | { roles?: { name?: string | null }[] | null }
+            | undefined
         )?.roles ?? [];
       roles.forEach(role => {
         const roleName = role.name?.trim();

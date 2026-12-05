@@ -96,8 +96,10 @@ export class InputFieldConfigService {
     column: ILineItemsTableColumn,
     rowIndex: number
   ): IInputFieldsConfig {
+    // The column hint is shown once, on the header, not under every row.
     return {
       ...column.fieldConfig,
+      hint: undefined,
       id: `lineItem-${column.fieldName}-${rowIndex}`,
       fieldName: column.fieldName,
     } as IInputFieldsConfig;

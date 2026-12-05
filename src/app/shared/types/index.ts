@@ -204,6 +204,12 @@ export {
   EChartTooltipMode,
 } from './charts/charts.types';
 export type { ITimelineConfig } from './timeline/timeline.interface';
+export type {
+  IActivityTimelineEvent,
+  IActivityTimelineEventDetail,
+  TActivityTimelineDetailVariant,
+  TActivityTimelineTone,
+} from './activity-timeline/activity-timeline.interface';
 export { ETimelineLayout, ETimelineAlign } from './timeline/timeline.types';
 export type {
   ILineItemsColumnFieldsConfig,

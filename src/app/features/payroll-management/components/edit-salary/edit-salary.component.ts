@@ -7,7 +7,7 @@ import {
   OnInit,
   effect,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { EDIT_SALARY_FORM_CONFIG } from '@features/payroll-management/config';
@@ -25,24 +25,18 @@ import {
   ROUTES,
 } from '@shared/constants';
 import { RouterNavigationService } from '@shared/services';
-import {
-  PAYROLL_MESSAGES,
-  MONTHLY_FOOD_ALLOWANCE_AMOUNT,
-} from '@features/payroll-management/constants';
+import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { IPageHeaderConfig, ITrackedFields } from '@shared/types';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
 import { SalarySummaryComponent } from '@features/payroll-management/shared/components/salary-summary/salary-summary.component';
+import { SalaryDeductionsComponent } from '@features/payroll-management/shared/components/salary-deductions/salary-deductions.component';
 import {
   ISalaryDetailResolverResponse,
   ISalaryFields,
 } from '@features/payroll-management/types/payroll.interface';
 import {
-  calculateEmployeeEsic,
-  calculateEmployeePf,
   deriveGrossFromEarnings,
   omitGrossSalaryFromFormData,
-  syncDeductionsFromBasic,
-  syncFoodAllowance,
   syncSalaryFieldsFromGross,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 import { FormBase } from '@shared/base/form.base';
@@ -55,6 +49,7 @@ import { FormBase } from '@shared/base/form.base';
     ButtonComponent,
     ReactiveFormsModule,
     SalarySummaryComponent,
+    SalaryDeductionsComponent,
   ],
   templateUrl: './edit-salary.component.html',
   styleUrl: './edit-salary.component.scss',
@@ -65,6 +60,13 @@ export class EditSalaryComponent
   implements OnInit
 {
   private readonly payrollService = inject(PayrollService);
+  private readonly payrollRules = toSignal(
+    this.payrollService.getPayrollRules().pipe(
+      map(response => response.rules),
+      catchError(() => of(null))
+    ),
+    { initialValue: null }
+  );
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly activatedRoute = inject(ActivatedRoute);
 
@@ -88,19 +90,8 @@ export class EditSalaryComponent
 
       syncSalaryFieldsFromGross(
         this.form.formGroup,
-        Number(tracked['grossSalary']())
-      );
-    });
-
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['basicSalary'] || !this.form) {
-        return;
-      }
-
-      syncDeductionsFromBasic(
-        this.form.formGroup,
-        Number(tracked['basicSalary']())
+        Number(tracked['grossSalary']()),
+        this.payrollRules()
       );
     });
   }
@@ -121,8 +112,7 @@ export class EditSalaryComponent
       'basicSalary',
       'hra',
       'specialAllowance',
-      'employerEsicContribution',
-      'employeePfContribution',
+      'pfApplicable',
     ];
     this.trackedSalaryFields =
       this.formService.trackMultipleFieldChanges<ISalaryEditUiFormDto>(
@@ -130,8 +120,6 @@ export class EditSalaryComponent
         trackedFields,
         this.destroyRef
       );
-
-    syncFoodAllowance(this.form.formGroup);
   }
 
   private loadSalaryDataFromRoute(): void {
@@ -167,9 +155,7 @@ export class EditSalaryComponent
       basicSalary,
       hra,
       specialAllowance,
-      employerEsicContribution: calculateEmployeeEsic(basicSalary),
-      employeePfContribution: calculateEmployeePf(basicSalary),
-      foodAllowance: MONTHLY_FOOD_ALLOWANCE_AMOUNT,
+      pfApplicable: salaryDetailFromResolver.pfApplicable,
       comments: '',
     };
   }
@@ -233,20 +219,14 @@ export class EditSalaryComponent
   }
 
   private getSummaryCalculationFields(): ISalaryFields {
-    const {
-      basicSalary,
-      hra,
-      specialAllowance,
-      employerEsicContribution,
-      employeePfContribution,
-    } = this.trackedSalaryFields.getValues();
+    const { basicSalary, hra, specialAllowance, pfApplicable } =
+      this.trackedSalaryFields.getValues();
 
     return {
       basic: Number(basicSalary ?? 0),
       hra: Number(hra ?? 0),
       specialAllowance: Number(specialAllowance ?? 0),
-      esic: Number(employerEsicContribution ?? 0),
-      employeePf: Number(employeePfContribution ?? 0),
+      pfApplicable: Boolean(pfApplicable),
     };
   }
 

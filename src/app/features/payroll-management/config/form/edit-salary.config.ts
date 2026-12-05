@@ -52,28 +52,18 @@ const EDIT_SALARY_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
     label: 'Special Allowance',
     ...currencyFieldConfig,
   },
-  foodAllowance: {
-    id: 'foodAllowance',
-    fieldName: 'foodAllowance',
-    label: 'Monthly Fooding',
-    ...currencyFieldConfig,
-  },
-  employerEsicContribution: {
-    id: 'employerEsicContribution',
-    fieldName: 'employerEsicContribution',
-    label: 'ESIC',
-    ...currencyFieldConfig,
-  },
-  employeePfContribution: {
-    id: 'employeePfContribution',
-    fieldName: 'employeePfContribution',
-    label: 'Employee PF Contribution',
-    fieldType: EDataType.NUMBER,
-    numberConfig: {
-      mode: EInputNumberMode.Currency,
-      currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+  pfApplicable: {
+    id: 'pfApplicable',
+    fieldName: 'pfApplicable',
+    label: 'Provident Fund',
+    fieldType: EDataType.CHECKBOX,
+    defaultValue: true,
+    checkboxConfig: {
+      options: [
+        { label: 'Deduct PF (as per payroll rules)', value: 'pfApplicable' },
+      ],
+      binary: true,
     },
-    validators: [Validators.required],
   },
   comments: {
     id: 'comments',

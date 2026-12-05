@@ -7,9 +7,9 @@ import {
   computed,
   effect,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
 import { StepperComponent } from '@shared/components/stepper/stepper.component';
 import {
   ADD_EMPLOYEE_FORM_CONFIG,
@@ -33,14 +33,14 @@ import {
 import { EmployeeService } from '@features/employee-management/services/employee.service';
 import { ActivatedRoute } from '@angular/router';
 import { SalarySummaryComponent } from '@features/payroll-management/shared/components/salary-summary/salary-summary.component';
+import { SalaryDeductionsComponent } from '@features/payroll-management/shared/components/salary-deductions/salary-deductions.component';
 import { ISalaryFields } from '@features/payroll-management/types/payroll.interface';
 import {
   omitGrossSalaryFromFormData,
-  syncDeductionsFromBasic,
-  syncFoodAllowance,
   syncSalaryFieldsFromGross,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 import { FormBase } from '@shared/base/form.base';
+import { PayrollService } from '@features/payroll-management/services/payroll.service';
 
 @Component({
   selector: 'app-add-employee',
@@ -51,6 +51,7 @@ import { FormBase } from '@shared/base/form.base';
     InputFieldComponent,
     ButtonComponent,
     SalarySummaryComponent,
+    SalaryDeductionsComponent,
   ],
   templateUrl: './add-employee.component.html',
   styleUrl: './add-employee.component.scss',
@@ -64,6 +65,14 @@ export class AddEmployeeComponent
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly appConfigurationService = inject(AppConfigurationService);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly payrollService = inject(PayrollService);
+  private readonly payrollRules = toSignal(
+    this.payrollService.getPayrollRules().pipe(
+      map(response => response.rules),
+      catchError(() => of(null))
+    ),
+    { initialValue: null }
+  );
   private trackedSalaryFields!: ITrackedFields<IEmployeeAddUiFormDto>;
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
   protected readonly initialEmployeeData = signal<Record<
@@ -89,31 +98,17 @@ export class AddEmployeeComponent
         return;
       }
 
-      syncSalaryFieldsFromGross(salaryForm.formGroup, Number(grossSalary));
-    });
-
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['basicSalary']) {
-        return;
-      }
-
-      const salaryForm =
-        this.multiStepForm?.forms[EMPLOYEE_FORM_STEPS.SALARY.toString()];
-
-      if (!salaryForm) {
-        return;
-      }
-
-      syncDeductionsFromBasic(
+      syncSalaryFieldsFromGross(
         salaryForm.formGroup,
-        Number(tracked['basicSalary']())
+        Number(grossSalary),
+        this.payrollRules()
       );
     });
   }
 
   ngOnInit(): void {
     this.loadEmployeeDataFromRoute();
+    this.prefillCompanyFoodAllowance();
 
     this.stepperConfig = ADD_EMPLOYEE_STEPPER_CONFIG;
     this.multiStepForm =
@@ -125,8 +120,7 @@ export class AddEmployeeComponent
 
     const trackedFields: (keyof IEmployeeAddUiFormDto)[] = [
       'grossSalary',
-      'employerEsicContribution',
-      'employeePfContribution',
+      'pfApplicable',
       'basicSalary',
       'hra',
       'specialAllowance',
@@ -138,10 +132,30 @@ export class AddEmployeeComponent
         trackedFields,
         this.destroyRef
       );
+  }
 
-    syncFoodAllowance(
-      this.multiStepForm.forms[EMPLOYEE_FORM_STEPS.SALARY.toString()].formGroup
-    );
+  private prefillCompanyFoodAllowance(): void {
+    this.payrollService
+      .getCompanyFoodAllowance()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ amount }) => {
+          const allowanceStep = EMPLOYEE_FORM_STEPS.ALLOWANCES.toString();
+          const existing = this.initialEmployeeData() ?? {};
+          this.initialEmployeeData.set({
+            ...existing,
+            [allowanceStep]: {
+              ...(existing[allowanceStep] ?? {}),
+              foodAllowanceMonthly: amount,
+            },
+          });
+          const form = this.multiStepForm?.forms[allowanceStep];
+          form?.formGroup.patchValue({ foodAllowanceMonthly: amount });
+        },
+        error: () => {
+          // non-critical — the user can type the amount manually
+        },
+      });
   }
 
   private loadEmployeeDataFromRoute(): void {
@@ -229,25 +243,18 @@ export class AddEmployeeComponent
         basic: 0,
         hra: 0,
         specialAllowance: 0,
-        esic: 0,
-        employeePf: 0,
+        pfApplicable: true,
       };
     }
 
-    const {
-      employerEsicContribution,
-      employeePfContribution,
-      basicSalary,
-      hra,
-      specialAllowance,
-    } = this.trackedSalaryFields.getValues();
+    const { pfApplicable, basicSalary, hra, specialAllowance } =
+      this.trackedSalaryFields.getValues();
 
     return {
       basic: Number(basicSalary ?? 0),
       hra: Number(hra ?? 0),
       specialAllowance: Number(specialAllowance ?? 0),
-      esic: Number(employerEsicContribution ?? 0),
-      employeePf: Number(employeePfContribution ?? 0),
+      pfApplicable: Boolean(pfApplicable),
     };
   }
 

@@ -58,13 +58,22 @@ export const PAYROLL_MESSAGES = {
     // Get Payslip
     PAYSLIP_LIST_LOADED: 'Payslip list loaded successfully',
     PAYSLIP_DETAIL_LOADED: 'Payslip loaded successfully',
-    PAYSLIP_DETAILS_LOADED: 'Payslip details loaded successfully',
     // Get Salary Structure
     SALARY_STRUCTURE_LIST_LOADED:
       'Salary structure records loaded successfully',
     // Get Salary Structure History
     SALARY_REVISION_HISTORY_LOADED:
       'Salary revision history loaded successfully',
+    // Food Allowance
+    FOOD_ALLOWANCE_UPDATED: 'Food allowance updated successfully',
+    COMPANY_FOOD_ALLOWANCE_UPDATED: 'Company food allowance updated',
+    // Payroll Rules
+    RULES_VERSION_SAVED: 'Payroll rules version saved',
+    RULES_VERSION_DELETED: 'Payroll rules version removed',
+    PAYROLL_RULES_APPLIED:
+      'Payroll rules applied: {revised} salary structure(s) revised, {unchanged} already up to date',
+    // Edit Payslip
+    PAYSLIP_UPDATED: 'Payslip updated successfully',
   },
   ERROR: {
     // Add Salary Increment
@@ -77,15 +86,30 @@ export const PAYROLL_MESSAGES = {
     // Get Payslip
     PAYSLIP_LIST_LOAD_FAILED: 'Failed to load payslip list',
     PAYSLIP_DETAIL_LOAD_FAILED: 'Failed to load payslip',
-    PAYSLIP_DETAILS_LOAD_FAILED: 'Payslip details loading failed',
     // Get Salary Structure
     SALARY_STRUCTURE_LIST_LOAD_FAILED: 'Failed to load salary structure',
     NAVIGATION_ERROR: 'Navigation error while editing salary structure',
     // Get Salary Structure History
     SALARY_REVISION_HISTORY_LOAD_FAILED:
       'Failed to load salary revision history',
+    // Food Allowance
+    FOOD_ALLOWANCE_LOAD_FAILED: 'Failed to load food allowances',
+    FOOD_ALLOWANCE_UPDATE_FAILED: 'Failed to update food allowance',
+    COMPANY_FOOD_ALLOWANCE_UPDATE_FAILED:
+      'Failed to update the company food allowance',
+    // Payroll Rules
+    PAYROLL_RULES_LOAD_FAILED: 'Failed to load payroll rules',
+    RULES_VERSION_LOCKED:
+      'This rules version has started or is used by payroll. Copy it as a new version instead.',
+    PAYROLL_RULES_APPLY_FAILED: 'Failed to apply payroll rules',
+    // Edit Payslip
+    PAYSLIP_UPDATE_FAILED: 'Failed to update payslip',
   },
   VALIDATION: {
+    PAYSLIP_NO_CHANGES:
+      'Nothing changed: edit an amount or add a reason first.',
+    // Payroll Rules
+    PAYROLL_RULES_SKIPPED: 'Not revised: {employees}',
     // Action Payroll
     ACTION_PAYROLL_RECORD_REQUIRED:
       'Selected record is required to approve/cancell/paid payroll but was not provided',
@@ -106,10 +130,30 @@ export const PAYROLL_MESSAGES = {
     // Get Salary Structure
     SALARY_STRUCTURE_MANAGEMENT_TITLE: 'Salary Structure Management',
     SALARY_STRUCTURE_MANAGEMENT_SUBTITLE: 'Manage salary structure records',
+    // Food Allowance
+    FOOD_ALLOWANCE_TITLE: 'Food Allowance',
+    FOOD_ALLOWANCE_SUBTITLE: "Set each employee's monthly food allowance",
+    // Payroll Rules
+    PAYROLL_RULES_TITLE: 'Payroll Rules',
+    PAYROLL_RULES_SUBTITLE: 'Active PF and ESIC rules applied every month',
+  },
+  ACTION_BLOCKED: {
+    ALREADY_PAID: 'Payslip is already paid.',
+    ALREADY_CANCELLED: 'Payslip is cancelled.',
+    ALREADY_APPROVED: 'Payslip is already approved.',
+    EDIT_NOT_DRAFT: 'Only draft payslips can be edited.',
+    PAID_NOT_APPROVED: 'Approve the payslip before marking it paid.',
+    REGENERATE_ALREADY_ACTIVE:
+      'A newer payslip for this month has already been generated.',
+    REGENERATE_NOT_CANCELLED:
+      'Only a cancelled payslip can be generated again. Cancel this one first.',
+    OWN_EDIT: 'You cannot edit your own payslip.',
+    OWN_APPROVE: 'You cannot approve your own payslip.',
+    OWN_PAID: 'You cannot mark your own payslip as paid.',
+    BULK_PREFIX: 'Some selected payslips cannot be changed:',
   },
   DRAWER: {
     // Get Payslip
-    PAYSLIP_DETAIL_SUBTITLE: 'Detailed view of payslip',
     // Get Salary Structure
     SALARY_STRUCTURE_REVISION_SUBTITLE: 'View all salary structure revisions',
   },
