@@ -64,6 +64,10 @@ export class ActionPayrollComponent
       ACTION_PAYROLL_FORM_CONFIG,
       {
         destroyRef: this.destroyRef,
+        defaultValues:
+          actionType === EButtonActionType.PAID
+            ? { paidOn: new Date() }
+            : undefined,
         context: {
           actionType,
         },

@@ -232,6 +232,7 @@ export const ROUTES = {
 
   PAYROLL: {
     PAYSLIP: `payslip`,
+    PAYSLIP_BULK_EDIT: `bulk-edit`,
     INCREMENT: `increment`,
     MONTHLY_REPORT: `monthly-report`,
     STRUCTURE: `structure`,

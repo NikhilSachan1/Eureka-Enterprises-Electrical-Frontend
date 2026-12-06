@@ -58,6 +58,17 @@ export const PAYROLL_MANAGEMENT_ROUTES: Routes = [
     },
   },
   {
+    path: `${ROUTES.PAYROLL.PAYSLIP}/${ROUTES.PAYROLL.PAYSLIP_BULK_EDIT}`,
+    loadComponent: () =>
+      import('./components/bulk-edit-payslip/bulk-edit-payslip.component').then(
+        m => m.BulkEditPayslipComponent
+      ),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.PAYROLL.EDIT],
+    },
+  },
+  {
     path: ROUTES.PAYROLL.FOOD_ALLOWANCE,
     loadComponent: () =>
       import(

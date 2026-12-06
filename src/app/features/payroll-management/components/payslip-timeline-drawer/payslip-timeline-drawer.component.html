@@ -1,0 +1,8 @@
+<app-activity-timeline
+  [contextTitle]="drawerData.employeeName"
+  [contextSubtitle]="drawerData.subtitle"
+  [events]="events()"
+  [loading]="isDrawerLoading()"
+  emptyTitle="No activity yet"
+  emptyText="Generating, editing, approving and paying this payslip will show up here."
+/>

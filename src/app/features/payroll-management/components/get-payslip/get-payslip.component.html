@@ -3,12 +3,30 @@
   (headerButtonClick)="onHeaderButtonClick($event)"
 />
 
+@if (showFlow) {
+  <app-metrics-card
+    [metricGroups]="metricGroups()"
+    [filterTarget]="metricFilterTarget"
+  />
+}
+
 <div class="search-filter-wrapper">
   <app-search-filter
     [tableRef]="dataTable.dt()"
     [searchFilterConfig]="searchFilterConfig"
+    (onFilterSubmit)="onFilterSubmit($event)"
+    (onFilterReset)="onFilterReset()"
   />
 </div>
+
+@if (showFlow) {
+  <app-payroll-month-flow
+    [month]="flowMonth()"
+    [summary]="flowSummary()"
+    [loading]="flowLoading()"
+    (flowAction)="onFlowAction($event)"
+  />
+}
 
 <app-data-table
   #dataTable
@@ -234,7 +252,7 @@
             }
           }
           @if (step.note) {
-            <span class="psl-tl__meta">Reason · {{ step.note }}</span>
+            <span class="psl-tl__meta">{{ step.key === 'paid' ? step.note : 'Reason · ' + step.note }}</span>
           }
         </div>
       </div>

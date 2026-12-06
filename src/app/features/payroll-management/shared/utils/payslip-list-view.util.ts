@@ -1,3 +1,5 @@
+import { formatDate } from '@angular/common';
+import { APP_CONFIG } from '@core/config';
 import { parseAmount } from '@shared/utility';
 import {
   PAYSLIP_ATTENDANCE_ITEMS_CONFIG,
@@ -107,6 +109,22 @@ export function buildPayslipSalaryView(
 
 type TPayslipActor = IPayslipGetBaseResponseDto['approver'];
 
+/** "From HDFC Current A/c ••1234 · on 05 Dec 2026" for a paid payslip. */
+function paidNote(record: IPayslipGetBaseResponseDto): string | null {
+  const account = record.paidFromAccount;
+  const parts: string[] = [];
+  if (account?.accountName) {
+    const last4 = account.accountNumber?.slice(-4);
+    parts.push(`From ${account.accountName}${last4 ? ` ••${last4}` : ''}`);
+  }
+  if (record.paidOn) {
+    parts.push(
+      `on ${formatDate(record.paidOn, APP_CONFIG.DATE_FORMATS.DEFAULT, APP_CONFIG.DATE_FORMATS.DISPLAY_LOCALE)}`
+    );
+  }
+  return parts.length ? parts.join(' · ') : null;
+}
+
 const actorName = (actor: TPayslipActor): string | null =>
   actor ? `${actor.firstName} ${actor.lastName ?? ''}`.trim() || null : null;
 
@@ -168,7 +186,7 @@ export function buildPayslipStatusTimeline(
       state: record.paidAt ? 'done' : 'pending',
       at: record.paidAt ?? null,
       by: actorName(record.payer),
-      note: null,
+      note: paidNote(record),
     },
   ];
 

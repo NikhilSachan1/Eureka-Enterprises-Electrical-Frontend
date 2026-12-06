@@ -194,6 +194,10 @@ export const API_ROUTES = {
     FOOD_ALLOWANCE_HISTORY: (userId: string) =>
       `salary-structures/food-allowances/${userId}/history`,
     PATCH_PAYSLIP: (payslipId: string) => `payroll/${payslipId}`,
+    BULK_EDIT_PAYSLIPS: 'payroll/bulk-edit',
+    MONTH_SUMMARY: 'payroll/month-summary',
+    BANK_REPORT: 'payroll/bank-report',
+    PAYSLIP_TIMELINE: (payslipId: string) => `payroll/${payslipId}/timeline`,
   },
   SETTINGS: {
     PERMISSION: {

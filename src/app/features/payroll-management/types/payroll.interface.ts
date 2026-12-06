@@ -4,6 +4,7 @@ import {
   IPayrollRules,
 } from './payroll.dto';
 import { EPayslipStatus } from './payroll.enum';
+import { TActivityTimelineTone } from '@shared/types';
 
 export interface ISalaryStructure {
   id: string;
@@ -148,6 +149,136 @@ export interface IEditPayslipTotals {
   netChange: number;
   /** Amounts typed but not saved yet. */
   changedCount: number;
+}
+
+/** One payslip row of the bulk edit sheet. */
+export interface IBulkEditPayslipRow {
+  id: string;
+  name: string;
+  employeeId: string;
+  payDays: number;
+  totalDays: number;
+  holidayBonus: number;
+  savedNet: number;
+  saved: Record<TEditPayslipAmountKey, number>;
+  /** Rules amount of components edited earlier (pre-edit value). */
+  calculated: Partial<Record<TEditPayslipAmountKey, number>>;
+  /** Rules version the payslip was worked out with (null on older payslips). */
+  rules: IPayrollRules | null;
+  rulesVersionId: string | null;
+  rulesFrom: string | null;
+  /** Part of earned basic on which PF is due (0 none, 1 all; between when PF started mid-month). */
+  pfShare: number;
+  esicApplicable: boolean;
+  /** Monthly gross of the salary structure: picks the salary split slab. */
+  salaryGross: number;
+}
+/** PF / ESIC rates of the bulk edit sheet (prefilled from the rules, changeable for the month). */
+/** Basic / HRA / Special share of one salary split slab (adds up to 100%). */
+export interface IBulkEditPayslipSplit {
+  basicPercent: number;
+  hraPercent: number;
+  specialAllowancePercent: number;
+}
+export type TBulkEditPayslipSplitPart = keyof IBulkEditPayslipSplit;
+export interface IBulkEditPayslipRates {
+  pfRate: number;
+  pfWageCeiling: number;
+  esicRate: number;
+  /** One per salary split slab, in the rules' slab order. */
+  split: IBulkEditPayslipSplit[];
+}
+/** Rates form: PF / ESIC plus one Basic / HRA / Special trio per slab (split0_basicPercent…). */
+export interface IBulkEditPayslipRatesFormDto extends Record<string, unknown> {
+  pfRate: number | null;
+  pfWageCeiling: number | null;
+  esicRate: number | null;
+}
+/** Which rates differ from the rules for the month. */
+export interface IBulkEditPayslipRatesChanged {
+  pfRate: boolean;
+  pfWageCeiling: boolean;
+  esicRate: boolean;
+  split: boolean[];
+}
+/** A salary split slab as the rates popover lists it. */
+export interface IBulkEditPayslipSlabView {
+  index: number;
+  label: string;
+  employees: number;
+  /** Basic + HRA + Special as typed. */
+  total: number;
+  valid: boolean;
+  changed: boolean;
+  rule: IBulkEditPayslipSplit;
+}
+/** Rules the sheet was prefilled with: the version most payslips of the month used. */
+export interface IBulkEditPayslipRulesInfo {
+  rates: IBulkEditPayslipRates;
+  /** Gross limit of each split slab (null: everything above the one before). */
+  slabLimits: (number | null)[];
+  effectiveFrom: string | null;
+  /** More than one rules version among the payslips of the month. */
+  mixedVersions: boolean;
+  pfCount: number;
+  esicCount: number;
+}
+
+/** Live figures of the whole sheet. */
+export interface IBulkEditPayslipSummary {
+  rowsChanged: number;
+  cellsChanged: number;
+  netChange: number;
+  totalNet: number;
+  totalGross: number;
+  totalDeductions: number;
+  /** Net of every payslip as the payroll rules worked it out (before any manual edit). */
+  totalRulesNet: number;
+}
+
+/** A payslip of the month that the bulk edit page shows but cannot change. */
+export interface IBulkEditLockedPayslip {
+  id: string;
+  name: string;
+  employeeId: string;
+  status: string;
+  reason: string;
+  net: number;
+}
+
+export interface IBulkEditPayslipMonthFormDto extends Record<string, unknown> {
+  monthYear: Date | null;
+}
+
+/** One row of the bulk edit sheet as the form holds it. */
+export type IBulkEditPayslipSheetRow = Record<TEditPayslipAmountKey, number>;
+/** Which rows the bulk edit sheet shows. */
+export type TBulkEditPayslipFilter = 'all' | 'changed' | 'edited' | 'differs';
+export interface IBulkEditPayslipFilterOption {
+  value: TBulkEditPayslipFilter;
+  label: string;
+}
+/** One sheet row as drawn: the payslip, its live net and what is changed in it. */
+export interface IBulkEditPayslipRowView {
+  /** Position in the form array (rows can be filtered, the array is not). */
+  index: number;
+  row: IBulkEditPayslipRow;
+  gross: number;
+  deductions: number;
+  net: number;
+  netDelta: number;
+  /** Net as the payroll rules worked it out for the month (attendance applied, no edits). */
+  rulesNet: number;
+  /** Payslip net − rules net: what is paid over (+) or under (−) the rules. */
+  rulesDiff: number;
+  changed: Partial<Record<TEditPayslipAmountKey, boolean>>;
+  changedCount: number;
+  editedBefore: boolean;
+}
+
+export interface IBulkEditPayslipUIFormDto extends Record<string, unknown> {
+  items: IBulkEditPayslipSheetRow[];
+  remarks: string | null;
 }
 
 export type TPayslipTimelineState = 'done' | 'pending' | 'cancelled' | 'edited';
@@ -324,3 +455,77 @@ export interface IPayrollRulesVersionPickerFormDto
 
 /** Whose PF / ESIC share a preview shows: deducted from the employee, or paid by the company. */
 export type ESalaryContributionParty = 'employee' | 'employer';
+
+// ── Month workflow on the payslip screen: generate → review → approve → pay ──
+
+export type TPayrollFlowActionKey = 'generate' | 'bulkEdit' | 'approve' | 'pay';
+export type TPayrollFlowActionTone = 'primary' | 'success' | 'info' | 'warning';
+/**
+ * next = the one thing to do now · ready = can be done · done = nothing left to do ·
+ * waiting = an earlier step comes first · locked = month not over yet.
+ */
+export type TPayrollFlowActionState =
+  | 'next'
+  | 'ready'
+  | 'done'
+  | 'waiting'
+  | 'locked';
+
+/** Title and hint of a timeline step; `{count}`, `{total}`, `{month}`, `{amount}`, `{payslips}`, `{drafts}` are filled in. */
+export interface IPayrollFlowText {
+  title: string;
+  hint: string;
+}
+
+/** Fixed text of one timeline step, per state. */
+export interface IPayrollFlowActionConfig {
+  key: TPayrollFlowActionKey;
+  label: string;
+  icon: string;
+  tone: TPayrollFlowActionTone;
+  permission: string[];
+  ready: IPayrollFlowText;
+  done: IPayrollFlowText;
+  waiting: IPayrollFlowText;
+  locked?: IPayrollFlowText;
+}
+
+/** One timeline step worked out for a month. */
+export interface IPayrollFlowAction {
+  key: TPayrollFlowActionKey;
+  index: number;
+  label: string;
+  icon: string;
+  tone: TPayrollFlowActionTone;
+  permission: string[];
+  state: TPayrollFlowActionState;
+  title: string;
+  hint: string;
+  count: number;
+}
+
+/** The workflow of a month: its steps as a timeline, and what to do next. */
+export interface IPayrollFlowView {
+  actions: IPayrollFlowAction[];
+  /** One line on what to do next. */
+  headline: string;
+  allDone: boolean;
+}
+
+// ── Payslip activity timeline drawer ──
+
+/** Data the payslip timeline drawer opens with. */
+export interface IPayslipTimelineDrawerData {
+  payslipId: string;
+  employeeName: string;
+  subtitle: string;
+  /** Steps known from the list row, shown when the payslip has no logged activity. */
+  fallbackSteps: IPayslipTimelineStep[];
+}
+
+/** Title, icon and colour of one kind of payslip event. */
+export interface IPayslipTimelineEventConfig {
+  title: string;
+  icon: string;
+  tone: TActivityTimelineTone;
+}

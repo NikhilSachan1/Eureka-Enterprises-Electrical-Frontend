@@ -1,4 +1,22 @@
-@if (dialogActionType() !== EButtonActionTypeEnum.PAID && dialogActionType() !== EButtonActionTypeEnum.APPROVE) {
+@if (dialogActionType() === EButtonActionTypeEnum.PAID) {
+  <form
+    [formGroup]="form.formGroup"
+    class="form"
+  >
+    @if (form.fieldConfigs.paidFromAccount; as accountField) {
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="accountField"
+      />
+    }
+    @if (form.fieldConfigs.paidOn; as paidOnField) {
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="paidOnField"
+      />
+    }
+  </form>
+} @else if (dialogActionType() !== EButtonActionTypeEnum.APPROVE) {
   <form
     [formGroup]="form.formGroup"
     class="form"

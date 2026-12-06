@@ -1,8 +1,12 @@
 import {
   EButtonActionType,
+  EButtonSeverity,
   EDialogSize,
   IDialogActionConfig,
 } from '@shared/types';
+import { CONFIRMATION_DIALOG_CONFIG } from '@shared/config';
+import { ICONS } from '@shared/constants';
+import { DownloadBankReportComponent } from '@features/payroll-management/components/download-bank-report/download-bank-report.component';
 import { EditPayslipComponent } from '@features/payroll-management/components/edit-payslip/edit-payslip.component';
 import { ActionPayrollComponent } from '@features/payroll-management/components/action-payroll/action-payroll.component';
 import { GeneratePayrollComponent } from '@features/payroll-management/components/generate-payroll/generate-payroll.component';
@@ -38,6 +42,22 @@ export const PAYROLL_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
     dialogConfig: {
       header: 'Approve payslip',
       message: 'Approve this payslip for processing?',
+    },
+  },
+  [EButtonActionType.DOWNLOAD]: {
+    dynamicComponent: DownloadBankReportComponent,
+    dialogConfig: {
+      ...CONFIRMATION_DIALOG_CONFIG,
+      header: 'Salary bank report',
+      message:
+        'Salary transfer letter for the bank: every approved or paid payslip of the month with the account number, IFSC and amount, and the total.',
+      icon: ICONS.COMMON.DOWNLOAD,
+      acceptButtonProps: {
+        label: 'Create PDF',
+        id: EButtonActionType.SUBMIT,
+        icon: ICONS.COMMON.DOWNLOAD,
+        severity: EButtonSeverity.PRIMARY,
+      },
     },
   },
   [EButtonActionType.GENERATE]: {

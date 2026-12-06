@@ -42,6 +42,8 @@ export class GeneratePayrollComponent
   protected readonly selectedRecord = input<IPayslipGetBaseResponseDto[]>();
   protected readonly dialogActionType = input<EButtonActionType>();
   protected readonly onSuccess = input.required<() => void>();
+  /** Month and employees to start with (e.g. those of a month still without a payslip). */
+  protected readonly prefill = input<IGeneratePayrollFormDto>();
 
   protected readonly EButtonActionTypeEnum = EButtonActionType;
 
@@ -60,8 +62,11 @@ export class GeneratePayrollComponent
       return;
     }
 
+    const prefill = this.prefill();
     if (record) {
       this.loadPrefilledFormData(record);
+    } else if (prefill) {
+      this.initialGeneratePayrollData.set(prefill);
     }
 
     const actionType = this.dialogActionType();

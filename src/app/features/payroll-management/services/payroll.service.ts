@@ -24,6 +24,7 @@ import {
   IFoodAllowanceUpdateResponseDto,
   IFoodAllowanceHistoryGetResponseDto,
   IPayslipPatchRequestDto,
+  IPayslipBulkEditRequestDto,
   IPayslipGetBaseResponseDto,
   IPayrollRulesApplyFormDto,
   IPayrollRulesVersionsGetResponseDto,
@@ -32,6 +33,10 @@ import {
   IPayrollRulesVersionSaveRequestDto,
   IPayrollRulesVersionSaveResponseDto,
   IPayrollRulesApplyResponseDto,
+  IPayrollMonthSummaryFormDto,
+  IPayrollBankReportFormDto,
+  IPayrollTimelineGetResponseDto,
+  IPayrollMonthSummaryResponseDto,
 } from '../types/payroll.dto';
 import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
@@ -42,6 +47,10 @@ import {
   ActionPayrollResponseSchema,
   GeneratePayrollRequestSchema,
   GeneratePayrollResponseSchema,
+  PayrollMonthSummaryRequestSchema,
+  PayrollBankReportRequestSchema,
+  PayrollTimelineGetResponseSchema,
+  PayrollMonthSummaryResponseSchema,
   PayrollRulesGetResponseSchema,
   CompanyFoodAllowanceGetResponseSchema,
   CompanyFoodAllowanceUpdateRequestSchema,
@@ -55,6 +64,7 @@ import {
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
   PayslipPatchRequestSchema,
+  PayslipBulkEditRequestSchema,
   PayrollRulesApplyRequestSchema,
   PayrollRulesVersionsGetResponseSchema,
   PayrollRulesVersionsGetRequestSchema,
@@ -322,6 +332,68 @@ export class PayrollService {
             this.logger.logDtoValidationErrors('Get Payslip List Error', error);
           } else {
             this.logger.logUserAction('Get Payslip List Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Where the payroll of a month stands: counts per status and who has none yet. */
+  getMonthSummary(
+    params: IPayrollMonthSummaryFormDto
+  ): Observable<IPayrollMonthSummaryResponseDto> {
+    return this.apiService
+      .getValidated(
+        API_ROUTES.PAYROLL.MONTH_SUMMARY,
+        {
+          response: PayrollMonthSummaryResponseSchema,
+          request: PayrollMonthSummaryRequestSchema,
+        },
+        params
+      )
+      .pipe(
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Month Summary Error',
+              error
+            );
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Salary transfer PDF for the bank: approved and paid payslips of a month. */
+  getBankReportBlob(params: IPayrollBankReportFormDto): Observable<Blob> {
+    return this.apiService
+      .getBlob(
+        API_ROUTES.PAYROLL.BANK_REPORT,
+        PayrollBankReportRequestSchema.parse(params)
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Bank Report Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Activity trail of a payslip: generated, edited, approved, paid, cancelled (oldest first). */
+  getPayslipTimeline(
+    payslipId: string
+  ): Observable<IPayrollTimelineGetResponseDto> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.PAYSLIP_TIMELINE(payslipId), {
+        response: PayrollTimelineGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Payslip Timeline Error',
+              error
+            );
           }
           return throwError(() => error);
         })
@@ -605,6 +677,27 @@ export class PayrollService {
       .pipe(
         catchError(error => {
           this.logger.logUserAction('Patch Payslip Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Changed amounts of many DRAFT payslips with one reason (the bulk edit sheet). */
+  bulkEditPayslips(
+    dto: IPayslipBulkEditRequestDto
+  ): Observable<IActionPayrollResponseDto> {
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.BULK_EDIT_PAYSLIPS,
+        {
+          response: ActionPayrollResponseSchema,
+          request: PayslipBulkEditRequestSchema,
+        },
+        dto
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Bulk Edit Payslips Error', error);
           return throwError(() => error);
         })
       );

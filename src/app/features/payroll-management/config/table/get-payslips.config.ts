@@ -6,6 +6,7 @@ import {
 } from '@features/payroll-management/types/payroll.interface';
 import {
   EButtonActionType,
+  EButtonSeverity,
   EDataType,
   IDataTableConfig,
   IDataTableHeaderConfig,
@@ -13,6 +14,7 @@ import {
   ITableActionConfig,
 } from '@shared/types';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
+import { ICONS } from '@shared/constants';
 import {
   payslipApproveBlockReason,
   payslipBulkBlockReason,
@@ -111,6 +113,12 @@ export function buildPayslipTableRowActionsConfig(
   loggedInUserId: string | null | undefined
 ): TPayslipAction[] {
   return [
+    {
+      id: EButtonActionType.WORKFLOW_JOURNEY,
+      icon: ICONS.COMMON.HISTORY,
+      tooltip: 'Activity Timeline',
+      severity: EButtonSeverity.INFO,
+    },
     {
       ...COMMON_ROW_ACTIONS.EDIT,
       tooltip: 'Edit Payslip',

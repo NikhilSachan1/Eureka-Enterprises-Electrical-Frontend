@@ -14,6 +14,11 @@ import {
   ActionPayrollRequestSchema,
   GeneratePayrollResponseSchema,
   GeneratePayrollRequestSchema,
+  PayrollMonthSummaryRequestSchema,
+  PayrollBankReportRequestSchema,
+  PayrollTimelineLogSchema,
+  PayrollTimelineGetResponseSchema,
+  PayrollMonthSummaryResponseSchema,
   PayrollRulesGetResponseSchema,
   PayrollRulesVersionsGetResponseSchema,
   PayrollRulesVersionsGetRequestSchema,
@@ -28,6 +33,7 @@ import {
   FoodAllowanceUpdateResponseSchema,
   FoodAllowanceListGetRequestSchema,
   PayslipPatchRequestSchema,
+  PayslipBulkEditRequestSchema,
   PayrollRulesApplyRequestSchema,
   PayrollRulesApplyResponseSchema,
 } from '../schemas';
@@ -111,9 +117,37 @@ export type IActionPayrollRequestDto = z.infer<
   typeof ActionPayrollRequestSchema
 >;
 export type IActionPayrollFormDto = z.input<typeof ActionPayrollRequestSchema>;
-export type IActionPayrollUIFormDto = Pick<IActionPayrollFormDto, 'comment'>;
+export type IActionPayrollUIFormDto = Pick<
+  IActionPayrollFormDto,
+  'comment' | 'paidFromAccount' | 'paidOn'
+>;
 export type IActionPayrollResponseDto = z.infer<
   typeof ActionPayrollResponseSchema
+>;
+
+/**
+ * Month summary (generate → review → approve → pay)
+ */
+export type IPayrollMonthSummaryFormDto = z.input<
+  typeof PayrollMonthSummaryRequestSchema
+>;
+export type IPayrollMonthSummaryResponseDto = z.infer<
+  typeof PayrollMonthSummaryResponseSchema
+>;
+
+/**
+ * Payslip activity timeline
+ */
+export type IPayrollTimelineLogDto = z.infer<typeof PayrollTimelineLogSchema>;
+export type IPayrollTimelineGetResponseDto = z.infer<
+  typeof PayrollTimelineGetResponseSchema
+>;
+
+/**
+ * Salary bank report (PDF for the bank)
+ */
+export type IPayrollBankReportFormDto = z.input<
+  typeof PayrollBankReportRequestSchema
 >;
 
 /**
@@ -196,6 +230,11 @@ export type IFoodAllowanceHistoryItem =
  * Edit DRAFT payslip
  */
 export type IPayslipPatchRequestDto = z.infer<typeof PayslipPatchRequestSchema>;
+export type IPayslipBulkEditRequestDto = z.infer<
+  typeof PayslipBulkEditRequestSchema
+>;
+export type IPayslipBulkEditItemDto =
+  IPayslipBulkEditRequestDto['items'][number];
 export interface IPayslipManualOverride {
   original: number;
   value: number;

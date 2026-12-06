@@ -1,0 +1,1365 @@
+// Bulk edit page: a payroll register you can type into. Quiet grid lines, numbers right
+// aligned in tabular figures, colour only for state (changed / edited before / net delta).
+:host {
+  --bep-earn: #059669;
+  --bep-deduct: #e11d48;
+  --bep-change: #d97706;
+  --bep-change-bg: #fffbeb;
+  --bep-change-text: #b45309;
+  --bep-focus: var(--primary-color, var(--p-primary-color, #2563eb));
+  --bep-border: var(--border-light-color);
+  --bep-grid: color-mix(in srgb, var(--border-light-color) 75%, transparent);
+  --bep-paper: var(--background-paper-color);
+  --bep-head: color-mix(in srgb, var(--text-secondary-color) 6%, var(--background-paper-color));
+  --bep-hover: color-mix(in srgb, var(--text-secondary-color) 4%, var(--background-paper-color));
+  --bep-group-h: 1.8rem;
+  display: block;
+}
+
+:host-context(.dark-theme) {
+  --bep-earn: #34d399;
+  --bep-deduct: #fb7185;
+  --bep-change: #fbbf24;
+  --bep-change-bg: color-mix(in srgb, #fbbf24 14%, var(--background-paper-color));
+  --bep-change-text: #fcd34d;
+  --bep-border: var(--border-dark-color);
+  --bep-grid: color-mix(in srgb, var(--border-dark-color) 80%, transparent);
+  --bep-head: color-mix(in srgb, var(--text-secondary-color) 12%, var(--background-paper-color));
+  --bep-hover: color-mix(in srgb, var(--text-secondary-color) 8%, var(--background-paper-color));
+}
+
+.bep {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bep-muted {
+  color: var(--text-secondary-color);
+  font-weight: 400;
+}
+
+// ── Month + KPIs ──
+.bep-top {
+  display: grid;
+  grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--bep-border);
+  border-radius: 0.75rem;
+  background: var(--bep-paper);
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bep-month {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bep-month__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--bep-change);
+
+  i {
+    font-size: 0.7rem;
+  }
+}
+
+.bep-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1rem;
+  }
+}
+
+.bep-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0 1.25rem;
+  border-left: 1px solid var(--bep-border);
+
+  dt {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-primary-color);
+  }
+
+  &--net dd {
+    color: var(--bep-earn);
+  }
+}
+
+.bep-kpi__sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary-color);
+}
+
+.bep-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bep-earn);
+
+  i {
+    font-size: 0.6rem;
+  }
+
+  &--down {
+    color: var(--bep-deduct);
+  }
+}
+
+// ── Loading / empty ──
+.bep-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--bep-border);
+  border-radius: 0.75rem;
+  text-align: center;
+  color: var(--text-secondary-color);
+
+  > i {
+    font-size: 1.4rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.bep-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bep-head);
+
+  i {
+    font-size: 1.2rem;
+  }
+}
+
+.bep-state__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary-color);
+}
+
+.bep-state__text {
+  max-width: 28rem;
+  font-size: 0.8rem;
+}
+
+// ── Sheet card + toolbar ──
+.bep-sheet {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bep-border);
+  border-radius: 0.75rem;
+  background: var(--bep-paper);
+  overflow: hidden;
+}
+
+.bep-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--bep-border);
+}
+
+.bep-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 17rem;
+
+  i {
+    position: absolute;
+    left: 0.7rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary-color);
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    height: 2.15rem;
+    padding-left: 2rem;
+    font-size: 0.82rem;
+  }
+}
+
+.bep-filter {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--bep-border);
+  border-radius: 0.55rem;
+  background: var(--bep-head);
+}
+
+.bep-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.75rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary-color);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    color: var(--text-primary-color);
+  }
+
+  &.is-active {
+    background: var(--bep-paper);
+    color: var(--text-primary-color);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+}
+
+.bep-filter__count {
+  min-width: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary-color) 14%, transparent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+.bep-swatch {
+  position: relative;
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid var(--bep-border);
+  border-radius: 0.25rem;
+  background: var(--bep-paper);
+
+  &--changed {
+    border-color: color-mix(in srgb, var(--bep-change) 50%, transparent);
+    background: var(--bep-change-bg);
+  }
+
+  &--edited::after,
+  &--manual::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 50%;
+    background: var(--bep-change);
+    transform: translate(-50%, -50%);
+  }
+
+  &--manual::after {
+    background: var(--bep-focus);
+  }
+}
+
+// ── Spreadsheet ──
+// Quiet register: row lines only, a divider between column groups, amounts that read as
+// text until the row is hovered or a cell is focused.
+.bep-scroll {
+  max-height: calc(100vh - 19rem);
+  min-height: 14rem;
+  overflow: auto;
+}
+
+.bep-table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.84rem;
+
+  th,
+  td {
+    height: 3.1rem;
+    padding: 0 0.9rem;
+    border-bottom: 1px solid var(--bep-grid);
+    background: var(--bep-paper);
+    white-space: nowrap;
+    color: var(--text-primary-color);
+  }
+
+  // Header: two rows, both stuck to the top.
+  thead th {
+    position: sticky;
+    z-index: 2;
+    background: var(--bep-head);
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-secondary-color);
+  }
+
+  .bep-table__groups th {
+    top: 0;
+    height: var(--bep-group-h);
+    border-bottom: 0;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .bep-table__cols th {
+    top: var(--bep-group-h);
+    height: 2.6rem;
+    border-bottom: 1px solid var(--bep-border);
+    font-size: 0.74rem;
+  }
+
+  // Employee / days / net headers span both rows.
+  .bep-table__groups th[rowspan] {
+    vertical-align: bottom;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--bep-border);
+    font-size: 0.74rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  // Totals row stuck to the bottom.
+  tfoot th,
+  tfoot td {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    height: 2.9rem;
+    border-top: 1px solid var(--bep-border);
+    border-bottom: 0;
+    background: var(--bep-head);
+    font-weight: 700;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+.bep-num {
+  text-align: right !important;
+}
+
+// Divider at the start of each column group
+.bep-sep {
+  border-left: 1px solid var(--bep-border);
+}
+
+// Earnings / deductions group headings: coloured label, thin line under the group
+.bep-group {
+  text-align: center !important;
+
+  &--earn {
+    color: var(--bep-earn) !important;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bep-earn) 55%, transparent);
+  }
+
+  &--deduct {
+    color: var(--bep-deduct) !important;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bep-deduct) 55%, transparent);
+  }
+}
+
+// Employee column, stuck to the left
+.bep-col-emp {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 14rem;
+  text-align: left;
+  border-right: 1px solid var(--bep-border);
+  // Soft edge so the columns scrolling under it read as going under, not overlapping.
+  box-shadow: 6px 0 8px -6px rgb(15 23 42 / 0.12);
+}
+
+// Same specificity as `.bep-table thead th` / `tfoot th` (z-index 2), so the corner cells stay
+// above the sticky header / totals cells that scroll under them.
+.bep-table thead .bep-col-emp,
+.bep-table tfoot .bep-col-emp {
+  z-index: 4;
+}
+
+.bep-table tbody .bep-col-emp {
+  z-index: 1;
+}
+
+.bep-col-sum {
+  min-width: 5.5rem;
+  font-weight: 600;
+}
+
+.bep-col-net {
+  min-width: 9rem;
+}
+
+.bep-col-act {
+  width: 3rem;
+  padding: 0 0.5rem !important;
+  text-align: center;
+}
+
+.bep-emp {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.bep-emp__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bep-focus) 10%, var(--bep-paper));
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--bep-focus);
+}
+
+.bep-emp__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  line-height: 1.25;
+}
+
+.bep-emp__name {
+  font-weight: 600;
+}
+
+.bep-emp__id {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-secondary-color);
+}
+
+.bep-readonly {
+  color: var(--text-secondary-color) !important;
+}
+
+// Row states
+.bep-row {
+  > th,
+  > td {
+    transition: background 0.12s ease;
+  }
+
+  &:hover > th,
+  &:hover > td {
+    background: var(--bep-hover);
+  }
+
+  &.is-changed > .bep-col-emp {
+    box-shadow:
+      inset 3px 0 0 var(--bep-change),
+      6px 0 8px -6px rgb(15 23 42 / 0.12);
+  }
+}
+
+// Editable amount: a soft box inside the cell, outlined on row hover, ringed on focus.
+.bep-cell {
+  position: relative;
+  width: 7.25rem;
+  min-width: 7.25rem;
+  padding: 0 0.4rem !important;
+  text-align: right;
+
+  ::ng-deep {
+    p-inputnumber,
+    .p-inputnumber {
+      display: block;
+      width: 100%;
+    }
+
+    .bep-input {
+      box-sizing: border-box;
+      // A fixed width: a % width would let the input's own size (20 characters) widen the column.
+      width: 6.45rem;
+      min-width: 0;
+      height: 2.2rem;
+      padding: 0 0.65rem;
+      border: 1px solid transparent;
+      border-radius: 0.45rem;
+      background: transparent;
+      box-shadow: none;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: inherit;
+      transition:
+        border-color 0.12s ease,
+        box-shadow 0.12s ease,
+        background 0.12s ease;
+
+      &:focus {
+        outline: none;
+        border-color: var(--bep-focus);
+        background: var(--bep-paper);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--bep-focus) 18%, transparent);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+      }
+    }
+  }
+
+  // Changed and not saved: amber box, amber figure.
+  &.is-changed ::ng-deep .bep-input {
+    border-color: color-mix(in srgb, var(--bep-change) 45%, transparent);
+    background: var(--bep-change-bg);
+    font-weight: 600;
+    color: var(--bep-change-text);
+  }
+
+  // Edited on an earlier save: amber dot in the corner.
+  &.is-edited::after {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    right: 0.7rem;
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 50%;
+    background: var(--bep-change);
+    pointer-events: none;
+  }
+
+  // PF / ESIC typed by hand: blue dot, it no longer follows the rate.
+  &.is-manual::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    right: 1.15rem;
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 50%;
+    background: var(--bep-focus);
+    pointer-events: none;
+  }
+}
+
+// Typing mode: every editable amount shows its box, so it is clear what can be typed in.
+.bep-table.is-editing .bep-cell:not(.is-changed) ::ng-deep .bep-input:not(:focus) {
+  border-color: var(--bep-border);
+  background: var(--bep-paper);
+}
+
+.bep-table.is-editing .bep-row:hover .bep-cell:not(.is-changed) ::ng-deep .bep-input:not(:focus) {
+  border-color: var(--border-main-color);
+}
+
+// Read mode: amounts are plain figures (they follow the rules card), not inputs.
+.bep-table:not(.is-editing) .bep-cell ::ng-deep .bep-input {
+  cursor: default;
+  pointer-events: none;
+}
+
+// Edit toggle (toolbar, right)
+.bep-edit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.15rem;
+  margin-left: auto;
+  padding: 0 0.9rem;
+  border: 1px solid var(--bep-border);
+  border-radius: 0.55rem;
+  background: var(--bep-paper);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary-color);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+
+  i {
+    font-size: 0.75rem;
+  }
+
+  &:hover {
+    border-color: var(--bep-focus);
+    color: var(--bep-focus);
+  }
+
+  &.is-on {
+    border-color: var(--bep-focus);
+    background: var(--bep-focus);
+    color: #fff;
+
+    &:hover {
+      background: color-mix(in srgb, var(--bep-focus) 88%, #000);
+      color: #fff;
+    }
+  }
+}
+
+.bep-edit-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--bep-border);
+  background: color-mix(in srgb, var(--bep-focus) 6%, var(--bep-paper));
+  font-size: 0.74rem;
+  color: var(--text-secondary-color);
+
+  i {
+    font-size: 0.75rem;
+    color: var(--bep-focus);
+  }
+
+  strong {
+    color: var(--text-primary-color);
+  }
+}
+
+.bep-net {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.bep-net__delta {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--bep-earn);
+
+  &--down {
+    color: var(--bep-deduct);
+  }
+}
+
+// Net payable group heading
+.bep-group--net {
+  color: var(--text-primary-color) !important;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bep-focus) 50%, transparent);
+}
+
+// "As per rules": what the payroll rules gave, and how far this payslip is from it
+.bep-col-rules {
+  min-width: 9.5rem;
+}
+
+.bep-rules-net {
+  font-weight: 500;
+  color: var(--text-secondary-color);
+
+  tfoot & {
+    font-weight: 700;
+  }
+}
+
+.bep-diff {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bep-change-text);
+
+  &--less {
+    color: var(--bep-deduct);
+  }
+
+  &--same {
+    font-weight: 500;
+    color: var(--bep-earn);
+
+    i {
+      font-size: 0.55rem;
+    }
+  }
+}
+
+.bep-undo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--text-secondary-color);
+  cursor: pointer;
+
+  i {
+    font-size: 0.75rem;
+  }
+
+  &:hover {
+    background: var(--bep-change-bg);
+    color: var(--bep-change-text);
+  }
+}
+
+.bep-empty {
+  height: 6rem !important;
+  text-align: center;
+  color: var(--text-secondary-color) !important;
+}
+
+// PF / ESIC heading with the rate under it
+.bep-th {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  line-height: 1.2;
+}
+
+.bep-th__sub {
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--text-secondary-color);
+  opacity: 0.85;
+
+  &.is-changed {
+    padding: 0 0.3rem;
+    border-radius: 0.25rem;
+    background: var(--bep-change-bg);
+    font-weight: 600;
+    color: var(--bep-change-text);
+    opacity: 1;
+  }
+}
+
+// Legend under the sheet
+.bep-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--bep-border);
+  font-size: 0.7rem;
+  color: var(--text-secondary-color);
+}
+
+.bep-foot__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bep-foot__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+
+  kbd {
+    padding: 0 0.3rem;
+    border: 1px solid var(--bep-border);
+    border-bottom-width: 2px;
+    border-radius: 0.25rem;
+    background: var(--bep-paper);
+    font-family: inherit;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--text-primary-color);
+  }
+}
+
+// ── Calculation rules (own card above the sheet) ──
+.bep-rules {
+  border: 1px solid var(--bep-border);
+  border-radius: 0.75rem;
+  background: var(--bep-paper);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+
+  &.is-changed {
+    border-color: color-mix(in srgb, var(--bep-change) 45%, var(--bep-border));
+  }
+}
+
+.bep-rules__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  padding: 0.8rem 1.1rem;
+  border-bottom: 1px solid var(--bep-border);
+}
+
+.bep-rules__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--bep-focus) 12%, var(--bep-paper));
+  color: var(--bep-focus);
+
+  i {
+    font-size: 0.85rem;
+  }
+}
+
+.bep-rules__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+
+  strong {
+    font-size: 0.9rem;
+    color: var(--text-primary-color);
+  }
+
+  span {
+    font-size: 0.72rem;
+    color: var(--text-secondary-color);
+  }
+}
+
+.bep-rules__tag {
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bep-change-bg);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--bep-change-text);
+}
+
+.bep-rules__apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.9rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--bep-focus);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--bep-focus) 8%, var(--bep-paper));
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--bep-focus);
+  cursor: pointer;
+
+  &.is-first {
+    margin-left: auto;
+  }
+
+  i {
+    font-size: 0.7rem;
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--bep-focus) 14%, var(--bep-paper));
+  }
+
+  &:disabled {
+    border-color: var(--bep-border);
+    background: var(--bep-paper);
+    color: var(--text-secondary-color);
+    cursor: default;
+    opacity: 0.7;
+  }
+}
+
+.bep-rules__apply-count {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--bep-focus);
+  font-size: 0.64rem;
+  line-height: 1.1rem;
+  color: #fff;
+}
+
+.bep-rules__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.9rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--bep-border);
+  border-radius: 0.5rem;
+  background: var(--bep-paper);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-primary-color);
+  cursor: pointer;
+
+  i {
+    font-size: 0.7rem;
+  }
+
+  &:hover {
+    border-color: var(--bep-change);
+    color: var(--bep-change-text);
+  }
+}
+
+// Split | PF | ESIC side by side, divided by thin lines.
+.bep-rules__body {
+  display: grid;
+  grid-template-columns: minmax(27rem, 1.7fr) minmax(16rem, 1fr) minmax(15rem, 0.9fr);
+
+  @media (max-width: 1280px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bep-rules__block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.85rem 1.1rem 1rem;
+
+  & + & {
+    border-left: 1px solid var(--bep-border);
+  }
+
+  @media (max-width: 1280px) {
+    &:first-child {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid var(--bep-border);
+    }
+
+    &:nth-child(2) {
+      border-left: 0;
+    }
+  }
+}
+
+.bep-rules__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-secondary-color);
+
+  span {
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+// Compact inputs of the rules card
+.bep-rules__input {
+  display: block;
+  width: 5.75rem;
+
+  &--wide {
+    width: 7.5rem;
+  }
+
+  ::ng-deep input {
+    box-sizing: border-box;
+    width: 100%;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Salary split table: one row per slab
+.bep-split {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8rem;
+
+  th {
+    padding: 0 0.3rem 0.35rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-secondary-color);
+
+    &:first-child {
+      padding-left: 0.5rem;
+    }
+  }
+
+  td {
+    padding: 0.3rem;
+    vertical-align: middle;
+
+    &:first-child {
+      padding-left: 0.5rem;
+      border-radius: 0.5rem 0 0 0.5rem;
+    }
+
+    &:last-child {
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+  }
+
+  .bep-rules__input {
+    width: 100%;
+    min-width: 4.75rem;
+  }
+
+  tr.is-changed > td {
+    background: var(--bep-change-bg);
+  }
+
+  tr.is-changed ::ng-deep input {
+    border-color: color-mix(in srgb, var(--bep-change) 55%, transparent);
+    font-weight: 700;
+    color: var(--bep-change-text);
+  }
+
+  tr.is-invalid > td {
+    background: color-mix(in srgb, var(--bep-deduct) 7%, var(--bep-paper));
+  }
+
+  tr.is-invalid ::ng-deep input {
+    border-color: color-mix(in srgb, var(--bep-deduct) 55%, transparent);
+  }
+}
+
+.bep-split__slab {
+  white-space: nowrap;
+
+  strong {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary-color);
+  }
+
+  span {
+    font-size: 0.7rem;
+    color: var(--text-secondary-color);
+  }
+}
+
+.bep-split__total-col {
+  width: 4.5rem;
+  text-align: right !important;
+}
+
+.bep-split__total {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bep-earn) 12%, var(--bep-paper));
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--bep-earn);
+
+  i {
+    font-size: 0.6rem;
+  }
+
+  &.is-invalid {
+    background: color-mix(in srgb, var(--bep-deduct) 12%, var(--bep-paper));
+    color: var(--bep-deduct);
+  }
+}
+
+.bep-split__note td {
+  padding: 0 0.5rem 0.35rem !important;
+  background: transparent !important;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--bep-change-text);
+}
+
+.bep-split__note--error td {
+  color: var(--bep-deduct);
+}
+
+// One PF / ESIC setting: label + hint left, input right
+.bep-rules__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 -0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.5rem;
+  transition: background 0.15s ease;
+
+  &.is-changed {
+    background: var(--bep-change-bg);
+
+    ::ng-deep input {
+      border-color: color-mix(in srgb, var(--bep-change) 55%, transparent);
+      font-weight: 700;
+      color: var(--bep-change-text);
+    }
+  }
+}
+
+.bep-rules__field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary-color);
+  cursor: pointer;
+
+  > span {
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--text-secondary-color);
+  }
+}
+
+.bep-rules__was {
+  font-weight: 600;
+  color: var(--bep-change-text);
+}
+
+// Reason for change (under the sheet)
+.bep-reason {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid var(--bep-border);
+}
+
+.bep-reason__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--text-secondary-color);
+
+  i {
+    font-size: 0.7rem;
+  }
+}
+
+// ── Locked payslips ──
+.bep-locked {
+  border: 1px solid var(--bep-border);
+  border-radius: 0.75rem;
+  background: var(--bep-paper);
+  overflow: hidden;
+}
+
+.bep-locked__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.8rem 1.25rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  color: var(--text-secondary-color);
+  cursor: pointer;
+
+  strong {
+    color: var(--text-primary-color);
+  }
+
+  &:hover {
+    background: var(--bep-hover);
+  }
+}
+
+.bep-locked__chev {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+
+.bep-locked__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--bep-border);
+}
+
+.bep-locked__item {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.5fr) 7rem minmax(0, 2fr) 7rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.8rem;
+
+  & + & {
+    border-top: 1px solid var(--bep-grid);
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.bep-locked__who {
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    font-weight: 600;
+    color: var(--text-primary-color);
+  }
+
+  span {
+    font-size: 0.7rem;
+    color: var(--text-secondary-color);
+  }
+}
+
+.bep-locked__status {
+  justify-self: start;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--bep-border);
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary-color);
+}
+
+.bep-locked__why {
+  color: var(--text-secondary-color);
+
+  @media (max-width: 768px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.bep-locked__net {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-primary-color);
+}
+
+// ── Sticky save bar ──
+.bep-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border: 1px solid var(--bep-border);
+  border-radius: 0.75rem;
+  background: var(--bep-paper);
+  box-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.3);
+  transition: border-color 0.2s ease;
+
+  &--active {
+    border-color: color-mix(in srgb, var(--bep-change) 50%, var(--bep-border));
+  }
+}
+
+.bep-bar__status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary-color);
+}
+
+.bep-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--bep-change);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bep-bar__text {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+
+  strong {
+    color: var(--text-primary-color);
+  }
+}
+
+.bep-bar__idle {
+  color: var(--bep-earn);
+}
+
+.bep-bar__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}

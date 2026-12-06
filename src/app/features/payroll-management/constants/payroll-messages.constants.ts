@@ -3,6 +3,7 @@
  */
 export const PAYROLL_MESSAGES = {
   LOADING: {
+    BANK_REPORT: 'Preparing bank report',
     // Action Payroll
     PAID: 'Marking payslip as paid',
     CANCEL: 'Cancelling payslip',
@@ -24,6 +25,7 @@ export const PAYROLL_MESSAGES = {
     SALARY_REVISION_HISTORY: 'Loading salary revision history',
   },
   LOADING_MESSAGES: {
+    BANK_REPORT: 'Creating the salary transfer PDF for the bank...',
     // Action Payroll
     PAID: "We're marking this payslip as paid. This will just take a moment.",
     CANCEL: "We're cancelling this payslip. This will just take a moment.",
@@ -76,6 +78,7 @@ export const PAYROLL_MESSAGES = {
     PAYSLIP_UPDATED: 'Payslip updated successfully',
   },
   ERROR: {
+    BANK_REPORT_FAILED: 'Could not create the bank report',
     // Add Salary Increment
     ADD_SALARY_INCREMENT: 'Failed to add salary increment',
     LOAD_EMPLOYEE_SALARY_DETAIL: 'Failed to load employee salary detail',
@@ -104,8 +107,14 @@ export const PAYROLL_MESSAGES = {
     PAYROLL_RULES_APPLY_FAILED: 'Failed to apply payroll rules',
     // Edit Payslip
     PAYSLIP_UPDATE_FAILED: 'Failed to update payslip',
+    PAYSLIPS_BULK_EDIT_FAILED: 'Failed to update payslips',
+    PAYSLIPS_BULK_EDIT_PARTIAL:
+      '{failed} payslip(s) could not be updated: {reason}',
   },
   VALIDATION: {
+    BULK_EDIT_NO_CHANGES: 'Nothing changed: edit at least one amount first.',
+    /** Reason saved when the rates changed and no reason was typed. */
+    BULK_EDIT_RATES_REASON: 'Rates for {month}: {changes}',
     PAYSLIP_NO_CHANGES:
       'Nothing changed: edit an amount or add a reason first.',
     // Payroll Rules
@@ -127,6 +136,10 @@ export const PAYROLL_MESSAGES = {
     // Get Payslip
     PAYSLIP_MANAGEMENT_TITLE: 'Payslip Management',
     PAYSLIP_MANAGEMENT_SUBTITLE: 'Manage payslip records',
+    // Bulk edit payslips
+    BULK_EDIT_PAYSLIPS_TITLE: 'Bulk Edit Payslips',
+    BULK_EDIT_PAYSLIPS_SUBTITLE:
+      'Change the draft payslips of a month together, like a spreadsheet',
     // Get Salary Structure
     SALARY_STRUCTURE_MANAGEMENT_TITLE: 'Salary Structure Management',
     SALARY_STRUCTURE_MANAGEMENT_SUBTITLE: 'Manage salary structure records',
@@ -151,6 +164,21 @@ export const PAYROLL_MESSAGES = {
     OWN_APPROVE: 'You cannot approve your own payslip.',
     OWN_PAID: 'You cannot mark your own payslip as paid.',
     BULK_PREFIX: 'Some selected payslips cannot be changed:',
+  },
+  FLOW: {
+    // Headline: what to do next for the month
+    LOCKED: '{month} is not over yet. Payroll opens on the 1st of next month.',
+    START: 'No payslips yet for {month}. Generate payroll to start.',
+    GENERATE_REST: '{count} employees still have no payslip for {month}.',
+    APPROVE: '{count} draft payslips are waiting for a check and approval.',
+    PAY: '{count} approved payslips are waiting for payment.',
+    ALL_DONE: 'Everything for {month} is paid.',
+    // Bulk approve / pay of a month
+    NOTHING_TO_APPROVE:
+      'No payslip of this month can be approved by you (your own payslip has to be approved by someone else).',
+    NOTHING_TO_PAY:
+      'No payslip of this month can be marked paid by you (your own payslip has to be paid by someone else).',
+    SUMMARY_LOAD_FAILED: 'Could not load the payroll status of the month',
   },
   DRAWER: {
     // Get Payslip
