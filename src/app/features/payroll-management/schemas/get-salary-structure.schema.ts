@@ -6,7 +6,7 @@ import {
   UserSchema,
   uuidField,
 } from '@shared/schemas';
-import { makeFieldsNullable } from '@shared/utility';
+import { makeFieldsNullable, transformDateFormat } from '@shared/utility';
 
 const { sortOrder, sortField, pageSize, page } = FilterSchema.shape;
 
@@ -17,12 +17,15 @@ export const SalaryStructureGetRequestSchema = z
     pageSize,
     page,
     employeeName: z.string().optional(),
+    /** Structures in effect on this day (the selected FY's last day, or today). */
+    asOfDate: z.date().optional(),
   })
   .strict()
-  .transform(({ employeeName, ...rest }) => {
+  .transform(({ employeeName, asOfDate, ...rest }) => {
     return {
       ...rest,
       userId: employeeName,
+      asOfDate: asOfDate ? transformDateFormat(asOfDate) : undefined,
     };
   });
 

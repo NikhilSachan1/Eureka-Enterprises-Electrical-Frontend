@@ -11,6 +11,8 @@ export interface IPageHeaderConfig {
   showHeaderFilter?: boolean;
   /** Defaults to true. Set false on pages where the bell is not wanted (e.g. Preferences). */
   showNotificationBell?: boolean;
+  /** Show the app-wide FY picker. Turn on only where the page's data follows the selected FY. */
+  showFinancialYear?: boolean;
 }
 
 export interface IPageHeaderButtonConfig extends Partial<IButtonConfig> {

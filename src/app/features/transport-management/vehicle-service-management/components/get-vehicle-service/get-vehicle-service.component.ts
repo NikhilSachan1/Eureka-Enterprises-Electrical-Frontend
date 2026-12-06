@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -71,6 +73,7 @@ import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 })
 export class GetVehicleServiceComponent implements OnInit {
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -159,7 +162,13 @@ export class GetVehicleServiceComponent implements OnInit {
       params.vehicleName = this.vehicleId();
     }
 
-    return params;
+    return {
+      ...params,
+      serviceDate: clampDateRangeToFinancialYear(
+        params.serviceDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   private mapTableData(
@@ -369,6 +378,7 @@ export class GetVehicleServiceComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: 'Vehicle Service Management',
       subtitle: 'Manage vehicle service records',
       showHeaderButton: true,

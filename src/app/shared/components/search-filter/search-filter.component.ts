@@ -47,6 +47,9 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { AppPermissionService } from '@core/services';
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { IFinancialYearRange } from '@core/types/financial-year.interface';
+import { isDateInFinancialYear } from '@shared/utility/financial-year.util';
 import { ICONS } from '@shared/constants';
 import {
   areSearchFilterQueryParamsUnchanged,
@@ -121,6 +124,9 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
   /** When set, only these field names are shown; form still keeps all field values. */
   visibleFieldNames = input<string[] | undefined>(undefined);
   syncToUrl = input(true);
+  /** Keep date pickers inside the FY picked in the page header. */
+  limitDatesToFinancialYear = input(false);
+  private readonly financialYearService = inject(FinancialYearService);
 
   /**
    * Bound by list pages via `[tableRef]="dataTable.dt()"`.
@@ -244,6 +250,17 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
       });
     });
 
+    effect(() => {
+      const range = this.financialYearService.selectedFinancialYearRange();
+      if (!this.limitDatesToFinancialYear()) {
+        return;
+      }
+      untracked(() => {
+        this.applyFinancialYearDateLimits(range);
+        this.clearDatesOutsideFinancialYear(range);
+      });
+    });
+
     // Pages such as the project workspace show different fields per tab: rebuild the field
     // layout whenever the visible list changes, not only on init.
     effect(() => {
@@ -334,6 +351,11 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
 
     if (Object.keys(prefillData).length > 0) {
       this.hasPrefillValues = true;
+    }
+    if (this.limitDatesToFinancialYear()) {
+      this.applyFinancialYearDateLimits(
+        this.financialYearService.selectedFinancialYearRange()
+      );
     }
     this.resolveFieldLayout();
     this.restoreExpandedState();
@@ -644,6 +666,84 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
         originalConfig.fields
       ),
     };
+  }
+
+  /** Date pickers open only on days of the selected FY (and no later than their own limit). */
+  private applyFinancialYearDateLimits(range: IFinancialYearRange): void {
+    if (!this.form) {
+      return;
+    }
+
+    const baseFields = this.searchFilterConfig().fields as Record<
+      string,
+      IInputFieldsConfig | undefined
+    >;
+    const dateFields = Object.entries(this.form.fieldConfigs).filter(
+      ([, config]) => config.fieldType === EDataType.DATE
+    );
+
+    for (const [fieldName, config] of dateFields) {
+      const base = baseFields[fieldName]?.dateConfig;
+      const minDate =
+        base?.minDate && base.minDate > range.startDate
+          ? base.minDate
+          : range.startDate;
+      const maxDate =
+        base?.maxDate && base.maxDate < range.endDate
+          ? base.maxDate
+          : range.endDate;
+      this.form.fieldConfigs[fieldName] = {
+        ...config,
+        dateConfig: { ...config.dateConfig, minDate, maxDate },
+      };
+    }
+
+    if (dateFields.length) {
+      this.resolveFieldLayout();
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
+  /**
+   * After another FY is picked, a date picked for the old FY would still show in the picker
+   * and the applied-filter chips: clear it, and drop it from the table's filters too. The
+   * table reloads by itself for the new FY, so this does not load anything.
+   */
+  private clearDatesOutsideFinancialYear(range: IFinancialYearRange): void {
+    if (!this.form) {
+      return;
+    }
+
+    const isOutside = (value: unknown): boolean =>
+      value instanceof Date &&
+      !isNaN(value.getTime()) &&
+      !isDateInFinancialYear(value, range);
+    const staleFields: Record<string, null> = {};
+
+    const dateFieldNames = Object.entries(this.form.fieldConfigs)
+      .filter(([, config]) => config.fieldType === EDataType.DATE)
+      .map(([fieldName]) => fieldName);
+
+    for (const fieldName of dateFieldNames) {
+      const value = this.form.formGroup.get(fieldName)?.value as unknown;
+      const dates = Array.isArray(value) ? value : [value];
+      if (dates.some(isOutside)) {
+        staleFields[fieldName] = null;
+      }
+    }
+
+    if (!Object.keys(staleFields).length) {
+      return;
+    }
+
+    this.form.formGroup.patchValue(staleFields);
+    const table = this.resolveTable();
+    if (table) {
+      this.setFilterInTable(table, false);
+    }
+    this.syncFiltersToUrl(this.form.getRawData());
+    this.refreshAppliedFilters();
+    this.changeDetectorRef.markForCheck();
   }
 
   private resolveFieldLayout(): void {

@@ -1,3 +1,6 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { IFinancialYearRange } from '@core/types/financial-year.interface';
+import { isDateInFinancialYear } from '@shared/utility/financial-year.util';
 import {
   CurrencyPipe,
   DatePipe,
@@ -10,9 +13,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   OnInit,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -132,6 +137,7 @@ export class GetPayslipComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly drawerService = inject(DrawerService);
   private readonly searchFilter = viewChild(SearchFilterComponent);
+  private readonly financialYearService = inject(FinancialYearService);
 
   /**
    * Employees and drivers get their own payslips as month cards (the API returns only theirs);
@@ -194,6 +200,14 @@ export class GetPayslipComponent implements OnInit {
     applyMetricFilter: filter => this.onMetricFilter(filter),
   };
 
+  constructor() {
+    // Another FY picked: the workflow moves to that FY's latest month.
+    effect(() => {
+      const range = this.financialYearService.selectedFinancialYearRange();
+      untracked(() => this.followFinancialYear(range));
+    });
+  }
+
   ngOnInit(): void {
     if (this.selfView) {
       return;
@@ -239,10 +253,22 @@ export class GetPayslipComponent implements OnInit {
   }
 
   private prepareParamData(): IPayslipGetFormDto {
-    return this.tableServerSideFilterAndSortService.buildQueryParams<IPayslipGetFormDto>(
-      this.tableFilterData,
-      this.table.getHeaders()
-    );
+    const params =
+      this.tableServerSideFilterAndSortService.buildQueryParams<IPayslipGetFormDto>(
+        this.tableFilterData,
+        this.table.getHeaders()
+      );
+    const range = this.financialYearService.selectedFinancialYearRange();
+    const { monthYear, ...rest } = params;
+    // A month left over from another FY is dropped; the FY alone then applies.
+    const keepMonth =
+      monthYear instanceof Date && isDateInFinancialYear(monthYear, range);
+
+    return {
+      ...rest,
+      ...(keepMonth ? { monthYear } : {}),
+      financialYear: this.financialYearService.selectedApiFinancialYear(),
+    };
   }
 
   private mapTableData(response: IPayslipGetBaseResponseDto[]): IPayslip[] {
@@ -505,13 +531,39 @@ export class GetPayslipComponent implements OnInit {
     const month = picked && !Number.isNaN(picked.getTime()) ? picked : null;
     this.listMonth.set(month?.getTime() ?? null);
     // No month in the filter (removed or never set): back to the latest payslip month.
-    this.showFlowMonth(month ?? this.defaultFlowMonth);
+    this.showFlowMonth(month ?? this.latestFlowMonthInFinancialYear());
   }
 
   /** Filters cleared: the metrics and steps go back to the latest payslip month. */
   protected onFilterReset(): void {
     this.listMonth.set(null);
-    this.showFlowMonth(this.defaultFlowMonth);
+    this.showFlowMonth(this.latestFlowMonthInFinancialYear());
+  }
+
+  private followFinancialYear(range: IFinancialYearRange): void {
+    const target = this.latestFlowMonthInFinancialYear();
+    const current = this.flowMonth();
+    if (
+      this.selfView ||
+      current.getTime() === target.getTime() ||
+      isDateInFinancialYear(current, range)
+    ) {
+      return;
+    }
+    this.listMonth.set(null);
+    this.showFlowMonth(target);
+  }
+
+  /**
+   * The latest payslip month for the current FY (early April that can still be March);
+   * March for an earlier FY, unless the latest payslip month falls inside it.
+   */
+  private latestFlowMonthInFinancialYear(): Date {
+    const range = this.financialYearService.selectedFinancialYearRange();
+    return this.financialYearService.isCurrentFinancialYearSelected() ||
+      isDateInFinancialYear(this.defaultFlowMonth, range)
+      ? this.defaultFlowMonth
+      : this.startOfMonth(range.endDate);
   }
 
   /** Points the metrics and steps at a month (reloads only when it changes). */
@@ -642,6 +694,7 @@ export class GetPayslipComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: PAYROLL_MESSAGES.PAGE_HEADER.PAYSLIP_MANAGEMENT_TITLE,
       subtitle: PAYROLL_MESSAGES.PAGE_HEADER.PAYSLIP_MANAGEMENT_SUBTITLE,
       showHeaderButton: true,

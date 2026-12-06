@@ -13,6 +13,8 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants';
 import { LoggerService } from '@core/services';
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { transformDateFormat } from '@shared/utility';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
@@ -37,6 +39,7 @@ import {
   IPayrollRulesVersionDrawerData,
   IPayrollRulesVersionRow,
 } from '@features/payroll-management/types/payroll.interface';
+import { IPayrollRulesVersionsGetRequestDto } from '@features/payroll-management/types/payroll.dto';
 import { PAYROLL_RULES_STATUS_TAG } from '@features/payroll-management/config/payroll-rules-view.config';
 import { PAYROLL_RULES_VERSIONS_TABLE_ENHANCED_CONFIG } from '@features/payroll-management/config/table/payroll-rules-versions.config';
 import {
@@ -75,6 +78,7 @@ export class PayrollRulesComponent implements OnInit {
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
   );
+  private readonly financialYearService = inject(FinancialYearService);
 
   protected readonly dateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
   protected table!: IEnhancedTable;
@@ -83,6 +87,7 @@ export class PayrollRulesComponent implements OnInit {
   protected readonly pageHeaderConfig: IPageHeaderConfig = {
     title: PAYROLL_MESSAGES.PAGE_HEADER.PAYROLL_RULES_TITLE,
     subtitle: PAYROLL_MESSAGES.PAGE_HEADER.PAYROLL_RULES_SUBTITLE,
+    showFinancialYear: true,
     showHeaderButton: true,
     headerButtonConfig: [
       {
@@ -111,7 +116,11 @@ export class PayrollRulesComponent implements OnInit {
     );
     this.table.setLoading(true);
     this.payrollService
-      .getPayrollRulesVersions({ page, limit: Math.min(pageSize, 100) })
+      .getPayrollRulesVersions({
+        page,
+        limit: Math.min(pageSize, 100),
+        ...this.financialYearPeriod(),
+      })
       .pipe(
         finalize(() => this.table.setLoading(false)),
         takeUntilDestroyed(this.destroyRef)
@@ -256,6 +265,24 @@ export class PayrollRulesComponent implements OnInit {
         rulesLabel: `Using payroll rules from ${this.formatVersionStart(row)}`,
       }
     );
+  }
+
+  /**
+   * Versions in force during the selected FY. For the current FY there is no end, so versions
+   * already set up for a later date (e.g. next April) still show.
+   */
+  private financialYearPeriod(): Pick<
+    IPayrollRulesVersionsGetRequestDto,
+    'fromDate' | 'toDate'
+  > {
+    const { startDate, endDate } =
+      this.financialYearService.selectedFinancialYearRange();
+    return {
+      fromDate: transformDateFormat(startDate),
+      ...(this.financialYearService.isCurrentFinancialYearSelected()
+        ? {}
+        : { toDate: transformDateFormat(endDate) }),
+    };
   }
 
   private formatVersionStart(row: IPayrollRulesVersionRow): string {

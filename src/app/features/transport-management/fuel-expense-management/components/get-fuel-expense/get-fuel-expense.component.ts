@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -87,6 +89,7 @@ import { AuthService } from '@features/auth-management/services/auth.service';
 })
 export class GetFuelExpenseComponent implements OnInit {
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -329,7 +332,13 @@ export class GetFuelExpenseComponent implements OnInit {
       delete params[fieldName];
     }
 
-    return params;
+    return {
+      ...params,
+      fuelExpenseDate: clampDateRangeToFinancialYear(
+        params.fuelExpenseDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   /** Vehicle view needs a vehicle; without one it would just repeat the employee ledger. */
@@ -715,6 +724,7 @@ export class GetFuelExpenseComponent implements OnInit {
     const noAssignedVehicle = resolved && !hasVehicle;
 
     return {
+      showFinancialYear: true,
       title: 'Fuel Expense Management',
       subtitle: 'Manage fuel expense records',
       showHeaderButton: true,

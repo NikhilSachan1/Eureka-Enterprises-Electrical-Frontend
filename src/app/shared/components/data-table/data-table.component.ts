@@ -82,6 +82,7 @@ import { EmptyMessagesComponent } from '../empty-messages/empty-messages.compone
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 import { APP_CONFIG } from '@core/config';
 import { AppPermissionService, LoggerService } from '@core/services';
+import { FinancialYearService } from '@core/services/financial-year.service';
 import { ChipComponent } from '../chip/chip.component';
 import { ReadMoreComponent } from '../read-more/read-more.component';
 import { PaginatorComponent } from '../paginator/paginator.component';
@@ -283,6 +284,14 @@ export class DataTableComponent {
   /** Actions on each child row (same rules as row actions: permission, hide/disable, reason). */
   childRowActions = input<Partial<ITableActionConfig>[]>([]);
   childRowActionClick = output<ITableActionClickEvent>();
+  /**
+   * Server-side tables whose rows follow the FY picked in the page header: when it changes,
+   * load page 1 again (the page adds the FY to its own request).
+   */
+  reloadOnFinancialYearChange = input(false);
+  private readonly financialYearService = inject(FinancialYearService);
+  private loadedFinancialYear =
+    this.financialYearService.selectedFinancialYear();
 
   protected getVisibleChildRowActions(
     child: Record<string, unknown>
@@ -630,6 +639,11 @@ export class DataTableComponent {
       this.mobileViewMode.set(savedMobileViewMode);
     }
 
+    effect(() => {
+      const financialYear = this.financialYearService.selectedFinancialYear();
+      untracked(() => this.reloadForFinancialYear(financialYear));
+    });
+
     // Save view mode to localStorage when it changes
     effect(() => {
       const mode = this.viewMode();
@@ -920,6 +934,31 @@ export class DataTableComponent {
     this.lastLazyLoadEvent = lazyLoadEvent;
     this.filterData.emit(lazyLoadEvent);
     this.syncPaginationToUrl(newFirst, newRows);
+  }
+
+  private reloadForFinancialYear(financialYear: string): void {
+    if (financialYear === this.loadedFinancialYear) {
+      return;
+    }
+    this.loadedFinancialYear = financialYear;
+
+    if (
+      !this.reloadOnFinancialYearChange() ||
+      !this.tableConfig().enableServerSide ||
+      !this.initialLazyLoadEmitted
+    ) {
+      return;
+    }
+
+    const table = this.dt();
+    this.onLazyLoad({
+      first: 0,
+      rows: this.paginationRows() || this.tableConfig().displayRows,
+      sortField: table?.sortField,
+      sortOrder: table?.sortOrder,
+      filters: table?.filters,
+      globalFilter: this.getGlobalFilterValue(table?.filters),
+    });
   }
 
   /** "Try again" is offered when the page loads through the table (server-side tables). */

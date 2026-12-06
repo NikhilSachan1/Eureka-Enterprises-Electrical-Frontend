@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -64,6 +66,7 @@ import { EmptyMessagesComponent } from '@shared/components/empty-messages/empty-
 export class GetVehicleEventHistoryComponent implements OnInit {
   protected readonly ICONS = ICONS;
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
   private readonly vehicleService = inject(VehicleService);
@@ -141,10 +144,19 @@ export class GetVehicleEventHistoryComponent implements OnInit {
   }
 
   private prepareParamData(): IVehicleEventHistoryGetFormDto {
-    return this.tableServerSideFilterAndSortService.buildQueryParams<IVehicleEventHistoryGetFormDto>(
-      this.tableFilterData,
-      this.table.getHeaders()
-    );
+    const params =
+      this.tableServerSideFilterAndSortService.buildQueryParams<IVehicleEventHistoryGetFormDto>(
+        this.tableFilterData,
+        this.table.getHeaders()
+      );
+
+    return {
+      ...params,
+      vehicleEventDate: clampDateRangeToFinancialYear(
+        params.vehicleEventDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   private mapTableData(
@@ -320,6 +332,7 @@ export class GetVehicleEventHistoryComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: 'Vehicle Event History',
       subtitle: 'Manage vehicle event history records',
     };

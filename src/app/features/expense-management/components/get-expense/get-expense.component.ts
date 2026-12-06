@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,6 +85,7 @@ export class GetExpenseComponent implements OnInit {
   protected readonly APP_CONFIG = APP_CONFIG;
 
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -185,10 +188,19 @@ export class GetExpenseComponent implements OnInit {
   }
 
   private prepareParamData(): IExpenseGetFormDto {
-    return this.tableServerSideFilterAndSortService.buildQueryParams<IExpenseGetFormDto>(
-      this.tableFilterData,
-      this.table.getHeaders()
-    );
+    const params =
+      this.tableServerSideFilterAndSortService.buildQueryParams<IExpenseGetFormDto>(
+        this.tableFilterData,
+        this.table.getHeaders()
+      );
+
+    return {
+      ...params,
+      expenseDate: clampDateRangeToFinancialYear(
+        params.expenseDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   private mapTableData(response: IExpenseGetBaseResponseDto[]): IExpense[] {
@@ -512,6 +524,7 @@ export class GetExpenseComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: 'Expense Management',
       subtitle: 'Manage expense records',
       showHeaderButton: true,

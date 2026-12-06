@@ -4,6 +4,7 @@
 />
 
 <app-data-table
+  [reloadOnFinancialYearChange]="true"
   [tableConfig]="table.tableConfig()"
   [tableHeader]="table.headers()"
   [tableData]="table.data()"

@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -82,6 +84,7 @@ import {
 })
 export class GetAttendanceComponent implements OnInit {
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -150,7 +153,13 @@ export class GetAttendanceComponent implements OnInit {
         this.table.getHeaders()
       );
 
-    return queryFilterParams;
+    return {
+      ...queryFilterParams,
+      attendanceDate: clampDateRangeToFinancialYear(
+        queryFilterParams.attendanceDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   private mapTableData(
@@ -433,6 +442,7 @@ export class GetAttendanceComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: 'Attendance Management',
       subtitle: 'Manage attendance records',
       showHeaderButton: true,

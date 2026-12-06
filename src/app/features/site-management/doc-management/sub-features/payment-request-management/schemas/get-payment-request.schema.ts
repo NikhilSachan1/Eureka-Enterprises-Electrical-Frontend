@@ -1,4 +1,10 @@
-import { FilterSchema, onlyDateStringField, uuidField } from '@shared/schemas';
+import {
+  dateField,
+  FilterSchema,
+  onlyDateStringField,
+  uuidField,
+} from '@shared/schemas';
+import { transformDateFormat } from '@shared/utility';
 import * as z from 'zod';
 
 const { pageSize, page, search } = FilterSchema.shape;
@@ -11,6 +17,7 @@ export const PaymentRequestGetRequestSchema = z
     approvalStatus: z.array(z.string()).nullable().optional(),
     invoiceId: uuidField.nullable().optional(),
     invoiceNumber: z.string().nullable().optional(),
+    dateRange: z.array(dateField).nullable().optional(),
     pageSize,
     page,
     search,
@@ -23,6 +30,7 @@ export const PaymentRequestGetRequestSchema = z
       approvalStatus,
       invoiceId,
       invoiceNumber,
+      dateRange,
       page: requestPage,
       pageSize: requestPageSize,
     }) => {
@@ -42,6 +50,12 @@ export const PaymentRequestGetRequestSchema = z
             ? undefined
             : invoiceNumber,
         status: status || undefined,
+        ...(dateRange?.[0]
+          ? { dateFrom: transformDateFormat(dateRange[0]) }
+          : {}),
+        ...(dateRange?.[1]
+          ? { dateTo: transformDateFormat(dateRange[1]) }
+          : {}),
         page: requestPage,
         pageSize: requestPageSize,
       };

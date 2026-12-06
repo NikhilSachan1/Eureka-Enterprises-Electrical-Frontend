@@ -102,3 +102,8 @@ export {
   parseCalendarDay,
   toDayNumber,
 } from './calendar-day.util';
+export {
+  clampDateRangeToFinancialYear,
+  isDateInFinancialYear,
+  toCompactFinancialYear,
+} from './financial-year.util';

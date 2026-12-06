@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { toCompactFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,6 +85,7 @@ import {
 })
 export class GetPaymentSheetComponent implements OnInit {
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
   private readonly paymentSheetService = inject(PaymentSheetService);
@@ -345,10 +348,15 @@ export class GetPaymentSheetComponent implements OnInit {
   }
 
   private prepareParamData(): IPaymentSheetGetFormDto {
-    return this.tableServerSideFilterAndSortService.buildQueryParams<IPaymentSheetGetFormDto>(
-      this.tableFilterData,
-      this.table.getHeaders()
-    );
+    return {
+      ...this.tableServerSideFilterAndSortService.buildQueryParams<IPaymentSheetGetFormDto>(
+        this.tableFilterData,
+        this.table.getHeaders()
+      ),
+      financialYear: toCompactFinancialYear(
+        this.financialYearService.selectedFinancialYear()
+      ),
+    };
   }
 
   private mapTableData(
@@ -459,6 +467,7 @@ export class GetPaymentSheetComponent implements OnInit {
     return {
       title: 'Payment Sheets',
       subtitle: 'View and track payment sheet batches',
+      showFinancialYear: true,
       showHeaderButton: false,
       showGoBackButton: false,
     };

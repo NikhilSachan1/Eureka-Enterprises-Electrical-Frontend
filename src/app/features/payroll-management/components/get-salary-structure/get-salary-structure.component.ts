@@ -1,3 +1,4 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,6 +77,7 @@ import {
 })
 export class GetSalaryStructureComponent implements OnInit {
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -193,10 +195,16 @@ export class GetSalaryStructureComponent implements OnInit {
   }
 
   private prepareParamData(): ISalaryStructureGetFormDto {
-    return this.tableServerSideFilterAndSortService.buildQueryParams<ISalaryStructureGetFormDto>(
-      this.tableFilterData,
-      this.table.getHeaders()
-    );
+    const { endDate } = this.financialYearService.selectedFinancialYearRange();
+    const today = new Date();
+
+    return {
+      ...this.tableServerSideFilterAndSortService.buildQueryParams<ISalaryStructureGetFormDto>(
+        this.tableFilterData,
+        this.table.getHeaders()
+      ),
+      asOfDate: endDate < today ? endDate : today,
+    };
   }
 
   private mapTableData(
@@ -321,6 +329,7 @@ export class GetSalaryStructureComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: PAYROLL_MESSAGES.PAGE_HEADER.SALARY_STRUCTURE_MANAGEMENT_TITLE,
       subtitle:
         PAYROLL_MESSAGES.PAGE_HEADER.SALARY_STRUCTURE_MANAGEMENT_SUBTITLE,

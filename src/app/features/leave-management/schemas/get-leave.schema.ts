@@ -12,6 +12,8 @@ export const LeaveGetRequestSchema = z
     leaveDate: z.array(dateField).min(1).optional(),
     employeeName: z.array(uuidField).min(1).optional(),
     approvalStatus: z.array(approvalStatus).optional(),
+    /** "2026-2027"; the current FY when omitted. */
+    financialYear: z.string().optional(),
     sortOrder,
     sortField,
     pageSize,
@@ -24,6 +26,7 @@ export const LeaveGetRequestSchema = z
       leaveDate: dateRange,
       employeeName,
       approvalStatus: leaveApprovalStatus,
+      financialYear,
       ...rest
     }) => {
       const [fromDate, toDate] = dateRange ?? [];
@@ -31,7 +34,8 @@ export const LeaveGetRequestSchema = z
         ...rest,
         userIds: employeeName,
         approvalStatuses: leaveApprovalStatus,
-        financialYear: new FinancialYearService().getFinancialYear(),
+        financialYear:
+          financialYear ?? new FinancialYearService().getFinancialYear(),
         startDate: transformDateFormat(fromDate),
         endDate: transformDateFormat(toDate),
       };

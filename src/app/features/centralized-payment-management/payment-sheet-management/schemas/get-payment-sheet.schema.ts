@@ -8,6 +8,8 @@ export const PaymentSheetGetRequestSchema = z
     paymentSheetStatus: z.string().optional(),
     paymentSheetType: z.string().optional(),
     currentStage: z.string().optional(),
+    /** "2627" for FY 2026-27. */
+    financialYear: z.string().optional(),
     sortField,
     page,
     pageSize,

@@ -1,7 +1,6 @@
 import {
   COMMON_FORM_ACTIONS,
   FINANCIAL_QUARTER_DATA,
-  FINANCIAL_YEAR_DATA,
   INVOICE_PAYMENT_STATUS_DATA,
 } from '@shared/config';
 import { COMMON_SEARCH_FILTER_FIELDS_CONFIG } from '@shared/config/common-search-filter.config';
@@ -74,17 +73,6 @@ export function createInvoiceLedgerSearchFilterConfig(
           },
         },
         matchmode: ETableFilterMatchMode.IN,
-      },
-      financialYear: {
-        fieldType: EDataType.SELECT,
-        id: 'financialYear',
-        fieldName: 'financialYear',
-        label: 'Financial Year',
-        selectConfig: {
-          optionsDropdown: FINANCIAL_YEAR_DATA,
-          showClearButton: true,
-        },
-        matchmode: ETableFilterMatchMode.EQUALS,
       },
       quarter: {
         fieldType: EDataType.MULTI_SELECT,

@@ -16,6 +16,7 @@
   @if (searchFilterConfig) {
     <div class="search-filter-wrapper">
       <app-search-filter
+        [limitDatesToFinancialYear]="true"
         [tableRef]="dataTable.dt()"
         [searchFilterConfig]="searchFilterConfig"
         [visibleFieldNames]="ledgerFilterVisibleFields()"
@@ -166,6 +167,7 @@
 }
 
 <app-data-table
+  [reloadOnFinancialYearChange]="true"
   #dataTable
   [tableConfig]="table.tableConfig()"
   [tableHeader]="table.headers()"
