@@ -131,7 +131,8 @@ export class GetExpenseComponent implements OnInit {
     const managedUsers = this.userDelegationService.managedUsersFor('expense');
     this.searchFilterConfig = applyManagedUsersToSearchFilter(
       SEARCH_FILTER_EXPENSE_FORM_CONFIG,
-      managedUsers
+      managedUsers,
+      this.userDelegationService.managesEveryone('expense')
     );
     this.table.updateHeaders(
       revealEmployeeColumnForManagedUsers(this.table.getHeaders(), managedUsers)

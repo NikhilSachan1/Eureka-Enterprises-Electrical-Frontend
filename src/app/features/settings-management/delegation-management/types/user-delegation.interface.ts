@@ -1,3 +1,5 @@
+import { IInputFieldsConfig } from '@shared/types';
+
 import { IUserDelegationGetBaseResponseDto } from './user-delegation.dto';
 
 export interface IUserDelegation
@@ -11,4 +13,10 @@ export interface IUserDelegation
   moduleLabel: string;
   createdAt: Date | null;
   originalRawData: IUserDelegationGetBaseResponseDto;
+}
+
+/** The part of an employee dropdown field the managed-users helpers change. */
+export interface IManagedUserDropdownField {
+  selectConfig?: IInputFieldsConfig['selectConfig'];
+  multiSelectConfig?: IInputFieldsConfig['multiSelectConfig'];
 }
