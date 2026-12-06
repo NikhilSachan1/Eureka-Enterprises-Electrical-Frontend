@@ -102,7 +102,10 @@ import { payslipEditBlockReason } from '@features/payroll-management/shared/util
     ButtonComponent,
   ],
   templateUrl: './bulk-edit-payslip.component.html',
-  styleUrl: './bulk-edit-payslip.component.scss',
+  styleUrls: [
+    './bulk-edit-payslip.component.scss',
+    './bulk-edit-payslip-panels.component.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BulkEditPayslipComponent
