@@ -1,0 +1,236 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+
+@let cur = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
+@let fmt = APP_CONFIG.NUMBER_FORMATS.WITH_DECIMALS;
+@let loc = APP_CONFIG.NUMBER_FORMATS.LOCALE;
+
+@if (loading()) {
+  <div
+    class="mps-grid"
+    aria-busy="true"
+  >
+    @for (item of SKELETON_CARDS; track item) {
+      <app-skeleton [variant]="ESkeletonVariant.CARD" />
+    }
+  </div>
+} @else if (loadFailed()) {
+  <app-empty-messages
+    [icon]="ICONS.COMMON.INFO_CIRCLE"
+    [title]="MESSAGES.ERROR_TITLE"
+    [description]="MESSAGES.ERROR_DESCRIPTION"
+  >
+    <app-button
+      [buttonConfig]="BUTTONS.RETRY"
+      (onButtonClick)="loadPayslips()"
+    />
+  </app-empty-messages>
+} @else if (!years().length) {
+  <app-empty-messages
+    [icon]="ICONS.PAYROLL.WALLET"
+    [title]="MESSAGES.EMPTY_TITLE"
+    [description]="MESSAGES.EMPTY_DESCRIPTION"
+  />
+} @else {
+  <div
+    class="mps-years"
+    role="tablist"
+    aria-label="Year"
+  >
+    @for (year of years(); track year) {
+      <button
+        type="button"
+        role="tab"
+        class="mps-years__chip"
+        [class.mps-years__chip--active]="year === selectedYear()"
+        [attr.aria-selected]="year === selectedYear()"
+        (click)="selectYear(year)"
+      >
+        {{ year }}
+      </button>
+    }
+  </div>
+
+  @if (summary(); as sum) {
+    <section
+      class="mps-summary"
+      [attr.aria-label]="'Totals for ' + sum.year"
+    >
+      <div class="mps-summary__tile">
+        <span class="mps-summary__label">Payslips</span>
+        <strong class="mps-summary__value">{{ sum.count }}</strong>
+      </div>
+      <div class="mps-summary__tile">
+        <span class="mps-summary__label">Gross earnings</span>
+        <strong class="mps-summary__value">{{ sum.gross | currency: cur : 'symbol' : fmt : loc }}</strong>
+      </div>
+      <div class="mps-summary__tile">
+        <span class="mps-summary__label">Deductions</span>
+        <strong class="mps-summary__value mps-summary__value--deduct">
+          − {{ sum.deductions | currency: cur : 'symbol' : fmt : loc }}
+        </strong>
+      </div>
+      <div class="mps-summary__tile mps-summary__tile--net">
+        <span class="mps-summary__label">Net pay</span>
+        <strong class="mps-summary__value mps-summary__value--net">
+          {{ sum.net | currency: cur : 'symbol' : fmt : loc }}
+        </strong>
+        @if (sum.paidNet !== sum.net) {
+          <span class="mps-summary__hint">Paid so far {{ sum.paidNet | currency: cur : 'symbol' : fmt : loc }}</span>
+        }
+      </div>
+    </section>
+  }
+
+  <p class="mps-note">
+    <i
+      [class]="ICONS.COMMON.INFO_CIRCLE"
+      aria-hidden="true"
+    ></i>
+    {{ MESSAGES.PENDING_NOTE }}
+  </p>
+
+  <div class="mps-grid">
+    @for (card of yearCards(); track card.id) {
+      @let sal = card.salary;
+      @let tag = STATUS_TAGS[card.status];
+      @let open = expandedId() === card.id;
+      <article
+        class="mps-card"
+        [class.mps-card--open]="open"
+      >
+        <header class="mps-card__head">
+          <h3 class="mps-card__period">{{ card.period }}</h3>
+          @if (tag) {
+            <app-status-tag
+              [value]="tag.label"
+              [config]="tag.config"
+            />
+          }
+        </header>
+
+        <div class="mps-card__net">
+          <span class="mps-card__label">Net pay</span>
+          <strong>{{ sal.net | currency: cur : 'symbol' : fmt : loc }}</strong>
+        </div>
+
+        <div
+          class="mps-card__bar"
+          role="img"
+          [attr.aria-label]="'Take-home ' + sal.netPercent.toFixed(0) + '% of earnings'"
+        >
+          <span
+            class="mps-card__slice mps-card__slice--net"
+            [style.width.%]="sal.netPercent"
+          ></span>
+          <span
+            class="mps-card__slice mps-card__slice--deduct"
+            [style.width.%]="sal.deductionPercent"
+          ></span>
+        </div>
+
+        <dl class="mps-card__facts">
+          <div>
+            <dt>Gross</dt>
+            <dd>{{ sal.gross | currency: cur : 'symbol' : fmt : loc }}</dd>
+          </div>
+          <div>
+            <dt>Deductions</dt>
+            <dd class="mps-card__deduct">− {{ sal.deductions | currency: cur : 'symbol' : fmt : loc }}</dd>
+          </div>
+          <div>
+            <dt>Paid days</dt>
+            <dd>
+              {{ card.payDays | number: '1.0-1' }} / {{ card.totalDays }}
+              @if (card.lopDays > 0) {
+                <span class="mps-card__lop">LOP {{ card.lopDays | number: '1.0-1' }}</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Paid on</dt>
+            <dd>
+              {{
+                card.paidOn
+                  ? (card.paidOn
+                    | date: APP_CONFIG.DATE_FORMATS.DEFAULT : undefined : APP_CONFIG.DATE_FORMATS.DISPLAY_LOCALE)
+                  : 'Not paid yet'
+              }}
+            </dd>
+          </div>
+        </dl>
+
+        <button
+          type="button"
+          class="mps-card__toggle"
+          [attr.aria-expanded]="open"
+          (click)="toggleBreakup(card)"
+        >
+          {{ open ? 'Hide breakup' : 'Show breakup' }}
+          <i
+            [class]="ICONS.COMMON.CHEVRON_DOWN"
+            aria-hidden="true"
+          ></i>
+        </button>
+
+        @if (open) {
+          <div class="mps-card__breakup">
+            <section>
+              <h4>Earnings</h4>
+              @for (line of sal.earningLines; track line.label) {
+                <div class="mps-line">
+                  <span>{{ line.label }}</span>
+                  <span>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</span>
+                </div>
+              }
+              <div class="mps-line mps-line--total">
+                <span>Gross earnings</span>
+                <span>{{ sal.gross | currency: cur : 'symbol' : fmt : loc }}</span>
+              </div>
+            </section>
+            <section>
+              <h4>Deductions</h4>
+              @for (line of sal.deductionLines; track line.label) {
+                <div class="mps-line">
+                  <span>{{ line.label }}</span>
+                  <span>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</span>
+                </div>
+              } @empty {
+                <div class="mps-line mps-line--muted"><span>No deductions</span></div>
+              }
+              <div class="mps-line mps-line--total">
+                <span>Total deductions</span>
+                <span>{{ sal.deductions | currency: cur : 'symbol' : fmt : loc }}</span>
+              </div>
+            </section>
+            @if (sal.employerLines.length) {
+              <section title="Paid by the company on top of your gross; not taken from your pay">
+                <h4>Company contribution</h4>
+                @for (line of sal.employerLines; track line.label) {
+                  <div class="mps-line">
+                    <span>{{ line.label }}</span>
+                    <span>{{ line.amount | currency: cur : 'symbol' : fmt : loc }}</span>
+                  </div>
+                }
+              </section>
+            }
+          </div>
+        }
+
+        <footer class="mps-card__actions">
+          <app-button
+            [buttonConfig]="BUTTONS.VIEW"
+            [showButtonLoader]="isBusy(card, 'view')"
+            [showDisabledButton]="pdfPending()"
+            (onButtonClick)="viewPayslip(card)"
+          />
+          <app-button
+            [buttonConfig]="BUTTONS.DOWNLOAD"
+            [showButtonLoader]="isBusy(card, 'download')"
+            [showDisabledButton]="pdfPending()"
+            (onButtonClick)="downloadPayslip(card)"
+          />
+        </footer>
+      </article>
+    }
+  </div>
+}

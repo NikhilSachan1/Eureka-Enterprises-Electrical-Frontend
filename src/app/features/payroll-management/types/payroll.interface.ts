@@ -402,10 +402,9 @@ export interface IPayrollRulesUiFormDto extends Record<string, unknown> {
   effectiveFrom: Date | null;
   pfEnabled: boolean;
   pfEmployeeRate: number;
+  /** Employer PF % of Basic (all of it to PF, none to pension). */
   pfEmployerEpfRate: number;
-  pfEmployerEpsRate: number;
   pfWageCeiling: number;
-  pfEpsWageCeiling: number;
   esicEnabled: boolean;
   esicEmployeeRate: number;
   esicEmployerRate: number;
@@ -555,4 +554,40 @@ export interface ISalaryStatementLine {
   label: string;
   rule: string;
   monthly: number;
+}
+
+/** One month on the My Payslips page (approved or paid payslips of the signed-in user). */
+export interface IMyPayslipCard {
+  id: string;
+  month: number;
+  year: number;
+  /** "Nov 2026" */
+  period: string;
+  status: EPayslipStatus;
+  payDays: number;
+  totalDays: number;
+  lopDays: number;
+  /** Date the salary was paid on (YYYY-MM-DD), once paid. */
+  paidOn: string | null;
+  salary: IPayslipSalaryView;
+}
+
+/** Totals of one year on the My Payslips page. */
+export interface IMyPayslipYearSummary {
+  year: number;
+  count: number;
+  gross: number;
+  deductions: number;
+  net: number;
+  /** Net of the payslips already paid. */
+  paidNet: number;
+}
+
+/** What a My Payslips card does with the payslip PDF. */
+export type TMyPayslipPdfAction = 'view' | 'download';
+
+/** The payslip PDF being fetched on My Payslips. */
+export interface IMyPayslipPdfRequest {
+  id: string;
+  action: TMyPayslipPdfAction;
 }

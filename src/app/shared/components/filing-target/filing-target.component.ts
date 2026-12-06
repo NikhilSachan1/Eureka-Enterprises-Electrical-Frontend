@@ -13,7 +13,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormGroup, Validators } from '@angular/forms';
 import { UserDelegationService } from '@features/settings-management/delegation-management/services/user-delegation.service';
 import {
   managedUserIds,
@@ -111,7 +111,9 @@ export class FilingTargetComponent implements OnInit {
       () => {
         const selected = this.trackedEmployeeId?.() ?? null;
         const employeeId =
-          this.filingTarget() === EFilingTarget.OTHER && selected ? selected : null;
+          this.filingTarget() === EFilingTarget.OTHER && selected
+            ? selected
+            : null;
         untracked(() => this.selectedEmployeeIdChange.emit(employeeId));
       },
       { injector: this.injector }
@@ -134,7 +136,12 @@ export class FilingTargetComponent implements OnInit {
     }
 
     this.employeeFieldView.set(
-      withManagedUserInclude(field, managedUserIds(users, true))
+      withManagedUserInclude(
+        field,
+        this.userDelegationService.managesEveryone(this.module())
+          ? null
+          : managedUserIds(users, true)
+      )
     );
   }
 
@@ -156,11 +163,11 @@ export class FilingTargetComponent implements OnInit {
     control.updateValueAndValidity();
   }
 
-  private employeeControl() {
+  private employeeControl(): AbstractControl | null {
     const fieldName = this.employeeField()?.fieldName;
     if (!fieldName) {
       return null;
     }
-    return this.formGroup()?.get(fieldName);
+    return this.formGroup()?.get(fieldName) ?? null;
   }
 }

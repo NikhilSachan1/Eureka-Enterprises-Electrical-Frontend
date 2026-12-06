@@ -140,6 +140,10 @@ export const PAYROLL_MESSAGES = {
     // Get Payslip
     PAYSLIP_MANAGEMENT_TITLE: 'Payslip Management',
     PAYSLIP_MANAGEMENT_SUBTITLE: 'Manage payslip records',
+    // My Payslips
+    MY_PAYSLIP_TITLE: 'My Payslips',
+    MY_PAYSLIP_SUBTITLE:
+      'Your monthly salary slips: view, download and see the breakup',
     // Bulk edit payslips
     BULK_EDIT_PAYSLIPS_TITLE: 'Bulk Edit Payslips',
     BULK_EDIT_PAYSLIPS_SUBTITLE:
@@ -200,5 +204,16 @@ export const PAYROLL_MESSAGES = {
   ENTITY: {
     SUBTITLE_NA: 'N/A',
     LABEL_PAYROLL: 'payroll',
+  },
+  MY_PAYSLIP: {
+    EMPTY_TITLE: 'No payslips yet',
+    EMPTY_DESCRIPTION:
+      'Your payslip shows up here once the payroll of the month is approved.',
+    ERROR_TITLE: 'Could not load your payslips',
+    ERROR_DESCRIPTION: 'Check your connection and try again.',
+    PENDING_NOTE:
+      'Payslips appear here once they are approved. Drafts are still being checked by HR.',
+    DOWNLOAD_FAILED: 'Could not download the payslip. Please try again.',
+    DOWNLOADED: 'Payslip downloaded',
   },
 } as const;

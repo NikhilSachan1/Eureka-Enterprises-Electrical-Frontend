@@ -44,6 +44,7 @@ export {
   getFileExtension,
   getOfficeViewerUrl,
   isAllowedUploadFileType,
+  saveBlobAsFile,
 } from './media.util';
 export {
   filterOptionsByIncludeExclude,

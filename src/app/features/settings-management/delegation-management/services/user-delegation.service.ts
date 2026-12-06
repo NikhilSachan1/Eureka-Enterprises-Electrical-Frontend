@@ -30,6 +30,7 @@ import {
   IUserDelegationManagedUsersResponseDto,
   IUserDelegationWithdrawResponseDto,
 } from '../types/user-delegation.dto';
+import { EManageScope } from '../types/user-delegation.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -132,6 +133,16 @@ export class UserDelegationService {
     this.savedManagedUsers.clear();
   }
 
+  /**
+   * True when nothing narrows whom this person may pick in the module (office roles): the
+   * employee dropdowns then stay as they are instead of being limited to a list of everyone.
+   */
+  managesEveryone(moduleName: string): boolean {
+    return (
+      this.savedManagedUsers.get(moduleName.trim())?.scope === EManageScope.ALL
+    );
+  }
+
   managedUsersFor(moduleName: string): IUserDelegationManagedUserDto[] {
     return this.savedManagedUsers.get(moduleName.trim())?.users ?? [];
   }
@@ -174,7 +185,10 @@ export class UserDelegationService {
         catchError(error => {
           this.managedUsersCache.delete(moduleName);
           if (error?.name === 'ZodError') {
-            this.logger.logDtoValidationErrors('Get managed users error', error);
+            this.logger.logDtoValidationErrors(
+              'Get managed users error',
+              error
+            );
           } else {
             this.logger.logUserAction('Get managed users error', error);
           }

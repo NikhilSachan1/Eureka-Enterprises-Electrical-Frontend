@@ -135,21 +135,10 @@
                 *ngTemplateOutlet="
                   def;
                   context: {
-                    label: 'Company share to PF account (EPF)',
-                    meaning: 'Paid by the company into the employee\'s PF',
-                    value: pf.employerEpfRate + '% of Basic',
-                    key: 'pf.employerEpfRate',
-                  }
-                "
-              />
-              <ng-container
-                *ngTemplateOutlet="
-                  def;
-                  context: {
-                    label: 'Company share to pension (EPS)',
-                    meaning: 'Paid by the company into the pension scheme',
-                    value: pf.employerEpsRate + '% of Basic',
-                    key: 'pf.employerEpsRate',
+                    label: 'Employer PF',
+                    meaning: 'Paid by the company into the employee\'s PF (nothing to pension)',
+                    value: employerPfRate(pf) + '% of Basic',
+                    key: 'pf.employerPfRate',
                   }
                 "
               />
@@ -163,17 +152,6 @@
                       ? (pf.wageCeiling | currency: currencyFormat : 'symbol' : '1.0-0')
                       : 'No limit',
                     key: 'pf.wageCeiling',
-                  }
-                "
-              />
-              <ng-container
-                *ngTemplateOutlet="
-                  def;
-                  context: {
-                    label: 'Pension salary limit',
-                    meaning: 'The pension share is counted up to this amount',
-                    value: (pf.epsWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0'),
-                    key: 'pf.epsWageCeiling',
                   }
                 "
               />

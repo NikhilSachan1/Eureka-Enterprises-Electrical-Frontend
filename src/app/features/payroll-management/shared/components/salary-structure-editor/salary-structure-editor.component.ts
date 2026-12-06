@@ -195,7 +195,7 @@ export class SalaryStructureEditorComponent implements OnInit {
     const rules = this.rules() ?? null;
     return [
       {
-        label: 'Employer PF (EPF + Pension)',
+        label: 'Employer PF',
         rule: describePfRule(this.salaryFields(), rules, 'employer'),
         monthly: estimate.employerPf,
       },

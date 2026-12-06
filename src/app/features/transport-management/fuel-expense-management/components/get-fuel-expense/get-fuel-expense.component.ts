@@ -213,7 +213,8 @@ export class GetFuelExpenseComponent implements OnInit {
     const managedUsers = this.userDelegationService.managedUsersFor('fuel');
     this.searchFilterConfig = applyManagedUsersToSearchFilter(
       SEARCH_FILTER_FUEL_EXPENSE_FORM_CONFIG,
-      managedUsers
+      managedUsers,
+      this.userDelegationService.managesEveryone('fuel')
     );
     this.table.updateHeaders(
       revealEmployeeColumnForManagedUsers(this.table.getHeaders(), managedUsers)
