@@ -202,7 +202,7 @@ export class GetProjectWorkspaceComponent {
       )
     );
 
-    const appliedFilters = this.workspaceContext.filters();
+    const appliedFilters = this.workspaceContext.rawFilters();
     if (Object.keys(appliedFilters).length > 0) {
       this.workspaceFilterForm.patch(
         appliedFilters as Partial<IProjectWorkspaceSearchFilterFormDto>
@@ -276,7 +276,7 @@ export class GetProjectWorkspaceComponent {
       this.pendingAutoSearchProjectId = undefined;
       if (
         !this.workspaceFilterForm &&
-        !this.workspaceContext.filters().projectName &&
+        !this.workspaceContext.rawFilters().projectName &&
         !this.workspaceContext.activeProjectId()
       ) {
         return;
@@ -286,7 +286,7 @@ export class GetProjectWorkspaceComponent {
       this.showOverviewPanel.set(false);
       this.clearProjectOverviewState();
       this.workspaceContext.setActiveProjectId(undefined);
-      const filtersWithoutProject = { ...this.workspaceContext.filters() };
+      const filtersWithoutProject = { ...this.workspaceContext.rawFilters() };
       delete filtersWithoutProject.projectName;
 
       if (!this.workspaceFilterForm) {
@@ -679,7 +679,7 @@ export class GetProjectWorkspaceComponent {
       ...(this.filterPrefillValues() as Record<string, unknown>),
       ...(this.workspaceFilterForm?.getRawData() ?? {}),
     };
-    const appliedFilters = this.workspaceContext.filters();
+    const appliedFilters = this.workspaceContext.rawFilters();
     const source = Object.values(formData).some(value =>
       this.hasFilterValue(value)
     )
@@ -810,6 +810,7 @@ export class GetProjectWorkspaceComponent {
     return {
       title: 'Project workspace',
       subtitle: 'Profitability, documents, and daily site progress',
+      showFinancialYear: true,
       showHeaderButton: false,
     };
   }

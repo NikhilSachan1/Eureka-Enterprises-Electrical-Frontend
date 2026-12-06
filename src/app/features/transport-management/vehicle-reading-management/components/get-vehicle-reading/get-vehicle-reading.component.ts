@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,6 +63,7 @@ import { DecimalPipe } from '@angular/common';
 })
 export class GetVehicleReadingComponent implements OnInit {
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -136,10 +139,19 @@ export class GetVehicleReadingComponent implements OnInit {
   }
 
   private prepareParamData(): IvehicleReadingGetFormDto {
-    return this.tableServerSideFilterAndSortService.buildQueryParams<IvehicleReadingGetFormDto>(
-      this.tableFilterData,
-      this.table.getHeaders()
-    );
+    const params =
+      this.tableServerSideFilterAndSortService.buildQueryParams<IvehicleReadingGetFormDto>(
+        this.tableFilterData,
+        this.table.getHeaders()
+      );
+
+    return {
+      ...params,
+      readingDate: clampDateRangeToFinancialYear(
+        params.readingDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   private mapTableData(
@@ -275,6 +287,7 @@ export class GetVehicleReadingComponent implements OnInit {
     const noAssignedVehicle = this.hasAssignedVehicle() === false;
 
     return {
+      showFinancialYear: true,
       title: 'Vehicle Reading Management',
       subtitle: 'Manage vehicle reading records',
       showHeaderButton: true,

@@ -16,7 +16,23 @@ const APPLY_PAYROLL_RULES_FIELDS_CONFIG: IFormInputFieldsConfig<IPayrollRulesApp
     },
   };
 
-export const APPLY_PAYROLL_RULES_FORM_CONFIG: IFormConfig<IPayrollRulesApplyFormDto> =
-  {
-    fields: APPLY_PAYROLL_RULES_FIELDS_CONFIG,
+/** The form for one rules version: dates limited to the days that version is in force (from today on). */
+export function buildApplyPayrollRulesFormConfig(
+  minDate: Date,
+  maxDate: Date | null
+): IFormConfig<IPayrollRulesApplyFormDto> {
+  const field = APPLY_PAYROLL_RULES_FIELDS_CONFIG.effectiveFrom;
+  return {
+    fields: {
+      ...APPLY_PAYROLL_RULES_FIELDS_CONFIG,
+      effectiveFrom: {
+        ...field,
+        dateConfig: {
+          ...field.dateConfig,
+          minDate,
+          ...(maxDate ? { maxDate } : {}),
+        },
+      },
+    },
   };
+}

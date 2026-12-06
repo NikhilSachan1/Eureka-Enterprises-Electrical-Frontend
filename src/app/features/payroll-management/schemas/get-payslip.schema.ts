@@ -31,6 +31,8 @@ export const PayslipGetRequestSchema = z
     employeeName: z.string().optional(),
     monthYear: dateField.optional(),
     payrollStatus: z.enum(EPayslipStatus).optional(),
+    /** "2026-2027": only payslips of that FY. */
+    financialYear: z.string().optional(),
   })
   .strict()
   .transform(({ employeeName, monthYear, payrollStatus, ...rest }) => {

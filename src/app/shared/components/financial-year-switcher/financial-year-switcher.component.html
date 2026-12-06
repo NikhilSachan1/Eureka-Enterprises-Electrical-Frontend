@@ -1,0 +1,64 @@
+@let selected = financialYearService.selectedFinancialYear();
+@let isPast = !financialYearService.isCurrentFinancialYearSelected();
+
+<button
+  type="button"
+  class="fy-switcher"
+  [class.fy-switcher--past]="isPast"
+  [class.fy-switcher--open]="menuOpen()"
+  [attr.aria-label]="'Financial year: FY ' + selected + '. Change financial year'"
+  [attr.aria-expanded]="menuOpen()"
+  aria-haspopup="listbox"
+  (click)="toggle($event)"
+>
+  <i
+    [class]="ICONS.COMMON.CALENDAR + ' fy-switcher__icon'"
+    aria-hidden="true"
+  ></i>
+  <span class="fy-switcher__label">FY {{ selected }}</span>
+  @if (isPast) {
+    <span class="fy-switcher__badge">Past</span>
+  }
+  <i
+    [class]="ICONS.COMMON.CHEVRON_DOWN + ' fy-switcher__chevron'"
+    aria-hidden="true"
+  ></i>
+</button>
+
+<p-popover
+  #fyPopover
+  [dismissable]="true"
+  [appendTo]="'body'"
+  (onShow)="menuOpen.set(true)"
+  (onHide)="menuOpen.set(false)"
+>
+  <div
+    class="fy-menu"
+    role="listbox"
+    aria-label="Financial year"
+  >
+    <div class="fy-menu__label">Financial year</div>
+    @for (year of financialYears; track year.value; let first = $first) {
+      @let isActive = year.value === selected;
+      <button
+        type="button"
+        role="option"
+        class="fy-menu__item"
+        [class.fy-menu__item--active]="isActive"
+        [attr.aria-selected]="isActive"
+        (click)="select(year.value)"
+      >
+        <span class="fy-menu__name">{{ year.label }}</span>
+        @if (first) {
+          <span class="fy-menu__current">Current</span>
+        }
+        @if (isActive) {
+          <i
+            [class]="ICONS.COMMON.CHECK_TICK + ' fy-menu__check'"
+            aria-hidden="true"
+          ></i>
+        }
+      </button>
+    }
+  </div>
+</p-popover>

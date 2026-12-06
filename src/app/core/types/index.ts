@@ -9,3 +9,4 @@ export type {
 } from './unsaved-changes.interface';
 export type { TLoadChildrenResult } from './unsaved-changes.types';
 export { EApiPayloadStage } from './api-error.types';
+export type { IFinancialYearRange } from './financial-year.interface';

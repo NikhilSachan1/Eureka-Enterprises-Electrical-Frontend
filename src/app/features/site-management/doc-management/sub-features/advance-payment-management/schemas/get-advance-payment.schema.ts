@@ -1,10 +1,11 @@
 import {
+  dateField,
   FilterSchema,
   isoDateTimeField,
   UserSchema,
   uuidField,
 } from '@shared/schemas';
-import { makeFieldsNullable } from '@shared/utility';
+import { makeFieldsNullable, transformDateFormat } from '@shared/utility';
 import * as z from 'zod';
 
 const { pageSize, page, search } = FilterSchema.shape;
@@ -16,6 +17,7 @@ export const AdvancePaymentGetRequestSchema = z
     vendorName: z.array(uuidField).nullable().optional(),
     approvalStatus: z.array(z.string()).nullable().optional(),
     poNumber: z.string().nullable().optional(),
+    dateRange: z.array(dateField).nullable().optional(),
     pageSize,
     page,
     search,
@@ -27,6 +29,7 @@ export const AdvancePaymentGetRequestSchema = z
       vendorName,
       approvalStatus,
       poNumber,
+      dateRange,
       page: requestPage,
       pageSize: requestPageSize,
       search: requestSearch,
@@ -40,6 +43,12 @@ export const AdvancePaymentGetRequestSchema = z
             ? undefined
             : poNumber,
         approvalStatus: approvalStatus?.length ? approvalStatus : undefined,
+        ...(dateRange?.[0]
+          ? { dateFrom: transformDateFormat(dateRange[0]) }
+          : {}),
+        ...(dateRange?.[1]
+          ? { dateTo: transformDateFormat(dateRange[1]) }
+          : {}),
         search:
           requestSearch === null ||
           requestSearch === undefined ||

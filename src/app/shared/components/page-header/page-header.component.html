@@ -61,15 +61,19 @@
     }
 
     <!-- Right Section - action buttons (the notification bell lives in the sidebar header) -->
-    @if (finalPageHeader.showHeaderButton && permittedHeaderButtons().length) {
-      <div
-        class="page-header-actions flex items-center gap-2 flex-nowrap ml-auto max-sm:w-full max-sm:justify-end"
-      >
-        @for (buttonConfig of permittedHeaderButtons(); track buttonConfig.id) {
-          <app-button
-            [buttonConfig]="buttonConfig"
-            (onButtonClick)="headerButtonClick.emit(buttonConfig.actionName || '')"
-          />
+    @let showButtons = finalPageHeader.showHeaderButton && permittedHeaderButtons().length;
+    @if (showButtons || finalPageHeader.showFinancialYear) {
+      <div class="page-header-actions flex items-center gap-2 flex-nowrap ml-auto max-sm:w-full max-sm:justify-end">
+        @if (finalPageHeader.showFinancialYear) {
+          <app-financial-year-switcher />
+        }
+        @if (showButtons) {
+          @for (buttonConfig of permittedHeaderButtons(); track buttonConfig.id) {
+            <app-button
+              [buttonConfig]="buttonConfig"
+              (onButtonClick)="headerButtonClick.emit(buttonConfig.actionName || '')"
+            />
+          }
         }
       </div>
     }

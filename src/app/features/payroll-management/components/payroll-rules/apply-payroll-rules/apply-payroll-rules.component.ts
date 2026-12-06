@@ -19,7 +19,7 @@ import {
   IPayrollRulesApplyFormDto,
   IPayrollRulesApplyResponseDto,
 } from '@features/payroll-management/types/payroll.dto';
-import { APPLY_PAYROLL_RULES_FORM_CONFIG } from '@features/payroll-management/config/form/apply-payroll-rules.config';
+import { buildApplyPayrollRulesFormConfig } from '@features/payroll-management/config/form/apply-payroll-rules.config';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import { IDialogActionHandler, IEnhancedForm } from '@shared/types';
 
@@ -32,7 +32,12 @@ import { IDialogActionHandler, IEnhancedForm } from '@shared/types';
 export class ApplyPayrollRulesComponent
   implements OnInit, IDialogActionHandler
 {
+  /** Earliest date offered: today, or the version's start when it is ahead. */
   readonly defaultEffectiveFrom = input.required<Date>();
+  /** Last day the version is in force; null while it has no end. */
+  readonly maxEffectiveFrom = input<Date | null>(null);
+  /** "Payroll rules from …" shown above the date. */
+  readonly rulesLabel = input<string>('');
 
   private readonly formService = inject(FormService);
   private readonly payrollService = inject(PayrollService);
@@ -46,7 +51,10 @@ export class ApplyPayrollRulesComponent
 
   ngOnInit(): void {
     this.form = this.formService.createForm<IPayrollRulesApplyFormDto>(
-      APPLY_PAYROLL_RULES_FORM_CONFIG,
+      buildApplyPayrollRulesFormConfig(
+        this.defaultEffectiveFrom(),
+        this.maxEffectiveFrom()
+      ),
       {
         destroyRef: this.destroyRef,
         defaultValues: { effectiveFrom: this.defaultEffectiveFrom() },

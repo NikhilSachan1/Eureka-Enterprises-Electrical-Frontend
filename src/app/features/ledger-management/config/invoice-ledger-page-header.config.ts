@@ -39,6 +39,7 @@ export function createInvoiceLedgerPageHeaderConfig(
   return {
     title: sideConfig.title,
     subtitle: sideConfig.subtitle,
+    showFinancialYear: true,
     showHeaderButton: false,
   };
 }

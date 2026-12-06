@@ -7,6 +7,7 @@
 
 <div class="search-filter-wrapper">
   <app-search-filter
+    [limitDatesToFinancialYear]="true"
     [tableRef]="dataTable.dt()"
     [searchFilterConfig]="searchFilterConfig"
     [prefillValues]="prefillValues()"
@@ -16,6 +17,7 @@
 </div>
 
 <app-data-table
+  [reloadOnFinancialYearChange]="true"
   #dataTable
   [tableConfig]="table.tableConfig()"
   [tableHeader]="table.headers()"

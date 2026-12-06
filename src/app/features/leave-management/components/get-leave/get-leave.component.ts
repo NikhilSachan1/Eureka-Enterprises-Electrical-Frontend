@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -88,6 +90,7 @@ import { DatePipe } from '@angular/common';
 export class GetLeaveComponent implements OnInit {
   protected readonly DATE_FORMATS = APP_CONFIG.DATE_FORMATS;
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -228,7 +231,14 @@ export class GetLeaveComponent implements OnInit {
         this.table.getHeaders()
       );
 
-    return queryFilterParams;
+    return {
+      ...queryFilterParams,
+      financialYear: this.financialYearService.selectedApiFinancialYear(),
+      leaveDate: clampDateRangeToFinancialYear(
+        queryFilterParams.leaveDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   private mapTableData(groups: ILeaveGroupGetBaseResponseDto[]): ILeaveGroup[] {
@@ -570,6 +580,7 @@ export class GetLeaveComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: 'Leave Management',
       subtitle: 'Manage leave records',
       showHeaderButton: true,

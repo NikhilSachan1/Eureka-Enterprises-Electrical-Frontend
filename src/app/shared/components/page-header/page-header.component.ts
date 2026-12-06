@@ -23,6 +23,7 @@ import {
 import { DEFAULT_PAGE_HEADER_CONFIG } from '@shared/config';
 import { PageEmptyStateActionService } from '@shared/services/page-empty-state-action.service';
 import { ButtonComponent } from '../button/button.component';
+import { FinancialYearSwitcherComponent } from '../financial-year-switcher/financial-year-switcher.component';
 import { ICONS } from '@shared/constants';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -33,6 +34,7 @@ import { InputTextModule } from 'primeng/inputtext';
   standalone: true,
   imports: [
     ButtonComponent,
+    FinancialYearSwitcherComponent,
     FormsModule,
     NgClass,
     IconFieldModule,

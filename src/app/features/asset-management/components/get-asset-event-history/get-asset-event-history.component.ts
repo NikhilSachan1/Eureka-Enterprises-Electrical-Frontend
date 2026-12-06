@@ -1,3 +1,5 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
+import { clampDateRangeToFinancialYear } from '@shared/utility/financial-year.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -71,6 +73,7 @@ export class GetAssetEventHistoryComponent implements OnInit {
   protected readonly LOSS_EVENT_TYPES = ETableActionTypeValue;
   protected readonly APP_CONFIG = APP_CONFIG;
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
   private readonly assetService = inject(AssetService);
@@ -148,10 +151,19 @@ export class GetAssetEventHistoryComponent implements OnInit {
   }
 
   private prepareParamData(): IAssetEventHistoryGetFormDto {
-    return this.tableServerSideFilterAndSortService.buildQueryParams<IAssetEventHistoryGetFormDto>(
-      this.tableFilterData,
-      this.table.getHeaders()
-    );
+    const params =
+      this.tableServerSideFilterAndSortService.buildQueryParams<IAssetEventHistoryGetFormDto>(
+        this.tableFilterData,
+        this.table.getHeaders()
+      );
+
+    return {
+      ...params,
+      assetEventDate: clampDateRangeToFinancialYear(
+        params.assetEventDate,
+        this.financialYearService.selectedFinancialYearRange()
+      ),
+    };
   }
 
   private mapTableData(
@@ -363,6 +375,7 @@ export class GetAssetEventHistoryComponent implements OnInit {
 
   private getPageHeaderConfig(): IPageHeaderConfig {
     return {
+      showFinancialYear: true,
       title: `Asset Event History`,
       subtitle: 'Manage asset event history records',
     };

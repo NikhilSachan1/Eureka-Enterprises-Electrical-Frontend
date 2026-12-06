@@ -1,7 +1,11 @@
-import { IPayrollRules } from '@features/payroll-management/types/payroll.dto';
+import {
+  IPayrollRules,
+  IPayrollRulesVersion,
+} from '@features/payroll-management/types/payroll.dto';
 import {
   IPayrollRulesPreview,
   IPayrollRulesUiFormDto,
+  IPayrollRulesVersionRow,
   ISalarySplitSlabRow,
 } from '@features/payroll-management/types/payroll.interface';
 import {
@@ -254,4 +258,31 @@ export function buildRulesPreview(
     esicCovered:
       rules.esic.enabled && gross > 0 && gross <= rules.esic.grossThreshold,
   };
+}
+
+/** A version as a row of the versions table. */
+export function toPayrollRulesVersionRow(
+  version: IPayrollRulesVersion
+): IPayrollRulesVersionRow {
+  return { ...version, addedBy: version.createdByName ?? '—' };
+}
+
+/** A "yyyy-MM-dd" date at local midnight. */
+function localDate(value: string): Date {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/**
+ * Dates on which a version's rules can be applied: from today (or its start, when ahead)
+ * to its last day; null when it is no longer in force.
+ */
+export function applyRulesDateRange(
+  version: Pick<IPayrollRulesVersion, 'effectiveFrom' | 'effectiveTo'>,
+  today: Date
+): { min: Date; max: Date | null } | null {
+  const start = version.effectiveFrom ? localDate(version.effectiveFrom) : null;
+  const end = version.effectiveTo ? localDate(version.effectiveTo) : null;
+  const min = start && start > today ? start : today;
+  return end && end < min ? null : { min, max: end };
 }

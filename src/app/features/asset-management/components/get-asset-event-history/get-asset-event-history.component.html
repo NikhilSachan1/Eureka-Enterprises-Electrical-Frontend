@@ -9,6 +9,7 @@
 
 <div class="search-filter-wrapper">
   <app-search-filter
+    [limitDatesToFinancialYear]="true"
     #searchFilter
     [tableRef]="dataTable.dt()"
     [searchFilterConfig]="searchFilterConfig"
@@ -53,6 +54,7 @@
 </ng-template>
 
 <app-data-table
+  [reloadOnFinancialYearChange]="true"
   #dataTable
   [class.hidden]="!hasAssetSelected()"
   [customBodyTemplates]="{ eventRemarks: eventRemarks }"

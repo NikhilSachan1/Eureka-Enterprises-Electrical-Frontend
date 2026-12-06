@@ -1,3 +1,4 @@
+import { FIRST_FINANCIAL_YEAR_START } from '@core/constants/financial-year.constants';
 import { IOptionDropdown } from '@shared/types';
 
 export const SHIFT_DATA = {
@@ -42,9 +43,6 @@ export const INVOICE_PAYMENT_STATUS_DATA: IOptionDropdown[] = [
   { label: 'Partially paid', value: 'PARTIAL' },
   { label: 'Unpaid', value: 'UNPAID' },
 ];
-
-/** First Indian FY offered in financial-year filters. */
-const FIRST_FINANCIAL_YEAR_START = 2020;
 
 /**
  * Indian FYs from the first one in use up to the current one, newest first

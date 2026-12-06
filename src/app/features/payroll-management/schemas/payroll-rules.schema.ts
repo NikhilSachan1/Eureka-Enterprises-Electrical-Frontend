@@ -49,6 +49,10 @@ export const PayrollRulesVersionSummarySchema = z.looseObject({
 export const PayrollRulesVersionsGetRequestSchema = z.object({
   page: z.number().int().min(1),
   limit: z.number().int().min(1).max(100),
+  /** API date: only versions still in force on or after it. */
+  fromDate: z.string().optional(),
+  /** API date: only versions that start on or before it. */
+  toDate: z.string().optional(),
 });
 
 /** One page of versions (GET payroll/rules/versions), newest first. */

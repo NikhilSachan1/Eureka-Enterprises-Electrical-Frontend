@@ -1,3 +1,4 @@
+import { FinancialYearService } from '@core/services/financial-year.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -99,6 +100,7 @@ import {
 })
 export class GetInvoiceLedgerComponent implements OnInit {
   private readonly logger = inject(LoggerService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -384,7 +386,12 @@ export class GetInvoiceLedgerComponent implements OnInit {
         this.tableFilterData,
         this.table.getHeaders()
       );
-    return { ...base, partyType: this.sideConfig.side };
+    // The FY comes from the page header, not the filter bar.
+    return {
+      ...base,
+      partyType: this.sideConfig.side,
+      financialYear: this.financialYearService.selectedFinancialYear(),
+    };
   }
 
   private mapTableData(

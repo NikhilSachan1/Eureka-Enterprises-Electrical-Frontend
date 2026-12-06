@@ -1,0 +1,221 @@
+@if (loadFailed()) {
+  <div class="prd-state">
+    <i class="pi pi-exclamation-circle prd-state__icon prd-state__icon--error"></i>
+    <p class="prd-state__text">Could not load this version's rules.</p>
+  </div>
+} @else if (detail()) {
+  @let v = detail()!;
+  @let pf = v.rules.pf;
+  @let esic = v.rules.esic;
+  @let was = changes();
+
+  <!-- ── Summary strip ── -->
+  <section class="prd-summary">
+    <div class="prd-summary__item">
+      <span class="prd-summary__label">Status</span>
+      <app-status-tag
+        [value]="statusTag[v.status].label"
+        [config]="statusTag[v.status].config"
+      />
+    </div>
+    <div class="prd-summary__item">
+      <span class="prd-summary__label">In force</span>
+      <span class="prd-summary__value">
+        {{ v.effectiveFrom ? (v.effectiveFrom | date: dateFormat) : 'From the start' }}
+        →
+        {{ v.effectiveTo ? (v.effectiveTo | date: dateFormat) : 'Ongoing' }}
+      </span>
+    </div>
+    <div class="prd-summary__item">
+      <span class="prd-summary__label">Used by payroll</span>
+      <span class="prd-summary__value">
+        @if (v.payrollCount) {
+          <i class="pi pi-lock"></i>
+          {{ v.payrollCount }} {{ v.payrollCount === 1 ? 'payslip' : 'payslips' }}
+        } @else {
+          Not yet
+        }
+      </span>
+    </div>
+    <div class="prd-summary__item">
+      <span class="prd-summary__label">Added</span>
+      <span class="prd-summary__value">{{ v.createdByName ?? '—' }} · {{ v.createdAt | date: dateFormat }}</span>
+    </div>
+  </section>
+
+  @if (hasChanges()) {
+    <p class="prd-note prd-note--changed">
+      <i class="pi pi-info-circle"></i>
+      Values marked
+      <span class="prd-was">was …</span>
+      changed from the previous version.
+    </p>
+  } @else if (v.previousRules) {
+    <p class="prd-note">
+      <i class="pi pi-check-circle"></i>
+      Same rules as the previous version.
+    </p>
+  }
+
+  <div class="prd-body">
+    <!-- ── Rules ── -->
+    <div class="prd-rules">
+      <section class="prd-panel">
+        <header class="prd-panel__head">
+          <h3 class="prd-panel__title">Salary Split</h3>
+          <p class="prd-panel__sub">How a monthly gross is divided into salary components</p>
+          @if (was['salarySplit']) {
+            <span class="prd-was">changed</span>
+          }
+        </header>
+        <table class="prd-table">
+          <thead>
+            <tr>
+              <th>Monthly gross</th>
+              <th>Basic</th>
+              <th>HRA</th>
+              <th>Special Allowance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (slab of splitSlabs(); track slab.label) {
+              <tr>
+                <td>{{ slab.label }}</td>
+                <td>{{ slab.basicPercent }}%</td>
+                <td>{{ slab.hraPercent }}%</td>
+                <td>{{ slab.specialAllowancePercent }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="prd-panel">
+        <header class="prd-panel__head">
+          <h3 class="prd-panel__title">Provident Fund (PF)</h3>
+          <p class="prd-panel__sub">Worked out on Basic, up to the PF salary limit</p>
+          <app-status-tag
+            [value]="enabledTag[pf.enabled ? 'on' : 'off'].label"
+            [config]="enabledTag[pf.enabled ? 'on' : 'off'].config"
+          />
+        </header>
+        @if (pf.enabled) {
+          <dl class="prd-defs">
+            <ng-container
+              *ngTemplateOutlet="
+                def;
+                context: {
+                  label: 'Employee share',
+                  meaning: 'Cut from the employee\'s salary',
+                  value: pf.employeeRate + '% of Basic',
+                  key: 'pf.employeeRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                def;
+                context: {
+                  label: 'Employer PF',
+                  meaning: 'Paid by the company into the employee\'s PF (nothing to pension)',
+                  value: employerPfRate(pf) + '% of Basic',
+                  key: 'pf.employerPfRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                def;
+                context: {
+                  label: 'PF salary limit',
+                  meaning: 'Basic is counted up to this amount',
+                  value: pf.wageCeiling ? (pf.wageCeiling | currency: currencyFormat : 'symbol' : '1.0-0') : 'No limit',
+                  key: 'pf.wageCeiling',
+                }
+              "
+            />
+          </dl>
+        } @else {
+          <p class="prd-off">Not deducted while this version is in force.</p>
+        }
+      </section>
+
+      <section class="prd-panel">
+        <header class="prd-panel__head">
+          <h3 class="prd-panel__title">ESIC (Employees' State Insurance)</h3>
+          <p class="prd-panel__sub">Worked out on monthly gross, for employees within the limit</p>
+          <app-status-tag
+            [value]="enabledTag[esic.enabled ? 'on' : 'off'].label"
+            [config]="enabledTag[esic.enabled ? 'on' : 'off'].config"
+          />
+        </header>
+        @if (esic.enabled) {
+          <dl class="prd-defs">
+            <ng-container
+              *ngTemplateOutlet="
+                def;
+                context: {
+                  label: 'Employee share',
+                  meaning: 'Cut from the employee\'s salary',
+                  value: esic.employeeRate + '% of gross',
+                  key: 'esic.employeeRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                def;
+                context: {
+                  label: 'Company share',
+                  meaning: 'Paid by the company on top of salary',
+                  value: esic.employerRate + '% of gross',
+                  key: 'esic.employerRate',
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                def;
+                context: {
+                  label: 'Eligibility salary limit',
+                  meaning: 'Employees with monthly gross up to this are covered',
+                  value: (esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0'),
+                  key: 'esic.grossThreshold',
+                }
+              "
+            />
+          </dl>
+        } @else {
+          <p class="prd-off">Not deducted while this version is in force.</p>
+        }
+      </section>
+    </div>
+
+    <!-- ── Calculation preview ── -->
+    <app-payroll-rules-preview [rules]="v.rules" />
+  </div>
+
+  <ng-template
+    #def
+    let-label="label"
+    let-meaning="meaning"
+    let-value="value"
+    let-key="key"
+  >
+    <div
+      class="prd-def"
+      [class.prd-def--changed]="was[key]"
+    >
+      <dt>
+        <span class="prd-def__label">{{ label }}</span>
+        <span class="prd-def__meaning">{{ meaning }}</span>
+      </dt>
+      <dd>
+        <span class="prd-def__value">{{ value }}</span>
+        @if (was[key]) {
+          <span class="prd-was">was {{ was[key] }}</span>
+        }
+      </dd>
+    </div>
+  </ng-template>
+}

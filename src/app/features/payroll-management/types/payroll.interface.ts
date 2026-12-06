@@ -2,6 +2,7 @@ import {
   IPayslipGetBaseResponseDto,
   ISalaryStructureGetBaseResponseDto,
   IPayrollRules,
+  IPayrollRulesVersion,
 } from './payroll.dto';
 import { EPayslipStatus } from './payroll.enum';
 import { TActivityTimelineTone } from '@shared/types';
@@ -440,9 +441,15 @@ export interface IPayrollRulesFormSource {
   rules: IPayrollRules;
 }
 
-export interface IPayrollRulesVersionPickerFormDto
-  extends Record<string, unknown> {
-  version: string | null;
+/** A payroll rules version as a row of the versions table. */
+export interface IPayrollRulesVersionRow extends IPayrollRulesVersion {
+  /** Who added it, or "—" when unknown. */
+  addedBy: string;
+}
+
+/** Data handed to the version detail drawer. */
+export interface IPayrollRulesVersionDrawerData {
+  versionId: string;
 }
 
 /** Whose PF / ESIC share a preview shows: deducted from the employee, or paid by the company. */
