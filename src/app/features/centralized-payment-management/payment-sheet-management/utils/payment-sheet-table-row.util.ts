@@ -510,3 +510,18 @@ export function paymentSheetRecordPaymentDisableReason(
 
   return `Record payment is not available while the payment sheet is with ${getPaymentSheetWorkflowOwnerLabel(row)}.`;
 }
+
+/**
+ * An employee payment recorded with neither a source account nor a UTR was paid in cash;
+ * every other mode needs both. Vendor payments always go from a bank account.
+ */
+export function isPaymentSheetItemPaidInCash(
+  row: PaymentSheetTableActionRow
+): boolean {
+  return (
+    isPaymentSheetItemPaid(row) &&
+    !row.bookPaymentId &&
+    !row.paidFromAccount?.bankName?.trim() &&
+    !row.utrNumber?.trim()
+  );
+}

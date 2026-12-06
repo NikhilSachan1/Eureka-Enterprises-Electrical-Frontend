@@ -9,6 +9,8 @@ export const ConfigurationBaseSchema = z.looseObject({
   label: z.string(),
   valueType: z.string(),
   isEditable: z.boolean(),
+  /** False for configurations managed on their own screen (e.g. payroll rules). */
+  isDeletable: z.boolean().optional(),
   description: z.string().nullable(),
   configSettings: z.array(
     z.looseObject({

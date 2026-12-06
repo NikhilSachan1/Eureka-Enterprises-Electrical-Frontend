@@ -1,16 +1,25 @@
 import {
+  CurrencyPipe,
+  DatePipe,
+  DecimalPipe,
+  formatCurrency,
+  formatDate,
+} from '@angular/common';
+import {
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   inject,
   OnInit,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LoggerService } from '@core/services';
+import { AppPermissionService, LoggerService } from '@core/services';
 import {
   PAYROLL_ACTION_CONFIG_MAP,
-  PAYSLIP_TABLE_ENHANCED_CONFIG,
+  createPayslipTableEnhancedConfig,
   SEARCH_FILTER_PAYSLIP_FORM_CONFIG,
 } from '@features/payroll-management/config';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
@@ -18,53 +27,84 @@ import {
   IPayslipGetBaseResponseDto,
   IPayslipGetFormDto,
   IPayslipGetResponseDto,
+  IPayrollMonthSummaryResponseDto,
 } from '@features/payroll-management/types/payroll.dto';
-import { IPayslip } from '@features/payroll-management/types/payroll.interface';
+import {
+  IPayslip,
+  TPayrollFlowActionKey,
+} from '@features/payroll-management/types/payroll.interface';
+import { EPayslipStatus } from '@features/payroll-management/types/payroll.enum';
+import {
+  PAYROLL_FLOW_PAGE_SIZE,
+  PAYROLL_FLOW_PERMISSIONS,
+} from '@features/payroll-management/config/payroll-month-flow.config';
+import {
+  payslipApproveBlockReason,
+  payslipPaidBlockReason,
+} from '@features/payroll-management/shared/utils/payslip-action.util';
+import { buildPayrollMonthMetricGroups } from '@features/payroll-management/shared/utils/payroll-month-flow.util';
+import { MetricsCardComponent } from '@shared/components/metrics-card/metrics-card.component';
+import { PayslipTimelineDrawerComponent } from '@features/payroll-management/components/payslip-timeline-drawer/payslip-timeline-drawer.component';
+import { PayrollMonthFlowComponent } from '@features/payroll-management/components/payroll-month-flow/payroll-month-flow.component';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
   DrawerService,
   GalleryService,
   LoadingService,
+  NotificationService,
   TableServerSideParamsBuilderService,
   TableService,
 } from '@shared/services';
 import {
   EButtonActionType,
   EDataType,
+  EDrawerSize,
   IDataViewDetails,
   IDataViewDetailsWithEntity,
   IEnhancedTable,
   IGalleryInputData,
+  IMetricFilterTarget,
+  IMetricGroup,
+  TMetricFilter,
   IPageHeaderConfig,
   ITableActionClickEvent,
   ITableSearchFilterFormConfig,
 } from '@shared/types';
 import { TableLazyLoadEvent } from 'primeng/table';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { ChipComponent } from '@shared/components/chip/chip.component';
 import {
   getMappedValueFromArrayOfObjects,
-  StatusUtil,
   formatMonthYear,
+  getPayslipCutoffMaxDate,
 } from '@shared/utility';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { APP_CONFIG } from '@core/config';
-import { GetPayslipDetailComponent } from '../get-payslip-detail/get-payslip-detail.component';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
-import { ICONS } from '@shared/constants';
+import { ICONS, ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
+import { Router } from '@angular/router';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
+import { AuthService } from '@features/auth-management/services/auth.service';
+import {
+  buildPayslipAttendanceView,
+  buildPayslipSalaryView,
+  buildPayslipStatusTimeline,
+} from '@features/payroll-management/shared/utils/payslip-list-view.util';
 
 @Component({
   selector: 'app-get-payslip',
   imports: [
     PageHeaderComponent,
     DataTableComponent,
-    ChipComponent,
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
     SearchFilterComponent,
+    PayrollMonthFlowComponent,
+    MetricsCardComponent,
   ],
   templateUrl: './get-payslip.component.html',
   styleUrl: './get-payslip.component.scss',
@@ -83,20 +123,78 @@ export class GetPayslipComponent implements OnInit {
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
   );
-  private readonly drawerService = inject(DrawerService);
   private readonly appConfigurationService = inject(AppConfigurationService);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly permissionService = inject(AppPermissionService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly drawerService = inject(DrawerService);
+  private readonly searchFilter = viewChild(SearchFilterComponent);
 
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   protected searchFilterConfig!: ITableSearchFilterFormConfig;
 
+  protected readonly APP_CONFIG = APP_CONFIG;
+
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
 
+  // ── Month workflow (generate → review & approve → pay) ──
+  protected readonly showFlow = this.permissionService.hasAnyPermission(
+    PAYROLL_FLOW_PERMISSIONS
+  );
+  /** Month of the metrics and steps: the latest payslip month, or the one picked in the filter. */
+  private readonly defaultFlowMonth = this.startOfMonth(
+    getPayslipCutoffMaxDate()
+  );
+  protected readonly flowMonth = signal(this.defaultFlowMonth);
+  protected readonly flowSummary =
+    signal<IPayrollMonthSummaryResponseDto | null>(null);
+  protected readonly flowLoading = signal(false);
+  private flowRequest?: Subscription;
+  /** Month the list is filtered to (start of month, ms), null = all months. */
+  private readonly listMonth = signal<number | null>(null);
+
+  /** Metric cards of the workflow month; clicking one lists that month in that status. */
+  protected readonly metricGroups = computed<IMetricGroup[]>(() =>
+    buildPayrollMonthMetricGroups(
+      this.flowSummary(),
+      formatDate(
+        this.flowMonth(),
+        APP_CONFIG.DATE_FORMATS.MONTH_YEAR_LONG,
+        APP_CONFIG.DATE_FORMATS.DISPLAY_LOCALE
+      ),
+      value =>
+        formatCurrency(
+          value,
+          APP_CONFIG.NUMBER_FORMATS.LOCALE,
+          APP_CONFIG.CURRENCY_CONFIG.SYMBOL,
+          APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+          APP_CONFIG.NUMBER_FORMATS.WITH_DECIMALS
+        ),
+      this.flowLoading()
+    )
+  );
+
+  /** The list filter, with the workflow month added to every metric click. */
+  protected readonly metricFilterTarget: IMetricFilterTarget = {
+    canApplyMetricFilter: filter =>
+      this.searchFilter()?.canApplyMetricFilter(filter) ?? false,
+    isMetricFilterActive: filter =>
+      this.listMonth() === this.flowMonth().getTime() &&
+      (this.searchFilter()?.isMetricFilterActive(filter) ?? false),
+    applyMetricFilter: filter => this.onMetricFilter(filter),
+  };
+
   ngOnInit(): void {
+    const loggedInUserId = this.authService.getCurrentUser()?.userId;
     this.table = this.dataTableService.createTable(
-      PAYSLIP_TABLE_ENHANCED_CONFIG
+      createPayslipTableEnhancedConfig(loggedInUserId)
     );
     this.searchFilterConfig = SEARCH_FILTER_PAYSLIP_FORM_CONFIG;
+    if (this.showFlow) {
+      this.loadFlowSummary();
+    }
   }
 
   private loadPayslipList(): void {
@@ -144,15 +242,9 @@ export class GetPayslipComponent implements OnInit {
           `${record.user?.firstName ?? ''} ${record.user?.lastName ?? ''}`.trim(),
         employeeCode: record.user?.employeeId ?? '',
         period: formatMonthYear(record.month, record.year),
-        attendanceDetails: {
-          totalDays: record.totalDays,
-          workingDays: record.workingDays,
-          presentDays: record.presentDays,
-          absentDays: record.absentDays,
-          paidLeaveDays: record.paidLeaveDays,
-          holidays: record.holidays,
-          holidaysWorked: record.holidaysWorked,
-        },
+        attendanceDetails: buildPayslipAttendanceView(record),
+        salaryDetails: buildPayslipSalaryView(record),
+        statusTimeline: buildPayslipStatusTimeline(record),
         grossEarnings: record.grossEarnings,
         totalDeductions: record.totalDeductions,
         netPayable: record.netPayable,
@@ -179,8 +271,8 @@ export class GetPayslipComponent implements OnInit {
       selectedFirstRow,
     });
 
-    if (actionType === EButtonActionType.VIEW) {
-      this.showPayslipDetailsDrawer(selectedFirstRow);
+    if (actionType === EButtonActionType.WORKFLOW_JOURNEY) {
+      this.openTimelineDrawer(selectedFirstRow);
       return;
     }
 
@@ -188,7 +280,7 @@ export class GetPayslipComponent implements OnInit {
     const dynamicComponentInputs: any = {
       selectedRecord: selectedRows,
       onSuccess: () => {
-        this.loadPayslipList();
+        this.refreshAll();
       },
     };
 
@@ -201,16 +293,44 @@ export class GetPayslipComponent implements OnInit {
       dynamicComponentInputs.dialogActionType = actionType;
     }
 
-    const recordDetail = this.preparePayslipRecordDetail(selectedFirstRow);
+    const isEdit = actionType === EButtonActionType.EDIT;
+    const recordDetail = isEdit
+      ? null
+      : this.preparePayslipRecordDetail(selectedFirstRow);
 
     this.confirmationDialogService.showConfirmationDialog(
       actionType,
       PAYROLL_ACTION_CONFIG_MAP[actionType],
       recordDetail,
       isBulk,
-      !isBulk,
+      !isBulk && !isEdit,
       dynamicComponentInputs
     );
+  }
+
+  /** Everything that happened to a payslip, in the activity timeline drawer. */
+  // Row actions hand over the API record itself, not the mapped list row.
+  private openTimelineDrawer(
+    raw: IPayslipGetBaseResponseDto | undefined
+  ): void {
+    if (!raw?.id) {
+      return;
+    }
+    const name =
+      `${raw.user?.firstName ?? ''} ${raw.user?.lastName ?? ''}`.trim();
+    this.drawerService.showDrawer(PayslipTimelineDrawerComponent, {
+      header: 'Activity Timeline',
+      subtitle: 'Generated, edited, approved and paid: who did what and when',
+      size: EDrawerSize.SMALL,
+      componentData: {
+        payslipId: raw.id,
+        employeeName: name || '—',
+        subtitle: [raw.user?.employeeId, formatMonthYear(raw.month, raw.year)]
+          .filter(Boolean)
+          .join(' · '),
+        fallbackSteps: buildPayslipStatusTimeline(raw),
+      },
+    });
   }
 
   protected handleAttachmentClick(event: Record<string, unknown>): void {
@@ -267,25 +387,13 @@ export class GetPayslipComponent implements OnInit {
     };
   }
 
-  private showPayslipDetailsDrawer(rowData: IPayslipGetBaseResponseDto): void {
-    this.logger.logUserAction('Opening payslip details drawer', rowData);
-
-    this.drawerService.showDrawer(GetPayslipDetailComponent, {
-      header: `Payslip Details`,
-      subtitle: PAYROLL_MESSAGES.DRAWER.PAYSLIP_DETAIL_SUBTITLE,
-      componentData: {
-        payslip: rowData,
-      },
-    });
-  }
-
   private generatePayroll(): void {
     this.logger.logUserAction('Generating payroll');
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dynamicComponentInputs: any = {
       onSuccess: () => {
-        this.loadPayslipList();
+        this.refreshAll();
       },
     };
     this.confirmationDialogService.showConfirmationDialog(
@@ -337,9 +445,187 @@ export class GetPayslipComponent implements OnInit {
       });
   }
 
+  // ── Month workflow ──
+
+  private loadFlowSummary(): void {
+    this.flowRequest?.unsubscribe();
+    this.flowLoading.set(true);
+    this.flowRequest = this.payrollService
+      .getMonthSummary({ monthYear: this.flowMonth() })
+      .pipe(
+        finalize(() => this.flowLoading.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: summary => this.flowSummary.set(summary),
+        error: error => {
+          this.flowSummary.set(null);
+          this.logger.error(PAYROLL_MESSAGES.FLOW.SUMMARY_LOAD_FAILED, error);
+        },
+      });
+  }
+
+  private refreshAll(): void {
+    this.loadPayslipList();
+    if (this.showFlow) {
+      this.loadFlowSummary();
+    }
+  }
+
+  /** Metric clicked: list the payslips of the month in that status; again = whole month. */
+  private onMetricFilter(filter: TMetricFilter): void {
+    if (this.metricFilterTarget.isMetricFilterActive(filter)) {
+      this.searchFilter()?.applyValues({ payrollStatus: null });
+      return;
+    }
+    this.searchFilter()?.applyValues({
+      monthYear: this.flowMonth(),
+      payrollStatus: null,
+      ...filter,
+    });
+  }
+
+  /** Month picked in the list filter: the workflow follows it. */
+  protected onFilterSubmit(values: Record<string, unknown>): void {
+    const value = values['monthYear'];
+    const picked = value
+      ? this.startOfMonth(new Date(value as string | Date))
+      : null;
+    const month = picked && !Number.isNaN(picked.getTime()) ? picked : null;
+    this.listMonth.set(month?.getTime() ?? null);
+    // No month in the filter (removed or never set): back to the latest payslip month.
+    this.showFlowMonth(month ?? this.defaultFlowMonth);
+  }
+
+  /** Filters cleared: the metrics and steps go back to the latest payslip month. */
+  protected onFilterReset(): void {
+    this.listMonth.set(null);
+    this.showFlowMonth(this.defaultFlowMonth);
+  }
+
+  /** Points the metrics and steps at a month (reloads only when it changes). */
+  private showFlowMonth(month: Date): void {
+    if (!this.showFlow || month.getTime() === this.flowMonth().getTime()) {
+      return;
+    }
+    this.flowMonth.set(month);
+    this.loadFlowSummary();
+  }
+
+  protected onFlowAction(key: TPayrollFlowActionKey): void {
+    const month = this.flowMonth();
+    switch (key) {
+      case 'generate':
+        this.confirmationDialogService.showConfirmationDialog(
+          EButtonActionType.GENERATE,
+          PAYROLL_ACTION_CONFIG_MAP[EButtonActionType.GENERATE],
+          undefined,
+          false,
+          false,
+          {
+            onSuccess: () => this.refreshAll(),
+            prefill: {
+              monthYear: month,
+              employeeNames: this.flowSummary()?.pendingUserIds ?? [],
+            },
+          }
+        );
+        break;
+      case 'bulkEdit':
+        void this.router.navigate(
+          [
+            ROUTE_BASE_PATHS.PAYROLL,
+            ROUTES.PAYROLL.PAYSLIP,
+            ROUTES.PAYROLL.PAYSLIP_BULK_EDIT,
+          ],
+          {
+            queryParams: {
+              month: `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`,
+            },
+          }
+        );
+        break;
+      case 'approve':
+        this.actOnMonth(
+          EButtonActionType.APPROVE,
+          [EPayslipStatus.DRAFT, EPayslipStatus.GENERATED],
+          payslipApproveBlockReason,
+          PAYROLL_MESSAGES.FLOW.NOTHING_TO_APPROVE
+        );
+        break;
+      case 'pay':
+        this.actOnMonth(
+          EButtonActionType.PAID,
+          [EPayslipStatus.APPROVED],
+          payslipPaidBlockReason,
+          PAYROLL_MESSAGES.FLOW.NOTHING_TO_PAY
+        );
+        break;
+      default:
+        break;
+    }
+  }
+
+  /** Approve / pay every payslip of the month that is in the right status (not your own). */
+  private actOnMonth(
+    actionType: EButtonActionType,
+    statuses: EPayslipStatus[],
+    blockReason: typeof payslipApproveBlockReason,
+    nothingMessage: string
+  ): void {
+    const me = this.authService.getCurrentUser()?.userId;
+    this.flowLoading.set(true);
+    this.payrollService
+      .getPayslipList({
+        monthYear: this.flowMonth(),
+        page: 1,
+        pageSize: PAYROLL_FLOW_PAGE_SIZE,
+      })
+      .pipe(
+        finalize(() => this.flowLoading.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: ({ records }) => {
+          const rows = records.filter(
+            row =>
+              statuses.includes(row.status as EPayslipStatus) &&
+              !blockReason(row, me)
+          );
+          if (!rows.length) {
+            this.notificationService.info(nothingMessage);
+            return;
+          }
+          this.handlePayslipTableActionClick(
+            { actionType, selectedRows: rows },
+            true
+          );
+        },
+        error: error =>
+          this.logger.error(
+            PAYROLL_MESSAGES.ERROR.PAYSLIP_LIST_LOAD_FAILED,
+            error
+          ),
+      });
+  }
+
+  private startOfMonth(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+
   protected onHeaderButtonClick(actionName: string): void {
     if (actionName === 'generatePayroll') {
       this.generatePayroll();
+    }
+    if (actionName === 'downloadMonthlyReport') {
+      this.confirmationDialogService.showConfirmationDialog(
+        EButtonActionType.DOWNLOAD,
+        PAYROLL_ACTION_CONFIG_MAP[EButtonActionType.DOWNLOAD],
+        undefined,
+        false,
+        false,
+        { month: this.flowMonth() }
+      );
     }
   }
 
@@ -364,10 +650,5 @@ export class GetPayslipComponent implements OnInit {
         },
       ],
     };
-  }
-
-  protected getChipStyleClass(statusKey: string): string {
-    const colorClass = StatusUtil.getColorClass(statusKey);
-    return `text-xs font-medium ${colorClass.bg}`;
   }
 }

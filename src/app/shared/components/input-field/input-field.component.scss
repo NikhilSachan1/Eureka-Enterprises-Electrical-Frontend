@@ -428,6 +428,19 @@
   text-transform: uppercase;
 }
 
+.line-items__head-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.line-items__head-hint {
+  font-size: 0.8rem;
+  text-transform: none;
+  color: var(--primary-color);
+  cursor: help;
+}
+
 .line-items__index {
   padding-top: 0.625rem;
   font-size: 0.875rem;

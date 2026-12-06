@@ -25,6 +25,7 @@ const PAGINATED_DROPDOWN_KEYS = new Set<string>([
   CONFIGURATION_KEYS.CONTRACTOR.CONTRACTOR_LIST,
   CONFIGURATION_KEYS.VENDOR.VENDOR_LIST,
   CONFIGURATION_KEYS.PROJECT.PROJECT_LIST,
+  CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST,
 ]);
 
 const UUID_PATTERN =
@@ -196,23 +197,21 @@ export class PaginatedDropdownService {
       }
     }
     for (const catalog of this.catalogs.values()) {
-      if (catalog.dropdownName !== dropdownName) {
-        continue;
+      if (catalog.dropdownName === dropdownName) {
+        catalog.generation += 1;
+        catalog.pageOptions = [];
+        catalog.loadedPage = 0;
+        catalog.totalRecords = 0;
+        catalog.loading = false;
       }
-      catalog.generation += 1;
-      catalog.pageOptions = [];
-      catalog.loadedPage = 0;
-      catalog.totalRecords = 0;
-      catalog.loading = false;
     }
     this.referenceListSink?.clear(dropdownName);
     const liveCatalogs = new Map<string, ICatalog>();
     for (const session of this.sessions.values()) {
-      if (session.dropdownName !== dropdownName) {
-        continue;
+      if (session.dropdownName === dropdownName) {
+        const catalog = this.ensureCatalog(session);
+        liveCatalogs.set(catalog.key, catalog);
       }
-      const catalog = this.ensureCatalog(session);
-      liveCatalogs.set(catalog.key, catalog);
     }
     this.publish();
     for (const catalog of liveCatalogs.values()) {
@@ -226,9 +225,7 @@ export class PaginatedDropdownService {
     }
   }
 
-  searchOnce(
-    query: IPaginatedDropdownQuery
-  ): Observable<IOptionDropdown[]> {
+  searchOnce(query: IPaginatedDropdownQuery): Observable<IOptionDropdown[]> {
     const catalog = this.ensureCatalog({
       dropdownName: query.dropdownName,
       search: query.search?.trim() ?? '',
@@ -345,8 +342,8 @@ export class PaginatedDropdownService {
     }
 
     catalog.loading = true;
-    const generation = catalog.generation;
-    const dropdownName = catalog.dropdownName;
+    const { generation } = catalog;
+    const { dropdownName } = catalog;
     this.publish();
 
     const flightKey = this.pageFlightKey(catalog, page);
@@ -478,9 +475,9 @@ export class PaginatedDropdownService {
     switch (dropdownName) {
       case CONFIGURATION_KEYS.EMPLOYEE.EMPLOYEE_LIST:
         return this.injectService(() =>
-          import('@features/employee-management/services/employee.service').then(
-            module => module.EmployeeService
-          )
+          import(
+            '@features/employee-management/services/employee.service'
+          ).then(module => module.EmployeeService)
         ).pipe(
           switchMap(service => service.getEmployeeDetailById({ id })),
           switchMap(employee =>
@@ -517,6 +514,19 @@ export class PaginatedDropdownService {
         );
       case CONFIGURATION_KEYS.PETRO_CARD.PETRO_CARD_LIST:
         return of(null);
+      case CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST:
+        return this.injectService(() =>
+          import('@features/payroll-management/services/payroll.service').then(
+            module => module.PayrollService
+          )
+        ).pipe(
+          switchMap(service => service.getPayrollRulesVersion(id)),
+          switchMap(version =>
+            this.mapRecords(dropdownName, [version]).pipe(
+              map(options => options[0] ?? null)
+            )
+          )
+        );
       case CONFIGURATION_KEYS.COMPANY_BANK_ACCOUNT.COMPANY_BANK_ACCOUNT_LIST:
         return of(null);
       case CONFIGURATION_KEYS.COMPANY.COMPANY_LIST:
@@ -597,9 +607,9 @@ export class PaginatedDropdownService {
     switch (dropdownName) {
       case CONFIGURATION_KEYS.EMPLOYEE.EMPLOYEE_LIST:
         return this.injectService(() =>
-          import('@features/employee-management/services/employee.service').then(
-            module => module.EmployeeService
-          )
+          import(
+            '@features/employee-management/services/employee.service'
+          ).then(module => module.EmployeeService)
         ).pipe(
           switchMap(service =>
             service.getEmployeeList({
@@ -690,6 +700,25 @@ export class PaginatedDropdownService {
         ).pipe(
           switchMap(service => service.getProjectList(listQuery)),
           switchMap(response => this.toPageResult(dropdownName, response))
+        );
+      case CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST:
+        return this.injectService(() =>
+          import('@features/payroll-management/services/payroll.service').then(
+            module => module.PayrollService
+          )
+        ).pipe(
+          switchMap(service =>
+            service.getPayrollRulesVersions({
+              page: query.page,
+              limit: query.pageSize,
+            })
+          ),
+          switchMap(response =>
+            this.toPageResult(dropdownName, {
+              totalRecords: response.total,
+              records: response.records,
+            })
+          )
         );
       default:
         return of({ options: [], totalRecords: 0 });

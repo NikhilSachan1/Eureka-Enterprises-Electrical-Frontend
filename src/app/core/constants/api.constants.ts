@@ -175,7 +175,6 @@ export const API_ROUTES = {
     GENERATE: 'payroll/generate-bulk',
     GET_PAYSLIP_LIST: 'payroll',
     GET_PAYSLIP_BLOB: (payslipId: string) => `payroll/${payslipId}/payslip`,
-    GET_PAYSLIP_BY_ID: (payslipId: string) => `payroll/${payslipId}`,
     STRUCTURE: 'salary-structures',
     GET_STRUCTURE_HISTORY: (structureId: string) =>
       `salary-structures/${structureId}/change-history`,
@@ -183,7 +182,23 @@ export const API_ROUTES = {
     EDIT: (salaryStructureId: string) =>
       `salary-structures/${salaryStructureId}`,
     ACTION: 'payroll/bulk-status-update',
+    PAYMENT_DETAILS: 'payroll/payment-details',
     CANCEL: 'payroll/bulk-cancel',
+    RULES: 'payroll/rules',
+    RULES_VERSIONS: 'payroll/rules/versions',
+    RULES_VERSION: (id: string) => `payroll/rules/versions/${id}`,
+    FOOD_ALLOWANCES: 'salary-structures/food-allowances',
+    COMPANY_FOOD_ALLOWANCE: 'salary-structures/food-allowances/company',
+    APPLY_PAYROLL_RULES: 'salary-structures/apply-payroll-rules',
+    UPDATE_FOOD_ALLOWANCE: (userId: string) =>
+      `salary-structures/food-allowances/${userId}`,
+    FOOD_ALLOWANCE_HISTORY: (userId: string) =>
+      `salary-structures/food-allowances/${userId}/history`,
+    PATCH_PAYSLIP: (payslipId: string) => `payroll/${payslipId}`,
+    BULK_EDIT_PAYSLIPS: 'payroll/bulk-edit',
+    MONTH_SUMMARY: 'payroll/month-summary',
+    BANK_REPORT: 'payroll/bank-report',
+    PAYSLIP_TIMELINE: (payslipId: string) => `payroll/${payslipId}/timeline`,
   },
   SETTINGS: {
     PERMISSION: {
@@ -493,6 +508,10 @@ export const API_ROUTES = {
       `payment-sheets/${paymentSheetId}/items/${itemId}/reject`,
     PAY_PAYMENT_SHEET_ITEM_BY_ID: (paymentSheetId: string, itemId: string) =>
       `payment-sheets/${paymentSheetId}/items/${itemId}/pay`,
+    EDIT_PAYMENT_SHEET_ITEM_PAYMENT_BY_ID: (
+      paymentSheetId: string,
+      itemId: string
+    ) => `payment-sheets/${paymentSheetId}/items/${itemId}/payment-details`,
     ADD_PAYMENT_SHEET_ITEMS_BY_ID: (paymentSheetId: string) =>
       `payment-sheets/${paymentSheetId}/items`,
     SUBMIT_PAYMENT_SHEET_BY_ID: (paymentSheetId: string) =>

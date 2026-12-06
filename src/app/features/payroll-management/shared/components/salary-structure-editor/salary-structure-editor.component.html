@@ -1,0 +1,248 @@
+@let totals = estimate();
+<div
+  class="sa sa--edit"
+  [class.sa--plain]="!showHeader()"
+>
+  @if (showHeader()) {
+    <!-- Header -->
+    <div class="sa__head">
+      <div>
+        <div class="sa__title-row">
+          <h3 class="sa__title">Salary Structure</h3>
+          @if (rulesMissing()) {
+            <span class="sse__chip sse__chip--warn">
+              <i
+                class="pi pi-exclamation-triangle"
+                aria-hidden="true"
+              ></i>
+              Payroll rules not loaded
+            </span>
+          } @else if (isCustom()) {
+            <span class="sse__chip sse__chip--custom">
+              <i
+                class="pi pi-sliders-h"
+                aria-hidden="true"
+              ></i>
+              Custom split
+            </span>
+          } @else {
+            <span class="sse__chip sse__chip--rules">
+              <i
+                class="pi pi-check-circle"
+                aria-hidden="true"
+              ></i>
+              As per payroll rules
+            </span>
+          }
+        </div>
+        <p class="sa__hint">
+          @if (rulesMissing()) {
+            Set the Basic and HRA % yourself
+          } @else {
+            Set Basic and HRA as % of gross · payroll rules: {{ rulesSplit() }}
+          }
+        </p>
+      </div>
+    </div>
+  }
+
+  <!-- Gross (full width); on an increment: current gross · increment % · new gross -->
+  @if (incrementMode()) {
+    @let previous = previousGross();
+    <div class="sse__info">
+      <i
+        class="pi pi-info-circle sse__info-icon"
+        aria-hidden="true"
+      ></i>
+      @if (previous) {
+        <span class="sse__info-label">Current gross salary</span>
+        <span class="sse__info-value">{{ previous | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+        <span class="sse__info-label">a month</span>
+      } @else {
+        <span class="sse__info-label">Pick the employee to see their current salary</span>
+      }
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <app-input-field
+        [inputFieldConfig]="incrementFieldConfig"
+        [fieldValue]="incrementPercent()"
+        (onFieldChange)="onIncrementPercentChange($event)"
+      />
+      <app-input-field
+        [formGroup]="formGroup()"
+        [inputFieldConfig]="grossFieldConfig()"
+      />
+    </div>
+  } @else {
+    <app-input-field
+      [formGroup]="formGroup()"
+      [inputFieldConfig]="grossFieldConfig()"
+    />
+  }
+
+  <!-- Statement -->
+  <div class="sa__table">
+    <div class="sa__row sa__row--th">
+      <span>Component</span>
+      <span>% of gross</span>
+      <span>Monthly</span>
+      <span>Annual</span>
+    </div>
+
+    <!-- A: Earnings, set in % -->
+    <div class="sa__row sa__row--section sse__section">
+      <span>
+        <b class="sa__tag">A</b>
+        Earnings
+      </span>
+      @if (isCustom() && !rulesMissing()) {
+        <button
+          type="button"
+          class="sse__reset"
+          [title]="'Payroll rules: ' + rulesSplit()"
+          (click)="useRulesSplit()"
+        >
+          <i
+            class="pi pi-replay"
+            aria-hidden="true"
+          ></i>
+          Use payroll rules
+        </button>
+      }
+    </div>
+    @for (row of rows(); track row.key) {
+      <div class="sa__row">
+        <span>
+          {{ row.label }}
+          @if (!row.editable) {
+            <small class="sse__note">Rest of gross</small>
+          } @else if (isCustom() && row.rulePercent !== null && row.rulePercent !== row.percent) {
+            <small class="sse__note">Rules: {{ row.rulePercent }}%</small>
+          }
+        </span>
+        <span class="sse__percent">
+          @if (row.editable) {
+            <p-inputnumber
+              [ngModel]="row.percent"
+              (ngModelChange)="onPercentChange(row.key, $event)"
+              [ngModelOptions]="{ standalone: true }"
+              mode="decimal"
+              [min]="0"
+              [max]="row.max"
+              [maxFractionDigits]="2"
+              suffix=" %"
+              inputStyleClass="sse__input"
+              [ariaLabel]="row.label + ' as % of gross'"
+            />
+          } @else {
+            {{ row.percent | number: '1.0-2' }} %
+          }
+        </span>
+        <span>{{ row.amount | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+        <span>{{ row.amount * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+      </div>
+    }
+    <div class="sa__row sa__row--subtotal">
+      <span>
+        Gross Salary
+        <small>(A)</small>
+      </span>
+      <span>100 %</span>
+      <span>{{ totals.gross | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+      <span>{{ totals.gross * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+    </div>
+
+    <!-- B: Deductions -->
+    <ng-container
+      *ngTemplateOutlet="
+        section;
+        context: {
+          tag: 'B',
+          title: 'Deductions',
+          lines: deductionLines(),
+          total: 'Total Deductions',
+          amount: totals.totalDeductions,
+        }
+      "
+    />
+
+    <div class="sa__row sa__row--result">
+      <span>
+        Net Take-Home
+        <small>(A − B)</small>
+      </span>
+      <span></span>
+      <span>{{ totals.inHand | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+      <span>{{ totals.inHand * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+    </div>
+
+    <!-- C: Employer contributions -->
+    <ng-container
+      *ngTemplateOutlet="
+        section;
+        context: {
+          tag: 'C',
+          title: 'Employer Contributions',
+          note: 'Paid by company, not deducted from salary',
+          lines: employerLines(),
+          total: 'Total Employer Contribution',
+          amount: totals.employerContribution,
+        }
+      "
+    />
+
+    <div class="sa__row sa__row--ctc">
+      <span>
+        Cost to Company
+        <small>(A + C)</small>
+      </span>
+      <span></span>
+      <span>{{ totals.ctc | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+      <span>{{ totals.ctc * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+    </div>
+  </div>
+
+  <p class="sa__hint">
+    Full-month estimate under the payroll rules. Each month's payslip is worked out from attendance.
+  </p>
+</div>
+
+<ng-template
+  #section
+  let-tag="tag"
+  let-title="title"
+  let-note="note"
+  let-lines="lines"
+  let-total="total"
+  let-amount="amount"
+>
+  <div class="sa__row sa__row--section">
+    <span>
+      <b class="sa__tag">{{ tag }}</b>
+      {{ title }}
+      @if (note) {
+        <small>{{ note }}</small>
+      }
+    </span>
+  </div>
+  @for (line of lines; track line.label) {
+    <div class="sa__row">
+      <span>
+        {{ line.label }}
+        <small class="sse__rule">{{ line.rule }}</small>
+      </span>
+      <span></span>
+      <span>{{ line.monthly | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+      <span>{{ line.monthly * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+    </div>
+  }
+  <div class="sa__row sa__row--subtotal">
+    <span>
+      {{ total }}
+      <small>({{ tag }})</small>
+    </span>
+    <span></span>
+    <span>{{ amount | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+    <span>{{ amount * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+  </div>
+</ng-template>

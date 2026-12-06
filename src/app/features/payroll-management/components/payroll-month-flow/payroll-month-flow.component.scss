@@ -1,0 +1,339 @@
+// Month timeline: generate → review → approve → pay
+:host {
+  --pmf-primary: var(--primary-color, var(--p-primary-color, #2563eb));
+  --pmf-done: #059669;
+  --pmf-info: #0891b2;
+  --pmf-warning: #d97706;
+  --pmf-paper: var(--background-paper-color);
+  --pmf-border: var(--border-light-color);
+  --pmf-muted: var(--text-secondary-color);
+  --pmf-track: color-mix(in srgb, var(--text-secondary-color) 22%, var(--background-paper-color));
+  display: block;
+  margin-bottom: 1rem;
+}
+
+:host-context(.dark-theme) {
+  --pmf-done: #34d399;
+  --pmf-info: #22d3ee;
+  --pmf-warning: #fbbf24;
+  --pmf-border: var(--border-dark-color);
+}
+
+.pmf {
+  border: 1px solid var(--pmf-border);
+  border-radius: 0.85rem;
+  background: var(--pmf-paper);
+  transition: opacity 0.2s ease;
+
+  &.is-loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.pmf__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.75rem 1.1rem 0.25rem;
+}
+
+.pmf__title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--pmf-muted);
+}
+
+.pmf__headline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary-color);
+
+  i {
+    color: var(--pmf-primary);
+  }
+
+  &.is-done i {
+    color: var(--pmf-done);
+  }
+}
+
+// ── Timeline ──
+.pmf__line {
+  display: grid;
+  grid-template-columns: repeat(var(--pmf-steps, 4), minmax(0, 1fr));
+  gap: 0 0.75rem;
+  margin: 0;
+  padding: 0.5rem 1.1rem 1rem;
+  list-style: none;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Tones of the step buttons
+.pmf-tone--primary {
+  --act-tone: var(--pmf-primary);
+}
+.pmf-tone--success {
+  --act-tone: var(--pmf-done);
+}
+.pmf-tone--info {
+  --act-tone: var(--pmf-info);
+}
+.pmf-tone--warning {
+  --act-tone: var(--pmf-warning);
+}
+
+.pmf-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+
+  // Finished steps: green, whatever their own tone
+  &--done {
+    --act-tone: var(--pmf-done);
+  }
+
+  // Cannot be done yet: grey
+  &--waiting,
+  &--locked {
+    --act-tone: var(--pmf-muted);
+  }
+}
+
+// Node on the line; the line runs on to the next step
+// Node centred over its step; the line runs to the centre of the next node.
+.pmf-step__rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  height: 1.6rem;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 1.2rem);
+    right: calc(-50% - 0.75rem + 1.2rem);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--pmf-track);
+    transform: translateY(-50%);
+  }
+
+  .pmf-step:last-child &::after {
+    display: none;
+  }
+
+  .pmf-step--done &::after {
+    background: var(--pmf-done);
+  }
+
+  @media (max-width: 1100px) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.pmf-step__node {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--act-tone);
+  border-radius: 999px;
+  background: var(--pmf-paper);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--act-tone);
+
+  i {
+    font-size: 0.65rem;
+  }
+
+  .pmf-step--done &,
+  .pmf-step--next & {
+    background: var(--act-tone);
+    color: #fff;
+  }
+
+  .pmf-step--next & {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--act-tone) 20%, transparent);
+  }
+
+  .pmf-step--waiting &,
+  .pmf-step--locked & {
+    border-style: dashed;
+  }
+}
+
+.pmf-step__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.15rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--pmf-muted);
+
+  .pmf-step--next & {
+    color: var(--act-tone);
+  }
+}
+
+.pmf-step__tag {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary-color) 12%, var(--pmf-paper));
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  color: var(--pmf-muted);
+}
+
+// ── Step button ──
+.pmf-act {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem 0.6rem 0.6rem;
+  border: 1px solid var(--pmf-border);
+  border-radius: 0.7rem;
+  background: var(--pmf-paper);
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary-color);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--act-tone);
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--act-tone) 70%, transparent);
+    transform: translateY(-1px);
+
+    .pmf-act__go {
+      transform: translateX(2px);
+      color: var(--act-tone);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--act-tone);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  // The one to do now: filled with its colour
+  .pmf-step--next & {
+    border-color: var(--act-tone);
+    background: var(--act-tone);
+    color: #fff;
+    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--act-tone) 90%, transparent);
+
+    .pmf-act__icon {
+      background: rgb(255 255 255 / 0.2);
+      color: #fff;
+    }
+
+    .pmf-act__text span,
+    .pmf-act__go {
+      color: rgb(255 255 255 / 0.85);
+    }
+  }
+
+  // Finished: soft green, not clickable
+  .pmf-step--done & {
+    border-color: color-mix(in srgb, var(--act-tone) 30%, var(--pmf-border));
+    background: color-mix(in srgb, var(--act-tone) 6%, var(--pmf-paper));
+  }
+
+  // Has to wait for an earlier step: dashed and faded
+  .pmf-step--waiting &,
+  .pmf-step--locked & {
+    border-style: dashed;
+    background: color-mix(in srgb, var(--text-secondary-color) 4%, var(--pmf-paper));
+    color: var(--pmf-muted);
+
+    .pmf-act__icon,
+    .pmf-act__text {
+      opacity: 0.7;
+    }
+  }
+}
+
+.pmf-act__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--act-tone) 12%, var(--pmf-paper));
+  color: var(--act-tone);
+
+  i {
+    font-size: 0.88rem;
+  }
+}
+
+.pmf-act__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+
+  strong {
+    font-size: 0.84rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    font-size: 0.72rem;
+    color: var(--pmf-muted);
+    overflow-wrap: anywhere;
+  }
+}
+
+.pmf-act__go {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--pmf-muted);
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
+}

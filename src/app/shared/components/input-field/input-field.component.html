@@ -859,7 +859,19 @@
               <div class="line-items__row line-items__row--header">
                 <span>#</span>
                 @for (column of tableConfig.columns; track column.fieldName) {
-                  <span>{{ column.headerLabel }}</span>
+                  <span class="line-items__head-cell">
+                    {{ column.headerLabel }}
+                    @if (column.fieldConfig.hint) {
+                      <i
+                        [ngClass]="ALL_MEDIA_ICONS.COMMON.INFO_CIRCLE"
+                        class="line-items__head-hint"
+                        [pTooltip]="column.fieldConfig.hint"
+                        tooltipPosition="top"
+                        tabindex="0"
+                        [attr.aria-label]="column.fieldConfig.hint"
+                      ></i>
+                    }
+                  </span>
                 }
                 <span></span>
               </div>

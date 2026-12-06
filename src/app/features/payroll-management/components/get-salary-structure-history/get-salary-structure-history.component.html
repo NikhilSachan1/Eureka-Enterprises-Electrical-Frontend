@@ -1,44 +1,36 @@
-<ng-container *appHasPermission="APP_PERMISSION.UI.COMMON.SIDEBAR_INITIALS">
-  @let employeeDetails = getEmployeeDetails();
-  @if (employeeDetails) {
-    <div class="mb-6 bg-bg-paper rounded-xl shadow-sm border border-border p-5">
-      <div class="flex items-center gap-4">
-        <img
-          [src]="getAvatarUrl(employeeDetails.name)"
-          [alt]="employeeDetails.name"
-          class="w-12 h-12 rounded-full bg-surface-100"
-          loading="lazy"
-        />
-        <div>
-          <h3 class="text-base font-semibold text-content m-0">{{ employeeDetails.name }}</h3>
-          <p class="text-sm text-content-secondary m-0">{{ employeeDetails.subtitle }}</p>
-        </div>
+@let employeeDetails = getEmployeeDetails();
+@if (employeeDetails) {
+  <div class="sh-emp">
+    <img
+      class="sh-emp__avatar"
+      [src]="getAvatarUrl(employeeDetails.name)"
+      [alt]="employeeDetails.name"
+      loading="lazy"
+    />
+    <div>
+      <p class="sh-emp__name">{{ employeeDetails.name }}</p>
+      <p class="sh-emp__sub">{{ employeeDetails.subtitle }}</p>
+    </div>
+  </div>
+}
+
+@let salaryHistory = _salaryDetails();
+@for (revision of salaryHistory; track revision.effectiveFrom) {
+  <app-salary-annexure [annexureData]="revision">
+    <div
+      footer
+      class="sh-meta"
+    >
+      <i class="pi pi-user-edit"></i>
+      <div>
+        <p class="sh-meta__line">
+          <strong>{{ revision.changedByUser }}</strong>
+          · {{ revision.changedAt | date: dateFormat }} {{ revision.changedAt | date: timeFormat }}
+        </p>
+        @if (revision.reason) {
+          <p class="sh-meta__reason">"{{ revision.reason }}"</p>
+        }
       </div>
     </div>
-  }
-</ng-container>
-
-<!-- Salary Revision History Cards -->
-@let salaryHistory = _salaryDetails();
-<div class="space-y-6">
-  @for (revision of salaryHistory; track revision.effectiveFrom) {
-    <app-salary-annexure [annexureData]="revision">
-      <div footer>
-        <p-divider />
-        <div class="px-6 sm:px-8 pt-0 pb-4 space-y-1">
-          <p class="text-xs text-content-secondary m-0">
-            Changed by
-            <span class="font-semibold">{{ revision.changedByUser }}</span>
-            at
-            <span class="font-semibold">{{ revision.changedAt | date: dateFormat }}</span>
-            on
-            <span class="font-semibold">{{ revision.changedAt | date: timeFormat }}</span>
-          </p>
-          @if (revision.reason) {
-            <p class="text-xs text-content-secondary italic m-0">"{{ revision.reason }}"</p>
-          }
-        </div>
-      </div>
-    </app-salary-annexure>
-  }
-</div>
+  </app-salary-annexure>
+}

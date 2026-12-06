@@ -1,0 +1,758 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+
+@let s = summary();
+@let editable = rows().length;
+@let lockedList = locked();
+@let counts = filterCounts();
+@let totals = columnTotals();
+<div class="bep">
+  <!-- ── Month + month totals ── -->
+  <section class="bep-top">
+    <div class="bep-month">
+      <app-input-field
+        [formGroup]="monthForm.formGroup"
+        [inputFieldConfig]="monthForm.fieldConfigs.monthYear"
+      />
+      @if (hasChanges()) {
+        <p class="bep-month__hint">
+          <i class="pi pi-lock"></i>
+          Save or discard changes to switch month
+        </p>
+      }
+    </div>
+
+    <dl class="bep-kpis">
+      <div class="bep-kpi">
+        <dt>Draft payslips</dt>
+        <dd>{{ editable }}</dd>
+        <span class="bep-kpi__sub">
+          @if (lockedList.length) {
+            {{ lockedList.length }} more locked
+          } @else {
+            all editable
+          }
+        </span>
+      </div>
+      <div class="bep-kpi">
+        <dt>Gross earnings</dt>
+        <dd>{{ s.totalGross | currency: currencyFormat : 'symbol' : amountFormat }}</dd>
+      </div>
+      <div class="bep-kpi">
+        <dt>Deductions</dt>
+        <dd>{{ s.totalDeductions | currency: currencyFormat : 'symbol' : amountFormat }}</dd>
+      </div>
+      <div class="bep-kpi bep-kpi--net">
+        <dt>Net payable</dt>
+        <dd>{{ s.totalNet | currency: currencyFormat : 'symbol' : amountFormat }}</dd>
+        @if (s.netChange !== 0) {
+          <span
+            class="bep-delta"
+            [class.bep-delta--down]="s.netChange < 0"
+          >
+            <i
+              class="pi"
+              [class.pi-arrow-up]="s.netChange > 0"
+              [class.pi-arrow-down]="s.netChange < 0"
+            ></i>
+            {{ (s.netChange < 0 ? -s.netChange : s.netChange) | currency: currencyFormat : 'symbol' : amountFormat }}
+            vs saved
+          </span>
+        }
+        <span class="bep-kpi__sub">
+          As per rules {{ s.totalRulesNet | currency: currencyFormat : 'symbol' : amountFormat }}
+        </span>
+      </div>
+    </dl>
+  </section>
+
+  @if (loading()) {
+    <div class="bep-state">
+      <i class="pi pi-spin pi-spinner"></i>
+      <p>Loading payslips of {{ monthLabel() }}…</p>
+    </div>
+  } @else if (!editable) {
+    <div class="bep-state">
+      <span class="bep-state__icon"><i class="pi pi-file-edit"></i></span>
+      <p class="bep-state__title">No draft payslips for {{ monthLabel() || 'this month' }}</p>
+      <p class="bep-state__text">
+        Only draft payslips can be edited.
+        @if (lockedList.length) {
+          All {{ lockedList.length }} payslips of this month are locked (listed below).
+        } @else {
+          Generate the payroll of this month first, or pick another month.
+        }
+      </p>
+    </div>
+  } @else {
+    <!-- ── Calculation rules: prefilled from the payroll rules, common to every row ── -->
+    @if (rulesInfo(); as info) {
+      @let changed = ratesChanged();
+      <section
+        class="bep-rules"
+        [class.is-changed]="hasRateChanges()"
+        [formGroup]="ratesForm.formGroup"
+      >
+        <header class="bep-rules__head">
+          <span class="bep-rules__icon"><i class="pi pi-sliders-h"></i></span>
+          <div class="bep-rules__title">
+            <strong>Calculation rules</strong>
+            <span>
+              Prefilled from the payroll rules
+              @if (info.effectiveFrom) {
+                of {{ info.effectiveFrom | date: dateFormat }}
+              }
+              · a change here re-works every payslip below, for {{ monthLabel() }} only
+            </span>
+          </div>
+          @if (hasRateChanges()) {
+            <span class="bep-rules__tag">Changed for {{ monthLabel() }}</span>
+            <button
+              type="button"
+              class="bep-rules__reset"
+              (click)="resetRates()"
+            >
+              <i class="pi pi-replay"></i>
+              Reset to rules
+            </button>
+          }
+          <button
+            type="button"
+            class="bep-rules__apply"
+            [class.is-first]="!hasRateChanges()"
+            [pTooltip]="
+              manualCount()
+                ? 'Amounts typed by hand (blue dot) and edited on an earlier save also go back to these rules'
+                : 'Every row already follows these rules'
+            "
+            tooltipPosition="bottom"
+            [disabled]="!manualCount()"
+            (click)="applyRulesToAll()"
+          >
+            <i class="pi pi-bolt"></i>
+            Apply to every row
+            @if (manualCount()) {
+              <span class="bep-rules__apply-count">{{ manualCount() }} typed by hand</span>
+            }
+          </button>
+        </header>
+
+        <div class="bep-rules__body">
+          <!-- Salary split -->
+          <div class="bep-rules__block">
+            <div class="bep-rules__label">
+              Salary split
+              <span>Basic + HRA + Special = 100%</span>
+            </div>
+            <table class="bep-split">
+              <thead>
+                <tr>
+                  <th>Monthly gross</th>
+                  @for (item of splitParts; track item.part) {
+                    <th>{{ item.label }}</th>
+                  }
+                  <th class="bep-split__total-col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (slab of slabViews(); track slab.index) {
+                  <tr
+                    [class.is-changed]="slab.changed && slab.valid"
+                    [class.is-invalid]="!slab.valid"
+                  >
+                    <td class="bep-split__slab">
+                      <strong>{{ slab.label }}</strong>
+                      <span>{{ slab.employees }} {{ slab.employees === 1 ? 'employee' : 'employees' }}</span>
+                    </td>
+                    @for (item of splitParts; track item.part) {
+                      <td>
+                        <app-input-field
+                          class="bep-rules__input"
+                          [formGroup]="ratesForm.formGroup"
+                          [inputFieldConfig]="splitField(slab.index, item.part)"
+                        />
+                      </td>
+                    }
+                    <td class="bep-split__total-col">
+                      <span
+                        class="bep-split__total"
+                        [class.is-invalid]="!slab.valid"
+                        [pTooltip]="slab.valid ? '' : 'Must add up to exactly 100%: not applied yet'"
+                        tooltipPosition="top"
+                      >
+                        <i
+                          class="pi"
+                          [class.pi-check]="slab.valid"
+                          [class.pi-exclamation-circle]="!slab.valid"
+                        ></i>
+                        {{ slab.total }}%
+                      </span>
+                    </td>
+                  </tr>
+                  @if (!slab.valid) {
+                    <tr class="bep-split__note bep-split__note--error">
+                      <td colspan="5">
+                        {{ slab.label }}: Basic + HRA + Special is {{ slab.total }}%. Make it exactly 100% to apply.
+                      </td>
+                    </tr>
+                  } @else if (slab.changed) {
+                    <tr class="bep-split__note">
+                      <td colspan="5">
+                        Rule {{ slab.rule.basicPercent }} / {{ slab.rule.hraPercent }} /
+                        {{ slab.rule.specialAllowancePercent }}%
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- PF -->
+          <div class="bep-rules__block">
+            <div class="bep-rules__label">
+              Provident Fund
+              <span>{{ info.pfCount }} employees</span>
+            </div>
+            <div
+              class="bep-rules__field"
+              [class.is-changed]="changed.pfRate"
+            >
+              <label
+                for="bulk-edit-pfRate"
+                class="bep-rules__field-label"
+              >
+                Employee share
+                <span>
+                  @if (changed.pfRate) {
+                    <span class="bep-rules__was">Rule {{ info.rates.pfRate }}%</span>
+                  } @else {
+                    of basic
+                  }
+                </span>
+              </label>
+              <app-input-field
+                class="bep-rules__input"
+                [formGroup]="ratesForm.formGroup"
+                [inputFieldConfig]="ratesForm.fieldConfigs.pfRate"
+              />
+            </div>
+            <div
+              class="bep-rules__field"
+              [class.is-changed]="changed.pfWageCeiling"
+            >
+              <label
+                for="bulk-edit-pfWageCeiling"
+                class="bep-rules__field-label"
+              >
+                Wage ceiling
+                <span>
+                  @if (changed.pfWageCeiling) {
+                    <span class="bep-rules__was">
+                      Rule {{ info.rates.pfWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0' }}
+                    </span>
+                  } @else {
+                    basic counted up to this
+                  }
+                </span>
+              </label>
+              <app-input-field
+                class="bep-rules__input bep-rules__input--wide"
+                [formGroup]="ratesForm.formGroup"
+                [inputFieldConfig]="ratesForm.fieldConfigs.pfWageCeiling"
+              />
+            </div>
+          </div>
+
+          <!-- ESIC -->
+          <div class="bep-rules__block">
+            <div class="bep-rules__label">
+              ESIC
+              <span>{{ info.esicCount }} employees</span>
+            </div>
+            <div
+              class="bep-rules__field"
+              [class.is-changed]="changed.esicRate"
+            >
+              <label
+                for="bulk-edit-esicRate"
+                class="bep-rules__field-label"
+              >
+                Employee share
+                <span>
+                  @if (changed.esicRate) {
+                    <span class="bep-rules__was">Rule {{ info.rates.esicRate }}%</span>
+                  } @else {
+                    of gross, rounded up
+                  }
+                </span>
+              </label>
+              <app-input-field
+                class="bep-rules__input"
+                [formGroup]="ratesForm.formGroup"
+                [inputFieldConfig]="ratesForm.fieldConfigs.esicRate"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- ── Sheet ── -->
+    <section class="bep-sheet">
+      <div class="bep-toolbar">
+        <label class="bep-search">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            type="search"
+            placeholder="Search employee"
+            aria-label="Search employees"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </label>
+
+        <div
+          class="bep-filter"
+          role="tablist"
+          aria-label="Show rows"
+        >
+          @for (option of filterOptions; track option.value) {
+            <button
+              type="button"
+              role="tab"
+              class="bep-filter__btn"
+              [class.is-active]="filter() === option.value"
+              [attr.aria-selected]="filter() === option.value"
+              (click)="setFilter(option.value)"
+            >
+              {{ option.label }}
+              <span class="bep-filter__count">{{ counts[option.value] }}</span>
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="bep-edit-toggle"
+          [class.is-on]="editMode()"
+          [attr.aria-pressed]="editMode()"
+          (click)="toggleEditMode()"
+        >
+          @if (editMode()) {
+            <i class="pi pi-check"></i>
+            Done editing
+          } @else {
+            <i class="pi pi-pencil"></i>
+            Edit amounts
+          }
+        </button>
+      </div>
+
+      @if (editMode()) {
+        <p class="bep-edit-hint">
+          <i class="pi pi-info-circle"></i>
+          Typing mode: an amount you type stays as typed when the calculation rules change (blue dot). Use
+          <strong>Apply to every row</strong>
+          in the rules card to bring them back to the rules.
+        </p>
+      }
+
+      <div class="bep-scroll">
+        <table
+          class="bep-table"
+          [class.is-editing]="editMode()"
+        >
+          <thead>
+            <tr class="bep-table__groups">
+              <th
+                class="bep-col-emp"
+                rowspan="2"
+              >
+                Employee
+              </th>
+              <th
+                class="bep-group bep-group--earn bep-sep"
+                pTooltip="Monthly salary × paid days ÷ days in month"
+                tooltipPosition="top"
+                [attr.colspan]="earningColumns().length + (showHolidayColumn() ? 1 : 0) + 1"
+              >
+                Earnings
+              </th>
+              <th
+                class="bep-group bep-group--deduct bep-sep"
+                [attr.colspan]="deductionColumns().length + 1"
+              >
+                Deductions
+              </th>
+              <th
+                class="bep-group bep-group--net bep-sep"
+                colspan="2"
+              >
+                Net payable
+              </th>
+              <th
+                class="bep-col-act"
+                rowspan="2"
+              ></th>
+            </tr>
+            <tr class="bep-table__cols">
+              @for (column of earningColumns(); track column.key; let first = $first) {
+                <th
+                  class="bep-num"
+                  [class.bep-sep]="first"
+                >
+                  {{ column.label }}
+                </th>
+              }
+              @if (showHolidayColumn()) {
+                <th class="bep-num">Holiday work</th>
+              }
+              <th class="bep-num bep-col-sum">Gross</th>
+              @for (column of deductionColumns(); track column.key; let first = $first) {
+                @let hint = rateHint(column.key);
+                <th
+                  class="bep-num"
+                  [class.bep-sep]="first"
+                >
+                  <span class="bep-th">
+                    {{ column.label }}
+                    @if (hint) {
+                      <span
+                        class="bep-th__sub"
+                        [class.is-changed]="hint.changed"
+                      >
+                        {{ hint.text }}
+                      </span>
+                    }
+                  </span>
+                </th>
+              }
+              <th class="bep-num bep-col-sum">Total</th>
+              <th class="bep-num bep-sep bep-col-net">This payslip</th>
+              <th class="bep-num bep-col-rules">
+                <span class="bep-th">
+                  As per rules
+                  <span class="bep-th__sub">attendance applied, no edits</span>
+                </span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (view of visibleViews(); track view.row.id) {
+              <tr
+                class="bep-row"
+                [class.is-changed]="view.changedCount > 0"
+              >
+                <th
+                  scope="row"
+                  class="bep-col-emp"
+                >
+                  <span class="bep-emp">
+                    <span
+                      class="bep-emp__avatar"
+                      aria-hidden="true"
+                    >
+                      {{ initialsOf(view.row.name) }}
+                    </span>
+                    <span class="bep-emp__text">
+                      <span class="bep-emp__name">{{ view.row.name }}</span>
+                      <span class="bep-emp__id">
+                        {{ view.row.employeeId }} · {{ view.row.payDays | number: '1.0-1' }}/{{ view.row.totalDays }}
+                        days
+                      </span>
+                    </span>
+                  </span>
+                </th>
+                @for (column of earningColumns(); track column.key; let first = $first) {
+                  <ng-container
+                    [ngTemplateOutlet]="amountCell"
+                    [ngTemplateOutletContext]="{ $implicit: view, column: column, sep: first }"
+                  />
+                }
+                @if (showHolidayColumn()) {
+                  <td class="bep-num bep-readonly">
+                    {{ view.row.holidayBonus | number: amountFormat : numberLocale }}
+                  </td>
+                }
+                <td class="bep-num bep-col-sum">{{ view.gross | number: amountFormat : numberLocale }}</td>
+                @for (column of deductionColumns(); track column.key; let first = $first) {
+                  <ng-container
+                    [ngTemplateOutlet]="amountCell"
+                    [ngTemplateOutletContext]="{ $implicit: view, column: column, sep: first }"
+                  />
+                }
+
+                <td class="bep-num bep-col-sum">{{ view.deductions | number: amountFormat : numberLocale }}</td>
+
+                <td class="bep-sep bep-col-net bep-num">
+                  <span class="bep-net">{{ view.net | currency: currencyFormat : 'symbol' : amountFormat }}</span>
+                  @if (view.netDelta !== 0) {
+                    <span
+                      class="bep-net__delta"
+                      [class.bep-net__delta--down]="view.netDelta < 0"
+                    >
+                      {{ view.netDelta > 0 ? '+' : '−'
+                      }}{{ (view.netDelta < 0 ? -view.netDelta : view.netDelta) | number: amountFormat : numberLocale }}
+                      unsaved
+                    </span>
+                  }
+                </td>
+                <td
+                  class="bep-num bep-col-rules"
+                  [pTooltip]="rulesTip(view)"
+                  tooltipPosition="left"
+                >
+                  <span class="bep-rules-net">
+                    {{ view.rulesNet | currency: currencyFormat : 'symbol' : amountFormat }}
+                  </span>
+                  @if (view.rulesDiff !== 0) {
+                    <span
+                      class="bep-diff"
+                      [class.bep-diff--less]="view.rulesDiff < 0"
+                    >
+                      Paying {{ view.rulesDiff > 0 ? '+' : '−'
+                      }}{{
+                        (view.rulesDiff < 0 ? -view.rulesDiff : view.rulesDiff) | number: amountFormat : numberLocale
+                      }}
+                    </span>
+                  } @else {
+                    <span class="bep-diff bep-diff--same">
+                      <i class="pi pi-check"></i>
+                      Matches
+                    </span>
+                  }
+                </td>
+                <td class="bep-col-act">
+                  @if (view.changedCount > 0) {
+                    <button
+                      type="button"
+                      class="bep-undo"
+                      pTooltip="Undo changes in this row"
+                      tooltipPosition="left"
+                      [attr.aria-label]="'Undo changes for ' + view.row.name"
+                      (click)="revertRow(view.index)"
+                    >
+                      <i class="pi pi-undo"></i>
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td
+                  class="bep-empty"
+                  [attr.colspan]="totalColumnCount()"
+                >
+                  No employee matches this search or filter.
+                </td>
+              </tr>
+            }
+          </tbody>
+
+          <tfoot>
+            <tr>
+              <th
+                scope="row"
+                class="bep-col-emp"
+              >
+                Total
+                <span class="bep-muted">· {{ editable }} employees</span>
+              </th>
+              @for (column of earningColumns(); track column.key; let first = $first) {
+                <td
+                  class="bep-num"
+                  [class.bep-sep]="first"
+                >
+                  {{ totals[column.key] ?? 0 | number: amountFormat : numberLocale }}
+                </td>
+              }
+              @if (showHolidayColumn()) {
+                <td class="bep-num">{{ holidayTotal() | number: amountFormat : numberLocale }}</td>
+              }
+              <td class="bep-num bep-col-sum">{{ s.totalGross | number: amountFormat : numberLocale }}</td>
+              @for (column of deductionColumns(); track column.key; let first = $first) {
+                <td
+                  class="bep-num"
+                  [class.bep-sep]="first"
+                >
+                  {{ totals[column.key] ?? 0 | number: amountFormat : numberLocale }}
+                </td>
+              }
+              <td class="bep-num bep-col-sum">{{ s.totalDeductions | number: amountFormat : numberLocale }}</td>
+              <td class="bep-sep bep-col-net bep-num">
+                <span class="bep-net">{{ s.totalNet | currency: currencyFormat : 'symbol' : amountFormat }}</span>
+              </td>
+              <td class="bep-num bep-col-rules">
+                <span class="bep-rules-net">
+                  {{ s.totalRulesNet | currency: currencyFormat : 'symbol' : amountFormat }}
+                </span>
+              </td>
+              <td class="bep-col-act"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <footer class="bep-foot">
+        <span class="bep-foot__item">
+          <span class="bep-swatch bep-swatch--changed"></span>
+          Unsaved
+        </span>
+        <span class="bep-foot__item">
+          <span class="bep-swatch bep-swatch--edited"></span>
+          Edited before
+        </span>
+        <span class="bep-foot__item">
+          <span class="bep-swatch bep-swatch--manual"></span>
+          Typed by hand (stays when the rules change)
+        </span>
+        @if (editMode()) {
+          <span class="bep-foot__keys">
+            <kbd>Enter</kbd>
+            next row
+            <kbd>Esc</kbd>
+            undo cell
+          </span>
+        }
+      </footer>
+
+      <!-- Reason: logged on every payslip this save changes -->
+      <div class="bep-reason">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.remarks"
+        />
+        <p class="bep-reason__hint">
+          <i class="pi pi-history"></i>
+          Saved on the timeline of every payslip you change.
+          @if (hasRateChanges()) {
+            Left empty, the changed rules are written in as the reason.
+          }
+        </p>
+      </div>
+    </section>
+  }
+
+  <!-- ── Locked payslips ── -->
+  @if (!loading() && lockedList.length) {
+    <section class="bep-locked">
+      <button
+        type="button"
+        class="bep-locked__toggle"
+        [attr.aria-expanded]="lockedOpen()"
+        (click)="toggleLocked()"
+      >
+        <i class="pi pi-lock"></i>
+        <span>
+          <strong>{{ lockedList.length }}</strong>
+          {{ lockedList.length === 1 ? 'payslip' : 'payslips' }} of {{ monthLabel() }} cannot be edited here
+        </span>
+        <i
+          class="pi bep-locked__chev"
+          [class.pi-chevron-down]="!lockedOpen()"
+          [class.pi-chevron-up]="lockedOpen()"
+        ></i>
+      </button>
+
+      @if (lockedOpen()) {
+        <ul class="bep-locked__list">
+          @for (item of lockedList; track item.id) {
+            <li class="bep-locked__item">
+              <span class="bep-locked__who">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.employeeId }}</span>
+              </span>
+              <span class="bep-locked__status">{{ item.status }}</span>
+              <span class="bep-locked__why">{{ item.reason }}</span>
+              <span class="bep-locked__net">{{ item.net | currency: currencyFormat : 'symbol' : amountFormat }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <!-- ── Sticky save bar ── -->
+  @if (!loading() && editable) {
+    <div
+      class="bep-bar"
+      [class.bep-bar--active]="hasChanges()"
+    >
+      <div class="bep-bar__status">
+        @if (hasChanges()) {
+          <span class="bep-bar__badge">{{ s.cellsChanged }}</span>
+          <span class="bep-bar__text">
+            <strong>{{ s.cellsChanged === 1 ? 'change' : 'changes' }}</strong>
+            on {{ s.rowsChanged }} {{ s.rowsChanged === 1 ? 'payslip' : 'payslips' }}
+            @if (s.netChange !== 0) {
+              <span
+                class="bep-delta"
+                [class.bep-delta--down]="s.netChange < 0"
+              >
+                net {{ s.netChange > 0 ? '+' : '−'
+                }}{{
+                  (s.netChange < 0 ? -s.netChange : s.netChange) | currency: currencyFormat : 'symbol' : amountFormat
+                }}
+              </span>
+            }
+          </span>
+        } @else {
+          <i class="pi pi-check-circle bep-bar__idle"></i>
+          <span class="bep-bar__text">All saved. Click a cell to change it.</span>
+        }
+      </div>
+
+      <div class="bep-bar__actions">
+        <app-button
+          [buttonConfig]="discardButton"
+          [showDisabledButton]="!hasChanges() || saving()"
+          (onButtonClick)="discard()"
+        />
+        <app-button
+          [buttonConfig]="saveButton"
+          [showDisabledButton]="!hasChanges()"
+          [showButtonLoader]="saving()"
+          (onButtonClick)="save()"
+        />
+      </div>
+    </div>
+  }
+</div>
+
+<!-- One editable amount cell: tinted when changed, corner marker when edited on an earlier save. -->
+<ng-template
+  #amountCell
+  let-view
+  let-column="column"
+  let-sep="sep"
+>
+  @let calculated = view.row.calculated[column.key];
+  @let isChanged = !!view.changed[column.key];
+  <td
+    class="bep-cell"
+    [class.bep-sep]="sep"
+    [class.is-changed]="isChanged"
+    [class.is-edited]="calculated !== undefined"
+    [class.is-manual]="isManual(view.index, column.key)"
+    [attr.data-cell]="view.index + ':' + column.key"
+    [formGroup]="itemGroups()[view.index]"
+    [pTooltip]="cellTip(view, column.key)"
+    tooltipPosition="top"
+    [tooltipDisabled]="!cellTip(view, column.key)"
+  >
+    <p-inputnumber
+      [formControlName]="column.key"
+      mode="decimal"
+      [locale]="numberLocale"
+      [min]="0"
+      [minFractionDigits]="2"
+      [maxFractionDigits]="2"
+      inputStyleClass="bep-input"
+      [readonly]="!editMode()"
+      [tabindex]="editMode() ? 0 : -1"
+      [ariaLabel]="column.label + ', ' + view.row.name"
+    />
+  </td>
+</ng-template>

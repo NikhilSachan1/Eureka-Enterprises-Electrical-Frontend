@@ -132,15 +132,15 @@
                 </div>
 
                 <div class="config-inspector__actions">
-                  @if (canEdit() && selected.isEditable) {
+                  @if (canEdit()) {
                     <app-button
-                      [buttonConfig]="editButtonConfig"
+                      [buttonConfig]="selected.isEditable ? editButtonConfig : lockedEditButtonConfig"
                       (onButtonClick)="onConfigurationAction($event, selected)"
                     />
                   }
                   @if (canDelete()) {
                     <app-button
-                      [buttonConfig]="deleteButtonConfig"
+                      [buttonConfig]="selected.isDeletable === false ? lockedDeleteButtonConfig : deleteButtonConfig"
                       (onButtonClick)="onConfigurationAction($event, selected)"
                     />
                   }

@@ -1,0 +1,25 @@
+<form
+  [formGroup]="form.formGroup"
+  class="form"
+>
+  @if (!isCash && form.fieldConfigs.paidFromAccount; as accountField) {
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="accountField"
+    />
+  }
+  <app-input-field
+    [formGroup]="form.formGroup"
+    [inputFieldConfig]="form.fieldConfigs.paidDate"
+  />
+  @if (!isCash && form.fieldConfigs.transactionId; as utrField) {
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="utrField"
+    />
+  }
+  <app-input-field
+    [formGroup]="form.formGroup"
+    [inputFieldConfig]="form.fieldConfigs.remarks"
+  />
+</form>

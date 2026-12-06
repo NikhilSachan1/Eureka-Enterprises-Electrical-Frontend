@@ -1,0 +1,88 @@
+@let flow = view();
+@if (flow) {
+  <section
+    class="pmf"
+    [class.is-loading]="loading()"
+    [attr.aria-busy]="loading()"
+  >
+    <header class="pmf__head">
+      <span class="pmf__title">Payroll steps · {{ month() | date: monthFormat }}</span>
+      <span
+        class="pmf__headline"
+        [class.is-done]="flow.allDone"
+      >
+        <i
+          class="pi"
+          [class.pi-check-circle]="flow.allDone"
+          [class.pi-info-circle]="!flow.allDone"
+        ></i>
+        {{ flow.headline }}
+      </span>
+    </header>
+
+    <ol
+      class="pmf__line"
+      [style.--pmf-steps]="flow.actions.length"
+    >
+      @for (item of flow.actions; track item.key) {
+        @let actionable = isActionable(item);
+        <li [class]="'pmf-step pmf-step--' + item.state + ' pmf-tone--' + item.tone">
+          <div
+            class="pmf-step__rail"
+            aria-hidden="true"
+          >
+            <span class="pmf-step__node">
+              @switch (item.state) {
+                @case ('done') {
+                  <i class="pi pi-check"></i>
+                }
+                @case ('locked') {
+                  <i class="pi pi-lock"></i>
+                }
+                @default {
+                  {{ item.index + 1 }}
+                }
+              }
+            </span>
+          </div>
+          <span class="pmf-step__label">
+            {{ item.label }}
+            @switch (item.state) {
+              @case ('waiting') {
+                <span class="pmf-step__tag">Waiting</span>
+              }
+              @case ('locked') {
+                <span class="pmf-step__tag">Locked</span>
+              }
+            }
+          </span>
+
+          <button
+            type="button"
+            class="pmf-act"
+            [disabled]="!actionable || loading()"
+            [attr.aria-label]="item.title + ': ' + item.hint"
+            (click)="run(item)"
+          >
+            <span
+              class="pmf-act__icon"
+              aria-hidden="true"
+            >
+              <i [class]="item.state === 'done' ? 'pi pi-check' : item.icon"></i>
+            </span>
+            <span class="pmf-act__text">
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.hint }}</span>
+            </span>
+            @if (actionable) {
+              <i
+                class="pi pi-arrow-right pmf-act__go"
+                aria-hidden="true"
+              ></i>
+            }
+          </button>
+        </li>
+      }
+    </ol>
+  </section>
+}

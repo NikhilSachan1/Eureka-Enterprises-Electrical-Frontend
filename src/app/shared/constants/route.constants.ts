@@ -232,9 +232,14 @@ export const ROUTES = {
 
   PAYROLL: {
     PAYSLIP: `payslip`,
+    PAYSLIP_BULK_EDIT: `bulk-edit`,
     INCREMENT: `increment`,
     MONTHLY_REPORT: `monthly-report`,
     STRUCTURE: `structure`,
+    FOOD_ALLOWANCE: `food-allowance`,
+    RULES: `rules`,
+    RULES_NEW: `new`,
+    RULES_EDIT: `edit`,
   },
   PETRO_CARD: {
     LIST: `list`,

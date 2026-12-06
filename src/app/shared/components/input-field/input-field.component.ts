@@ -112,6 +112,7 @@ import {
   toUpperCase,
 } from '@shared/utility';
 import { ImageModule } from 'primeng/image';
+import { TooltipModule } from 'primeng/tooltip';
 import { NgClass } from '@angular/common';
 
 /** Phones get the centred touch calendar; larger screens get the popup anchored to the field. */
@@ -143,6 +144,7 @@ const TOUCH_DATEPICKER_QUERY =
     ButtonComponent,
     forwardRef(() => InputFieldComponent),
     ImageModule,
+    TooltipModule,
   ],
   templateUrl: './input-field.component.html',
   styleUrl: './input-field.component.scss',
@@ -1104,6 +1106,8 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       [CONFIGURATION_KEYS.COMPANY_BANK_ACCOUNT.COMPANY_BANK_ACCOUNT_LIST]:
         'Loading company bank accounts...',
       [CONFIGURATION_KEYS.PROJECT.PROJECT_LIST]: 'Loading projects...',
+      [CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST]:
+        'Loading rules versions...',
     };
 
     return loadingLabelByDropdownName[dropdownName] ?? 'Loading options...';

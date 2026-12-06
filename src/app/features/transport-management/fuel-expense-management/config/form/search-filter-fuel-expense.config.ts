@@ -17,7 +17,7 @@ const SEARCH_FILTER_FUEL_EXPENSE_FORM_FIELDS_CONFIG: ITableSearchFilterInputFiel
 > = {
   employeeName: {
     ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.employeeName,
-    permission: [APP_PERMISSION.UI.FUEL_EXPENSE.TABLE_EMPLOYEE_NAME],
+    permission: [APP_PERMISSION.UI.FUEL_EXPENSE.SEARCH_FILTER_EMPLOYEE_NAME],
     multiSelectConfig: {
       ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.employeeName.multiSelectConfig,
       dynamicDropdown: {

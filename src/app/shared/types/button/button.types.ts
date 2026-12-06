@@ -109,4 +109,5 @@ export enum EButtonActionType {
   QR_CODE = 'qrCode',
   CONTRACTOR_LEDGER = 'contractorLedger',
   VENDOR_LEDGER = 'vendorLedger',
+  EDIT_PAYMENT = 'editPayment',
 }

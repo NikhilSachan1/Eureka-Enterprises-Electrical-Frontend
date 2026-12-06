@@ -5,7 +5,6 @@ import {
   inject,
   signal,
   OnInit,
-  effect,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -25,25 +24,14 @@ import {
   ROUTES,
 } from '@shared/constants';
 import { RouterNavigationService } from '@shared/services';
-import {
-  PAYROLL_MESSAGES,
-  MONTHLY_FOOD_ALLOWANCE_AMOUNT,
-} from '@features/payroll-management/constants';
-import { IPageHeaderConfig, ITrackedFields } from '@shared/types';
+import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
+import { IPageHeaderConfig } from '@shared/types';
 import { finalize } from 'rxjs';
-import { SalarySummaryComponent } from '@features/payroll-management/shared/components/salary-summary/salary-summary.component';
+import { SalaryStructureEditorComponent } from '@features/payroll-management/shared/components/salary-structure-editor/salary-structure-editor.component';
+import { ISalaryDetailResolverResponse } from '@features/payroll-management/types/payroll.interface';
 import {
-  ISalaryDetailResolverResponse,
-  ISalaryFields,
-} from '@features/payroll-management/types/payroll.interface';
-import {
-  calculateEmployeeEsic,
-  calculateEmployeePf,
   deriveGrossFromEarnings,
   omitGrossSalaryFromFormData,
-  syncDeductionsFromBasic,
-  syncFoodAllowance,
-  syncSalaryFieldsFromGross,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 import { FormBase } from '@shared/base/form.base';
 
@@ -54,7 +42,7 @@ import { FormBase } from '@shared/base/form.base';
     InputFieldComponent,
     ButtonComponent,
     ReactiveFormsModule,
-    SalarySummaryComponent,
+    SalaryStructureEditorComponent,
   ],
   templateUrl: './edit-salary.component.html',
   styleUrl: './edit-salary.component.scss',
@@ -68,42 +56,11 @@ export class EditSalaryComponent
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly activatedRoute = inject(ActivatedRoute);
 
-  private trackedSalaryFields!: ITrackedFields<ISalaryEditUiFormDto>;
-
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
-  protected readonly summaryCalculationFields = computed(() =>
-    this.getSummaryCalculationFields()
-  );
+
   protected readonly initialSalaryData = signal<ISalaryEditUiFormDto | null>(
     null
   );
-
-  constructor() {
-    super();
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['grossSalary'] || !this.form) {
-        return;
-      }
-
-      syncSalaryFieldsFromGross(
-        this.form.formGroup,
-        Number(tracked['grossSalary']())
-      );
-    });
-
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['basicSalary'] || !this.form) {
-        return;
-      }
-
-      syncDeductionsFromBasic(
-        this.form.formGroup,
-        Number(tracked['basicSalary']())
-      );
-    });
-  }
 
   ngOnInit(): void {
     this.loadSalaryDataFromRoute();
@@ -115,23 +72,6 @@ export class EditSalaryComponent
         defaultValues: this.initialSalaryData(),
       }
     );
-
-    const trackedFields: (keyof ISalaryEditUiFormDto)[] = [
-      'grossSalary',
-      'basicSalary',
-      'hra',
-      'specialAllowance',
-      'employerEsicContribution',
-      'employeePfContribution',
-    ];
-    this.trackedSalaryFields =
-      this.formService.trackMultipleFieldChanges<ISalaryEditUiFormDto>(
-        this.form.formGroup,
-        trackedFields,
-        this.destroyRef
-      );
-
-    syncFoodAllowance(this.form.formGroup);
   }
 
   private loadSalaryDataFromRoute(): void {
@@ -167,9 +107,7 @@ export class EditSalaryComponent
       basicSalary,
       hra,
       specialAllowance,
-      employerEsicContribution: calculateEmployeeEsic(basicSalary),
-      employeePfContribution: calculateEmployeePf(basicSalary),
-      foodAllowance: MONTHLY_FOOD_ALLOWANCE_AMOUNT,
+      pfApplicable: salaryDetailFromResolver.pfApplicable,
       comments: '',
     };
   }
@@ -230,24 +168,6 @@ export class EditSalaryComponent
           this.notificationService.error(PAYROLL_MESSAGES.ERROR.EDIT_SALARY);
         },
       });
-  }
-
-  private getSummaryCalculationFields(): ISalaryFields {
-    const {
-      basicSalary,
-      hra,
-      specialAllowance,
-      employerEsicContribution,
-      employeePfContribution,
-    } = this.trackedSalaryFields.getValues();
-
-    return {
-      basic: Number(basicSalary ?? 0),
-      hra: Number(hra ?? 0),
-      specialAllowance: Number(specialAllowance ?? 0),
-      esic: Number(employerEsicContribution ?? 0),
-      employeePf: Number(employeePfContribution ?? 0),
-    };
   }
 
   /** Edit page: reset brings back the saved details, so the button says "Undo". */

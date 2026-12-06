@@ -1,6 +1,7 @@
 import { Validators } from '@angular/forms';
 import { COMMON_FORM_ACTIONS } from '@shared/config';
 import { CONFIGURATION_KEYS, MODULE_NAMES } from '@shared/constants';
+import { getPayslipCutoffMinDate } from '@shared/utility';
 import {
   EDataType,
   IFormButtonConfig,
@@ -32,7 +33,7 @@ const ADD_SALARY_INCREMENT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<ISalaryInc
       fieldName: 'incrementStartDate',
       label: 'Increment Effective From',
       dateConfig: {
-        minDate: new Date(),
+        minDate: getPayslipCutoffMinDate(),
       },
       validators: [Validators.required],
     },

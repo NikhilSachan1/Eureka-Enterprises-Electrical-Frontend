@@ -1,172 +1,141 @@
 @let data = annexureData();
 @if (data) {
-  <div class="bg-white rounded-2xl shadow-md mb-4 print:shadow-none annexure-container overflow-hidden">
-    <!-- Salary Breakdown -->
-    <div class="px-6 sm:px-8 py-6">
-      <div class="mb-6 flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <div class="flex items-center gap-3 mb-1.5 flex-wrap">
-            <h3 class="text-sm font-bold text-content uppercase tracking-wider m-0">Monthly Salary Breakdown</h3>
-            <div class="flex items-center gap-2">
-              @if ('isActive' in data && data.isActive === true) {
-                <app-status-tag value="Current" />
-              }
-              @if ('changeType' in data && data.changeType) {
-                <app-status-tag [value]="data.changeType" />
-              }
-            </div>
-          </div>
-          <p class="text-xs text-content-secondary m-0">All amounts are in Indian Rupees (INR)</p>
+  @let net = data.salarySummary.items[0];
+  @let ctc = data.salarySummary.items[1];
+  <div class="sa">
+    <!-- Header -->
+    <div class="sa__head">
+      <div>
+        <div class="sa__title-row">
+          <h3 class="sa__title">Salary Structure</h3>
+          @if ('isActive' in data && data.isActive === true) {
+            <app-status-tag value="Current" />
+          }
+          @if ('changeType' in data && data.changeType) {
+            <app-status-tag [value]="data.changeType" />
+          }
         </div>
-        <div class="text-right bg-surface-100 px-4 py-2.5 rounded-lg">
-          <p class="text-[10px] text-content-secondary m-0 uppercase tracking-wider font-medium mb-0.5">
-            Effective From
-          </p>
-          <p class="text-sm font-semibold text-content m-0">
-            {{ data.effectiveFrom | date: dateFormat }}
-          </p>
-        </div>
+        <p class="sa__hint">All amounts in Indian Rupees (INR)</p>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        <ng-container
-          *ngTemplateOutlet="
-            sectionTemplate;
-            context: {
-              icon: ICONS.COMMON.ARROW_UP,
-              title: 'Earnings',
-              color: 'green',
-              data: data.earnings,
-            }
-          "
-        />
-        <ng-container
-          *ngTemplateOutlet="
-            sectionTemplate;
-            context: {
-              icon: ICONS.COMMON.ARROW_DOWN,
-              title: 'Deductions',
-              color: 'red',
-              data: data.deductions,
-            }
-          "
-        />
-        <ng-container
-          *ngTemplateOutlet="
-            sectionTemplate;
-            context: {
-              icon: ICONS.COMMON.BRIEFCASE,
-              title: 'Employer Benefits',
-              color: 'blue',
-              data: data.employerBenefits,
-            }
-          "
-        />
+      <div class="sa__effective">
+        <span class="sa__effective-label">Effective from</span>
+        <span class="sa__effective-value">{{ data.effectiveFrom | date: dateFormat }}</span>
       </div>
     </div>
 
-    <!-- Summary Section -->
-    <div class="px-6 sm:px-8 py-6 bg-gradient-to-b from-surface-50/50 to-bg-paper">
-      <h3 class="text-sm font-bold text-content uppercase tracking-wider mb-5">Salary Summary</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        @for (summaryItem of data.salarySummary.items; track summaryItem.title) {
-          <div class="rounded-lg p-5 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-            <p class="text-xs font-semibold text-content-secondary uppercase tracking-wider m-0 mb-4">
-              {{ summaryItem.title }}
-            </p>
-            <p class="text-3xl font-bold text-content m-0 leading-tight mb-3">
-              {{ summaryItem.monthlyValue | currency: currencyCode : 'symbol' : currencyFormat : locale }}
-            </p>
-            <p class="text-xs text-content-secondary m-0 mb-3 font-medium">Monthly</p>
-            <div class="pt-3 border-t border-border flex items-center justify-between">
-              <span class="text-xs text-content-secondary font-medium">Annual</span>
-              <span class="text-sm font-bold text-content">
-                {{ summaryItem.annualValue | currency: currencyCode : 'symbol' : currencyFormat : locale }}
-              </span>
-            </div>
+    <!-- Statement -->
+    <div class="sa__table">
+      <div class="sa__row sa__row--th">
+        <span>Component</span>
+        <span>Monthly</span>
+        <span>Annual</span>
+      </div>
+
+      <ng-container
+        *ngTemplateOutlet="
+          section;
+          context: { tag: 'A', title: 'Earnings', block: data.earnings, total: 'Gross Salary' }
+        "
+      />
+      <ng-container
+        *ngTemplateOutlet="
+          section;
+          context: { tag: 'B', title: 'Deductions', block: data.deductions, total: 'Total Deductions' }
+        "
+      />
+
+      @if (net) {
+        <div class="sa__row sa__row--result">
+          <span>
+            Net Take-Home
+            <small>(A − B)</small>
+          </span>
+          <span>{{ net.monthlyValue | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+          <span>{{ net.annualValue | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+        </div>
+      }
+
+      <ng-container
+        *ngTemplateOutlet="
+          section;
+          context: {
+            tag: 'C',
+            title: 'Employer Contributions',
+            note: 'Paid by company, not deducted from salary',
+            block: data.employerBenefits,
+            total: 'Total Employer Contribution',
+          }
+        "
+      />
+
+      @if (ctc) {
+        <div class="sa__row sa__row--ctc">
+          <span>
+            Cost to Company
+            <small>(A + C)</small>
+          </span>
+          <span>{{ ctc.monthlyValue | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+          <span>{{ ctc.annualValue | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+        </div>
+      }
+    </div>
+
+    @if (data.notPartCTC.items.length) {
+      <div class="sa__table">
+        <div class="sa__row sa__row--section">
+          <span>
+            Additional Benefits
+            <small>Not part of CTC</small>
+          </span>
+        </div>
+        @for (item of data.notPartCTC.items; track item.label) {
+          <div class="sa__row">
+            <span>{{ item.label }}</span>
+            <span>{{ item.value | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+            <span>{{ item.value * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
           </div>
         }
       </div>
-    </div>
-
-    <!-- Not Part of CTC Section -->
-    @if (data.notPartCTC.items.length) {
-      <div class="px-6 sm:px-8 py-5 border-t border-border">
-        <div class="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50/40 to-blue-100/20 p-4 shadow-sm">
-          <div class="mb-3 flex items-center gap-2">
-            <i [class]="`${ICONS.COMMON.GIFT} text-blue-600 text-sm`"></i>
-            <p class="text-xs text-blue-700 font-semibold uppercase tracking-wider m-0">Additional Benefits</p>
-            <span class="text-xs text-blue-600 font-normal italic">(Not part of CTC)</span>
-          </div>
-          <div class="space-y-3">
-            @for (item of data.notPartCTC.items; track item.label) {
-              <div
-                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2.5 px-3 rounded-md transition-colors border-b border-blue-100/50 last:border-0"
-              >
-                <span class="text-sm font-medium text-content">{{ item.label }}</span>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                  <div class="text-left sm:text-right">
-                    <p class="text-sm font-semibold text-content m-0">
-                      {{ item.value | currency: currencyCode : 'symbol' : currencyFormat : locale }}
-                    </p>
-                    <p class="text-xs text-content-secondary m-0">Monthly</p>
-                  </div>
-                  <div class="text-left sm:text-right border-l-0 sm:border-l border-blue-200 pl-0 sm:pl-4">
-                    <p class="text-sm font-semibold text-blue-700 m-0">
-                      {{ item.value * 12 | currency: currencyCode : 'symbol' : currencyFormat : locale }}
-                    </p>
-                    <p class="text-xs text-content-secondary m-0">Annual</p>
-                  </div>
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
     }
 
-    <!-- Footer Section (Optional) -->
     <ng-content select="[footer]"></ng-content>
   </div>
 }
 
-<!-- Reusable Section Template (Earnings, Deductions, Employer Benefits) -->
 <ng-template
-  #sectionTemplate
-  let-icon="icon"
+  #section
+  let-tag="tag"
   let-title="title"
-  let-color="color"
-  let-data="data"
+  let-note="note"
+  let-block="block"
+  let-total="total"
 >
-  @let items = data.items;
-  @let total = data.total;
-  @let colorClasses = getColorClasses(color);
-  @let headerClass = colorClasses.headerClass;
-  @let hoverClass = colorClasses.hoverClass;
-  @let totalBgClass = colorClasses.totalBgClass;
-  @let totalTextClass = colorClasses.totalTextClass;
-
-  <div class="rounded-xl shadow-md overflow-hidden flex flex-col">
-    <div [class]="`${headerClass} text-white px-5 py-3.5`">
-      <div class="flex items-center gap-2.5">
-        <i [class]="`${icon} text-base`"></i>
-        <h3 class="text-sm font-bold uppercase tracking-wider m-0">{{ title }}</h3>
-      </div>
-    </div>
-    <div class="divide-y divide-border flex-1">
-      @for (item of items; track item.label) {
-        <div [class]="`flex justify-between items-center px-5 py-3.5 ${hoverClass} transition-colors`">
-          <span class="text-sm font-medium text-content">{{ item.label }}</span>
-          <span class="text-sm font-semibold text-content">
-            {{ item.value | currency: currencyCode : 'symbol' : currencyFormat : locale }}
-          </span>
-        </div>
+  <div class="sa__row sa__row--section">
+    <span>
+      <b class="sa__tag">{{ tag }}</b>
+      {{ title }}
+      @if (note) {
+        <small>{{ note }}</small>
       }
+    </span>
+  </div>
+  @for (item of block.items; track item.label) {
+    <div class="sa__row">
+      <span>{{ item.label }}</span>
+      <span>{{ item.value | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+      <span>{{ item.value * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
     </div>
-    <div [class]="`flex justify-between items-center px-5 py-4 border-t-2 mt-auto ${totalBgClass}`">
-      <span class="text-sm font-bold text-content uppercase tracking-wider">Total {{ title }}</span>
-      <span [class]="`text-base font-bold ${totalTextClass}`">
-        {{ total | currency: currencyCode : 'symbol' : currencyFormat : locale }}
-      </span>
+  } @empty {
+    <div class="sa__row sa__row--empty">
+      <span>No {{ title.toLowerCase() }}</span>
     </div>
+  }
+  <div class="sa__row sa__row--subtotal">
+    <span>
+      {{ total }}
+      <small>({{ tag }})</small>
+    </span>
+    <span>{{ block.total | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
+    <span>{{ block.total * 12 | currency: currencyCode : 'symbol' : '1.0-0' : locale }}</span>
   </div>
 </ng-template>

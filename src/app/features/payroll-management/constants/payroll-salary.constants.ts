@@ -1,23 +1,36 @@
-/** Fixed monthly fooding amount (not part of CTC). */
-export const MONTHLY_FOOD_ALLOWANCE_AMOUNT = 9000;
+import { ISalarySplitPartConfig } from '@features/payroll-management/types/payroll.interface';
 
-/** Gross salary threshold for basic split (inclusive at or below). */
-export const GROSS_SALARY_SPLIT_THRESHOLD = 30000;
+/** Figures the current revision takes from the live structure (older snapshots predate the payroll rules). */
+export const LIVE_SALARY_FIGURE_KEYS = [
+  'basic',
+  'hra',
+  'conveyanceAllowance',
+  'medicalAllowance',
+  'specialAllowance',
+  'pfApplicable',
+  'grossSalary',
+  'employeePf',
+  'employeeEsic',
+  'totalDeductions',
+  'netSalary',
+  'employerPf',
+  'employerEsic',
+  'ctc',
+] as const;
 
-/** Gross <= threshold: basic = 70% of gross. */
-export const LOW_GROSS_BASIC_RATIO = 0.7;
-
-/** Gross > threshold: basic = 50% of gross. */
-export const HIGH_GROSS_BASIC_RATIO = 0.5;
-
-/** PF wage cap for employee and employer contributions. */
-export const PF_WAGE_CAP = 15000;
-
-/** PF contribution rate (employee and employer). */
-export const PF_CONTRIBUTION_RATE = 0.12;
-
-/** ESIC applies when basic salary is at or below this amount. */
-export const ESIC_WAGE_CEILING = 21000;
-
-/** ESIC employee contribution rate. */
-export const ESIC_EMPLOYEE_CONTRIBUTION_RATE = 0.0075;
+/** Parts of the gross in the salary split editor, in display order. */
+export const SALARY_SPLIT_PARTS: readonly ISalarySplitPartConfig[] = [
+  {
+    key: 'basicSalary',
+    label: 'Basic Salary',
+    editable: true,
+    colorClass: 'split--basic',
+  },
+  { key: 'hra', label: 'HRA', editable: true, colorClass: 'split--hra' },
+  {
+    key: 'specialAllowance',
+    label: 'Special Allowance',
+    editable: false,
+    colorClass: 'split--special',
+  },
+];

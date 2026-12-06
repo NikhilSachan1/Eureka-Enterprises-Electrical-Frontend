@@ -95,6 +95,7 @@ import {
 } from '../../utils/payment-sheet-verification.util';
 import {
   isPaymentSheetItemPaid,
+  isPaymentSheetItemPaidInCash,
   hasPaymentSheetAdvanceWithoutAmount,
   isPaymentSheetItemRejected,
 } from '../../utils/payment-sheet-table-row.util';
@@ -356,17 +357,9 @@ export class GetPaymentSheetDetailComponent implements OnInit {
     return isPaymentSheetItemPaid(row);
   }
 
-  /**
-   * An employee payment recorded with neither a source account nor a UTR was paid in cash;
-   * every other mode needs both. Vendor payments always go from a bank account.
-   */
+  /** Paid in cash: no source account and no UTR. */
   protected isPaidInCash(row: IPaymentSheetDetailItemRow): boolean {
-    return (
-      this.isItemPaid(row) &&
-      !row.bookPaymentId &&
-      !row.paidFromAccount?.bankName?.trim() &&
-      !row.utrNumber?.trim()
-    );
+    return isPaymentSheetItemPaidInCash(row);
   }
 
   protected viewPaymentAdvicePdf(pdfKey: string | null | undefined): void {
@@ -549,7 +542,8 @@ export class GetPaymentSheetDetailComponent implements OnInit {
       actionType !== EButtonActionType.APPROVE &&
       actionType !== EButtonActionType.UNVERIFY &&
       actionType !== EButtonActionType.REJECT &&
-      actionType !== EButtonActionType.PAID
+      actionType !== EButtonActionType.PAID &&
+      actionType !== EButtonActionType.EDIT_PAYMENT
     ) {
       return;
     }
@@ -566,7 +560,8 @@ export class GetPaymentSheetDetailComponent implements OnInit {
         actionType === EButtonActionType.APPROVE ||
         actionType === EButtonActionType.UNVERIFY ||
         actionType === EButtonActionType.REJECT ||
-        actionType === EButtonActionType.PAID);
+        actionType === EButtonActionType.PAID ||
+        actionType === EButtonActionType.EDIT_PAYMENT);
 
     this.confirmationDialogService.showConfirmationDialog(
       actionType,
@@ -598,6 +593,7 @@ export class GetPaymentSheetDetailComponent implements OnInit {
         paidFromAccount: row.paidFromAccount,
         paymentAdvice: row.paymentAdvice,
         utrNumber: row.utrNumber,
+        paidAt: row.paidAt,
         sheetNumber: detail?.sheetNumber ?? '—',
         contextSubtitle: `${row.beneficiaryName} · ${row.beneficiaryCode}`,
       },
@@ -697,6 +693,7 @@ export class GetPaymentSheetDetailComponent implements OnInit {
       utrNumber: item.utrNumber ?? null,
       paidByUserName: this.mapPaidByUserName(item.paidByUser),
       paidFromAccount: mapPaidFromAccountToBankDetails(item.paidFromAccount),
+      paidFromAccountId: item.paidFromAccountId ?? null,
       paymentAdvice: null,
       bankDetails: item.bankSnapshot
         ? {
@@ -822,6 +819,7 @@ export class GetPaymentSheetDetailComponent implements OnInit {
           paidFromAccount: mapPaidFromAccountToBankDetails(
             item.paidFromAccount
           ),
+          paidFromAccountId: item.paidFromAccountId ?? null,
           paymentAdvice: this.mapPaymentAdvice(allocation.paymentAdvice),
           bankDetails,
           ...this.mapItemVerificationFields(item),

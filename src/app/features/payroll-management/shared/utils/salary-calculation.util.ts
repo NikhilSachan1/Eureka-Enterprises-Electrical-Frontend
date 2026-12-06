@@ -1,88 +1,113 @@
-import { FormGroup } from '@angular/forms';
 import { parseAmount } from '@shared/utility';
 import {
-  ESIC_EMPLOYEE_CONTRIBUTION_RATE,
-  ESIC_WAGE_CEILING,
-  GROSS_SALARY_SPLIT_THRESHOLD,
-  HIGH_GROSS_BASIC_RATIO,
-  LOW_GROSS_BASIC_RATIO,
-  MONTHLY_FOOD_ALLOWANCE_AMOUNT,
-  PF_CONTRIBUTION_RATE,
-  PF_WAGE_CAP,
-} from '@features/payroll-management/constants';
-import {
+  ESalaryContributionParty,
+  IEarningsFromGross,
   IEmployeeAnnexure,
+  ISalaryEstimate,
+  ISalaryFields,
   ISalaryGrossUiFormField,
+  ISalarySplitPercents,
+  IStoredSalaryAmounts,
 } from '@features/payroll-management/types/payroll.interface';
+import { IPayrollRules } from '@features/payroll-management/types/payroll.dto';
 
-export interface IEarningsFromGross {
-  basicSalary: number;
-  hra: number;
-  specialAllowance: number;
-}
+const formatRupees = (value: number): string =>
+  `₹${Math.round(value).toLocaleString('en-IN')}`;
 
 /** Standard salary round-off to nearest rupee. */
 function roundToRupee(value: number): number {
   return Math.round(value);
 }
 
-function calculatePfContribution(basicSalary: number): number {
-  const pfWage = Math.min(Number(basicSalary ?? 0), PF_WAGE_CAP);
-  return roundToRupee(pfWage * PF_CONTRIBUTION_RATE);
+type TSplitSlab = IPayrollRules['salarySplit']['slabs'][number];
+
+/** Salary split slabs in gross order: those with an "up to" by amount, the open-ended one last. */
+function slabsInGrossOrder(rules: IPayrollRules): TSplitSlab[] {
+  const { slabs } = rules.salarySplit;
+  return [
+    ...slabs
+      .filter(slab => slab.upTo !== null)
+      .sort((x, y) => (x.upTo as number) - (y.upTo as number)),
+    ...slabs.filter(slab => slab.upTo === null),
+  ];
 }
 
-export function calculateEmployeePf(basicSalary: number): number {
-  return calculatePfContribution(basicSalary);
-}
-
-export function calculateEmployerPf(basicSalary: number): number {
-  return calculatePfContribution(basicSalary);
-}
-
-export function calculateEmployeeEsic(basicSalary: number): number {
-  const basic = Number(basicSalary ?? 0);
-
-  if (basic > ESIC_WAGE_CEILING) {
-    return 0;
+/** The payroll rules' salary split slab a gross falls in. */
+export function salarySplitSlab(
+  gross: number,
+  rules: IPayrollRules | null
+): TSplitSlab | null {
+  if (!rules) {
+    return null;
   }
-
-  return roundToRupee(basic * ESIC_EMPLOYEE_CONTRIBUTION_RATE);
+  const slabs = slabsInGrossOrder(rules);
+  return (
+    slabs.find(s => s.upTo === null || gross <= s.upTo) ?? slabs.at(-1) ?? null
+  );
 }
 
-export function calculateEarningsFromGross(
-  grossSalary: number
-): IEarningsFromGross {
-  const gross = Number(grossSalary ?? 0);
+/** "gross up to ₹30,000" / "gross above ₹30,000" for the slab a gross falls in ('' with one slab). */
+export function salarySplitBand(
+  gross: number,
+  rules: IPayrollRules | null
+): string {
+  if (!rules || rules.salarySplit.slabs.length < 2) {
+    return '';
+  }
+  const slabs = slabsInGrossOrder(rules);
+  const upTo = salarySplitSlab(gross, rules)?.upTo;
+  if (upTo !== null && upTo !== undefined) {
+    return `gross up to ${formatRupees(upTo)}`;
+  }
+  return `gross above ${formatRupees(slabs.at(-2)?.upTo ?? 0)}`;
+}
 
+/** Basic and HRA at their % of gross (rounded to the rupee); Special Allowance takes the rest. */
+export function splitGross(
+  grossSalary: number,
+  percents: ISalarySplitPercents
+): IEarningsFromGross {
+  const gross = roundToRupee(Number(grossSalary ?? 0));
   if (gross <= 0) {
     return { basicSalary: 0, hra: 0, specialAllowance: 0 };
   }
-
-  const basicRatio =
-    gross <= GROSS_SALARY_SPLIT_THRESHOLD
-      ? LOW_GROSS_BASIC_RATIO
-      : HIGH_GROSS_BASIC_RATIO;
-
-  const basicSalary = roundToRupee(gross * basicRatio);
-  const remainder = gross - basicSalary;
-  const allowanceHalf = Math.floor(remainder / 2);
-  const oddRupee = remainder - allowanceHalf * 2;
-
+  const basicSalary = roundToRupee((gross * percents.basicPercent) / 100);
+  const hra = roundToRupee((gross * percents.hraPercent) / 100);
   return {
-    basicSalary: basicSalary + oddRupee,
-    hra: allowanceHalf,
-    specialAllowance: allowanceHalf,
+    basicSalary,
+    hra,
+    specialAllowance: Math.max(gross - basicSalary - hra, 0),
   };
 }
 
-export function calculateNetSalary(
+/** Splits a gross salary by the payroll rules' salary split slab for that gross. */
+export function calculateEarningsFromGross(
   grossSalary: number,
-  basicSalary: number
-): number {
-  const employeePf = calculateEmployeePf(basicSalary);
-  const esic = calculateEmployeeEsic(basicSalary);
+  rules: IPayrollRules
+): IEarningsFromGross {
+  const slab = salarySplitSlab(Number(grossSalary ?? 0), rules);
+  return slab
+    ? splitGross(grossSalary, slab)
+    : { basicSalary: 0, hra: 0, specialAllowance: 0 };
+}
 
-  return roundToRupee(Number(grossSalary ?? 0) - employeePf - esic);
+/** A form value as a rupee amount (empty / not a number reads as 0). */
+export function toRupees(value: unknown): number {
+  return Number(value ?? 0) || 0;
+}
+
+/** Same Basic, HRA and Special Allowance (false when either is missing). */
+export function sameEarnings(
+  a: IEarningsFromGross | null,
+  b: IEarningsFromGross | null
+): boolean {
+  return (
+    !!a &&
+    !!b &&
+    a.basicSalary === b.basicSalary &&
+    a.hra === b.hra &&
+    a.specialAllowance === b.specialAllowance
+  );
 }
 
 export function deriveGrossFromEarnings(
@@ -93,47 +118,64 @@ export function deriveGrossFromEarnings(
   return roundToRupee(basicSalary + hra + specialAllowance);
 }
 
-export function syncFoodAllowance(formGroup: FormGroup): void {
-  formGroup.patchValue(
-    { foodAllowance: MONTHLY_FOOD_ALLOWANCE_AMOUNT },
-    { emitEvent: true }
-  );
-}
-
-export function syncDeductionsFromBasic(
-  formGroup: FormGroup,
-  basicSalary: number | null | undefined
-): void {
-  const basic = Number(basicSalary ?? 0);
-
-  formGroup.patchValue(
-    {
-      employerEsicContribution: calculateEmployeeEsic(basic),
-      employeePfContribution: calculateEmployeePf(basic),
-    },
-    { emitEvent: true }
-  );
-}
-
-export function syncSalaryFieldsFromGross(
-  formGroup: FormGroup,
-  grossSalary: number | null | undefined
-): void {
-  const { basicSalary, hra, specialAllowance } = calculateEarningsFromGross(
-    Number(grossSalary ?? 0)
+/**
+ * Full-month preview of a structure under the payroll rules in force — the same arithmetic the
+ * server uses (PF on basic up to the wage ceiling, ESIC on gross when within the threshold). The month's payslip is always worked out by the server from attendance.
+ */
+export function estimateSalary(
+  fields: ISalaryFields,
+  rules: IPayrollRules | null
+): ISalaryEstimate {
+  const gross = roundToRupee(
+    fields.basic + fields.hra + fields.specialAllowance
   );
 
-  formGroup.patchValue(
-    {
-      basicSalary,
-      hra,
-      specialAllowance,
-      employerEsicContribution: calculateEmployeeEsic(basicSalary),
-      employeePfContribution: calculateEmployeePf(basicSalary),
-      foodAllowance: MONTHLY_FOOD_ALLOWANCE_AMOUNT,
-    },
-    { emitEvent: true }
+  if (!rules) {
+    return {
+      gross,
+      employeePf: 0,
+      esic: 0,
+      totalDeductions: 0,
+      inHand: gross,
+      employerPf: 0,
+      employerEsic: 0,
+      employerContribution: 0,
+      ctc: gross,
+    };
+  }
+
+  const { pf, esic } = rules;
+  const pfBasic = fields.pfApplicable && pf.enabled ? fields.basic : 0;
+  const pfWage = roundToRupee(
+    pf.wageCeiling > 0 ? Math.min(pfBasic, pf.wageCeiling) : pfBasic
   );
+  const employeePf = roundToRupee((pfWage * pf.employeeRate) / 100);
+  const employerPf = roundToRupee(
+    (pfWage * (pf.employerEpsRate + pf.employerEpfRate)) / 100
+  );
+
+  const esicCovered = esic.enabled && gross > 0 && gross <= esic.grossThreshold;
+  const employeeEsic = esicCovered
+    ? Math.ceil((gross * esic.employeeRate) / 100)
+    : 0;
+  const employerEsic = esicCovered
+    ? Math.ceil((gross * esic.employerRate) / 100)
+    : 0;
+
+  const totalDeductions = employeePf + employeeEsic;
+  const employerContribution = employerPf + employerEsic;
+
+  return {
+    gross,
+    employeePf,
+    esic: employeeEsic,
+    totalDeductions,
+    inHand: gross - totalDeductions,
+    employerPf,
+    employerEsic,
+    employerContribution,
+    ctc: gross + employerContribution,
+  };
 }
 
 export function omitGrossSalaryFromFormData<
@@ -163,17 +205,38 @@ export function buildEarningsAnnexure(amounts: {
   };
 }
 
-export function buildDeductionsAnnexure(amounts: {
-  employeePf?: string | null;
-  esic?: string | null;
-  totalDeductions?: string | null;
-}): IEmployeeAnnexure['deductions'] {
+const hasValue = (value: string | null | undefined): boolean =>
+  value !== null && value !== undefined;
+
+const nonZero = (
+  items: IEmployeeAnnexure['deductions']['items']
+): IEmployeeAnnexure['deductions']['items'] => items.filter(i => i.value > 0);
+
+/**
+ * Deductions as saved on the structure. Older change-log snapshots carry only the total
+ * (or the pre-rules `esic` field), so they fall back to one combined line.
+ */
+export function buildDeductionsAnnexure(
+  amounts: IStoredSalaryAmounts
+): IEmployeeAnnexure['deductions'] {
+  const total = parseAmount(amounts.totalDeductions);
+  const employeeEsic = amounts.employeeEsic ?? amounts.esic;
+
+  if (!hasValue(amounts.employeePf) && !hasValue(employeeEsic)) {
+    return {
+      items: nonZero([{ label: 'PF + ESIC', value: total }]),
+      total,
+    };
+  }
+
+  const pf = parseAmount(amounts.employeePf);
+  const esic = parseAmount(employeeEsic);
   return {
-    items: [
-      { label: 'Employee PF', value: parseAmount(amounts.employeePf) },
-      { label: 'ESIC', value: parseAmount(amounts.esic) },
-    ],
-    total: parseAmount(amounts.totalDeductions),
+    items: nonZero([
+      { label: 'Provident Fund (PF)', value: pf },
+      { label: 'ESIC', value: esic },
+    ]),
+    total,
   };
 }
 
@@ -201,14 +264,70 @@ export function buildCtcSummary(
   return buildMonthlyAnnualSummary(ctc);
 }
 
-/** DB `esic` is employee deduction only; employer benefits use `employerPf`. */
+/** Employer PF and ESIC as saved; older snapshots only know CTC − gross. */
 export function buildEmployerBenefitsAnnexure(
-  employerPf?: string | null
+  amounts: IStoredSalaryAmounts
 ): IEmployeeAnnexure['employerBenefits'] {
-  const pf = parseAmount(employerPf);
+  const total = Math.max(
+    parseAmount(amounts.ctc) - parseAmount(amounts.grossSalary),
+    0
+  );
+
+  if (!hasValue(amounts.employerPf) && !hasValue(amounts.employerEsic)) {
+    return {
+      items: nonZero([{ label: 'Employer PF + ESIC', value: total }]),
+      total,
+    };
+  }
 
   return {
-    items: [{ label: 'Employer PF', value: pf }],
-    total: pf,
+    items: nonZero([
+      { label: 'Employer PF', value: parseAmount(amounts.employerPf) },
+      { label: 'Employer ESIC', value: parseAmount(amounts.employerEsic) },
+    ]),
+    total,
   };
+}
+
+/**
+ * How the PF amount is worked out, in words, e.g.
+ * "12% of basic · basic counted up to ₹15,000, so at most ₹1,800".
+ */
+export function describePfRule(
+  fields: ISalaryFields,
+  rules: IPayrollRules | null,
+  party: ESalaryContributionParty = 'employee'
+): string {
+  if (!rules) {
+    return 'Payroll rules not available';
+  }
+  if (!rules.pf.enabled || !fields.pfApplicable) {
+    return 'PF not applicable';
+  }
+  const rate =
+    party === 'employer'
+      ? rules.pf.employerEpfRate + rules.pf.employerEpsRate
+      : rules.pf.employeeRate;
+  const ceiling = rules.pf.wageCeiling;
+  return ceiling > 0
+    ? `${rate}% of basic · basic counted up to ${formatRupees(ceiling)}, so at most ${formatRupees((ceiling * rate) / 100)}`
+    : `${rate}% of full basic`;
+}
+
+/** How the ESIC amount is worked out, in words. */
+export function describeEsicRule(
+  gross: number,
+  rules: IPayrollRules | null,
+  party: ESalaryContributionParty = 'employee'
+): string {
+  if (!rules) {
+    return 'Payroll rules not available';
+  }
+  if (!rules.esic.enabled) {
+    return 'ESIC not applicable';
+  }
+  const limit = formatRupees(rules.esic.grossThreshold);
+  return gross > 0 && gross <= rules.esic.grossThreshold
+    ? `${party === 'employer' ? rules.esic.employerRate : rules.esic.employeeRate}% of gross · applies while gross is up to ${limit}`
+    : `Not applicable · gross is above ${limit}`;
 }

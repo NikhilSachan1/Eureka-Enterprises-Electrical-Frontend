@@ -1,0 +1,15 @@
+.sal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1rem;
+  border-top: 1px solid var(--surface-200);
+
+  &__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-color-secondary);
+  }
+}

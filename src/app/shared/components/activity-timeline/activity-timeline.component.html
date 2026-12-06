@@ -1,0 +1,136 @@
+<div class="activity-timeline">
+  <section class="activity-timeline__context">
+    <img
+      class="activity-timeline__context-avatar"
+      [src]="avatarUrl()"
+      [alt]="contextTitle()"
+      loading="lazy"
+    />
+    <div class="activity-timeline__context-copy">
+      <h3 class="activity-timeline__context-title">{{ contextTitle() }}</h3>
+      @if (contextSubtitle()) {
+        <p class="activity-timeline__context-subtitle">{{ contextSubtitle() }}</p>
+      }
+    </div>
+  </section>
+
+  @if (events().length) {
+    <div class="activity-timeline__scroll">
+      <div class="activity-timeline__shell">
+        <app-timeline [config]="timelineConfig()">
+          <ng-template
+            #marker
+            let-event
+          >
+            <div [class]="'activity-timeline__marker activity-timeline__marker--' + event.tone">
+              <i [class]="event.icon"></i>
+            </div>
+          </ng-template>
+
+          <ng-template
+            #content
+            let-event
+          >
+            <article [class]="'activity-timeline__card activity-timeline__card--' + event.tone">
+              <header class="activity-timeline__card-top">
+                <h4 class="activity-timeline__title">{{ event.title }}</h4>
+
+                <p class="activity-timeline__performer">
+                  <i [class]="ICONS.COMMON.USER"></i>
+                  <span>{{ event.performedBy }}</span>
+                </p>
+
+                <time class="activity-timeline__when">
+                  {{ event.occurredAt | date: dateFormat : undefined : dateLocale }}
+                </time>
+              </header>
+
+              @if (event.details?.length) {
+                <div class="activity-timeline__body">
+                  @for (detail of event.details; track detail.label + (detail.value ?? '')) {
+                    @if (detail.variant === 'paidFrom') {
+                      <div class="activity-timeline__row">
+                        @if (detail.icon) {
+                          <span [class]="'activity-timeline__row-icon activity-timeline__row-icon--' + event.tone">
+                            <i [class]="detail.icon"></i>
+                          </span>
+                        }
+                        <div class="activity-timeline__row-copy">
+                          <span class="activity-timeline__row-label">{{ detail.label }}</span>
+                          <app-bank-details-cell
+                            [bankDetails]="detail.bankDetails ?? null"
+                            [displayMode]="EBankDetailsDisplayMode.COMPACT"
+                          />
+                        </div>
+                      </div>
+                    } @else if (detail.variant === 'attachment') {
+                      <div class="activity-timeline__row">
+                        @if (detail.icon) {
+                          <span [class]="'activity-timeline__row-icon activity-timeline__row-icon--' + event.tone">
+                            <i [class]="detail.icon"></i>
+                          </span>
+                        }
+                        <div class="activity-timeline__row-copy">
+                          <span class="activity-timeline__row-label">{{ detail.label }}</span>
+                          <button
+                            type="button"
+                            class="activity-timeline__attachment-action"
+                            (click)="viewTimelineAttachments(detail.attachmentKeys)"
+                          >
+                            <i
+                              [class]="ICONS.COMMON.PAPERCLIP"
+                              aria-hidden="true"
+                            ></i>
+                            <span>View attachment</span>
+                          </button>
+                        </div>
+                      </div>
+                    } @else if (detail.variant === 'note') {
+                      <div [class]="'activity-timeline__note activity-timeline__note--' + event.tone">
+                        <div class="activity-timeline__note-head">
+                          @if (detail.icon) {
+                            <i [class]="detail.icon"></i>
+                          }
+                          <span>{{ detail.label }}</span>
+                        </div>
+                        <p class="activity-timeline__note-text">{{ detail.value }}</p>
+                      </div>
+                    } @else {
+                      <div
+                        class="activity-timeline__row"
+                        [class.activity-timeline__row--emphasis]="detail.variant === 'emphasis'"
+                      >
+                        @if (detail.icon) {
+                          <span [class]="'activity-timeline__row-icon activity-timeline__row-icon--' + event.tone">
+                            <i [class]="detail.icon"></i>
+                          </span>
+                        }
+                        <div class="activity-timeline__row-copy">
+                          <span class="activity-timeline__row-label">{{ detail.label }}</span>
+                          <span class="activity-timeline__row-value">{{ detail.value }}</span>
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+            </article>
+          </ng-template>
+        </app-timeline>
+      </div>
+    </div>
+  } @else if (!loading()) {
+    <section class="activity-timeline__empty">
+      <div class="activity-timeline__empty-icon">
+        <i [class]="ICONS.COMMON.HISTORY"></i>
+      </div>
+      <p class="activity-timeline__empty-title">{{ emptyTitle() }}</p>
+      <p class="activity-timeline__empty-text">{{ emptyText() }}</p>
+    </section>
+  } @else {
+    <div
+      class="activity-timeline__loading"
+      aria-hidden="true"
+    ></div>
+  }
+</div>

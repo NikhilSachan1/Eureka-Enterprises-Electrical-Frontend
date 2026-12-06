@@ -2,6 +2,7 @@ export enum EPayrollChangeType {
   UPDATE = 'UPDATE',
   CREATE = 'CREATE',
   INCREMENT = 'INCREMENT',
+  RULES_UPDATE = 'RULES_UPDATE',
 }
 
 export enum ESalaryIncrementType {

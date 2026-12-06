@@ -85,6 +85,7 @@ export const CONFIGURATION_KEYS = {
   },
   PAYROLL: {
     STATUS: 'payroll_statuses',
+    RULES_VERSION_LIST: 'payroll_rules_version_list',
   },
   COMPANY: {
     COMPANY_LIST: 'company_list',

@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   OnInit,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ADD_SALARY_INCREMENT_FORM_CONFIG } from '@features/payroll-management/config';
@@ -18,25 +19,16 @@ import {
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { RouterNavigationService } from '@shared/services';
 import { IPageHeaderConfig, ITrackedFields } from '@shared/types';
-import { ISalaryFields } from '@features/payroll-management/types/payroll.interface';
+import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import {
-  PAYROLL_MESSAGES,
-  MONTHLY_FOOD_ALLOWANCE_AMOUNT,
-} from '@features/payroll-management/constants';
-import {
-  calculateEmployeeEsic,
-  calculateEmployeePf,
   deriveGrossFromEarnings,
   omitGrossSalaryFromFormData,
-  syncDeductionsFromBasic,
-  syncFoodAllowance,
-  syncSalaryFieldsFromGross,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 import { finalize } from 'rxjs';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { SalarySummaryComponent } from '@features/payroll-management/shared/components/salary-summary/salary-summary.component';
+import { SalaryStructureEditorComponent } from '@features/payroll-management/shared/components/salary-structure-editor/salary-structure-editor.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { FormBase } from '@shared/base/form.base';
 
@@ -46,7 +38,7 @@ import { FormBase } from '@shared/base/form.base';
     InputFieldComponent,
     ReactiveFormsModule,
     PageHeaderComponent,
-    SalarySummaryComponent,
+    SalaryStructureEditorComponent,
     ButtonComponent,
   ],
   templateUrl: './add-salary-increment.component.html',
@@ -63,9 +55,8 @@ export class AddSalaryIncrementComponent
   private trackedSalaryFields!: ITrackedFields<ISalaryIncrementAddUiFormDto>;
 
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
-  protected readonly summaryCalculationFields = computed(() =>
-    this.getSummaryCalculationFields()
-  );
+  /** Gross of the employee's current salary: the increment % is worked out on it. */
+  protected readonly previousGross = signal<number | null>(null);
 
   constructor() {
     super();
@@ -80,29 +71,6 @@ export class AddSalaryIncrementComponent
         }
       }
     });
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['grossSalary'] || !this.form) {
-        return;
-      }
-
-      syncSalaryFieldsFromGross(
-        this.form.formGroup,
-        Number(tracked['grossSalary']())
-      );
-    });
-
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['basicSalary'] || !this.form) {
-        return;
-      }
-
-      syncDeductionsFromBasic(
-        this.form.formGroup,
-        Number(tracked['basicSalary']())
-      );
-    });
   }
 
   ngOnInit(): void {
@@ -113,23 +81,13 @@ export class AddSalaryIncrementComponent
       }
     );
 
-    const trackedFields: string[] = [
-      'grossSalary',
-      'basicSalary',
-      'hra',
-      'specialAllowance',
-      'employerEsicContribution',
-      'employeePfContribution',
-      'employeeName',
-    ];
+    const trackedFields: string[] = ['employeeName'];
     this.trackedSalaryFields =
       this.formService.trackMultipleFieldChanges<ISalaryIncrementAddUiFormDto>(
         this.form.formGroup,
         trackedFields,
         this.destroyRef
       );
-
-    syncFoodAllowance(this.form.formGroup);
   }
 
   private loadEmployeeSalaryDetail(userId: string): void {
@@ -151,13 +109,16 @@ export class AddSalaryIncrementComponent
       .subscribe({
         next: (response: ISalaryStructureGetResponseDto) => {
           const { records } = response;
-          if (records.length > 0) {
-            const prefilledSalaryDetailData = this.preparePrefilledFormData(
-              records,
-              userId
-            );
-            this.form.patch(prefilledSalaryDetailData);
+          if (records.length === 0) {
+            this.previousGross.set(null);
+            return;
           }
+          const prefilledSalaryDetailData = this.preparePrefilledFormData(
+            records,
+            userId
+          );
+          this.previousGross.set(prefilledSalaryDetailData.grossSalary ?? null);
+          this.form.patch(prefilledSalaryDetailData);
         },
         error: error => {
           this.logger.error(
@@ -191,9 +152,7 @@ export class AddSalaryIncrementComponent
       basicSalary,
       hra,
       specialAllowance,
-      employerEsicContribution: calculateEmployeeEsic(basicSalary),
-      employeePfContribution: calculateEmployeePf(basicSalary),
-      foodAllowance: MONTHLY_FOOD_ALLOWANCE_AMOUNT,
+      pfApplicable: salaryDetailData.pfApplicable ?? true,
     };
   }
 
@@ -238,34 +197,21 @@ export class AddSalaryIncrementComponent
           ];
           void this.routerNavigationService.navigateToRoute(routeSegments);
         },
-        error: () => {
+        error: (error: { error?: { message?: unknown } }) => {
+          // The server says why (e.g. that month's payroll is already generated).
+          const message = error?.error?.message;
           this.notificationService.error(
-            PAYROLL_MESSAGES.ERROR.ADD_SALARY_INCREMENT
+            typeof message === 'string'
+              ? message
+              : PAYROLL_MESSAGES.ERROR.ADD_SALARY_INCREMENT
           );
         },
       });
   }
 
-  private getSummaryCalculationFields(): ISalaryFields {
-    const {
-      basicSalary,
-      hra,
-      specialAllowance,
-      employerEsicContribution,
-      employeePfContribution,
-    } = this.trackedSalaryFields.getValues();
-
-    return {
-      basic: Number(basicSalary ?? 0),
-      hra: Number(hra ?? 0),
-      specialAllowance: Number(specialAllowance ?? 0),
-      esic: Number(employerEsicContribution ?? 0),
-      employeePf: Number(employeePfContribution ?? 0),
-    };
-  }
-
   protected onReset(): void {
     this.confirmResetSingleForm(() => {
+      this.previousGross.set(null);
       this.onResetSingleForm();
     });
   }

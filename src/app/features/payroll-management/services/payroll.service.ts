@@ -12,20 +12,70 @@ import {
   IPayslipGetResponseDto,
   IActionPayrollFormDto,
   IActionPayrollResponseDto,
+  IEditPayrollPaymentFormDto,
+  IEditPayrollPaymentResponseDto,
   IGeneratePayrollFormDto,
   IGeneratePayrollResponseDto,
-  IPayslipDetailGetResponseDto,
+  IPayrollRulesGetResponseDto,
+  ICompanyFoodAllowanceGetResponseDto,
+  ICompanyFoodAllowanceUpdateFormDto,
+  ICompanyFoodAllowanceUpdateResponseDto,
+  IFoodAllowanceListGetResponseDto,
+  IFoodAllowanceListGetRequestDto,
+  IFoodAllowanceUpdateFormDto,
+  IFoodAllowanceUpdateResponseDto,
+  IFoodAllowanceHistoryGetResponseDto,
+  IPayslipPatchRequestDto,
+  IPayslipBulkEditRequestDto,
+  IPayslipGetBaseResponseDto,
+  IPayrollRulesApplyFormDto,
+  IPayrollRulesVersionsGetResponseDto,
+  IPayrollRulesVersionsGetRequestDto,
+  IPayrollRulesVersionDetail,
+  IPayrollRulesVersionSaveRequestDto,
+  IPayrollRulesVersionSaveResponseDto,
+  IPayrollRulesApplyResponseDto,
+  IPayrollMonthSummaryFormDto,
+  IPayrollBankReportFormDto,
+  IPayrollTimelineGetResponseDto,
+  IPayrollMonthSummaryResponseDto,
 } from '../types/payroll.dto';
-import { catchError, Observable, tap, throwError } from 'rxjs';
+import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
+import { CONFIGURATION_KEYS } from '@shared/constants';
+import { PaginatedDropdownService } from '@shared/services/paginated-dropdown.service';
 import {
   ActionPayrollRequestSchema,
   ActionPayrollResponseSchema,
+  EditPayrollPaymentRequestSchema,
+  EditPayrollPaymentResponseSchema,
   GeneratePayrollRequestSchema,
   GeneratePayrollResponseSchema,
-  PayslipDetailGetResponseSchema,
+  PayrollMonthSummaryRequestSchema,
+  PayrollBankReportRequestSchema,
+  PayrollTimelineGetResponseSchema,
+  PayrollMonthSummaryResponseSchema,
+  PayrollRulesGetResponseSchema,
+  CompanyFoodAllowanceGetResponseSchema,
+  CompanyFoodAllowanceUpdateRequestSchema,
+  CompanyFoodAllowanceUpdateResponseSchema,
+  FoodAllowanceListGetResponseSchema,
+  FoodAllowanceListGetRequestSchema,
+  FoodAllowanceUpdateRequestSchema,
+  FoodAllowanceUpdateResponseSchema,
+  FoodAllowanceHistoryGetResponseSchema,
+  PayslipGetBaseResponseSchema,
   PayslipGetRequestSchema,
   PayslipGetResponseSchema,
+  PayslipPatchRequestSchema,
+  PayslipBulkEditRequestSchema,
+  PayrollRulesApplyRequestSchema,
+  PayrollRulesVersionsGetResponseSchema,
+  PayrollRulesVersionsGetRequestSchema,
+  PayrollRulesVersionDetailGetResponseSchema,
+  PayrollRulesVersionSaveRequestSchema,
+  PayrollRulesVersionSaveResponseSchema,
+  PayrollRulesApplyResponseSchema,
   SalaryEditRequestSchema,
   SalaryEditResponseSchema,
   SalaryIncrementAddRequestSchema,
@@ -41,6 +91,7 @@ import { SalaryStructureHistoryGetResponseSchema } from '../schemas/get-salary-c
 export class PayrollService {
   private readonly logger = inject(LoggerService);
   private readonly apiService = inject(ApiService);
+  private readonly paginatedDropdownService = inject(PaginatedDropdownService);
 
   addSalaryIncrement(
     formData: ISalaryIncrementAddFormDto
@@ -127,6 +178,39 @@ export class PayrollService {
             this.logger.logDtoValidationErrors('Action Payroll Error', error);
           } else {
             this.logger.logUserAction('Action Payroll Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Corrects the bank account / paid-on date of payslips that are already paid. */
+  editPaymentDetails(
+    formData: IEditPayrollPaymentFormDto
+  ): Observable<IEditPayrollPaymentResponseDto> {
+    this.logger.logUserAction('Edit Payroll Payment Request');
+
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.PAYMENT_DETAILS,
+        {
+          response: EditPayrollPaymentResponseSchema,
+          request: EditPayrollPaymentRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        tap((response: IEditPayrollPaymentResponseDto) => {
+          this.logger.logUserAction('Edit Payroll Payment Response', response);
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Edit Payroll Payment Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Edit Payroll Payment Error', error);
           }
           return throwError(() => error);
         })
@@ -291,30 +375,62 @@ export class PayrollService {
       );
   }
 
-  getPayslipDetailById(
-    payslipId: string
-  ): Observable<IPayslipDetailGetResponseDto> {
-    this.logger.logUserAction('Get Payslip Detail By Id Request');
-
+  /** Where the payroll of a month stands: counts per status and who has none yet. */
+  getMonthSummary(
+    params: IPayrollMonthSummaryFormDto
+  ): Observable<IPayrollMonthSummaryResponseDto> {
     return this.apiService
-      .getValidated(API_ROUTES.PAYROLL.GET_PAYSLIP_BY_ID(payslipId), {
-        response: PayslipDetailGetResponseSchema,
-      })
+      .getValidated(
+        API_ROUTES.PAYROLL.MONTH_SUMMARY,
+        {
+          response: PayrollMonthSummaryResponseSchema,
+          request: PayrollMonthSummaryRequestSchema,
+        },
+        params
+      )
       .pipe(
-        tap((response: IPayslipDetailGetResponseDto) => {
-          this.logger.logUserAction(
-            'Get Payslip Detail By Id Response',
-            response
-          );
-        }),
         catchError(error => {
           if (error?.name === 'ZodError') {
             this.logger.logDtoValidationErrors(
-              'Get Payslip Detail By Id Error',
+              'Get Month Summary Error',
               error
             );
-          } else {
-            this.logger.logUserAction('Get Payslip Detail By Id Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Salary transfer PDF for the bank: approved and paid payslips of a month. */
+  getBankReportBlob(params: IPayrollBankReportFormDto): Observable<Blob> {
+    return this.apiService
+      .getBlob(
+        API_ROUTES.PAYROLL.BANK_REPORT,
+        PayrollBankReportRequestSchema.parse(params)
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Bank Report Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Activity trail of a payslip: generated, edited, approved, paid, cancelled (oldest first). */
+  getPayslipTimeline(
+    payslipId: string
+  ): Observable<IPayrollTimelineGetResponseDto> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.PAYSLIP_TIMELINE(payslipId), {
+        response: PayrollTimelineGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Payslip Timeline Error',
+              error
+            );
           }
           return throwError(() => error);
         })
@@ -335,5 +451,300 @@ export class PayrollService {
           return throwError(() => error);
         })
       );
+  }
+
+  private payrollRules$: Observable<IPayrollRulesGetResponseDto> | null = null;
+
+  /**
+   * Payroll rules version in force today (PF / ESIC), for salary previews. Fetched once and
+   * shared by every salary form on the page.
+   */
+  getPayrollRules(): Observable<IPayrollRulesGetResponseDto> {
+    this.payrollRules$ ??= this.apiService
+      .getValidated(API_ROUTES.PAYROLL.RULES, {
+        response: PayrollRulesGetResponseSchema,
+      })
+      .pipe(
+        shareReplay({ bufferSize: 1, refCount: false }),
+        catchError(error => {
+          this.payrollRules$ = null;
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Payroll Rules Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Get Payroll Rules Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+    return this.payrollRules$;
+  }
+
+  /** Company monthly food allowance in force today (prefill for new employees). */
+  getCompanyFoodAllowance(): Observable<ICompanyFoodAllowanceGetResponseDto> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.COMPANY_FOOD_ALLOWANCE, {
+        response: CompanyFoodAllowanceGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Company Food Allowance Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Company monthly food allowance from a date (a new food_allowance version). */
+  updateCompanyFoodAllowance(
+    formData: ICompanyFoodAllowanceUpdateFormDto
+  ): Observable<ICompanyFoodAllowanceUpdateResponseDto> {
+    this.logger.logUserAction('Update Company Food Allowance Request');
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.COMPANY_FOOD_ALLOWANCE,
+        {
+          response: CompanyFoodAllowanceUpdateResponseSchema,
+          request: CompanyFoodAllowanceUpdateRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction(
+            'Update Company Food Allowance Error',
+            error
+          );
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Every employee on payroll with the food allowance they get. */
+  getFoodAllowances(
+    params?: IFoodAllowanceListGetRequestDto
+  ): Observable<IFoodAllowanceListGetResponseDto> {
+    this.logger.logUserAction('Get Food Allowances Request');
+    return this.apiService
+      .getValidated(
+        API_ROUTES.PAYROLL.FOOD_ALLOWANCES,
+        {
+          response: FoodAllowanceListGetResponseSchema,
+          request: FoodAllowanceListGetRequestSchema,
+        },
+        params
+      )
+      .pipe(
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Food Allowances Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Get Food Allowances Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  updateFoodAllowance(
+    userId: string,
+    formData: IFoodAllowanceUpdateFormDto
+  ): Observable<IFoodAllowanceUpdateResponseDto> {
+    this.logger.logUserAction('Update Food Allowance Request', { userId });
+    return this.apiService
+      .patchValidated(
+        API_ROUTES.PAYROLL.UPDATE_FOOD_ALLOWANCE(userId),
+        {
+          response: FoodAllowanceUpdateResponseSchema,
+          request: FoodAllowanceUpdateRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Update Food Allowance Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  getFoodAllowanceHistory(
+    userId: string
+  ): Observable<IFoodAllowanceHistoryGetResponseDto> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.FOOD_ALLOWANCE_HISTORY(userId), {
+        response: FoodAllowanceHistoryGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Food Allowance History Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** One page of payroll rules versions, newest first (no rule values). */
+  getPayrollRulesVersions(
+    params: IPayrollRulesVersionsGetRequestDto
+  ): Observable<IPayrollRulesVersionsGetResponseDto> {
+    return this.apiService
+      .getValidated(
+        API_ROUTES.PAYROLL.RULES_VERSIONS,
+        {
+          response: PayrollRulesVersionsGetResponseSchema,
+          request: PayrollRulesVersionsGetRequestSchema,
+        },
+        params
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Payroll Rules Versions Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** One version with its rules and the previous version's, fetched when it is opened. */
+  getPayrollRulesVersion(id: string): Observable<IPayrollRulesVersionDetail> {
+    return this.apiService
+      .getValidated(API_ROUTES.PAYROLL.RULES_VERSION(id), {
+        response: PayrollRulesVersionDetailGetResponseSchema,
+      })
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Get Payroll Rules Version Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Adds a version (id null) or edits an upcoming one; the cached rules in force are dropped. */
+  savePayrollRulesVersion(
+    id: string | null,
+    payload: IPayrollRulesVersionSaveRequestDto
+  ): Observable<IPayrollRulesVersionSaveResponseDto> {
+    this.logger.logUserAction('Save Payroll Rules Version Request', { id });
+    const schema = {
+      response: PayrollRulesVersionSaveResponseSchema,
+      request: PayrollRulesVersionSaveRequestSchema,
+    };
+    // The open-ended salary split slab is sent as upTo: null, which cleaning would drop.
+    const options = { skipClean: true };
+    const request$ = id
+      ? this.apiService.patchValidated(
+          API_ROUTES.PAYROLL.RULES_VERSION(id),
+          schema,
+          payload,
+          options
+        )
+      : this.apiService.postValidated(
+          API_ROUTES.PAYROLL.RULES_VERSIONS,
+          schema,
+          payload,
+          options
+        );
+    return request$.pipe(
+      tap(() => this.onRulesVersionsChanged()),
+      catchError(error => {
+        this.logger.logUserAction('Save Payroll Rules Version Error', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  deletePayrollRulesVersion(
+    id: string
+  ): Observable<IPayrollRulesVersionSaveResponseDto> {
+    this.logger.logUserAction('Delete Payroll Rules Version Request', { id });
+    return this.apiService
+      .deleteValidated(API_ROUTES.PAYROLL.RULES_VERSION(id), {
+        response: PayrollRulesVersionSaveResponseSchema,
+      })
+      .pipe(
+        tap(() => this.onRulesVersionsChanged()),
+        catchError(error => {
+          this.logger.logUserAction(
+            'Delete Payroll Rules Version Error',
+            error
+          );
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Revises every active salary structure under the payroll rules in force on the date. */
+  applyPayrollRules(
+    formData: IPayrollRulesApplyFormDto
+  ): Observable<IPayrollRulesApplyResponseDto> {
+    this.logger.logUserAction('Apply Payroll Rules Request');
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.APPLY_PAYROLL_RULES,
+        {
+          response: PayrollRulesApplyResponseSchema,
+          request: PayrollRulesApplyRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Apply Payroll Rules Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  patchPayslip(
+    payslipId: string,
+    dto: IPayslipPatchRequestDto
+  ): Observable<IPayslipGetBaseResponseDto> {
+    return this.apiService
+      .patchValidated(
+        API_ROUTES.PAYROLL.PATCH_PAYSLIP(payslipId),
+        {
+          response: PayslipGetBaseResponseSchema,
+          request: PayslipPatchRequestSchema,
+        },
+        dto
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Patch Payslip Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Changed amounts of many DRAFT payslips with one reason (the bulk edit sheet). */
+  bulkEditPayslips(
+    dto: IPayslipBulkEditRequestDto
+  ): Observable<IActionPayrollResponseDto> {
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.BULK_EDIT_PAYSLIPS,
+        {
+          response: ActionPayrollResponseSchema,
+          request: PayslipBulkEditRequestSchema,
+        },
+        dto
+      )
+      .pipe(
+        catchError(error => {
+          this.logger.logUserAction('Bulk Edit Payslips Error', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** A version was added, edited or removed: drop the cached rules and the versions dropdown. */
+  private onRulesVersionsChanged(): void {
+    this.payrollRules$ = null;
+    this.paginatedDropdownService.invalidate(
+      CONFIGURATION_KEYS.PAYROLL.RULES_VERSION_LIST
+    );
   }
 }

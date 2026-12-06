@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -17,10 +18,12 @@ import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import { ICONS } from '@shared/constants';
 import { AvatarService } from '@shared/services';
-import { parseAmount } from '@shared/utility';
 import { APP_CONFIG } from '@core/config/app.config';
 import { IEntityViewDetails } from '@shared/types';
-import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
+import {
+  LIVE_SALARY_FIGURE_KEYS,
+  PAYROLL_MESSAGES,
+} from '@features/payroll-management/constants';
 import {
   buildDeductionsAnnexure,
   buildEarningsAnnexure,
@@ -29,24 +32,13 @@ import {
   buildNetSalarySummary,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
 
-// PrimeNG imports
-import { CardModule } from 'primeng/card';
-import { Divider } from 'primeng/divider';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { APP_PERMISSION } from '@core/constants';
-import { AppPermissionDirective } from '@shared/directives/app-permission.directive';
 import { EPayrollChangeType } from '@features/payroll-management/types/payroll.enum';
 
 @Component({
   selector: 'app-get-salary-structure-history',
-  imports: [
-    CardModule,
-    Divider,
-    DatePipe,
-    SalaryAnnexureComponent,
-    AppPermissionDirective,
-  ],
+  imports: [DatePipe, SalaryAnnexureComponent],
   templateUrl: './get-salary-structure-history.component.html',
   styleUrl: './get-salary-structure-history.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,15 +51,16 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
 
   private readonly avatarService = inject(AvatarService);
 
-  protected readonly _salaryDetails = signal<
+  private readonly historyRecords =
+    signal<ISalaryStructureHistoryGetResponseDto>([]);
+  protected readonly _salaryDetails = computed<
     IEmployeeSalaryRevisionHistoryItem[]
-  >([]);
+  >(() => this.mapDetailData(this.historyRecords()));
 
   // Date and Currency formats from APP_CONFIG
   protected readonly dateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
   protected readonly timeFormat = APP_CONFIG.TIME_FORMATS.DEFAULT;
   protected readonly ICONS = ICONS;
-  protected readonly APP_PERMISSION = APP_PERMISSION;
 
   override onDrawerShow(): void {
     this.loadSalaryDetails();
@@ -87,8 +80,7 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
       )
       .subscribe({
         next: (response: ISalaryStructureHistoryGetResponseDto) => {
-          const mappedData = this.mapDetailData(response);
-          this._salaryDetails.set(mappedData);
+          this.historyRecords.set(response);
           this.logger.info(
             PAYROLL_MESSAGES.SUCCESS.SALARY_REVISION_HISTORY_LOADED
           );
@@ -98,7 +90,7 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
             PAYROLL_MESSAGES.ERROR.SALARY_REVISION_HISTORY_LOAD_FAILED,
             error
           );
-          this._salaryDetails.set([]);
+          this.historyRecords.set([]);
         },
       });
   }
@@ -114,13 +106,15 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
   ): IEmployeeSalaryRevisionHistoryItem[] {
     return response.map(
       (record: ISalaryStructureHistoryGetResponseDto[number]) => {
-        const { newValues, changedByUser, changedAt, reason, changeType } =
-          record;
+        const { changedByUser, changedAt, reason, changeType } = record;
+        const newValues = record.isActive
+          ? { ...record.newValues, ...this.liveFigures() }
+          : record.newValues;
 
         return {
           earnings: buildEarningsAnnexure(newValues),
           deductions: buildDeductionsAnnexure(newValues),
-          employerBenefits: buildEmployerBenefitsAnnexure(newValues.employerPf),
+          employerBenefits: buildEmployerBenefitsAnnexure(newValues),
           salarySummary: {
             items: [
               {
@@ -134,12 +128,7 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
             ],
           },
           notPartCTC: {
-            items: [
-              {
-                label: 'Food Allowance',
-                value: parseAmount(newValues.foodAllowance),
-              },
-            ],
+            items: [],
           },
           effectiveFrom: newValues.effectiveFrom,
           changedByUser: `${changedByUser.firstName} ${changedByUser.lastName}`,
@@ -152,6 +141,15 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
     );
   }
 
+  private liveFigures(): Partial<
+    ISalaryStructureHistoryGetResponseDto[number]['newValues']
+  > {
+    const { salaryStructure } = this.drawerData;
+    return Object.fromEntries(
+      LIVE_SALARY_FIGURE_KEYS.map(key => [key, salaryStructure[key]])
+    );
+  }
+
   private getChangeTypeLabel(changeType: EPayrollChangeType): string {
     switch (changeType) {
       case EPayrollChangeType.CREATE:
@@ -160,6 +158,8 @@ export class GetSalaryStructureHistoryComponent extends DrawerDetailBase {
         return 'Updated';
       case EPayrollChangeType.INCREMENT:
         return 'Increased';
+      case EPayrollChangeType.RULES_UPDATE:
+        return 'Rules applied';
       default:
         return '';
     }

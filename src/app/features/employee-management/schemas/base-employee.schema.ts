@@ -44,6 +44,8 @@ export const EmployeeBaseSchema = z.looseObject({
   dlNumber: z.string().nullable(),
   uanNumber: z.string().nullable(),
   passportNumber: z.string().nullable(),
+  /** Own monthly food allowance; null = the company amount. */
+  foodAllowanceMonthly: z.string().nullish(),
   roles: z.array(
     z.object({
       name: z.string().min(1),
@@ -79,6 +81,7 @@ export const EmployeeUpsertShapeSchema = EmployeeBaseSchema.omit({
     drivingLicenseNumber: z.string().nullable(),
     dateOfJoining: dateField,
     dateOfBirth: dateField,
+    foodAllowanceMonthly: z.number().min(0).nullable(),
     ...SalaryBaseSchema.shape,
   })
   .strict();

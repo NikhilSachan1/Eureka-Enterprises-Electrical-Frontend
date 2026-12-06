@@ -573,6 +573,15 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
     this.onSubmit();
   }
 
+  /** Sets filter values from the page (e.g. a month picked elsewhere on it) and applies them. */
+  applyValues(values: Record<string, unknown>): void {
+    if (!this.form) {
+      return;
+    }
+    this.form.formGroup.patchValue(values);
+    this.onSubmit();
+  }
+
   protected onSubmit(): void {
     // Emit before the table reloads: `_filter()` fires the lazy load synchronously, and pages
     // that keep the selection in their own state (e.g. event history) must have it set by then.

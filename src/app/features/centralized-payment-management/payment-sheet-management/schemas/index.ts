@@ -52,3 +52,4 @@ export {
   UnverifyPaymentSheetItemsRequestSchema,
   UnverifyPaymentSheetItemsResponseSchema,
 } from './unverify-payment-sheet-items.schema';
+export * from './edit-payment-sheet-item-payment.schema';

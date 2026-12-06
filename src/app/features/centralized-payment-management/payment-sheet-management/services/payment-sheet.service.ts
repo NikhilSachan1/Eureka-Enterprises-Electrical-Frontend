@@ -20,6 +20,8 @@ import {
   PayPaymentSheetItemRequestSchema,
   PayPaymentSheetItemResponseSchema,
   RejectPaymentSheetItemRequestSchema,
+  EditPaymentSheetItemPaymentRequestSchema,
+  EditPaymentSheetItemPaymentResponseSchema,
   RejectPaymentSheetItemResponseSchema,
   ReturnPaymentSheetRequestSchema,
   ReturnPaymentSheetResponseSchema,
@@ -47,6 +49,8 @@ import {
   IPayPaymentSheetItemFormDto,
   IPayPaymentSheetItemResponseDto,
   IRejectPaymentSheetItemFormDto,
+  IEditPaymentSheetItemPaymentFormDto,
+  IEditPaymentSheetItemPaymentResponseDto,
   IRejectPaymentSheetItemResponseDto,
   IReturnPaymentSheetFormDto,
   IReturnPaymentSheetResponseDto,
@@ -476,6 +480,53 @@ export class PaymentSheetService {
             );
           } else {
             this.logger.logUserAction('Delete Payment Sheet Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Corrects the UTR / paid date / paid-from account of a paid line. */
+  editPaymentSheetItemPayment(
+    paymentSheetId: string,
+    itemId: string,
+    formData: IEditPaymentSheetItemPaymentFormDto
+  ): Observable<IEditPaymentSheetItemPaymentResponseDto> {
+    this.logger.logUserAction('Edit Payment Sheet Item Payment Request', {
+      paymentSheetId,
+      itemId,
+    });
+
+    return this.apiService
+      .postValidated(
+        API_ROUTES.CENTRALIZED_PAYMENT.EDIT_PAYMENT_SHEET_ITEM_PAYMENT_BY_ID(
+          paymentSheetId,
+          itemId
+        ),
+        {
+          response: EditPaymentSheetItemPaymentResponseSchema,
+          request: EditPaymentSheetItemPaymentRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        tap(response => {
+          this.logger.logUserAction(
+            'Edit Payment Sheet Item Payment Response',
+            response
+          );
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Edit Payment Sheet Item Payment Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction(
+              'Edit Payment Sheet Item Payment Error',
+              error
+            );
           }
           return throwError(() => error);
         })

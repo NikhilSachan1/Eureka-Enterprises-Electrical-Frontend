@@ -7,9 +7,8 @@ export const EmployeeEditRequestSchema = EmployeeUpsertShapeSchema.omit({
   basicSalary: true,
   hra: true,
   specialAllowance: true,
-  employerEsicContribution: true,
-  employeePfContribution: true,
-  foodAllowance: true,
+  pfApplicable: true,
+  foodAllowanceMonthly: true,
 })
   .extend({
     employeeId: z.string().optional(),

@@ -1,4 +1,11 @@
-import { IBankDetailsCellValue, IEnhancedTable } from '@shared/types';
+import {
+  IActivityTimelineEvent,
+  IActivityTimelineEventDetail,
+  IBankDetailsCellValue,
+  IEnhancedTable,
+  TActivityTimelineDetailVariant,
+  TActivityTimelineTone,
+} from '@shared/types';
 import { EPaymentOutstandingSourceType } from '@features/centralized-payment-management/shared/config/payment-outstanding-source-section.config';
 import {
   IPaymentSheetItemDetailDto,
@@ -41,6 +48,8 @@ export interface IPaymentSheetDetailItemRow {
   utrNumber: string | null;
   paidByUserName: string | null;
   paidFromAccount: IBankDetailsCellValue | null;
+  /** Company account the line was paid from (to prefill a payment correction). */
+  paidFromAccountId?: string | null;
   paymentAdvice: IPaymentSheetPaymentAdviceView | null;
   bankDetails: IBankDetailsCellValue | null;
   bookPaymentId?: string;
@@ -101,42 +110,10 @@ export interface IPaymentSheetCurrentOwnerBanner {
   icon: string;
 }
 
-export type TPaymentSheetTimelineTone =
-  | 'primary'
-  | 'info'
-  | 'success'
-  | 'paid'
-  | 'warning'
-  | 'danger'
-  | 'neutral'
-  | 'updated'
-  | 'removed';
-
-export type TPaymentSheetTimelineDetailVariant =
-  | 'default'
-  | 'emphasis'
-  | 'note'
-  | 'paidFrom'
-  | 'attachment';
-
-export interface IPaymentSheetTimelineEventDetail {
-  icon?: string;
-  label: string;
-  value?: string;
-  bankDetails?: IBankDetailsCellValue | null;
-  attachmentKeys?: string[];
-  variant?: TPaymentSheetTimelineDetailVariant;
-}
-
-export interface IPaymentSheetTimelineEventView {
-  id: string;
-  occurredAt: string;
-  title: string;
-  performedBy: string;
-  details: IPaymentSheetTimelineEventDetail[];
-  icon: string;
-  tone: TPaymentSheetTimelineTone;
-}
+export type TPaymentSheetTimelineTone = TActivityTimelineTone;
+export type TPaymentSheetTimelineDetailVariant = TActivityTimelineDetailVariant;
+export type IPaymentSheetTimelineEventDetail = IActivityTimelineEventDetail;
+export type IPaymentSheetTimelineEventView = IActivityTimelineEvent;
 
 export type TPaymentSheetStageLogView = NonNullable<
   IPaymentSheetDetailGetResponseDto['stageLogs']
@@ -168,6 +145,8 @@ export interface IPaymentSheetTimelineDrawerDataItemHistory
   paidFromAccount?: IBankDetailsCellValue | null;
   paymentAdvice?: IPaymentSheetPaymentAdviceView | null;
   utrNumber?: string | null;
+  /** Date the payment was made (picked on the form), shown on the "Payment recorded" entry. */
+  paidAt?: string | null;
 }
 
 export type IPaymentSheetTimelineDrawerData =
