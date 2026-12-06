@@ -2,6 +2,12 @@
   [formGroup]="form.formGroup"
   class="form"
 >
+  @if (rulesLabel()) {
+    <p class="text-sm text-color-secondary mt-0 mb-3">
+      <i class="pi pi-sliders-h mr-1"></i>
+      {{ rulesLabel() }}
+    </p>
+  }
   <div class="form-section__content">
     <app-input-field
       [formGroup]="form.formGroup"

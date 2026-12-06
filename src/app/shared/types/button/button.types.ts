@@ -110,4 +110,5 @@ export enum EButtonActionType {
   CONTRACTOR_LEDGER = 'contractorLedger',
   VENDOR_LEDGER = 'vendorLedger',
   EDIT_PAYMENT = 'editPayment',
+  APPLY_PAYROLL_RULES = 'applyPayrollRules',
 }

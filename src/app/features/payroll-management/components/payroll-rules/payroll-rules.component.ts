@@ -1,74 +1,63 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
   inject,
   OnInit,
-  signal,
 } from '@angular/core';
-import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { DatePipe, formatDate } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { distinctUntilChanged, finalize } from 'rxjs';
-import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import {
-  PAYROLL_RULES_ENABLED_TAG,
-  PAYROLL_RULES_STATUS_TAG,
-  PAYROLL_RULES_VERSION_BUTTONS,
-  PAYROLL_RULES_VERSION_PICKER_FORM_CONFIG,
-} from '@features/payroll-management/config/payroll-rules-view.config';
-import { PayrollService } from '@features/payroll-management/services/payroll.service';
-import { IPayrollRulesVersionDetail } from '@features/payroll-management/types/payroll.dto';
-import { IPayrollRulesVersionPickerFormDto } from '@features/payroll-management/types/payroll.interface';
-import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
+import { finalize } from 'rxjs';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { APP_CONFIG } from '@core/config';
-import {
-  EButtonActionType,
-  IEnhancedForm,
-  IPageHeaderConfig,
-} from '@shared/types';
-import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
-import { ICONS, ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants';
+import { LoggerService } from '@core/services';
+import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
+import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
+import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import {
   ConfirmationDialogService,
-  FormService,
+  DrawerService,
   NotificationService,
+  TableServerSideParamsBuilderService,
+  TableService,
 } from '@shared/services';
+import {
+  EButtonActionType,
+  EDrawerSize,
+  IEnhancedTable,
+  IPageHeaderConfig,
+  ITableActionClickEvent,
+} from '@shared/types';
+import { PayrollService } from '@features/payroll-management/services/payroll.service';
+import {
+  IPayrollRulesVersionDrawerData,
+  IPayrollRulesVersionRow,
+} from '@features/payroll-management/types/payroll.interface';
+import { PAYROLL_RULES_STATUS_TAG } from '@features/payroll-management/config/payroll-rules-view.config';
+import { PAYROLL_RULES_VERSIONS_TABLE_ENHANCED_CONFIG } from '@features/payroll-management/config/table/payroll-rules-versions.config';
 import {
   APPLY_PAYROLL_RULES_DIALOG_CONFIG,
   DELETE_PAYROLL_RULES_VERSION_DIALOG_CONFIG,
 } from '@features/payroll-management/config/dialog/payroll-rules.dialog.config';
-import { AppPermissionService, LoggerService } from '@core/services';
+import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import {
-  buildSplitSlabRows,
-  describeRuleChanges,
+  applyRulesDateRange,
+  toPayrollRulesVersionRow,
 } from '@features/payroll-management/shared/utils/payroll-rules.util';
-import { employerPfRate } from '@features/payroll-management/shared/utils/salary-calculation.util';
+import { PayrollRulesVersionDrawerComponent } from './payroll-rules-version-drawer/payroll-rules-version-drawer.component';
 
-/**
- * Payroll rules versions. The shared paginated select lists the versions (dates, status, usage);
- * a version's rules are fetched when it is picked. Opens on the rules in force today.
- */
-import { PayrollRulesPreviewComponent } from '@features/payroll-management/shared/components/payroll-rules-preview/payroll-rules-preview.component';
-
+/** Payroll rules versions as a table, newest first; a version's rules open in a drawer. */
 @Component({
   selector: 'app-payroll-rules',
   imports: [
     PageHeaderComponent,
+    DataTableComponent,
     StatusTagComponent,
-    ButtonComponent,
-    InputFieldComponent,
-    CurrencyPipe,
     DatePipe,
-    NgTemplateOutlet,
-    ReactiveFormsModule,
-    PayrollRulesPreviewComponent,
   ],
   templateUrl: './payroll-rules.component.html',
   styleUrl: './payroll-rules.component.scss',
@@ -76,60 +65,26 @@ import { PayrollRulesPreviewComponent } from '@features/payroll-management/share
 })
 export class PayrollRulesComponent implements OnInit {
   private readonly payrollService = inject(PayrollService);
-  private readonly formService = inject(FormService);
+  private readonly tableService = inject(TableService);
+  private readonly paramsBuilder = inject(TableServerSideParamsBuilderService);
+  private readonly drawerService = inject(DrawerService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly logger = inject(LoggerService);
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
-  private readonly appPermissionService = inject(AppPermissionService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
   );
 
-  /** Employer PF % (an older EPF + EPS split shown as one rate). */
-  protected readonly employerPfRate = employerPfRate;
-  protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
   protected readonly dateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
-  protected readonly statusTag = PAYROLL_RULES_STATUS_TAG;
-  protected readonly enabledTag = PAYROLL_RULES_ENABLED_TAG;
-  protected readonly versionButtons = PAYROLL_RULES_VERSION_BUTTONS;
-  protected readonly canManage = this.appPermissionService.hasPermission(
-    APP_PERMISSION.PAYROLL_RULES.MANAGE
-  );
+  protected table!: IEnhancedTable;
+  private lastTableEvent: TableLazyLoadEvent | null = null;
 
-  protected picker!: IEnhancedForm<IPayrollRulesVersionPickerFormDto>;
-  protected readonly detail = signal<IPayrollRulesVersionDetail | null>(null);
-  protected readonly detailLoading = signal(false);
-  protected readonly loading = signal(true);
-  protected readonly noRules = signal(false);
-
-  protected readonly changes = computed<Record<string, string>>(() => {
-    const detail = this.detail();
-    return detail
-      ? describeRuleChanges(detail.previousRules, detail.rules)
-      : {};
-  });
-
-  protected readonly hasChanges = computed(
-    () => Object.keys(this.changes()).length > 0
-  );
-
-  protected readonly splitSlabs = computed(() =>
-    buildSplitSlabRows(this.detail()?.rules.salarySplit.slabs ?? [])
-  );
-
-  protected readonly pageHeaderConfig = computed<IPageHeaderConfig>(() => ({
+  protected readonly pageHeaderConfig: IPageHeaderConfig = {
     title: PAYROLL_MESSAGES.PAGE_HEADER.PAYROLL_RULES_TITLE,
     subtitle: PAYROLL_MESSAGES.PAGE_HEADER.PAYROLL_RULES_SUBTITLE,
     showHeaderButton: true,
     headerButtonConfig: [
-      {
-        ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_2,
-        label: 'Apply to All Salary Structures',
-        icon: ICONS.COMMON.SYNC,
-        actionName: 'applyPayrollRules',
-        permission: [APP_PERMISSION.PAYROLL_RULES.APPLY],
-      },
       {
         ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,
         label: 'New Rules Version',
@@ -137,46 +92,98 @@ export class PayrollRulesComponent implements OnInit {
         permission: [APP_PERMISSION.PAYROLL_RULES.MANAGE],
       },
     ],
-  }));
+  };
 
   ngOnInit(): void {
-    this.picker =
-      this.formService.createForm<IPayrollRulesVersionPickerFormDto>(
-        PAYROLL_RULES_VERSION_PICKER_FORM_CONFIG,
-        { destroyRef: this.destroyRef }
-      );
-    this.picker.formGroup.controls['version'].valueChanges
-      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(id => {
-        if (id) {
-          this.openVersion(id as string);
-        }
+    this.table = this.tableService.createTable(
+      PAYROLL_RULES_VERSIONS_TABLE_ENHANCED_CONFIG
+    );
+  }
+
+  protected onTableStateChange(event: TableLazyLoadEvent): void {
+    this.lastTableEvent = event;
+    this.loadVersions();
+  }
+
+  private loadVersions(): void {
+    const { page, pageSize } = this.paramsBuilder.resolvePagination(
+      this.lastTableEvent ?? {}
+    );
+    this.table.setLoading(true);
+    this.payrollService
+      .getPayrollRulesVersions({ page, limit: Math.min(pageSize, 100) })
+      .pipe(
+        finalize(() => this.table.setLoading(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: ({ records, total }) => {
+          this.table.setData(records.map(toPayrollRulesVersionRow));
+          this.table.updateTableConfig({ totalRecords: total });
+        },
+        error: error => {
+          this.table.setLoadError();
+          this.logger.error(
+            PAYROLL_MESSAGES.ERROR.PAYROLL_RULES_LOAD_FAILED,
+            error
+          );
+        },
       });
-    this.openCurrentVersion();
   }
 
   protected onHeaderButtonClick(actionName: string): void {
     if (actionName === 'newVersion') {
-      this.openForm(null, this.detail()?.id ?? null);
-    } else if (actionName === 'applyPayrollRules') {
-      this.openApplyRulesDialog();
+      this.openForm(null, this.currentVersionId());
     }
   }
 
-  protected copyAsNew(version: IPayrollRulesVersionDetail): void {
-    this.openForm(null, version.id);
+  protected onRowAction(
+    event: ITableActionClickEvent<IPayrollRulesVersionRow>
+  ): void {
+    const [row] = event.selectedRows;
+    if (!row) {
+      return;
+    }
+    switch (event.actionType) {
+      case EButtonActionType.VIEW:
+        this.openVersionDrawer(row);
+        break;
+      case EButtonActionType.APPLY_PAYROLL_RULES:
+        this.openApplyRulesDialog(row);
+        break;
+      case EButtonActionType.ADD:
+        this.openForm(null, row.id);
+        break;
+      case EButtonActionType.EDIT:
+        this.openForm(row.id, null);
+        break;
+      case EButtonActionType.DELETE:
+        this.confirmDelete(row.id);
+        break;
+      default:
+        break;
+    }
   }
 
-  protected editVersion(version: IPayrollRulesVersionDetail): void {
-    this.openForm(version.id, null);
+  private openVersionDrawer(row: IPayrollRulesVersionRow): void {
+    const from = this.formatVersionStart(row);
+    const componentData: IPayrollRulesVersionDrawerData = {
+      versionId: row.id,
+    };
+    this.drawerService.showDrawer(PayrollRulesVersionDrawerComponent, {
+      header: `Payroll Rules from ${from}`,
+      subtitle: PAYROLL_RULES_STATUS_TAG[row.status].label,
+      size: EDrawerSize.LARGE,
+      componentData,
+    });
   }
 
-  protected confirmDelete(version: IPayrollRulesVersionDetail): void {
+  private confirmDelete(id: string): void {
     this.confirmationDialogService.showConfirmationDialog(
       EButtonActionType.DELETE,
       {
         ...DELETE_PAYROLL_RULES_VERSION_DIALOG_CONFIG,
-        onAccept: () => this.deleteVersion(version.id),
+        onAccept: () => this.deleteVersion(id),
       },
       null,
       false,
@@ -192,46 +199,7 @@ export class PayrollRulesComponent implements OnInit {
         this.notificationService.success(
           PAYROLL_MESSAGES.SUCCESS.RULES_VERSION_DELETED
         );
-        this.openCurrentVersion();
-      });
-  }
-
-  /** Picks the rules version in force today. */
-  private openCurrentVersion(): void {
-    this.loading.set(true);
-    this.payrollService
-      .getPayrollRules()
-      .pipe(
-        finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe({
-        next: current => {
-          this.noRules.set(false);
-          this.picker.formGroup.controls['version'].setValue(current.id);
-        },
-        error: err => {
-          this.noRules.set(true);
-          this.logger.error(
-            PAYROLL_MESSAGES.ERROR.PAYROLL_RULES_LOAD_FAILED,
-            err
-          );
-        },
-      });
-  }
-
-  private openVersion(id: string): void {
-    this.detailLoading.set(true);
-    this.payrollService
-      .getPayrollRulesVersion(id)
-      .pipe(
-        finalize(() => this.detailLoading.set(false)),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(detail => {
-        if (this.picker.formGroup.controls['version'].value === id) {
-          this.detail.set(detail);
-        }
+        this.loadVersions();
       });
   }
 
@@ -254,21 +222,49 @@ export class PayrollRulesComponent implements OnInit {
     });
   }
 
-  /** Effective date defaults to the open version's date when it is still ahead, else today. */
-  private openApplyRulesDialog(): void {
+  protected statusTagOf(
+    row: IPayrollRulesVersionRow
+  ): (typeof PAYROLL_RULES_STATUS_TAG)[IPayrollRulesVersionRow['status']] {
+    return PAYROLL_RULES_STATUS_TAG[row.status];
+  }
+
+  private rows(): IPayrollRulesVersionRow[] {
+    return this.table.data() as unknown as IPayrollRulesVersionRow[];
+  }
+
+  private currentVersionId(): string | null {
+    return this.rows().find(row => row.status === 'CURRENT')?.id ?? null;
+  }
+
+  /** Applies one version: the date is limited to the days it is in force, from today on. */
+  private openApplyRulesDialog(row: IPayrollRulesVersionRow): void {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const from = this.detail()?.effectiveFrom;
-    const fromDate = from ? new Date(from) : null;
+    const range = applyRulesDateRange(row, today);
+    if (!range) {
+      return;
+    }
     this.confirmationDialogService.showConfirmationDialog(
-      EButtonActionType.PAGE_HEADER_BUTTON_1,
+      EButtonActionType.APPLY_PAYROLL_RULES,
       APPLY_PAYROLL_RULES_DIALOG_CONFIG,
       null,
       false,
       false,
       {
-        defaultEffectiveFrom: fromDate && fromDate > today ? fromDate : today,
+        defaultEffectiveFrom: range.min,
+        maxEffectiveFrom: range.max,
+        rulesLabel: `Using payroll rules from ${this.formatVersionStart(row)}`,
       }
     );
+  }
+
+  private formatVersionStart(row: IPayrollRulesVersionRow): string {
+    return row.effectiveFrom
+      ? formatDate(
+          row.effectiveFrom,
+          APP_CONFIG.DATE_FORMATS.DEFAULT,
+          APP_CONFIG.DATE_FORMATS.DISPLAY_LOCALE
+        )
+      : 'the start';
   }
 }

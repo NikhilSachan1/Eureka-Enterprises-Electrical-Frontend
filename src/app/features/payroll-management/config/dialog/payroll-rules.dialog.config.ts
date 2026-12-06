@@ -23,7 +23,7 @@ export const APPLY_PAYROLL_RULES_DIALOG_CONFIG: IDialogActionConfig = {
     header: 'Apply Rules to All Salary Structures',
     icon: ICONS.COMMON.SYNC,
     message:
-      'Every active employee gets a revised salary structure from this date: Basic / HRA / Special split again by the Salary Split rule, PF / ESIC / Net / CTC worked out under the rules in force. Employees already matching are left as they are.',
+      'Every active employee gets a revised salary structure from this date: Basic / HRA / Special split again by the Salary Split rule of this version, PF / ESIC / Net / CTC worked out under this version. Employees already matching are left as they are.',
     labels: {
       actionWord: 'apply',
       singleLabel: 'Apply',
