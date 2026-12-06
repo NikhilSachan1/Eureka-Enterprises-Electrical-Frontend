@@ -56,3 +56,16 @@ export const getOfficeViewerUrl = (
   fileUrl && OFFICE_VIEWER_EXTENSIONS.includes(extension.toLowerCase())
     ? `${OFFICE_VIEWER_BASE}${encodeURIComponent(fileUrl)}`
     : null;
+
+/** Saves a file the API sent back (PDF, export) to the user's downloads under the given name. */
+export const saveBlobAsFile = (blob: Blob, fileName: string): void => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // Give the browser a moment to start the download before the URL is released.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};

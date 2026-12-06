@@ -154,23 +154,13 @@ const PAYROLL_RULES_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IPayrollRulesUiFo
     ),
     pfEmployerEpfRate: percentField(
       'pfEmployerEpfRate',
-      'Company Share to PF Account (EPF)',
-      "Percent of Basic, up to the PF salary limit, the company pays into the employee's PF account."
-    ),
-    pfEmployerEpsRate: percentField(
-      'pfEmployerEpsRate',
-      'Company Share to Pension (EPS)',
-      'Percent of Basic, up to the pension salary limit, the company pays into the employee pension scheme.'
+      'Employer PF',
+      "Percent of Basic, up to the PF salary limit, the company pays into the employee's PF account. All of it goes to PF; nothing goes to pension (EPS)."
     ),
     pfWageCeiling: rupeeField(
       'pfWageCeiling',
       'PF Salary Limit',
       'PF is calculated on Basic up to this amount. 0 means on the full Basic.'
-    ),
-    pfEpsWageCeiling: rupeeField(
-      'pfEpsWageCeiling',
-      'Pension Salary Limit',
-      'Highest amount the pension (EPS) part is calculated on.'
     ),
 
     esicEnabled: enabledField('esicEnabled', 'Deduct ESIC'),

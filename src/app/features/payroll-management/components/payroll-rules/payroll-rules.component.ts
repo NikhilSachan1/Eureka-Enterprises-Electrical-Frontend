@@ -49,6 +49,7 @@ import {
   buildSplitSlabRows,
   describeRuleChanges,
 } from '@features/payroll-management/shared/utils/payroll-rules.util';
+import { employerPfRate } from '@features/payroll-management/shared/utils/salary-calculation.util';
 
 /**
  * Payroll rules versions. The shared paginated select lists the versions (dates, status, usage);
@@ -85,6 +86,8 @@ export class PayrollRulesComponent implements OnInit {
     ConfirmationDialogService
   );
 
+  /** Employer PF % (an older EPF + EPS split shown as one rate). */
+  protected readonly employerPfRate = employerPfRate;
   protected readonly currencyFormat = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
   protected readonly dateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
   protected readonly statusTag = PAYROLL_RULES_STATUS_TAG;

@@ -6,6 +6,7 @@ import {
 } from '@features/payroll-management/types/payroll.interface';
 import {
   calculateEarningsFromGross,
+  employerPfRate,
   estimateSalary,
 } from './salary-calculation.util';
 
@@ -62,24 +63,12 @@ export function describeRuleChanges(
       percent,
     ],
     [
-      'pf.employerEpfRate',
-      previous.pf.employerEpfRate,
-      current.pf.employerEpfRate,
-      percent,
-    ],
-    [
-      'pf.employerEpsRate',
-      previous.pf.employerEpsRate,
-      current.pf.employerEpsRate,
+      'pf.employerPfRate',
+      employerPfRate(previous.pf),
+      employerPfRate(current.pf),
       percent,
     ],
     ['pf.wageCeiling', previous.pf.wageCeiling, current.pf.wageCeiling, rupees],
-    [
-      'pf.epsWageCeiling',
-      previous.pf.epsWageCeiling,
-      current.pf.epsWageCeiling,
-      rupees,
-    ],
     ['esic.enabled', previous.esic.enabled, current.esic.enabled, percent],
     [
       'esic.employeeRate',
@@ -179,10 +168,9 @@ export function rulesToFormValues(
     effectiveFrom,
     pfEnabled: rules.pf.enabled,
     pfEmployeeRate: rules.pf.employeeRate,
-    pfEmployerEpfRate: rules.pf.employerEpfRate,
-    pfEmployerEpsRate: rules.pf.employerEpsRate,
+    // An older version split into EPF + EPS opens as one Employer PF rate.
+    pfEmployerEpfRate: employerPfRate(rules.pf),
     pfWageCeiling: rules.pf.wageCeiling,
-    pfEpsWageCeiling: rules.pf.epsWageCeiling,
     esicEnabled: rules.esic.enabled,
     esicEmployeeRate: rules.esic.employeeRate,
     esicEmployerRate: rules.esic.employerRate,
@@ -213,9 +201,10 @@ export function formValuesToRules(
       enabled: Boolean(values.pfEnabled),
       employeeRate: Number(values.pfEmployeeRate),
       employerEpfRate: Number(values.pfEmployerEpfRate),
-      employerEpsRate: Number(values.pfEmployerEpsRate),
+      // The whole employer share goes to PF: nothing to pension (EPS).
+      employerEpsRate: 0,
       wageCeiling: Number(values.pfWageCeiling),
-      epsWageCeiling: Number(values.pfEpsWageCeiling),
+      epsWageCeiling: 0,
     },
     esic: {
       ...(base?.esic ?? {}),

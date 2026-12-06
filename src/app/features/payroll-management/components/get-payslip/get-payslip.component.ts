@@ -45,6 +45,7 @@ import {
 import { buildPayrollMonthMetricGroups } from '@features/payroll-management/shared/utils/payroll-month-flow.util';
 import { MetricsCardComponent } from '@shared/components/metrics-card/metrics-card.component';
 import { PayslipTimelineDrawerComponent } from '@features/payroll-management/components/payslip-timeline-drawer/payslip-timeline-drawer.component';
+import { GetMyPayslipComponent } from '@features/payroll-management/components/get-my-payslip/get-my-payslip.component';
 import { PayrollMonthFlowComponent } from '@features/payroll-management/components/payroll-month-flow/payroll-month-flow.component';
 import {
   AppConfigurationService,
@@ -105,6 +106,7 @@ import {
     SearchFilterComponent,
     PayrollMonthFlowComponent,
     MetricsCardComponent,
+    GetMyPayslipComponent,
   ],
   templateUrl: './get-payslip.component.html',
   styleUrl: './get-payslip.component.scss',
@@ -130,6 +132,12 @@ export class GetPayslipComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly drawerService = inject(DrawerService);
   private readonly searchFilter = viewChild(SearchFilterComponent);
+
+  /**
+   * Employees and drivers get their own payslips as month cards (the API returns only theirs);
+   * office roles get everyone's in the table. A role switch reloads the app, so this is fixed.
+   */
+  protected readonly selfView = this.authService.isActiveRoleEmployeeLike();
 
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
@@ -187,6 +195,9 @@ export class GetPayslipComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    if (this.selfView) {
+      return;
+    }
     const loggedInUserId = this.authService.getCurrentUser()?.userId;
     this.table = this.dataTableService.createTable(
       createPayslipTableEnhancedConfig(loggedInUserId)

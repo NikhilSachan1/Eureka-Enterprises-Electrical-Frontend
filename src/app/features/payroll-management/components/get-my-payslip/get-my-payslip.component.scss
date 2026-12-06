@@ -1,0 +1,292 @@
+// My Payslips: year chips, year totals, month cards with net / deduction bar and breakup.
+:host {
+  --mps-net: #059669;
+  --mps-deduct: #e11d48;
+  --mps-lop: #d97706;
+  --mps-border: var(--border-light-color);
+  --mps-track: color-mix(in srgb, var(--text-secondary-color) 12%, var(--background-paper-color));
+  display: block;
+}
+
+:host-context(.dark-theme) {
+  --mps-net: #34d399;
+  --mps-deduct: #fb7185;
+  --mps-lop: #fbbf24;
+  --mps-border: var(--border-dark-color);
+  --mps-track: color-mix(in srgb, var(--text-secondary-color) 18%, var(--background-paper-color));
+}
+
+.mps-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  &__chip {
+    padding: 0.35rem 0.95rem;
+    border: 1px solid var(--mps-border);
+    border-radius: 999px;
+    background: var(--background-paper-color);
+    color: var(--text-primary-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--primary-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+
+    &--active {
+      border-color: var(--primary-color);
+      background: var(--primary-color);
+      color: var(--primary-contrast-color, #fff);
+    }
+  }
+}
+
+.mps-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--mps-border);
+    border-radius: 0.75rem;
+    background: var(--background-paper-color);
+
+    &--net {
+      border-color: color-mix(in srgb, var(--mps-net) 45%, var(--mps-border));
+    }
+  }
+
+  &__label,
+  &__hint {
+    font-size: 0.72rem;
+    color: var(--text-secondary-color);
+  }
+
+  &__label {
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  &__value {
+    font-size: 1.1rem;
+    color: var(--text-primary-color);
+    font-variant-numeric: tabular-nums;
+
+    &--net {
+      color: var(--mps-net);
+    }
+
+    &--deduct {
+      color: var(--mps-deduct);
+    }
+  }
+}
+
+.mps-note {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary-color);
+}
+
+.mps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.mps-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--mps-border);
+  border-radius: 0.9rem;
+  background: var(--background-paper-color);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover,
+  &--open {
+    border-color: color-mix(in srgb, var(--primary-color) 40%, var(--mps-border));
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--text-primary-color) 8%, transparent);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__period {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary-color);
+  }
+
+  &__net {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 1.5rem;
+      color: var(--mps-net);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary-color);
+  }
+
+  &__bar {
+    display: flex;
+    height: 0.4rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--mps-track);
+  }
+
+  &__slice {
+    height: 100%;
+
+    &--net {
+      background: var(--mps-net);
+    }
+
+    &--deduct {
+      background: var(--mps-deduct);
+    }
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 1rem;
+    margin: 0;
+
+    dt {
+      font-size: 0.7rem;
+      color: var(--text-secondary-color);
+    }
+
+    dd {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary-color);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__deduct {
+    color: var(--mps-deduct) !important;
+  }
+
+  &__lop {
+    margin-left: 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--mps-lop);
+  }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    i {
+      font-size: 0.7rem;
+      transition: transform 0.2s ease;
+    }
+
+    &[aria-expanded="true"] i {
+      transform: rotate(180deg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+  }
+
+  &__breakup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--mps-border);
+
+    h4 {
+      margin: 0 0 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary-color);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+}
+
+.mps-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.15rem 0;
+  font-size: 0.82rem;
+  color: var(--text-primary-color);
+  font-variant-numeric: tabular-nums;
+
+  &--total {
+    margin-top: 0.2rem;
+    padding-top: 0.3rem;
+    border-top: 1px solid var(--mps-border);
+    font-weight: 700;
+  }
+
+  &--muted {
+    color: var(--text-secondary-color);
+  }
+}

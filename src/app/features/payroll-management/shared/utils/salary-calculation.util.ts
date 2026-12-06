@@ -32,6 +32,14 @@ function slabsInGrossOrder(rules: IPayrollRules): TSplitSlab[] {
   ];
 }
 
+/**
+ * Employer PF % of Basic. The company pays it all into PF (nothing to pension / EPS); older
+ * rules versions that still split it into EPF + EPS count both parts here.
+ */
+export function employerPfRate(pf: IPayrollRules['pf']): number {
+  return Math.round((pf.employerEpfRate + pf.employerEpsRate) * 100) / 100;
+}
+
 /** The payroll rules' salary split slab a gross falls in. */
 export function salarySplitSlab(
   gross: number,
@@ -150,9 +158,7 @@ export function estimateSalary(
     pf.wageCeiling > 0 ? Math.min(pfBasic, pf.wageCeiling) : pfBasic
   );
   const employeePf = roundToRupee((pfWage * pf.employeeRate) / 100);
-  const employerPf = roundToRupee(
-    (pfWage * (pf.employerEpsRate + pf.employerEpfRate)) / 100
-  );
+  const employerPf = roundToRupee((pfWage * employerPfRate(pf)) / 100);
 
   const esicCovered = esic.enabled && gross > 0 && gross <= esic.grossThreshold;
   const employeeEsic = esicCovered
@@ -305,9 +311,7 @@ export function describePfRule(
     return 'PF not applicable';
   }
   const rate =
-    party === 'employer'
-      ? rules.pf.employerEpfRate + rules.pf.employerEpsRate
-      : rules.pf.employeeRate;
+    party === 'employer' ? employerPfRate(rules.pf) : rules.pf.employeeRate;
   const ceiling = rules.pf.wageCeiling;
   return ceiling > 0
     ? `${rate}% of basic · basic counted up to ${formatRupees(ceiling)}, so at most ${formatRupees((ceiling * rate) / 100)}`
