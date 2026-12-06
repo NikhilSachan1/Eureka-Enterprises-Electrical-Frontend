@@ -21,8 +21,11 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import {
   ConfirmationDialogService,
   DrawerService,
+  TableServerSideParamsBuilderService,
   TableService,
 } from '@shared/services';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import { SEARCH_FILTER_FOOD_ALLOWANCE_FORM_CONFIG } from '../../configs/form/search-filter-food-allowance.config';
 import { FOOD_ALLOWANCE_TABLE_ENHANCED_CONFIG } from '../../configs/table/food-allowance.table.config';
 import {
   FOOD_ALLOWANCE_DIALOG_CONFIG_MAP,
@@ -45,7 +48,7 @@ import { FoodAllowanceHistoryComponent } from './food-allowance-history/food-all
 
 @Component({
   selector: 'app-food-allowance',
-  imports: [PageHeaderComponent, DataTableComponent],
+  imports: [PageHeaderComponent, SearchFilterComponent, DataTableComponent],
   templateUrl: './food-allowance.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -57,9 +60,12 @@ export class FoodAllowanceComponent implements OnInit {
   );
   private readonly drawerService = inject(DrawerService);
   private readonly tableService = inject(TableService);
+  private readonly paramsBuilder = inject(TableServerSideParamsBuilderService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected table!: IEnhancedTable;
+  protected readonly searchFilterConfig =
+    SEARCH_FILTER_FOOD_ALLOWANCE_FORM_CONFIG;
   protected readonly companyAmount = signal<number>(0);
   private lazyLoadEvent: TableLazyLoadEvent | null = null;
 
@@ -90,15 +96,18 @@ export class FoodAllowanceComponent implements OnInit {
   }
 
   protected loadFoodAllowances(): void {
-    const event = this.lazyLoadEvent;
-    const rows =
-      event?.rows ?? APP_CONFIG.TABLE_PAGINATION_CONFIG.DEFAULT_PAGE_SIZE;
-    const first = event?.first ?? 0;
-    const page = Math.floor(first / rows) + 1;
+    const event = this.lazyLoadEvent ?? {};
+    const { page, pageSize } = this.paramsBuilder.resolvePagination(event);
+    const search =
+      typeof event.globalFilter === 'string' ? event.globalFilter.trim() : '';
 
     this.table.setLoading(true);
     this.payrollService
-      .getFoodAllowances({ page, limit: rows })
+      .getFoodAllowances({
+        page,
+        limit: pageSize,
+        ...(search ? { search } : {}),
+      })
       .pipe(
         finalize(() => this.table.setLoading(false)),
         takeUntilDestroyed(this.destroyRef)
