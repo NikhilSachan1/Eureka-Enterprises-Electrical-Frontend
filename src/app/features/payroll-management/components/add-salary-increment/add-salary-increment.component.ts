@@ -5,8 +5,9 @@ import {
   effect,
   inject,
   OnInit,
+  signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ADD_SALARY_INCREMENT_FORM_CONFIG } from '@features/payroll-management/config';
 import { PayrollService } from '@features/payroll-management/services/payroll.service';
 import {
@@ -18,19 +19,16 @@ import {
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { RouterNavigationService } from '@shared/services';
 import { IPageHeaderConfig, ITrackedFields } from '@shared/types';
-import { ISalaryFields } from '@features/payroll-management/types/payroll.interface';
 import { PAYROLL_MESSAGES } from '@features/payroll-management/constants';
 import {
   deriveGrossFromEarnings,
   omitGrossSalaryFromFormData,
-  syncSalaryFieldsFromGross,
 } from '@features/payroll-management/shared/utils/salary-calculation.util';
-import { catchError, finalize, map, of } from 'rxjs';
+import { finalize } from 'rxjs';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { SalarySummaryComponent } from '@features/payroll-management/shared/components/salary-summary/salary-summary.component';
-import { SalaryDeductionsComponent } from '@features/payroll-management/shared/components/salary-deductions/salary-deductions.component';
+import { SalaryStructureEditorComponent } from '@features/payroll-management/shared/components/salary-structure-editor/salary-structure-editor.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { FormBase } from '@shared/base/form.base';
 
@@ -40,8 +38,7 @@ import { FormBase } from '@shared/base/form.base';
     InputFieldComponent,
     ReactiveFormsModule,
     PageHeaderComponent,
-    SalarySummaryComponent,
-    SalaryDeductionsComponent,
+    SalaryStructureEditorComponent,
     ButtonComponent,
   ],
   templateUrl: './add-salary-increment.component.html',
@@ -53,21 +50,13 @@ export class AddSalaryIncrementComponent
   implements OnInit
 {
   private readonly payrollService = inject(PayrollService);
-  private readonly payrollRules = toSignal(
-    this.payrollService.getPayrollRules().pipe(
-      map(response => response.rules),
-      catchError(() => of(null))
-    ),
-    { initialValue: null }
-  );
   private readonly routerNavigationService = inject(RouterNavigationService);
 
   private trackedSalaryFields!: ITrackedFields<ISalaryIncrementAddUiFormDto>;
 
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
-  protected readonly summaryCalculationFields = computed(() =>
-    this.getSummaryCalculationFields()
-  );
+  /** Gross of the employee's current salary: the increment % is worked out on it. */
+  protected readonly previousGross = signal<number | null>(null);
 
   constructor() {
     super();
@@ -82,18 +71,6 @@ export class AddSalaryIncrementComponent
         }
       }
     });
-    effect(() => {
-      const tracked = this.trackedSalaryFields;
-      if (!tracked?.['grossSalary'] || !this.form) {
-        return;
-      }
-
-      syncSalaryFieldsFromGross(
-        this.form.formGroup,
-        Number(tracked['grossSalary']()),
-        this.payrollRules()
-      );
-    });
   }
 
   ngOnInit(): void {
@@ -104,14 +81,7 @@ export class AddSalaryIncrementComponent
       }
     );
 
-    const trackedFields: string[] = [
-      'grossSalary',
-      'basicSalary',
-      'hra',
-      'specialAllowance',
-      'pfApplicable',
-      'employeeName',
-    ];
+    const trackedFields: string[] = ['employeeName'];
     this.trackedSalaryFields =
       this.formService.trackMultipleFieldChanges<ISalaryIncrementAddUiFormDto>(
         this.form.formGroup,
@@ -139,13 +109,16 @@ export class AddSalaryIncrementComponent
       .subscribe({
         next: (response: ISalaryStructureGetResponseDto) => {
           const { records } = response;
-          if (records.length > 0) {
-            const prefilledSalaryDetailData = this.preparePrefilledFormData(
-              records,
-              userId
-            );
-            this.form.patch(prefilledSalaryDetailData);
+          if (records.length === 0) {
+            this.previousGross.set(null);
+            return;
           }
+          const prefilledSalaryDetailData = this.preparePrefilledFormData(
+            records,
+            userId
+          );
+          this.previousGross.set(prefilledSalaryDetailData.grossSalary ?? null);
+          this.form.patch(prefilledSalaryDetailData);
         },
         error: error => {
           this.logger.error(
@@ -224,28 +197,21 @@ export class AddSalaryIncrementComponent
           ];
           void this.routerNavigationService.navigateToRoute(routeSegments);
         },
-        error: () => {
+        error: (error: { error?: { message?: unknown } }) => {
+          // The server says why (e.g. that month's payroll is already generated).
+          const message = error?.error?.message;
           this.notificationService.error(
-            PAYROLL_MESSAGES.ERROR.ADD_SALARY_INCREMENT
+            typeof message === 'string'
+              ? message
+              : PAYROLL_MESSAGES.ERROR.ADD_SALARY_INCREMENT
           );
         },
       });
   }
 
-  private getSummaryCalculationFields(): ISalaryFields {
-    const { basicSalary, hra, specialAllowance, pfApplicable } =
-      this.trackedSalaryFields.getValues();
-
-    return {
-      basic: Number(basicSalary ?? 0),
-      hra: Number(hra ?? 0),
-      specialAllowance: Number(specialAllowance ?? 0),
-      pfApplicable: Boolean(pfApplicable),
-    };
-  }
-
   protected onReset(): void {
     this.confirmResetSingleForm(() => {
+      this.previousGross.set(null);
       this.onResetSingleForm();
     });
   }

@@ -1,0 +1,121 @@
+@use "../../styles/salary-statement" as statement;
+
+.sa {
+  @include statement.salary-statement;
+
+  // The editor has a "% of gross" column before Monthly / Annual.
+  &--edit .sa__row:not(.sa__row--section) {
+    grid-template-columns: minmax(0, 1fr) 7.5rem 8.5rem 8.5rem;
+    align-items: center;
+
+    @media (max-width: 640px) {
+      grid-template-columns: minmax(0, 1fr) 6rem 6.5rem;
+
+      > span:nth-child(4) {
+        display: none;
+      }
+    }
+  }
+}
+
+.sa--plain {
+  padding: 0;
+  margin-bottom: 0;
+  border: none;
+  background: none;
+}
+
+.sse {
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.625rem 1rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 0.75rem;
+    background: #eff6ff;
+  }
+
+  &__info-icon {
+    color: #2563eb;
+  }
+
+  &__info-label {
+    font-size: 0.8rem;
+    color: var(--text-color-secondary);
+  }
+
+  &__info-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__chip,
+  &__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__chip {
+    &--rules {
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    &--custom {
+      color: #b45309;
+      background: #fef3c7;
+    }
+
+    &--warn {
+      color: #b91c1c;
+      background: #fee2e2;
+    }
+  }
+
+  &__reset {
+    color: var(--primary-color);
+    background: var(--surface-0);
+    border: 1px solid var(--primary-color);
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover {
+      background: var(--primary-50, #eff6ff);
+    }
+  }
+
+  &__note,
+  &__rule {
+    display: block;
+    margin: 0.125rem 0 0 !important;
+  }
+
+  &__note {
+    color: #b45309 !important;
+  }
+
+  &__percent {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    font-weight: 600;
+    color: var(--text-color-secondary);
+
+    ::ng-deep .sse__input {
+      width: 6.5rem;
+      padding: 0.35rem 0.6rem;
+      text-align: right;
+      font-weight: 600;
+    }
+  }
+}

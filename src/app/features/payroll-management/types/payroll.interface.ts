@@ -89,13 +89,6 @@ export interface ISalaryEstimate {
   ctc: number;
 }
 
-export interface IEmployeeSalarySummaryItem {
-  label: string;
-  value: number;
-  description: string;
-  icon?: string;
-}
-
 export interface ISalaryDetailResolverResponse {
   basicSalary: string;
   hra: string;
@@ -528,4 +521,38 @@ export interface IPayslipTimelineEventConfig {
   title: string;
   icon: string;
   tone: TActivityTimelineTone;
+}
+
+/** Basic and HRA as a share of gross; Special Allowance is whatever is left. */
+export interface ISalarySplitPercents {
+  basicPercent: number;
+  hraPercent: number;
+}
+
+export type TSalarySplitPart = keyof IEarningsFromGross;
+
+/** Label and colour of one part of the gross in the salary split editor. */
+export interface ISalarySplitPartConfig {
+  key: TSalarySplitPart;
+  label: string;
+  /** Basic and HRA take a typed %, Special Allowance is the rest. */
+  editable: boolean;
+  colorClass: string;
+}
+
+/** One row of the salary split editor. */
+export interface ISalarySplitRow extends ISalarySplitPartConfig {
+  percent: number;
+  amount: number;
+  /** % the payroll rules give this part for the gross (null without rules). */
+  rulePercent: number | null;
+  /** Highest % that can be typed (HRA cannot take more than Basic leaves). */
+  max: number;
+}
+
+/** A worked-out line (PF, ESIC…) of the salary structure editor, with how it is worked out. */
+export interface ISalaryStatementLine {
+  label: string;
+  rule: string;
+  monthly: number;
 }

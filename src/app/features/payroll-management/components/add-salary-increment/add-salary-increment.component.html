@@ -17,58 +17,14 @@
     />
   </div>
 
-  <!-- Earnings Section -->
-  <div class="form-section">
-    <div class="form-section__header form-section__header--bordered">
-      <h3 class="form-section__title">Earnings</h3>
-    </div>
-    <div class="form-section__content">
-      <div class="grid grid-cols-1">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.grossSalary"
-        />
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3">
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.basicSalary"
-        />
-
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.hra"
-        />
-
-        <app-input-field
-          [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.specialAllowance"
-        />
-      </div>
-    </div>
-  </div>
-
-  <!-- Deductions Section -->
-  <div class="form-section">
-    <div class="form-section__header form-section__header--bordered">
-      <h3 class="form-section__title">Deductions</h3>
-    </div>
-    <div class="form-section__content">
-      <app-salary-deductions [salaryFields]="summaryCalculationFields()" />
-    </div>
-  </div>
-  <!-- Employer Benefits Section -->
-  <div class="form-section">
-    <div class="form-section__header form-section__header--bordered">
-      <h3 class="form-section__title">Employer Benefits</h3>
-    </div>
-    <div class="form-section__content">
-      <app-salary-deductions
-        [salaryFields]="summaryCalculationFields()"
-        party="employer"
-      />
-    </div>
-  </div>
+  <!-- Salary Structure: gross, % split, PF / ESIC, take-home and CTC -->
+  <app-salary-structure-editor
+    [formGroup]="form.formGroup"
+    [grossFieldConfig]="form.fieldConfigs.grossSalary"
+    [showHeader]="false"
+    [incrementMode]="true"
+    [previousGross]="previousGross()"
+  />
 
   <!-- Comments Section -->
   <div class="form-section">
@@ -82,9 +38,6 @@
       />
     </div>
   </div>
-
-  <!-- Summary Section -->
-  <app-salary-summary [salaryFields]="summaryCalculationFields()" />
 
   <div class="button-container">
     <app-button
