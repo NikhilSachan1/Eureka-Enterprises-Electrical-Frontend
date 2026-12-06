@@ -1,6 +1,8 @@
 import * as z from 'zod';
 import {
   SalaryStructureGetRequestSchema,
+  EditPayrollPaymentRequestSchema,
+  EditPayrollPaymentResponseSchema,
   SalaryStructureGetResponseSchema,
   SalaryStructureGetBaseResponseSchema,
   SalaryIncrementAddResponseSchema,
@@ -241,3 +243,14 @@ export interface IPayslipManualOverride {
   editedBy: string;
   editedAt: string;
 }
+
+export type IEditPayrollPaymentFormDto = z.input<
+  typeof EditPayrollPaymentRequestSchema
+>;
+export type IEditPayrollPaymentUIFormDto = Omit<
+  IEditPayrollPaymentFormDto,
+  'payrollIds'
+>;
+export type IEditPayrollPaymentResponseDto = z.infer<
+  typeof EditPayrollPaymentResponseSchema
+>;

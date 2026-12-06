@@ -59,3 +59,4 @@ export {
   PayrollTimelineLogSchema,
   PayrollTimelineGetResponseSchema,
 } from './payroll-timeline.schema';
+export * from './edit-payroll-payment.schema';

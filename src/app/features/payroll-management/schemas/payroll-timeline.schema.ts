@@ -10,7 +10,11 @@ export const PayrollTimelineLogSchema = z.looseObject({
   changes: z
     .record(
       z.string(),
-      z.object({ from: z.coerce.number(), to: z.coerce.number() })
+      // Amount edits carry numbers; payment corrections carry text (bank, date).
+      z.object({
+        from: z.union([z.number(), z.string()]).nullable(),
+        to: z.union([z.number(), z.string()]).nullable(),
+      })
     )
     .nullable()
     .optional()

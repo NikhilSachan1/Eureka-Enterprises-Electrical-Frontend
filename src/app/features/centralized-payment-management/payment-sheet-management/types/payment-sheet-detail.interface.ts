@@ -48,6 +48,8 @@ export interface IPaymentSheetDetailItemRow {
   utrNumber: string | null;
   paidByUserName: string | null;
   paidFromAccount: IBankDetailsCellValue | null;
+  /** Company account the line was paid from (to prefill a payment correction). */
+  paidFromAccountId?: string | null;
   paymentAdvice: IPaymentSheetPaymentAdviceView | null;
   bankDetails: IBankDetailsCellValue | null;
   bookPaymentId?: string;

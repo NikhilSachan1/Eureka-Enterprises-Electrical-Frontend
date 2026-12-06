@@ -1,6 +1,8 @@
 import { EDIT_PAYSLIP_FIELDS } from '@features/payroll-management/config/form/edit-payslip.config';
 import {
+  PAYSLIP_TIMELINE_CHANGE_LABELS,
   PAYSLIP_TIMELINE_EVENTS,
+  PAYSLIP_TIMELINE_REASON_ACTIONS,
   PAYSLIP_TIMELINE_STEP_ACTIONS,
   PAYSLIP_TIMELINE_UNKNOWN_EVENT,
 } from '@features/payroll-management/config/payslip-timeline.config';
@@ -14,7 +16,22 @@ import {
 
 /** Label of an edited amount field (basicProrated → Basic). */
 function fieldLabel(key: string): string {
-  return EDIT_PAYSLIP_FIELDS.find(field => field.key === key)?.label ?? key;
+  return (
+    PAYSLIP_TIMELINE_CHANGE_LABELS[key] ??
+    EDIT_PAYSLIP_FIELDS.find(field => field.key === key)?.label ??
+    key
+  );
+}
+
+/** An amount is formatted as money; text (bank, date) is shown as it is. */
+function changeValue(
+  value: number | string | null,
+  formatAmount: (value: number) => string
+): string {
+  if (value === null || value === '') {
+    return '—';
+  }
+  return typeof value === 'number' ? formatAmount(value) : value;
 }
 
 function actorName(log: IPayrollTimelineLogDto): string {
@@ -60,7 +77,7 @@ export function buildPayslipTimelineEvents(
         details.push({
           icon: ICONS.ACTIONS.PENCIL,
           label: fieldLabel(key),
-          value: `${formatAmount(change.from)} → ${formatAmount(change.to)}`,
+          value: `${changeValue(change.from, formatAmount)} → ${changeValue(change.to, formatAmount)}`,
           variant: 'emphasis',
         });
       });
@@ -69,7 +86,9 @@ export function buildPayslipTimelineEvents(
       if (remarks) {
         details.push({
           icon: ICONS.COMMON.MEGAPHONE,
-          label: log.action === 'CANCELLED' ? 'Reason' : 'Remarks',
+          label: PAYSLIP_TIMELINE_REASON_ACTIONS.includes(log.action)
+            ? 'Reason'
+            : 'Remarks',
           value: remarks,
           variant: 'note',
         });

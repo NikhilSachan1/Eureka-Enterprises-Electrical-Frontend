@@ -20,6 +20,7 @@ import {
   payslipBulkBlockReason,
   payslipCancelBlockReason,
   payslipEditBlockReason,
+  payslipEditPaymentBlockReason,
   payslipPaidBlockReason,
   payslipRegenerateBlockReason,
 } from '@features/payroll-management/shared/utils/payslip-action.util';
@@ -138,6 +139,14 @@ export function buildPayslipTableRowActionsConfig(
       ...rowRule(payslipPaidBlockReason, loggedInUserId),
     },
     {
+      id: EButtonActionType.EDIT_PAYMENT,
+      icon: ICONS.BANK.ACCOUNT,
+      tooltip: 'Change Payment Details',
+      severity: EButtonSeverity.SECONDARY,
+      permission: [APP_PERMISSION.PAYROLL.PAID],
+      ...rowRule(payslipEditPaymentBlockReason, loggedInUserId),
+    },
+    {
       ...COMMON_ROW_ACTIONS.CANCEL,
       tooltip: 'Cancel Payslip',
       permission: [APP_PERMISSION.PAYROLL.CANCEL],
@@ -168,6 +177,15 @@ export function buildPayslipTableBulkActionsConfig(
       label: 'Mark as Paid',
       permission: [APP_PERMISSION.PAYROLL.PAID],
       ...bulkRule(payslipPaidBlockReason, loggedInUserId),
+    },
+    {
+      id: EButtonActionType.EDIT_PAYMENT,
+      icon: ICONS.BANK.ACCOUNT,
+      label: 'Change Payment Details',
+      tooltip: 'Change bank / paid-on date of the selected paid payslips',
+      severity: EButtonSeverity.SECONDARY,
+      permission: [APP_PERMISSION.PAYROLL.PAID],
+      ...bulkRule(payslipEditPaymentBlockReason, loggedInUserId),
     },
     {
       ...COMMON_BULK_ACTIONS.CANCEL,

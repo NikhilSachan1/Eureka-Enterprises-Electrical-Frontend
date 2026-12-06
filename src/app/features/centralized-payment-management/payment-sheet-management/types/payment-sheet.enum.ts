@@ -85,6 +85,7 @@ export enum EPaymentSheetHistoryAction {
   REJECTED = 'REJECTED',
   PAID = 'PAID',
   AMOUNT_EDIT = 'AMOUNT_EDIT',
+  PAYMENT_EDITED = 'PAYMENT_EDITED',
 }
 
 export enum EPaymentSheetTimelineMode {

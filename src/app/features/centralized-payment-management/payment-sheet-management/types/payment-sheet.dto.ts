@@ -1,5 +1,9 @@
 import * as z from 'zod';
 import {
+  EditPaymentSheetItemPaymentRequestSchema,
+  EditPaymentSheetItemPaymentResponseSchema,
+} from '../schemas/edit-payment-sheet-item-payment.schema';
+import {
   AddPaymentSheetItemsRequestSchema,
   AddPaymentSheetItemsResponseSchema,
 } from '../schemas/add-payment-sheet-items.schema';
@@ -164,3 +168,10 @@ export type IDownloadPaymentSheetPdfFormDto = z.input<
 export interface IPaymentSheetPdfFormDto {
   sourceType: string;
 }
+
+export type IEditPaymentSheetItemPaymentFormDto = z.input<
+  typeof EditPaymentSheetItemPaymentRequestSchema
+>;
+export type IEditPaymentSheetItemPaymentResponseDto = z.infer<
+  typeof EditPaymentSheetItemPaymentResponseSchema
+>;

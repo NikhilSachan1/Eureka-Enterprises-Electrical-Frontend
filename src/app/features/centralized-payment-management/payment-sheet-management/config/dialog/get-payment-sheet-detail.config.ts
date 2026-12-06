@@ -12,6 +12,7 @@ import {
 import { AddPaymentSheetItemsComponent } from '../../components/add-payment-sheet-items/add-payment-sheet-items.component';
 import { DeletePaymentSheetItemComponent } from '../../components/delete-payment-sheet-item/delete-payment-sheet-item.component';
 import { EditPaymentSheetItemComponent } from '../../components/edit-payment-sheet-item/edit-payment-sheet-item.component';
+import { EditPaymentSheetItemPaymentComponent } from '../../components/edit-payment-sheet-item-payment/edit-payment-sheet-item-payment.component';
 import { PayPaymentSheetItemComponent } from '../../components/pay-payment-sheet-item/pay-payment-sheet-item.component';
 import { RejectPaymentSheetItemComponent } from '../../components/reject-payment-sheet-item/reject-payment-sheet-item.component';
 import { SubmitPaymentSheetComponent } from '../../components/submit-payment-sheet/submit-payment-sheet.component';
@@ -133,6 +134,21 @@ export const PAYMENT_SHEET_DETAIL_ACTION_CONFIG_MAP: Record<
       },
     },
     dynamicComponent: PayPaymentSheetItemComponent,
+  },
+  [EButtonActionType.EDIT_PAYMENT]: {
+    dialogConfig: {
+      ...CONFIRMATION_DIALOG_CONFIG,
+      header: 'Change payment details?',
+      icon: ICONS.BANK.ACCOUNT,
+      message:
+        'Correct the UTR, paid date or the account it was paid from. The expense / fuel entry or bank transfer behind this payment is corrected too; amounts stay as they are and the change is saved in the activity history.',
+      labels: {
+        actionWord: 'change',
+        singleLabel: 'Save changes',
+        bulkLabel: 'Save changes',
+      },
+    },
+    dynamicComponent: EditPaymentSheetItemPaymentComponent,
   },
   [EPaymentSheetWorkflowActionType.FORWARD_TO_HR]: {
     dialogConfig: {

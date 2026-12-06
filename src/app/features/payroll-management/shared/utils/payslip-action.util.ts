@@ -76,3 +76,10 @@ export function payslipBulkBlockReason(
   }
   return undefined;
 }
+
+/** Bank / paid-on date can be corrected only once the payslip is paid. */
+export const payslipEditPaymentBlockReason: TPayslipBlockReason = (row, me) =>
+  (row.status !== EPayslipStatus.PAID
+    ? BLOCKED.EDIT_PAYMENT_NOT_PAID
+    : undefined) ??
+  (isOwnPayslip(row, me) ? BLOCKED.OWN_EDIT_PAYMENT : undefined);

@@ -182,6 +182,7 @@ export const API_ROUTES = {
     EDIT: (salaryStructureId: string) =>
       `salary-structures/${salaryStructureId}`,
     ACTION: 'payroll/bulk-status-update',
+    PAYMENT_DETAILS: 'payroll/payment-details',
     CANCEL: 'payroll/bulk-cancel',
     RULES: 'payroll/rules',
     RULES_VERSIONS: 'payroll/rules/versions',
@@ -507,6 +508,10 @@ export const API_ROUTES = {
       `payment-sheets/${paymentSheetId}/items/${itemId}/reject`,
     PAY_PAYMENT_SHEET_ITEM_BY_ID: (paymentSheetId: string, itemId: string) =>
       `payment-sheets/${paymentSheetId}/items/${itemId}/pay`,
+    EDIT_PAYMENT_SHEET_ITEM_PAYMENT_BY_ID: (
+      paymentSheetId: string,
+      itemId: string
+    ) => `payment-sheets/${paymentSheetId}/items/${itemId}/payment-details`,
     ADD_PAYMENT_SHEET_ITEMS_BY_ID: (paymentSheetId: string) =>
       `payment-sheets/${paymentSheetId}/items`,
     SUBMIT_PAYMENT_SHEET_BY_ID: (paymentSheetId: string) =>

@@ -18,6 +18,7 @@ import {
   disablePaymentSheetRejectItem,
   disablePaymentSheetUnverify,
   disablePaymentSheetVerify,
+  isPaymentSheetItemPaid,
   paymentSheetDeleteDisableReason,
   paymentSheetEditDisableReason,
   paymentSheetRecordPaymentDisableReason,
@@ -165,6 +166,14 @@ export const createPaymentSheetDetailItemsTableRowActionsConfig = (
         disablePaymentSheetRecordPayment(row, activeRole),
       disableReason: (row: IPaymentSheetDetailItemRow) =>
         paymentSheetRecordPaymentDisableReason(row, activeRole),
+    },
+    {
+      id: EButtonActionType.EDIT_PAYMENT,
+      icon: ICONS.BANK.ACCOUNT,
+      tooltip: 'Change Payment Details',
+      permission: [APP_PERMISSION.PAYMENT_SHEET.BENEFICIARY_PAY],
+      hideWhen: (row: IPaymentSheetDetailItemRow) =>
+        !isPaymentSheetItemPaid(row),
     },
   ];
 };

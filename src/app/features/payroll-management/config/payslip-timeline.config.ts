@@ -33,7 +33,21 @@ export const PAYSLIP_TIMELINE_EVENTS: Record<
   },
   PAID: { title: 'Marked as paid', icon: ICONS.PAYROLL.WALLET, tone: 'paid' },
   CANCELLED: { title: 'Cancelled', icon: ICONS.ACTIONS.BAN, tone: 'danger' },
+  PAYMENT_EDITED: {
+    title: 'Payment details changed',
+    icon: ICONS.BANK.ACCOUNT,
+    tone: 'updated',
+  },
 };
+
+/** Labels of the non-amount fields a log can change (payment corrections). */
+export const PAYSLIP_TIMELINE_CHANGE_LABELS: Record<string, string> = {
+  paidFrom: 'Paid from',
+  paidOn: 'Paid on',
+};
+
+/** Log actions whose remarks are the reason for the change. */
+export const PAYSLIP_TIMELINE_REASON_ACTIONS = ['CANCELLED', 'PAYMENT_EDITED'];
 
 /** Fallback for an action this screen does not know yet. */
 export const PAYSLIP_TIMELINE_UNKNOWN_EVENT: IPayslipTimelineEventConfig = {

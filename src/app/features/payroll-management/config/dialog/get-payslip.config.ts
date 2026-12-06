@@ -8,6 +8,7 @@ import { CONFIRMATION_DIALOG_CONFIG } from '@shared/config';
 import { ICONS } from '@shared/constants';
 import { DownloadBankReportComponent } from '@features/payroll-management/components/download-bank-report/download-bank-report.component';
 import { EditPayslipComponent } from '@features/payroll-management/components/edit-payslip/edit-payslip.component';
+import { EditPayrollPaymentComponent } from '@features/payroll-management/components/edit-payroll-payment/edit-payroll-payment.component';
 import { ActionPayrollComponent } from '@features/payroll-management/components/action-payroll/action-payroll.component';
 import { GeneratePayrollComponent } from '@features/payroll-management/components/generate-payroll/generate-payroll.component';
 
@@ -27,6 +28,22 @@ export const PAYROLL_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
       header: 'Mark payslip as paid',
       message:
         'Record this payslip as paid? Make sure amounts and period are correct.',
+    },
+  },
+  [EButtonActionType.EDIT_PAYMENT]: {
+    dynamicComponent: EditPayrollPaymentComponent,
+    dialogConfig: {
+      ...CONFIRMATION_DIALOG_CONFIG,
+      header: 'Change payment details',
+      message:
+        'Correct the bank the salary was paid from and the date it was paid on. Amounts and status stay as they are; the change is saved in the activity timeline.',
+      icon: ICONS.BANK.ACCOUNT,
+      acceptButtonProps: {
+        label: 'Save changes',
+        id: EButtonActionType.SUBMIT,
+        icon: ICONS.BANK.ACCOUNT,
+        severity: EButtonSeverity.PRIMARY,
+      },
     },
   },
   [EButtonActionType.CANCEL]: {

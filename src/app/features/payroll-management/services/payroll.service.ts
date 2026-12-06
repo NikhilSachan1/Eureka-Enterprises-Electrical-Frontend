@@ -12,6 +12,8 @@ import {
   IPayslipGetResponseDto,
   IActionPayrollFormDto,
   IActionPayrollResponseDto,
+  IEditPayrollPaymentFormDto,
+  IEditPayrollPaymentResponseDto,
   IGeneratePayrollFormDto,
   IGeneratePayrollResponseDto,
   IPayrollRulesGetResponseDto,
@@ -45,6 +47,8 @@ import { PaginatedDropdownService } from '@shared/services/paginated-dropdown.se
 import {
   ActionPayrollRequestSchema,
   ActionPayrollResponseSchema,
+  EditPayrollPaymentRequestSchema,
+  EditPayrollPaymentResponseSchema,
   GeneratePayrollRequestSchema,
   GeneratePayrollResponseSchema,
   PayrollMonthSummaryRequestSchema,
@@ -174,6 +178,39 @@ export class PayrollService {
             this.logger.logDtoValidationErrors('Action Payroll Error', error);
           } else {
             this.logger.logUserAction('Action Payroll Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Corrects the bank account / paid-on date of payslips that are already paid. */
+  editPaymentDetails(
+    formData: IEditPayrollPaymentFormDto
+  ): Observable<IEditPayrollPaymentResponseDto> {
+    this.logger.logUserAction('Edit Payroll Payment Request');
+
+    return this.apiService
+      .postValidated(
+        API_ROUTES.PAYROLL.PAYMENT_DETAILS,
+        {
+          response: EditPayrollPaymentResponseSchema,
+          request: EditPayrollPaymentRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        tap((response: IEditPayrollPaymentResponseDto) => {
+          this.logger.logUserAction('Edit Payroll Payment Response', response);
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Edit Payroll Payment Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Edit Payroll Payment Error', error);
           }
           return throwError(() => error);
         })

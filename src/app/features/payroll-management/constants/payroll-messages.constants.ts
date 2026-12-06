@@ -4,6 +4,7 @@
 export const PAYROLL_MESSAGES = {
   LOADING: {
     BANK_REPORT: 'Preparing bank report',
+    EDIT_PAYMENT: 'Updating payment details',
     // Action Payroll
     PAID: 'Marking payslip as paid',
     CANCEL: 'Cancelling payslip',
@@ -26,6 +27,8 @@ export const PAYROLL_MESSAGES = {
   },
   LOADING_MESSAGES: {
     BANK_REPORT: 'Creating the salary transfer PDF for the bank...',
+    EDIT_PAYMENT:
+      "We're correcting the bank and paid-on date. Amounts stay as they are.",
     // Action Payroll
     PAID: "We're marking this payslip as paid. This will just take a moment.",
     CANCEL: "We're cancelling this payslip. This will just take a moment.",
@@ -79,6 +82,7 @@ export const PAYROLL_MESSAGES = {
   },
   ERROR: {
     BANK_REPORT_FAILED: 'Could not create the bank report',
+    EDIT_PAYMENT_FAILED: 'Could not update the payment details.',
     // Add Salary Increment
     ADD_SALARY_INCREMENT: 'Failed to add salary increment',
     LOAD_EMPLOYEE_SALARY_DETAIL: 'Failed to load employee salary detail',
@@ -163,6 +167,10 @@ export const PAYROLL_MESSAGES = {
     OWN_EDIT: 'You cannot edit your own payslip.',
     OWN_APPROVE: 'You cannot approve your own payslip.',
     OWN_PAID: 'You cannot mark your own payslip as paid.',
+    EDIT_PAYMENT_NOT_PAID:
+      'Payment details can be changed only on a paid payslip.',
+    OWN_EDIT_PAYMENT:
+      'You cannot change the payment details of your own payslip.',
     BULK_PREFIX: 'Some selected payslips cannot be changed:',
   },
   FLOW: {

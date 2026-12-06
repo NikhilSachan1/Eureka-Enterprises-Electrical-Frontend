@@ -421,6 +421,32 @@ export class PaymentSheetTimelineDrawerComponent extends DrawerDetailBase {
           performedBy,
         });
 
+      // The backend words it "UTR: A → B · Paid on: … · Paid from: … · Reason: …".
+      case EPaymentSheetHistoryAction.PAYMENT_EDITED:
+        return this.createTimelineEvent({
+          id: entry.id,
+          occurredAt: entry.createdAt,
+          title: 'Payment details changed',
+          icon: ICONS.BANK.ACCOUNT,
+          tone: 'updated',
+          details: (entry.reason ?? '')
+            .split(' · ')
+            .map(part => {
+              const at = part.indexOf(': ');
+              const label = at > 0 ? part.slice(0, at) : 'Change';
+              const value = at > 0 ? part.slice(at + 2) : part;
+              const isReason = label === 'Reason';
+              return {
+                icon: isReason ? ICONS.COMMON.MEGAPHONE : ICONS.ACTIONS.EDIT,
+                label,
+                value,
+                variant: isReason ? ('note' as const) : ('emphasis' as const),
+              };
+            })
+            .filter(detail => !!detail.value.trim()),
+          performedBy,
+        });
+
       default:
         return this.createTimelineEvent({
           id: entry.id,
