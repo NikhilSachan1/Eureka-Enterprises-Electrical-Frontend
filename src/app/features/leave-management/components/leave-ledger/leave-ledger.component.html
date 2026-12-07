@@ -47,6 +47,7 @@
 </ng-template>
 
 <app-data-table
+  [reloadOnFinancialYearChange]="true"
   #dataTable
   [class.hidden]="needsEmployee()"
   [tableConfig]="table.tableConfig()"

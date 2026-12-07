@@ -3,7 +3,7 @@ import { FilterSchema, uuidField } from '@shared/schemas';
 
 const { sortOrder, sortField, pageSize, page } = FilterSchema.shape;
 
-/** "2026-27" (the FY dropdown) → "2026-2027" (the API). */
+/** "2026-27" (the FY picked in the page header) → "2026-2027" (the API). */
 const toApiFinancialYear = (value: string): string => {
   const start = Number(value.slice(0, 4));
   return Number.isFinite(start) ? `${start}-${start + 1}` : value;

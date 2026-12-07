@@ -1,6 +1,6 @@
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
-import { COMMON_FORM_ACTIONS, FINANCIAL_YEAR_DATA } from '@shared/config';
+import { COMMON_FORM_ACTIONS } from '@shared/config';
 import { CONFIGURATION_KEYS, ICONS, MODULE_NAMES } from '@shared/constants';
 import {
   EDataType,
@@ -21,6 +21,7 @@ export const LEAVE_LEDGER_PAGE_HEADER: IPageHeaderConfig = {
   title: 'Leave Ledger',
   subtitle:
     'Leave earned and used, like a bank passbook. Leave is earned from attendance every month.',
+  showFinancialYear: true,
 };
 
 /** Office roles before picking anyone: shown in place of the table, like the event history pages. */
@@ -104,27 +105,15 @@ const LEAVE_LEDGER_EMPLOYEE_FILTER: ITableSearchFilterInputFieldsConfig<ILeaveLe
     permission: [APP_PERMISSION.LEAVE.LEDGER_VIEW_ALL],
   };
 
-const LEAVE_LEDGER_FY_FILTER: ITableSearchFilterInputFieldsConfig<ILeaveLedgerSearchFilterFormDto>['financialYear'] =
-  {
-    fieldType: EDataType.SELECT,
-    id: 'financialYear',
-    fieldName: 'financialYear',
-    label: 'Financial Year',
-    hint: 'Empty = current financial year',
-    selectConfig: {
-      optionsDropdown: FINANCIAL_YEAR_DATA,
-      showClearButton: true,
-    },
-    matchmode: ETableFilterMatchMode.EQUALS,
-  };
-
-/** Employees and drivers get no employee picker: they only see their own ledger. */
+/**
+ * Employees and drivers get no employee picker: they only see their own ledger.
+ * The FY is picked in the page header, not here.
+ */
 export const createLeaveLedgerSearchFilterConfig = (
   showEmployee: boolean
 ): ITableSearchFilterFormConfig<ILeaveLedgerSearchFilterFormDto> => ({
   fields: {
     ...(showEmployee ? { employeeName: LEAVE_LEDGER_EMPLOYEE_FILTER } : {}),
-    financialYear: LEAVE_LEDGER_FY_FILTER,
   },
   buttons: {
     reset: { ...COMMON_FORM_ACTIONS.RESET },

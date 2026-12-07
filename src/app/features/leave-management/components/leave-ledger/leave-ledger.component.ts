@@ -12,6 +12,7 @@ import { DecimalPipe } from '@angular/common';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
+import { FinancialYearService } from '@core/services/financial-year.service';
 import { EUserRole } from '@shared/constants';
 import {
   TableServerSideParamsBuilderService,
@@ -43,7 +44,7 @@ import {
 } from '../../utils/leave-ledger.util';
 
 /**
- * Leave passbook for one financial year: every credit and debit with the balance after it.
+ * Leave passbook for the FY picked in the page header: every credit and debit with the balance after it.
  * Employees and drivers see their own straight away; office roles first pick an employee.
  */
 @Component({
@@ -67,6 +68,7 @@ export class LeaveLedgerComponent implements OnInit {
     TableServerSideParamsBuilderService
   );
   private readonly authService = inject(AuthService);
+  private readonly financialYearService = inject(FinancialYearService);
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -112,11 +114,14 @@ export class LeaveLedgerComponent implements OnInit {
   }
 
   private loadLedger(): void {
-    const params =
-      this.tableParamsBuilder.buildQueryParams<ILeaveLedgerGetFormDto>(
+    const params: ILeaveLedgerGetFormDto = {
+      ...this.tableParamsBuilder.buildQueryParams<ILeaveLedgerGetFormDto>(
         this.tableFilterData,
         this.table.getHeaders()
-      );
+      ),
+      // The FY comes from the page header, not the filter bar.
+      financialYear: this.financialYearService.selectedFinancialYear(),
+    };
     if (this.readsOwnLedger) {
       delete params.employeeName;
     }

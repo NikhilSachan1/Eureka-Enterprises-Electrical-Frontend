@@ -2,7 +2,6 @@
 export interface ILeaveLedgerSearchFilterFormDto
   extends Record<string, unknown> {
   employeeName?: string | null;
-  financialYear?: string | null;
 }
 
 /** One statement line as the table shows it. */
