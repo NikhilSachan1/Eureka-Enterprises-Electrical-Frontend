@@ -2,6 +2,7 @@
 
 <app-search-filter
   class="attendance-register__filter"
+  [limitDatesToFinancialYear]="true"
   [searchFilterConfig]="searchFilterConfig"
   [prefillValues]="filterPrefillValues"
   (onFilterSubmit)="onFilterSubmit($event)"

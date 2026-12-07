@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { APP_CONFIG } from '@core/config';
+import type { IFinancialYearRange } from '@core/types/financial-year.interface';
 import { EApprovalStatus } from '@shared/types';
 import { toLocalCalendarDate, transformDateFormat } from '@shared/utility';
 import { EAttendanceStatus } from '../types/attendance.enum';
@@ -15,9 +16,13 @@ import type { IEmployeeGetBaseResponseDto } from '@features/employee-management/
 
 const REGISTER_PAGE_SIZE = 500;
 
-export function getCurrentRegisterMonth(): Date {
+/** The month the register opens on for an FY: this month in the current FY, March in a past one. */
+export function getDefaultRegisterMonth(
+  financialYear: IFinancialYearRange
+): Date {
   const today = new Date();
-  return new Date(today.getFullYear(), today.getMonth(), 1);
+  const month = today <= financialYear.endDate ? today : financialYear.endDate;
+  return new Date(month.getFullYear(), month.getMonth(), 1);
 }
 
 export function getMonthDateRange(monthYear: Date): { start: Date; end: Date } {

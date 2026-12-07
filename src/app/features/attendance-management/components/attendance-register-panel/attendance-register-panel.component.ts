@@ -2,10 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   inject,
   OnInit,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
+import { FinancialYearService } from '@core/services/financial-year.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   EMPTY,
@@ -46,7 +50,7 @@ import {
 } from '../../config';
 import {
   buildAttendanceRegisterReport,
-  getCurrentRegisterMonth,
+  getDefaultRegisterMonth,
   getMonthDateRange,
   getRegisterSummaryTone,
   REGISTER_PAGE_SIZE,
@@ -68,6 +72,7 @@ export class AttendanceRegisterPanelComponent implements OnInit {
   private readonly attendanceService = inject(AttendanceService);
   private readonly employeeService = inject(EmployeeService);
   private readonly tableService = inject(TableService);
+  private readonly financialYearService = inject(FinancialYearService);
 
   protected readonly report = signal<IAttendanceRegisterReport | null>(null);
   protected readonly loading = signal(false);
@@ -77,17 +82,43 @@ export class AttendanceRegisterPanelComponent implements OnInit {
   protected readonly searchFilterConfig =
     SEARCH_FILTER_ATTENDANCE_REGISTER_FORM_CONFIG;
   protected readonly filterPrefillValues = {
-    monthYear: getCurrentRegisterMonth(),
+    monthYear: getDefaultRegisterMonth(
+      this.financialYearService.selectedFinancialYearRange()
+    ),
   };
   protected readonly getSummaryTone = getRegisterSummaryTone;
   protected readonly pageHeaderConfig: IPageHeaderConfig = {
     title: 'Attendance Register',
     subtitle: 'Monthly attendance register',
+    showFinancialYear: true,
     showHeaderButton: false,
   };
 
+  private readonly searchFilter = viewChild(SearchFilterComponent);
+  private loadedFinancialYear =
+    this.financialYearService.selectedFinancialYear();
+
+  constructor() {
+    // Another FY picked in the header: open that FY's default month (the filter has cleared
+    // the old month, which is outside the new FY).
+    effect(() => {
+      const financialYear = this.financialYearService.selectedFinancialYear();
+      untracked(() => {
+        if (financialYear === this.loadedFinancialYear) {
+          return;
+        }
+        this.loadedFinancialYear = financialYear;
+        this.searchFilter()?.applyValues({
+          monthYear: getDefaultRegisterMonth(
+            this.financialYearService.selectedFinancialYearRange()
+          ),
+        });
+      });
+    });
+  }
+
   ngOnInit(): void {
-    this.loadReport(getCurrentRegisterMonth());
+    this.loadReport(this.filterPrefillValues.monthYear);
   }
 
   protected getRegisterCell(
