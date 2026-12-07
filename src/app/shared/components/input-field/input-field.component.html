@@ -337,6 +337,7 @@
         [ngModelOptions]="{ standalone: true }"
         [class]="invalidClass"
         (onChange)="onValueChange($event.value)"
+        (onClear)="onValueChange([])"
         (onBlur)="onBlur()"
         (onPanelShow)="onPaginatedDropdownShow('multi')"
         (onPanelHide)="onPaginatedDropdownHide()"
