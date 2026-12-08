@@ -146,11 +146,11 @@ export class GetJobOpeningComponent implements OnInit {
   }
 
   protected handleJobOpeningTableActionClick(
-    event: ITableActionClickEvent<IJobOpening>,
+    event: ITableActionClickEvent<IJobOpeningGetBaseResponseDto>,
     isBulk: boolean
   ): void {
-    const { actionType } = event;
-    const selectedRows = event.selectedRows.map(row => row.originalRawData);
+    // The data table already unwraps each row to its originalRawData (the API record).
+    const { actionType, selectedRows } = event;
     const [selectedFirstRow] = selectedRows;
 
     if (actionType === EButtonActionType.EDIT) {
