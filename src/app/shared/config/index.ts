@@ -54,6 +54,8 @@ export {
   FINANCIAL_QUARTER_DATA,
   INVOICE_PAYMENT_STATUS_DATA,
   FINANCIAL_YEAR_DATA,
+  JOB_OPENING_STATUS_DATA,
+  JOB_EMPLOYMENT_TYPE_DATA,
 } from './static-data.config';
 export { DEFAULT_BUTTON_CONFIG } from './button.config';
 export { DEFAULT_PAGE_HEADER_CONFIG } from './page-header.config';

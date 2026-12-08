@@ -17,6 +17,7 @@ import { FormBase } from '@shared/base/form.base';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { JobSkillSuggestionsComponent } from '../job-skill-suggestions/job-skill-suggestions.component';
 import { JobOpeningService } from '../../services/job-opening.service';
 import { EDIT_JOB_OPENING_FORM_CONFIG } from '../../config';
 import {
@@ -30,6 +31,7 @@ import {
     PageHeaderComponent,
     ButtonComponent,
     InputFieldComponent,
+    JobSkillSuggestionsComponent,
     ReactiveFormsModule,
   ],
   templateUrl: './edit-job-opening.component.html',
@@ -47,6 +49,8 @@ export class EditJobOpeningComponent
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
   private readonly initialJobOpeningData =
     signal<IJobOpeningEditFormDto | null>(null);
+  /** The form is built after the job loads; OnPush needs a signal to know when to show it. */
+  protected readonly isFormReady = signal(false);
   private jobOpeningId = '';
 
   ngOnInit(): void {
@@ -80,6 +84,7 @@ export class EditJobOpeningComponent
               defaultValues: defaults,
             }
           );
+          this.isFormReady.set(true);
         },
         error: () => {
           this.notificationService.error('Failed to load job opening');
@@ -93,7 +98,7 @@ export class EditJobOpeningComponent
   ): IJobOpeningEditFormDto {
     return {
       title: jobOpening.title,
-      department: jobOpening.department,
+      designation: jobOpening.designation,
       location: jobOpening.location,
       employmentType: jobOpening.employmentType,
       experienceMinYears: jobOpening.experienceMinYears,
@@ -102,7 +107,7 @@ export class EditJobOpeningComponent
       salaryMax: jobOpening.salaryMax,
       showSalary: jobOpening.showSalary,
       openings: jobOpening.openings,
-      qualification: jobOpening.qualification,
+      qualifications: jobOpening.qualifications,
       skills: jobOpening.skills,
       applicationDeadline: jobOpening.applicationDeadline
         ? new Date(jobOpening.applicationDeadline)
@@ -145,7 +150,8 @@ export class EditJobOpeningComponent
 
   private navigateToList(): void {
     void this.routerNavigationService.navigateToRoute([
-      ROUTE_BASE_PATHS.RECRUITMENT,
+      ROUTE_BASE_PATHS.RECRUITMENT.BASE,
+      ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
       ROUTES.RECRUITMENT.JOB_OPENING.LIST,
     ]);
   }

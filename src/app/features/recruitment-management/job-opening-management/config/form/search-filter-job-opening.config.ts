@@ -1,4 +1,5 @@
-import { COMMON_FORM_ACTIONS } from '@shared/config';
+import { COMMON_FORM_ACTIONS, JOB_OPENING_STATUS_DATA } from '@shared/config';
+import { CONFIGURATION_KEYS, MODULE_NAMES } from '@shared/constants';
 import { COMMON_SEARCH_FILTER_FIELDS_CONFIG } from '@shared/config/common-search-filter.config';
 import {
   EDataType,
@@ -8,10 +9,6 @@ import {
   ITableSearchFilterInputFieldsConfig,
 } from '@shared/types';
 import { IJobOpeningGetFormDto } from '../../types/job-opening.dto';
-import {
-  JOB_EMPLOYMENT_TYPE_OPTIONS,
-  JOB_OPENING_STATUS_OPTIONS,
-} from '../../constants';
 
 const SEARCH_FILTER_JOB_OPENING_FORM_FIELDS_CONFIG: ITableSearchFilterInputFieldsConfig<
   IJobOpeningGetFormDto & { globalSearch?: string }
@@ -22,7 +19,7 @@ const SEARCH_FILTER_JOB_OPENING_FORM_FIELDS_CONFIG: ITableSearchFilterInputField
     fieldName: 'status',
     label: 'Status',
     selectConfig: {
-      optionsDropdown: JOB_OPENING_STATUS_OPTIONS,
+      optionsDropdown: JOB_OPENING_STATUS_DATA,
       showClearButton: true,
     },
     matchmode: ETableFilterMatchMode.EQUALS,
@@ -33,14 +30,17 @@ const SEARCH_FILTER_JOB_OPENING_FORM_FIELDS_CONFIG: ITableSearchFilterInputField
     fieldName: 'employmentType',
     label: 'Employment Type',
     selectConfig: {
-      optionsDropdown: JOB_EMPLOYMENT_TYPE_OPTIONS,
+      dynamicDropdown: {
+        moduleName: MODULE_NAMES.RECRUITMENT,
+        dropdownName: CONFIGURATION_KEYS.RECRUITMENT.JOB_EMPLOYMENT_TYPES,
+      },
       showClearButton: true,
     },
     matchmode: ETableFilterMatchMode.EQUALS,
   },
   globalSearch: {
     ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.globalSearch,
-    hint: 'Search by title, department or location',
+    hint: 'Search by title, designation or location',
   },
 };
 

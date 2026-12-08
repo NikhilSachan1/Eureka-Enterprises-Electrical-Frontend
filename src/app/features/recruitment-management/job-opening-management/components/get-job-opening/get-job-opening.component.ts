@@ -12,12 +12,14 @@ import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import {
+  AppConfigurationService,
   ConfirmationDialogService,
   RouterNavigationService,
   TableServerSideParamsBuilderService,
   TableService,
 } from '@shared/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
+import { getMappedValueFromArrayOfObjects } from '@shared/utility';
 import {
   EButtonActionType,
   IDataViewDetails,
@@ -43,10 +45,7 @@ import {
   IJobOpeningGetResponseDto,
 } from '../../types/job-opening.dto';
 import { IJobOpening } from '../../types/job-opening.interface';
-import {
-  JOB_EMPLOYMENT_TYPE_LABELS,
-  JOB_OPENING_STATUS_LABELS,
-} from '../../constants';
+import { JOB_OPENING_STATUS_LABELS } from '../../constants';
 import {
   formatExperienceRange,
   formatSalaryRange,
@@ -65,6 +64,7 @@ export class GetJobOpeningComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
   private readonly jobOpeningService = inject(JobOpeningService);
+  private readonly appConfigurationService = inject(AppConfigurationService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
   );
@@ -119,9 +119,11 @@ export class GetJobOpeningComponent implements OnInit {
     return records.map(record => ({
       id: record.id,
       title: record.title,
-      department: record.department?.trim() ? record.department.trim() : '—',
+      designationLabel: record.designation
+        ? this.getDesignationLabel(record.designation)
+        : '—',
       location: record.location,
-      employmentTypeLabel: JOB_EMPLOYMENT_TYPE_LABELS[record.employmentType],
+      employmentTypeLabel: this.getEmploymentTypeLabel(record.employmentType),
       experience: formatExperienceRange(
         record.experienceMinYears,
         record.experienceMaxYears
@@ -155,7 +157,8 @@ export class GetJobOpeningComponent implements OnInit {
 
     if (actionType === EButtonActionType.EDIT) {
       void this.routerNavigationService.navigateToRoute([
-        ROUTE_BASE_PATHS.RECRUITMENT,
+        ROUTE_BASE_PATHS.RECRUITMENT.BASE,
+        ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
         ROUTES.RECRUITMENT.JOB_OPENING.EDIT,
         selectedFirstRow.id,
       ]);
@@ -182,7 +185,7 @@ export class GetJobOpeningComponent implements OnInit {
       { label: 'Location', value: record.location },
       {
         label: 'Employment Type',
-        value: JOB_EMPLOYMENT_TYPE_LABELS[record.employmentType],
+        value: this.getEmploymentTypeLabel(record.employmentType),
       },
       { label: 'Openings', value: String(record.openings) },
       { label: 'Status', value: JOB_OPENING_STATUS_LABELS[record.status] },
@@ -192,9 +195,26 @@ export class GetJobOpeningComponent implements OnInit {
       details: [{ entryData }],
       entity: {
         name: record.title,
-        subtitle: record.department ?? record.location,
+        subtitle: record.designation
+          ? this.getDesignationLabel(record.designation)
+          : record.location,
       },
     };
+  }
+
+  /** Label from the recruitment configuration (falls back to the static list until it loads). */
+  private getEmploymentTypeLabel(employmentType: string): string {
+    return getMappedValueFromArrayOfObjects(
+      this.appConfigurationService.jobEmploymentTypes(),
+      employmentType
+    );
+  }
+
+  private getDesignationLabel(designation: string): string {
+    return getMappedValueFromArrayOfObjects(
+      this.appConfigurationService.designations(),
+      designation
+    );
   }
 
   protected onHeaderButtonClick(actionName: string): void {
@@ -203,7 +223,8 @@ export class GetJobOpeningComponent implements OnInit {
     }
 
     void this.routerNavigationService.navigateToRoute([
-      ROUTE_BASE_PATHS.RECRUITMENT,
+      ROUTE_BASE_PATHS.RECRUITMENT.BASE,
+      ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
       ROUTES.RECRUITMENT.JOB_OPENING.ADD,
     ]);
   }

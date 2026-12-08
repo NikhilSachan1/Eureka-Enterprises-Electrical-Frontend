@@ -454,19 +454,26 @@ export const appMenu: ApplicationMenu = {
         {
           label: 'Recruitment',
           icon: ICONS.COMMON.BRIEFCASE,
-          basePath: ROUTE_BASE_PATHS.RECRUITMENT,
+          basePath: ROUTE_BASE_PATHS.RECRUITMENT.BASE,
           children: [
             {
               label: 'Job Openings',
-              icon: ICONS.COMMON.VIEW,
-              routerLink: ROUTES.RECRUITMENT.JOB_OPENING.LIST,
-              permission: [APP_PERMISSION.JOB_OPENING.TABLE_VIEW],
-            },
-            {
-              label: 'Add Job Opening',
-              icon: ICONS.COMMON.PLUS,
-              routerLink: ROUTES.RECRUITMENT.JOB_OPENING.ADD,
-              permission: [APP_PERMISSION.JOB_OPENING.ADD],
+              icon: ICONS.COMMON.BRIEFCASE,
+              basePath: ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
+              children: [
+                {
+                  label: 'Job Opening List',
+                  icon: ICONS.COMMON.VIEW,
+                  routerLink: ROUTES.RECRUITMENT.JOB_OPENING.LIST,
+                  permission: [APP_PERMISSION.JOB_OPENING.TABLE_VIEW],
+                },
+                {
+                  label: 'Add Job Opening',
+                  icon: ICONS.COMMON.PLUS,
+                  routerLink: ROUTES.RECRUITMENT.JOB_OPENING.ADD,
+                  permission: [APP_PERMISSION.JOB_OPENING.ADD],
+                },
+              ],
             },
           ],
         },

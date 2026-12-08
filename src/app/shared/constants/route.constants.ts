@@ -27,7 +27,10 @@ export const ROUTE_BASE_PATHS = {
   ANNOUNCEMENT: 'announcement',
   MY_FILES: 'my-files',
   COMPANY_BANK_ACCOUNT: 'company-bank-account',
-  RECRUITMENT: 'recruitment',
+  RECRUITMENT: {
+    BASE: 'recruitment',
+    JOB_OPENING: 'job-openings',
+  },
   LEDGER: 'ledger',
   SITE: {
     BASE: 'project',
@@ -233,9 +236,9 @@ export const ROUTES = {
 
   RECRUITMENT: {
     JOB_OPENING: {
-      LIST: `job-openings`,
-      ADD: `job-openings/add`,
-      EDIT: `job-openings/edit`,
+      LIST: `list`,
+      ADD: `add`,
+      EDIT: `edit`,
     },
   },
 

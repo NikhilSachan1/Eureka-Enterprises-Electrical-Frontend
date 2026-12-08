@@ -11,7 +11,7 @@ const decimalField = z.union([z.number(), z.string()]).transform(Number);
 export const JobOpeningBaseSchema = z.looseObject({
   id: uuidField,
   title: z.string().min(1),
-  department: z.string().nullable(),
+  designation: z.string().nullable(),
   location: z.string().min(1),
   employmentType: z.enum(EJobEmploymentType),
   experienceMinYears: decimalField,
@@ -20,7 +20,7 @@ export const JobOpeningBaseSchema = z.looseObject({
   salaryMax: decimalField.nullable(),
   showSalary: z.boolean(),
   openings: z.number().int(),
-  qualification: z.string().nullable(),
+  qualifications: z.array(z.string()),
   skills: z.array(z.string()),
   description: z.string(),
   responsibilities: z.string().nullable(),
@@ -37,7 +37,7 @@ const optionalNumber = z.number().min(0).nullable().optional();
 export const JobOpeningUpsertShapeSchema = z
   .object({
     title: z.string().trim().min(1),
-    department: optionalText,
+    designation: optionalText,
     location: z.string().trim().min(1),
     employmentType: z.enum(EJobEmploymentType),
     experienceMinYears: optionalNumber,
@@ -46,7 +46,7 @@ export const JobOpeningUpsertShapeSchema = z
     salaryMax: optionalNumber,
     showSalary: z.boolean().nullable().optional(),
     openings: z.number().int().min(1).nullable().optional(),
-    qualification: optionalText,
+    qualifications: z.array(z.string()).nullable().optional(),
     skills: z.array(z.string()).nullable().optional(),
     applicationDeadline: dateField.nullable().optional(),
     description: z.string().trim().min(1),

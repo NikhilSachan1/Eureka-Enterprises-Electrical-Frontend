@@ -158,6 +158,7 @@ export class AppConfigurationService {
   readonly poGstTypes = this.configCache.poGstTypes;
   readonly poTypes = this.configCache.poTypes;
   readonly units = this.configCache.units;
+  readonly jobEmploymentTypes = this.configCache.jobEmploymentTypes;
   readonly projectWorkTypes = this.configCache.projectWorkTypes;
   readonly projectDocumentTypes = this.configCache.projectDocumentTypes;
   readonly moduleNames = this.configCache.moduleNames;

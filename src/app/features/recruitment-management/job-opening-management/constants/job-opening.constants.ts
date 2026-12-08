@@ -1,29 +1,21 @@
-import { IOptionDropdown } from '@shared/types';
-import {
-  EJobEmploymentType,
-  EJobOpeningStatus,
-} from '../types/job-opening.enum';
+import { JOB_OPENING_STATUS_DATA } from '@shared/config/static-data.config';
+import { toLabelMap } from '@shared/utility';
+import { EJobOpeningStatus } from '../types/job-opening.enum';
 
-export const JOB_OPENING_STATUS_LABELS: Record<EJobOpeningStatus, string> = {
-  [EJobOpeningStatus.DRAFT]: 'Draft',
-  [EJobOpeningStatus.OPEN]: 'Open',
-  [EJobOpeningStatus.CLOSED]: 'Closed',
-};
+/** Status labels come from static-data.config: the backend rules depend on these exact values. */
+export const JOB_OPENING_STATUS_LABELS = toLabelMap<EJobOpeningStatus>(
+  JOB_OPENING_STATUS_DATA
+);
 
-export const JOB_EMPLOYMENT_TYPE_LABELS: Record<EJobEmploymentType, string> = {
-  [EJobEmploymentType.FULL_TIME]: 'Full Time',
-  [EJobEmploymentType.CONTRACT]: 'Contract',
-  [EJobEmploymentType.INTERNSHIP]: 'Internship',
-  [EJobEmploymentType.APPRENTICESHIP]: 'Apprenticeship',
-};
-
-export const JOB_OPENING_STATUS_OPTIONS: IOptionDropdown[] = Object.values(
-  EJobOpeningStatus
-).map(value => ({ label: JOB_OPENING_STATUS_LABELS[value], value }));
-
-export const JOB_EMPLOYMENT_TYPE_OPTIONS: IOptionDropdown[] = Object.values(
-  EJobEmploymentType
-).map(value => ({ label: JOB_EMPLOYMENT_TYPE_LABELS[value], value }));
+/** Common skills HR can tap to add to a job's skills. */
+export const JOB_SKILL_SUGGESTIONS: string[] = [
+  'Transformer testing',
+  'Relay testing',
+  'Substation commissioning',
+  'HT / LT panels',
+  'AutoCAD',
+  'MS Excel',
+];
 
 /**
  * The one move the "change status" action makes: publish a draft, close an open job,

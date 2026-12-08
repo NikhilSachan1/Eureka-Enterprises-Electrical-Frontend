@@ -135,7 +135,7 @@ export const routes: Routes = [
           ).then(m => m.COMPANY_BANK_ACCOUNT_MANAGEMENT_ROUTES),
       },
       {
-        path: ROUTE_BASE_PATHS.RECRUITMENT,
+        path: ROUTE_BASE_PATHS.RECRUITMENT.BASE,
         loadChildren: () =>
           import('./features/recruitment-management/recruitment.routes').then(
             m => m.RECRUITMENT_MANAGEMENT_ROUTES

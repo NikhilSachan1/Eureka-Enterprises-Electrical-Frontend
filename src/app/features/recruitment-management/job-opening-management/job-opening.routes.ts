@@ -5,6 +5,11 @@ import { APP_PERMISSION } from '@core/constants';
 
 export const JOB_OPENING_MANAGEMENT_ROUTES: Routes = [
   {
+    path: '',
+    redirectTo: ROUTES.RECRUITMENT.JOB_OPENING.LIST,
+    pathMatch: 'full',
+  },
+  {
     path: ROUTES.RECRUITMENT.JOB_OPENING.LIST,
     loadComponent: () =>
       import('./components/get-job-opening/get-job-opening.component').then(

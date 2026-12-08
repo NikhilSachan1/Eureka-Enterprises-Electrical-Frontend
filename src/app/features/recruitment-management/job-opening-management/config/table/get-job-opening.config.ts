@@ -24,7 +24,7 @@ export const JOB_OPENING_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] 
       showImage: true,
       dummyImageField: 'title',
       bodyTemplate: EDataType.TEXT_WITH_SUBTITLE,
-      subtitle: { field: 'department' },
+      subtitle: { field: 'designationLabel' },
       primaryFieldHighlight: true,
       showSort: false,
     },

@@ -2,6 +2,7 @@ import { Injectable, Signal, signal, WritableSignal } from '@angular/core';
 
 import {
   CONFIGURATION_TYPE_DATA,
+  JOB_EMPLOYMENT_TYPE_DATA,
   SITE_ALLOCATION_STATUS_DATA,
 } from '@shared/config/static-data.config';
 import { CONFIGURATION_KEYS, MODULE_NAMES } from '@shared/constants';
@@ -72,6 +73,10 @@ export class ConfigurationDropdownSignalStore {
   private readonly _siteRoles = signal<IOptionDropdown[]>([]);
   private readonly _poGstTypes = signal<IOptionDropdown[]>([]);
   private readonly _poTypes = signal<IOptionDropdown[]>([]);
+  /** Starts from the static list so labels show before the config call returns. */
+  private readonly _jobEmploymentTypes = signal<IOptionDropdown[]>(
+    JOB_EMPLOYMENT_TYPE_DATA
+  );
   private readonly _units = signal<IOptionDropdown[]>([]);
   private readonly _projectWorkTypes = signal<IOptionDropdown[]>([]);
   private readonly _projectDocumentTypes = signal<IOptionDropdown[]>([]);
@@ -133,6 +138,7 @@ export class ConfigurationDropdownSignalStore {
   readonly siteRolesSignal = this._siteRoles;
   readonly poGstTypesSignal = this._poGstTypes;
   readonly poTypesSignal = this._poTypes;
+  readonly jobEmploymentTypesSignal = this._jobEmploymentTypes;
   readonly unitsSignal = this._units;
   readonly projectWorkTypesSignal = this._projectWorkTypes;
   readonly projectDocumentTypesSignal = this._projectDocumentTypes;
@@ -166,6 +172,10 @@ export class ConfigurationDropdownSignalStore {
     [MODULE_NAMES.PROJECT]: {
       [CONFIGURATION_KEYS.PROJECT.ALLOCATION_STATUS]:
         SITE_ALLOCATION_STATUS_DATA,
+    },
+    [MODULE_NAMES.RECRUITMENT]: {
+      [CONFIGURATION_KEYS.RECRUITMENT.JOB_EMPLOYMENT_TYPES]:
+        JOB_EMPLOYMENT_TYPE_DATA,
     },
   };
 
@@ -415,6 +425,12 @@ export class ConfigurationDropdownSignalStore {
       {
         key: CONFIGURATION_KEYS.CONFIGURATION.CONFIGURATION_TYPE_DROPDOWN,
         signal: this._configurationTypes,
+      },
+    ],
+    [MODULE_NAMES.RECRUITMENT]: [
+      {
+        key: CONFIGURATION_KEYS.RECRUITMENT.JOB_EMPLOYMENT_TYPES,
+        signal: this._jobEmploymentTypes,
       },
     ],
   };

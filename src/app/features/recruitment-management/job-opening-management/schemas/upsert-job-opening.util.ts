@@ -14,7 +14,7 @@ export const toJobOpeningPayload = (
   data: z.output<typeof JobOpeningUpsertShapeSchema>
 ): IJobOpeningPayload => ({
   title: data.title,
-  department: textOrNull(data.department),
+  designation: textOrNull(data.designation),
   location: data.location,
   employmentType: data.employmentType,
   experienceMinYears: data.experienceMinYears ?? 0,
@@ -23,7 +23,7 @@ export const toJobOpeningPayload = (
   salaryMax: data.salaryMax ?? null,
   showSalary: data.showSalary ?? false,
   openings: data.openings ?? 1,
-  qualification: textOrNull(data.qualification),
+  qualifications: data.qualifications ?? [],
   skills: (data.skills ?? []).map(skill => skill.trim()).filter(Boolean),
   applicationDeadline: data.applicationDeadline
     ? transformDateFormat(data.applicationDeadline)

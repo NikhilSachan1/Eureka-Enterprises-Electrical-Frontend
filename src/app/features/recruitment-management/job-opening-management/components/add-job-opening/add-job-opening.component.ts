@@ -15,6 +15,7 @@ import { FormBase } from '@shared/base/form.base';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { JobSkillSuggestionsComponent } from '../job-skill-suggestions/job-skill-suggestions.component';
 import { JobOpeningService } from '../../services/job-opening.service';
 import { ADD_JOB_OPENING_FORM_CONFIG } from '../../config';
 import { IJobOpeningAddFormDto } from '../../types/job-opening.dto';
@@ -25,6 +26,7 @@ import { IJobOpeningAddFormDto } from '../../types/job-opening.dto';
     PageHeaderComponent,
     ButtonComponent,
     InputFieldComponent,
+    JobSkillSuggestionsComponent,
     ReactiveFormsModule,
   ],
   templateUrl: './add-job-opening.component.html',
@@ -70,7 +72,8 @@ export class AddJobOpeningComponent
         next: response => {
           this.notificationService.success(response.message);
           void this.routerNavigationService.navigateToRoute([
-            ROUTE_BASE_PATHS.RECRUITMENT,
+            ROUTE_BASE_PATHS.RECRUITMENT.BASE,
+            ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
             ROUTES.RECRUITMENT.JOB_OPENING.LIST,
           ]);
         },

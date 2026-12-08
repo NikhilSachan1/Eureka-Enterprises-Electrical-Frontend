@@ -5,7 +5,7 @@ import { EJobEmploymentType, EJobOpeningStatus } from './job-opening.enum';
 export interface IJobOpening {
   id: string;
   title: string;
-  department: string;
+  designationLabel: string;
   location: string;
   employmentTypeLabel: string;
   experience: string;
@@ -21,7 +21,7 @@ export interface IJobOpening {
 /** Body sent to POST / PATCH job-openings. */
 export interface IJobOpeningPayload {
   title: string;
-  department: string | null;
+  designation: string | null;
   location: string;
   employmentType: EJobEmploymentType;
   experienceMinYears: number;
@@ -30,7 +30,7 @@ export interface IJobOpeningPayload {
   salaryMax: number | null;
   showSalary: boolean;
   openings: number;
-  qualification: string | null;
+  qualifications: string[];
   skills: string[];
   applicationDeadline: string | null;
   description: string;

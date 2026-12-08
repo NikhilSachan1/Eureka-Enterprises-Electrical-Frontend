@@ -107,3 +107,4 @@ export {
   isDateInFinancialYear,
   toCompactFinancialYear,
 } from './financial-year.util';
+export { toLabelMap } from './option.util';

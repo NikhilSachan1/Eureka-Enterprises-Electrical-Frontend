@@ -12,7 +12,7 @@
     />
     <app-input-field
       [formGroup]="form.formGroup"
-      [inputFieldConfig]="form.fieldConfigs.department"
+      [inputFieldConfig]="form.fieldConfigs.designation"
     />
     <app-input-field
       [formGroup]="form.formGroup"
@@ -55,13 +55,15 @@
 
   <app-input-field
     [formGroup]="form.formGroup"
-    [inputFieldConfig]="form.fieldConfigs.qualification"
+    [inputFieldConfig]="form.fieldConfigs.qualifications"
   />
 
   <app-input-field
     [formGroup]="form.formGroup"
     [inputFieldConfig]="form.fieldConfigs.skills"
   />
+
+  <app-job-skill-suggestions [control]="form.formGroup.controls['skills']" />
 
   <app-input-field
     [formGroup]="form.formGroup"

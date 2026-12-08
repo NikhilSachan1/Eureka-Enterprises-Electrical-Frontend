@@ -1,14 +1,14 @@
 import { Routes } from '@angular/router';
-import { ROUTES } from '@shared/constants';
+import { ROUTE_BASE_PATHS } from '@shared/constants';
 
 export const RECRUITMENT_MANAGEMENT_ROUTES: Routes = [
   {
     path: '',
-    redirectTo: ROUTES.RECRUITMENT.JOB_OPENING.LIST,
+    redirectTo: ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
     pathMatch: 'full',
   },
   {
-    path: '',
+    path: ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
     loadChildren: () =>
       import('./job-opening-management/job-opening.routes').then(
         m => m.JOB_OPENING_MANAGEMENT_ROUTES

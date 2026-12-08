@@ -1,19 +1,21 @@
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import { COMMON_FORM_ACTIONS } from '@shared/config';
-import { TEXT_INPUT_ACCEPT_STRIP, allowChars } from '@shared/constants';
+import {
+  CONFIGURATION_KEYS,
+  MODULE_NAMES,
+  TEXT_INPUT_ACCEPT_STRIP,
+  allowChars,
+} from '@shared/constants';
 import {
   EDataType,
-  EEditorToolbarOption,
   EInputNumberMode,
   ETextCase,
   IFormButtonConfig,
   IFormConfig,
   IFormInputFieldsConfig,
 } from '@shared/types';
-import { editorRequiredValidator } from '@shared/utility/validators.util';
 import { IJobOpeningAddFormDto } from '../../types/job-opening.dto';
-import { JOB_EMPLOYMENT_TYPE_OPTIONS } from '../../constants';
 
 const JOB_OPENING_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IJobOpeningAddFormDto> =
   {
@@ -25,13 +27,20 @@ const JOB_OPENING_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IJobOpeningAddFormD
       textConfig: { textCase: ETextCase.TITLECASE, maximumInputLength: 150 },
       validators: [Validators.required, Validators.maxLength(150)],
     },
-    department: {
-      fieldType: EDataType.TEXT,
-      id: 'department',
-      fieldName: 'department',
-      label: 'Department',
-      textConfig: { textCase: ETextCase.TITLECASE, maximumInputLength: 100 },
-      validators: [Validators.maxLength(100)],
+    designation: {
+      fieldType: EDataType.SELECT,
+      id: 'designation',
+      fieldName: 'designation',
+      label: 'Hiring For (Designation)',
+      selectConfig: {
+        dynamicDropdown: {
+          moduleName: MODULE_NAMES.EMPLOYEE,
+          dropdownName: CONFIGURATION_KEYS.EMPLOYEE.DESIGNATIONS,
+        },
+        haveFilter: true,
+        showClearButton: true,
+      },
+      validators: [Validators.required],
     },
     location: {
       fieldType: EDataType.TEXT,
@@ -53,7 +62,12 @@ const JOB_OPENING_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IJobOpeningAddFormD
       id: 'employmentType',
       fieldName: 'employmentType',
       label: 'Employment Type',
-      selectConfig: { optionsDropdown: JOB_EMPLOYMENT_TYPE_OPTIONS },
+      selectConfig: {
+        dynamicDropdown: {
+          moduleName: MODULE_NAMES.RECRUITMENT,
+          dropdownName: CONFIGURATION_KEYS.RECRUITMENT.JOB_EMPLOYMENT_TYPES,
+        },
+      },
       validators: [Validators.required],
     },
     openings: {
@@ -127,14 +141,18 @@ const JOB_OPENING_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IJobOpeningAddFormD
         binary: true,
       },
     },
-    qualification: {
-      fieldType: EDataType.TEXT,
-      id: 'qualification',
-      fieldName: 'qualification',
-      label: 'Qualification',
-      placeholder: 'e.g. B.Tech / Diploma in Electrical',
-      textConfig: { maximumInputLength: 255 },
-      validators: [Validators.maxLength(255)],
+    qualifications: {
+      fieldType: EDataType.MULTI_SELECT,
+      id: 'qualifications',
+      fieldName: 'qualifications',
+      label: 'Qualifications (Degrees)',
+      placeholder: 'Select all degrees that can apply',
+      multiSelectConfig: {
+        dynamicDropdown: {
+          moduleName: MODULE_NAMES.EMPLOYEE,
+          dropdownName: CONFIGURATION_KEYS.EMPLOYEE.DEGREES,
+        },
+      },
     },
     applicationDeadline: {
       fieldType: EDataType.DATE,
@@ -160,24 +178,14 @@ const JOB_OPENING_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IJobOpeningAddFormD
       },
     },
     description: {
-      fieldType: EDataType.EDITOR,
+      fieldType: EDataType.TEXT_AREA,
       id: 'description',
       fieldName: 'description',
       label: 'Job Description',
-      placeholder: 'About the role, shown at the top of the job page',
-      editorConfig: {
-        height: '240px',
-        toolbarFilter: {
-          include: [
-            EEditorToolbarOption.HEADER,
-            EEditorToolbarOption.LIST,
-            EEditorToolbarOption.BOLD,
-            EEditorToolbarOption.ITALIC,
-            EEditorToolbarOption.LINK,
-          ],
-        },
-      },
-      validators: [editorRequiredValidator()],
+      placeholder:
+        'About the role, shown at the top of the job page. Leave a blank line between paragraphs.',
+      textAreaConfig: { rows: 6, autoResize: true },
+      validators: [Validators.required],
     },
     responsibilities: {
       fieldType: EDataType.TEXT_AREA,
