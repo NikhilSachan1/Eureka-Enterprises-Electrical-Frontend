@@ -400,6 +400,12 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   published: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'info' },
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // JOB OPENING STATUS (draft is shared with announcements above)
+  // ═══════════════════════════════════════════════════════════════════════════
+  open: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  closed: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // PETRO CARD STATUS
   // ═══════════════════════════════════════════════════════════════════════════
   link: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },

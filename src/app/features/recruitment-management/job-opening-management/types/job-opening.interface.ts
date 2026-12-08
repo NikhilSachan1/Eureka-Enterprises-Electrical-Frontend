@@ -1,0 +1,39 @@
+import { IJobOpeningGetBaseResponseDto } from './job-opening.dto';
+import { EJobEmploymentType, EJobOpeningStatus } from './job-opening.enum';
+
+/** One row of the job openings table. */
+export interface IJobOpening {
+  id: string;
+  title: string;
+  department: string;
+  location: string;
+  employmentTypeLabel: string;
+  experience: string;
+  salary: string;
+  openings: number;
+  applicationDeadline: string | null;
+  statusValue: EJobOpeningStatus;
+  status: string;
+  addedAt: string;
+  originalRawData: IJobOpeningGetBaseResponseDto;
+}
+
+/** Body sent to POST / PATCH job-openings. */
+export interface IJobOpeningPayload {
+  title: string;
+  department: string | null;
+  location: string;
+  employmentType: EJobEmploymentType;
+  experienceMinYears: number;
+  experienceMaxYears: number | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  showSalary: boolean;
+  openings: number;
+  qualification: string | null;
+  skills: string[];
+  applicationDeadline: string | null;
+  description: string;
+  responsibilities: string | null;
+  requirements: string | null;
+}

@@ -452,6 +452,25 @@ export const appMenu: ApplicationMenu = {
           ],
         },
         {
+          label: 'Recruitment',
+          icon: ICONS.COMMON.BRIEFCASE,
+          basePath: ROUTE_BASE_PATHS.RECRUITMENT,
+          children: [
+            {
+              label: 'Job Openings',
+              icon: ICONS.COMMON.VIEW,
+              routerLink: ROUTES.RECRUITMENT.JOB_OPENING.LIST,
+              permission: [APP_PERMISSION.JOB_OPENING.TABLE_VIEW],
+            },
+            {
+              label: 'Add Job Opening',
+              icon: ICONS.COMMON.PLUS,
+              routerLink: ROUTES.RECRUITMENT.JOB_OPENING.ADD,
+              permission: [APP_PERMISSION.JOB_OPENING.ADD],
+            },
+          ],
+        },
+        {
           label: 'Company Bank Account',
           icon: ICONS.BANK.ACCOUNT,
           basePath: ROUTE_BASE_PATHS.COMPANY_BANK_ACCOUNT,

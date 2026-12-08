@@ -161,6 +161,17 @@ export const API_ROUTES = {
     EDIT: (rechargeId: string) => `petro-card-wallet/recharges/${rechargeId}`,
     DELETE: (rechargeId: string) => `petro-card-wallet/recharges/${rechargeId}`,
   },
+  RECRUITMENT: {
+    JOB_OPENING: {
+      LIST: 'job-openings',
+      ADD: 'job-openings',
+      GET_BY_ID: (jobOpeningId: string) => `job-openings/${jobOpeningId}`,
+      EDIT: (jobOpeningId: string) => `job-openings/${jobOpeningId}`,
+      CHANGE_STATUS: (jobOpeningId: string) =>
+        `job-openings/${jobOpeningId}/status`,
+      DELETE: (jobOpeningId: string) => `job-openings/${jobOpeningId}`,
+    },
+  },
   COMPANY_BANK_ACCOUNT: {
     LIST: 'company-bank-accounts',
     ADD: 'company-bank-accounts',
