@@ -1,0 +1,49 @@
+@if (form) {
+  <app-auth-layout
+    title="Create your careers account"
+    subtitle="One profile for every job at Eureka Enterprises"
+    footerText="Already have an account?"
+    [footerLinkButton]="form.buttonConfigs['signIn']"
+    (footerLinkAction)="onSignIn()"
+  >
+    <form
+      (ngSubmit)="onSubmit()"
+      [formGroup]="form.formGroup"
+      class="form auth-form"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.firstName"
+        />
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.lastName"
+        />
+      </div>
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.email"
+      />
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.phone"
+      />
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.password"
+      />
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.confirmPassword"
+      />
+
+      <div class="auth-form-actions">
+        <app-button
+          [buttonConfig]="form.buttonConfigs['signUp']"
+          [showButtonLoader]="isSubmitting()"
+        />
+      </div>
+    </form>
+  </app-auth-layout>
+}

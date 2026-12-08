@@ -29,6 +29,7 @@ import { routes } from './app.routes';
 import {
   CriticalStartupBlockInterceptor,
   AuthInterceptor,
+  CandidateAuthInterceptor,
   ErrorInterceptor,
   RolePayloadSanitizerInterceptor,
 } from '@core/interceptors';
@@ -76,6 +77,8 @@ export const appConfig: ApplicationConfig = {
         UnsavedChangesInterceptor,
         CriticalStartupBlockInterceptor,
         AuthInterceptor,
+        // Careers portal: the candidate token, kept apart from the employee one.
+        CandidateAuthInterceptor,
         RolePayloadSanitizerInterceptor,
         ErrorInterceptor,
       ])

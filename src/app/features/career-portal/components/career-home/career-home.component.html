@@ -1,0 +1,254 @@
+<section class="flex flex-col gap-6">
+  <!-- Hero -->
+  <div class="career-hero fade-up rounded-3xl p-6 text-white shadow-lg sm:p-8">
+    <div class="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div class="min-w-0">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur"
+        >
+          <i class="pi pi-verified text-xs"></i>
+          Email verified
+        </span>
+        <h1 class="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
+          {{ greeting() }}, {{ session.candidate()?.firstName }}!
+        </h1>
+        <p class="mt-2 max-w-xl text-sm text-white/85 sm:text-base">
+          Build your career on live substations and HV projects across India. Finish your profile once and apply to any
+          role in one click.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a
+            [href]="careersSiteUrl()"
+            class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-primary-700 shadow-sm transition hover:bg-white/90"
+          >
+            <i class="pi pi-briefcase text-sm"></i>
+            Browse open jobs
+          </a>
+          <span
+            class="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2.5 text-sm font-semibold text-white/90"
+            title="The profile form is coming in the next update"
+          >
+            <i class="pi pi-user-edit text-sm"></i>
+            Complete profile
+            <span class="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px] uppercase tracking-wide">Soon</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Profile strength -->
+      <div
+        class="flex shrink-0 items-center gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur md:flex-col md:p-5 md:text-center"
+      >
+        <div
+          class="profile-ring flex h-24 w-24 items-center justify-center rounded-full"
+          [style.--percent]="profilePercent()"
+        >
+          <div class="flex h-[76px] w-[76px] flex-col items-center justify-center rounded-full bg-primary-700">
+            <span class="text-2xl font-bold">{{ profilePercent() }}%</span>
+          </div>
+        </div>
+        <div>
+          <p class="text-sm font-semibold">Profile strength</p>
+          <p class="mt-0.5 text-xs text-white/75">100% needed to apply</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Counts -->
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    @for (tile of statTiles; track tile.label; let i = $index) {
+      <div
+        class="fade-up flex items-center gap-3 rounded-2xl border border-border bg-bg-paper p-4 shadow-sm"
+        [style.animation-delay.ms]="80 + i * 60"
+      >
+        <span
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+          [ngClass]="tile.tone"
+        >
+          <i [class]="tile.icon + ' text-lg'"></i>
+        </span>
+        <div class="min-w-0">
+          <p class="text-2xl font-bold leading-none text-content">0</p>
+          <p class="mt-1 truncate text-xs font-medium text-content-secondary">{{ tile.label }}</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- My applications -->
+    <div class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm lg:col-span-2">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-base font-semibold text-content">My applications</h2>
+        <span class="rounded-full bg-surface-100 px-2.5 py-0.5 text-xs font-medium text-content-secondary">
+          0 active
+        </span>
+      </div>
+
+      <div
+        class="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-medium px-4 py-10 text-center"
+      >
+        <span class="relative flex h-16 w-16 items-center justify-center">
+          <span
+            class="absolute inset-0 animate-ping rounded-full bg-primary-100 opacity-60 motion-reduce:animate-none"
+          ></span>
+          <span class="relative flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-500">
+            <i class="pi pi-send text-2xl"></i>
+          </span>
+        </span>
+        <p class="text-base font-semibold text-content">Your first application is one click away</p>
+        <p class="max-w-md text-sm text-content-secondary">
+          Pick a role below or on our careers page. Every application shows up here with its live status, from screening
+          to your joining date.
+        </p>
+      </div>
+    </div>
+
+    <!-- Profile checklist -->
+    <div class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-content">Your profile</h2>
+        <span class="text-sm font-semibold text-primary-500">{{ profilePercent() }}%</span>
+      </div>
+      <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface-100">
+        <div
+          class="h-full rounded-full bg-gradient-to-r from-primary-400 to-primary-600 transition-all duration-700"
+          [style.width.%]="profilePercent()"
+        ></div>
+      </div>
+
+      <ul class="mt-5 flex flex-col gap-3.5">
+        @for (section of profileSections; track section.title) {
+          <li class="flex items-center gap-3">
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+              [ngClass]="section.isDone ? 'bg-emerald-50 text-emerald-600' : 'bg-surface-100 text-content-secondary'"
+            >
+              <i [class]="section.isDone ? 'pi pi-check' : section.icon"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium text-content">{{ section.title }}</p>
+              <p class="truncate text-xs text-content-secondary">{{ section.description }}</p>
+            </div>
+            @if (section.isDone) {
+              <span class="text-xs font-semibold text-emerald-600">Done</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <!-- Open roles -->
+  <div class="fade-up">
+    <div class="mb-3 flex items-end justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold text-content">Open roles</h2>
+        <p class="text-sm text-content-secondary">
+          @if (totalOpenJobs() > 0) {
+            {{ totalOpenJobs() }} open now — the newest first
+          } @else {
+            The newest openings at Eureka
+          }
+        </p>
+      </div>
+      <a
+        [href]="careersSiteUrl()"
+        class="shrink-0 text-sm font-semibold text-primary-500 hover:underline"
+      >
+        View all
+        <i class="pi pi-arrow-right text-xs"></i>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      @if (isLoadingJobs()) {
+        @for (card of skeletonCards; track $index) {
+          <div class="h-48 animate-pulse rounded-2xl border border-border bg-bg-paper"></div>
+        }
+      } @else {
+        @for (job of jobs(); track job.id) {
+          <article class="job-card flex flex-col rounded-2xl border border-border bg-bg-paper p-5 shadow-sm">
+            <div class="flex items-start gap-3">
+              <span
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-sm font-bold text-white"
+              >
+                {{ job.initials }}
+              </span>
+              <div class="min-w-0">
+                <h3 class="line-clamp-2 text-sm font-semibold text-content">{{ job.title }}</h3>
+                @if (job.designationLabel) {
+                  <p class="truncate text-xs text-content-secondary">{{ job.designationLabel }}</p>
+                }
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5 text-xs text-content-secondary">
+              <span class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2.5 py-1">
+                <i class="pi pi-map-marker text-[10px]"></i>
+                {{ job.location }}
+              </span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2.5 py-1">
+                <i class="pi pi-briefcase text-[10px]"></i>
+                {{ job.employmentTypeLabel }}
+              </span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2.5 py-1">
+                <i class="pi pi-star text-[10px]"></i>
+                {{ job.experience }}
+              </span>
+            </div>
+
+            <div class="mt-auto flex items-center justify-between gap-2 pt-5">
+              @if (job.isClosingSoon) {
+                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                  Closing soon
+                </span>
+              } @else {
+                <span></span>
+              }
+              <a
+                [routerLink]="applyLink(job.id)"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-primary-500 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-primary-600"
+              >
+                Apply
+                <i class="pi pi-arrow-right text-[10px]"></i>
+              </a>
+            </div>
+          </article>
+        } @empty {
+          <div
+            class="rounded-2xl border border-dashed border-border-medium p-8 text-center text-sm text-content-secondary md:col-span-3"
+          >
+            No open roles right now. Check back soon — we hire all year round.
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- How hiring works -->
+  <div class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm">
+    <h2 class="text-base font-semibold text-content">How hiring works</h2>
+    <ol class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-5 sm:gap-3">
+      @for (step of hiringSteps; track step.title; let i = $index; let last = $last) {
+        <li class="relative flex gap-3 sm:flex-col sm:items-center sm:text-center">
+          @if (!last) {
+            <span
+              class="absolute left-5 top-11 h-[calc(100%-1.5rem)] w-px bg-border sm:left-[calc(50%+1.5rem)] sm:top-5 sm:h-px sm:w-[calc(100%-3rem)]"
+            ></span>
+          }
+          <span
+            class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-500 ring-4 ring-bg-paper"
+          >
+            <i [class]="step.icon"></i>
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-content">{{ i + 1 }}. {{ step.title }}</p>
+            <p class="mt-0.5 text-xs text-content-secondary">{{ step.description }}</p>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

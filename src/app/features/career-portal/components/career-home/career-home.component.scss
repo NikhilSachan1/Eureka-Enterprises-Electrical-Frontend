@@ -1,0 +1,17 @@
+@use "../../styles/career" as career;
+
+.career-hero {
+  @include career.career-hero;
+}
+
+.profile-ring {
+  @include career.profile-ring;
+}
+
+.job-card {
+  @include career.lift-card;
+}
+
+.fade-up {
+  @include career.fade-up;
+}

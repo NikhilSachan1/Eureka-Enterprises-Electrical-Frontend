@@ -1927,6 +1927,10 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
     if (errors['required']) {
       return 'This field is required';
     }
+    // A validator can give its own message: { customMessage: '...' }.
+    if (typeof errors['customMessage'] === 'string') {
+      return errors['customMessage'];
+    }
     if (errors['email']) {
       return 'Please enter a valid email address';
     }

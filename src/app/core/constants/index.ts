@@ -1,6 +1,7 @@
 ﻿export {
   API_ROUTES,
   SKIP_AUTH_ENDPOINTS,
+  CANDIDATE_API_PREFIX,
   GET_ENDPOINT_PATHS_WITHOUT_ERROR_TOAST,
 } from './api.constants';
 export { APP_PERMISSION } from './app-permission.constant';

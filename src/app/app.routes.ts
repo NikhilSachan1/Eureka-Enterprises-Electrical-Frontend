@@ -18,6 +18,15 @@ export const routes: Routes = [
     },
   },
 
+  // Careers portal for job seekers: its own login, layout and guards — `/career/...`
+  {
+    path: ROUTE_BASE_PATHS.CAREER.BASE,
+    loadChildren: () =>
+      import('./features/career-portal/career.routes').then(
+        m => m.CAREER_PORTAL_ROUTES
+      ),
+  },
+
   // Public routes (no sidebar)
   {
     path: '',

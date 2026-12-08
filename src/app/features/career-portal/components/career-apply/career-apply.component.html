@@ -1,0 +1,277 @@
+<section class="flex flex-col gap-6">
+  <a
+    [routerLink]="homeLink"
+    class="inline-flex w-fit items-center gap-2 text-sm font-medium text-primary-500 hover:underline"
+  >
+    <i class="pi pi-arrow-left text-xs"></i>
+    Back to my careers home
+  </a>
+
+  @if (isLoading()) {
+    <div class="h-56 animate-pulse rounded-3xl bg-primary-100"></div>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div class="h-96 animate-pulse rounded-2xl border border-border bg-bg-paper lg:col-span-2"></div>
+      <div class="h-80 animate-pulse rounded-2xl border border-border bg-bg-paper"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="flex flex-col items-center gap-3 rounded-2xl border border-border bg-bg-paper px-6 py-14 text-center">
+      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+        <i class="pi pi-lock text-2xl"></i>
+      </span>
+      <p class="text-base font-semibold text-content">{{ loadError() }}</p>
+      <p class="max-w-sm text-sm text-content-secondary">
+        It may have closed or reached its deadline. Plenty of other roles are open.
+      </p>
+      <a
+        [href]="careersSiteUrl()"
+        class="mt-1 inline-flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600"
+      >
+        See open jobs
+        <i class="pi pi-arrow-right text-xs"></i>
+      </a>
+    </div>
+  } @else {
+    @let job = this.job();
+    @if (job) {
+      <!-- Cover -->
+      <div class="career-hero fade-up rounded-3xl p-6 text-white shadow-lg sm:p-8">
+        <div class="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+          <span
+            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold ring-1 ring-white/30 backdrop-blur"
+          >
+            {{ job.initials }}
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <span class="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">You are applying for</span>
+              @if (job.postedAgo) {
+                <span class="rounded-full bg-white/10 px-2.5 py-1">{{ job.postedAgo }}</span>
+              }
+              @if (job.isClosingSoon) {
+                <span class="rounded-full bg-amber-400 px-2.5 py-1 font-semibold text-amber-950">Closing soon</span>
+              }
+            </div>
+            <h1 class="mt-3 text-2xl font-bold leading-tight sm:text-3xl">{{ job.title }}</h1>
+            @if (job.designationLabel) {
+              <p class="mt-1 text-sm text-white/80">Hiring for {{ job.designationLabel }}</p>
+            }
+
+            <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                <p class="text-[11px] uppercase tracking-wide text-white/70">Location</p>
+                <p class="mt-0.5 text-sm font-semibold leading-snug break-words">{{ job.location }}</p>
+              </div>
+              <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                <p class="text-[11px] uppercase tracking-wide text-white/70">Job type</p>
+                <p class="mt-0.5 text-sm font-semibold leading-snug break-words">{{ job.employmentTypeLabel }}</p>
+              </div>
+              <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                <p class="text-[11px] uppercase tracking-wide text-white/70">Experience</p>
+                <p class="mt-0.5 text-sm font-semibold leading-snug break-words">{{ job.experience }}</p>
+              </div>
+              <div class="rounded-xl bg-white/10 p-3 backdrop-blur">
+                <p class="text-[11px] uppercase tracking-wide text-white/70">Openings</p>
+                <p class="mt-0.5 text-sm font-semibold leading-snug break-words">
+                  {{ job.openings }} {{ job.openings === 1 ? 'position' : 'positions' }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-white/40 px-3.5 py-2 text-sm font-semibold transition hover:bg-white/10"
+            (click)="copyLink()"
+          >
+            <i [class]="linkCopied() ? 'pi pi-check text-xs' : 'pi pi-share-alt text-xs'"></i>
+            {{ linkCopied() ? 'Link copied' : 'Share' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Job details -->
+        <div class="flex min-w-0 flex-col gap-6 lg:col-span-2">
+          @if (job.salary) {
+            <div class="fade-up flex items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600">
+                <i class="pi pi-wallet text-lg"></i>
+              </span>
+              <div>
+                <p class="text-xs font-medium text-emerald-700">Salary</p>
+                <p class="text-base font-bold text-emerald-900">{{ job.salary }}</p>
+              </div>
+            </div>
+          }
+
+          <article class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm">
+            @if (job.aboutParagraphs.length) {
+              <h2 class="flex items-center gap-2 text-base font-semibold text-content">
+                <i class="pi pi-info-circle text-primary-500"></i>
+                About the role
+              </h2>
+              <div class="mt-3 flex flex-col gap-3 text-sm leading-relaxed text-content-secondary">
+                @for (paragraph of job.aboutParagraphs; track $index) {
+                  <p>{{ paragraph }}</p>
+                }
+              </div>
+            }
+
+            @if (job.responsibilities.length) {
+              <h2 class="mt-7 flex items-center gap-2 text-base font-semibold text-content">
+                <i class="pi pi-bolt text-primary-500"></i>
+                What you will do
+              </h2>
+              <ul class="mt-3 flex flex-col gap-2.5">
+                @for (point of job.responsibilities; track $index) {
+                  <li class="flex gap-3 text-sm leading-relaxed text-content-secondary">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500"></span>
+                    {{ point }}
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (job.requirements.length) {
+              <h2 class="mt-7 flex items-center gap-2 text-base font-semibold text-content">
+                <i class="pi pi-check-square text-primary-500"></i>
+                What we are looking for
+              </h2>
+              <ul class="mt-3 flex flex-col gap-2.5">
+                @for (point of job.requirements; track $index) {
+                  <li class="flex gap-3 text-sm leading-relaxed text-content-secondary">
+                    <i class="pi pi-check mt-0.5 shrink-0 text-xs text-emerald-600"></i>
+                    {{ point }}
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (job.qualifications.length || job.skills.length) {
+              <div class="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                @if (job.qualifications.length) {
+                  <div>
+                    <h3 class="text-sm font-semibold text-content">Qualifications</h3>
+                    <div class="mt-2.5 flex flex-wrap gap-2">
+                      @for (degree of job.qualifications; track degree) {
+                        <span
+                          class="inline-flex items-center gap-1.5 rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-medium text-primary-700"
+                        >
+                          <i class="pi pi-graduation-cap text-[10px]"></i>
+                          {{ degree }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (job.skills.length) {
+                  <div>
+                    <h3 class="text-sm font-semibold text-content">Skills</h3>
+                    <div class="mt-2.5 flex flex-wrap gap-2">
+                      @for (skill of job.skills; track skill) {
+                        <span
+                          class="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-content-secondary"
+                        >
+                          {{ skill }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        </div>
+
+        <!-- Apply panel -->
+        <aside class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+          <div class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm">
+            <div class="flex items-center gap-4">
+              <div
+                class="profile-ring flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
+                [style.--percent]="profilePercent()"
+              >
+                <div class="flex h-16 w-16 items-center justify-center rounded-full bg-bg-paper">
+                  <span class="text-lg font-bold text-content">{{ profilePercent() }}%</span>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-content">Profile strength</p>
+                <p class="mt-0.5 text-xs text-content-secondary">
+                  {{ sectionsLeft() }} sections left before you can apply
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled
+              class="mt-5 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-primary-500/60 px-4 py-3 text-sm font-semibold text-white"
+              title="Complete your profile to apply"
+            >
+              <i class="pi pi-send text-sm"></i>
+              Apply for this job
+            </button>
+            <p class="mt-2 text-center text-xs text-content-secondary">Unlocks once your profile is 100% complete.</p>
+
+            @if (job.deadlineLabel) {
+              <div class="mt-5 flex items-center gap-3 rounded-xl bg-surface-50 p-3">
+                <i class="pi pi-calendar text-primary-500"></i>
+                <div class="text-xs">
+                  <p class="font-semibold text-content">Apply by {{ job.deadlineLabel }}</p>
+                  @if (job.daysLeft !== null && job.daysLeft >= 0) {
+                    <p class="text-content-secondary">
+                      {{
+                        job.daysLeft === 0
+                          ? 'Last day today'
+                          : job.daysLeft + (job.daysLeft === 1 ? ' day left' : ' days left')
+                      }}
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm">
+            <h2 class="text-sm font-semibold text-content">Your next steps</h2>
+            <ol class="mt-4 flex flex-col gap-4">
+              @for (step of steps; track step.title; let i = $index; let last = $last) {
+                <li class="relative flex gap-3">
+                  @if (!last) {
+                    <span class="absolute left-[15px] top-9 h-[calc(100%-1.25rem)] w-px bg-border"></span>
+                  }
+                  <span
+                    class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                    [class.bg-emerald-500]="step.state === STEP_STATE.DONE"
+                    [class.bg-primary-500]="step.state === STEP_STATE.CURRENT"
+                    [class.text-white]="step.state !== STEP_STATE.UPCOMING"
+                    [class.bg-surface-100]="step.state === STEP_STATE.UPCOMING"
+                    [class.text-content-secondary]="step.state === STEP_STATE.UPCOMING"
+                  >
+                    @if (step.state === STEP_STATE.DONE) {
+                      <i class="pi pi-check text-xs"></i>
+                    } @else {
+                      {{ i + 1 }}
+                    }
+                  </span>
+                  <div class="min-w-0 pb-1">
+                    <p class="text-sm font-semibold text-content">{{ step.title }}</p>
+                    <p class="mt-0.5 text-xs leading-relaxed text-content-secondary">{{ step.description }}</p>
+                    @if (step.state === STEP_STATE.CURRENT) {
+                      <span
+                        class="mt-2 inline-block rounded-md bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700"
+                      >
+                        Profile form arrives in the next update
+                      </span>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
+        </aside>
+      </div>
+    }
+  }
+</section>

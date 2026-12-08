@@ -161,6 +161,21 @@ export const API_ROUTES = {
     EDIT: (rechargeId: string) => `petro-card-wallet/recharges/${rechargeId}`,
     DELETE: (rechargeId: string) => `petro-card-wallet/recharges/${rechargeId}`,
   },
+  CAREER: {
+    AUTH: {
+      SIGNUP: 'career/auth/signup',
+      VERIFY_EMAIL: 'career/auth/verify-email',
+      RESEND_OTP: 'career/auth/resend-otp',
+      LOGIN: 'career/auth/login',
+      FORGOT_PASSWORD: 'career/auth/forgot-password',
+      RESET_PASSWORD: 'career/auth/reset-password',
+      REFRESH_TOKEN: 'career/auth/refresh-token',
+      LOGOUT: 'career/auth/logout',
+      ME: 'career/auth/me',
+    },
+    PUBLIC_JOBS: 'public/careers/jobs',
+    PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
+  },
   RECRUITMENT: {
     JOB_OPENING: {
       LIST: 'job-openings',
@@ -567,10 +582,16 @@ export const GET_ENDPOINT_PATHS_WITHOUT_ERROR_TOAST = new Set<string>([
   API_ROUTES.NOTIFICATION.LIST,
 ]);
 
+/** Every careers-portal (candidate) endpoint starts with this. */
+export const CANDIDATE_API_PREFIX = 'career/';
+
 export const SKIP_AUTH_ENDPOINTS = [
   API_ROUTES.AUTH.LOGIN,
   API_ROUTES.AUTH.FORGOT_PASSWORD,
   API_ROUTES.AUTH.RESET_PASSWORD,
   API_ROUTES.AUTH.REFRESH_TOKEN,
   'assets/public',
+  // Careers portal: candidate calls carry the candidate token (CandidateAuthInterceptor).
+  CANDIDATE_API_PREFIX,
+  'public/careers',
 ] as const;

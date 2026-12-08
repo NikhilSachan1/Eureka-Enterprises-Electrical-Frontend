@@ -1,0 +1,173 @@
+<div class="min-h-screen flex flex-col bg-[var(--primary-lightest-color)]">
+  <header class="career-header sticky top-0 z-30">
+    <div class="career-header__accent"></div>
+    <div class="flex h-16 w-full items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <!-- Brand -->
+      <a
+        [routerLink]="homeLink"
+        class="group flex min-w-0 items-center gap-3"
+        aria-label="Eureka Careers home"
+      >
+        <span class="brand-mark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl p-1.5">
+          <img
+            src="assets/logo-256.webp"
+            alt=""
+            class="h-full w-full object-contain"
+          />
+        </span>
+        <span class="flex min-w-0 flex-col leading-tight">
+          <span class="flex items-baseline gap-1.5 text-[1.05rem] font-bold tracking-tight text-content">
+            Eureka
+            <span class="brand-text">Careers</span>
+          </span>
+          <span class="hidden truncate text-[11px] font-medium text-content-secondary sm:block">
+            Jobs at Eureka Enterprises
+          </span>
+        </span>
+      </a>
+
+      <!-- Nav (tablet and up) -->
+      <nav
+        class="ml-6 hidden items-center gap-1 sm:flex"
+        aria-label="Careers"
+      >
+        <a
+          [routerLink]="homeLink"
+          routerLinkActive="nav-link--active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+        >
+          <i class="pi pi-home text-xs"></i>
+          Dashboard
+        </a>
+        <a
+          [href]="careersSiteUrl()"
+          class="nav-link"
+        >
+          <i class="pi pi-briefcase text-xs"></i>
+          Browse jobs
+          <i class="pi pi-arrow-up-right text-[10px] opacity-60"></i>
+        </a>
+      </nav>
+
+      <!-- Account menu -->
+      <div
+        #accountMenu
+        class="relative ml-auto"
+      >
+        <button
+          type="button"
+          class="account-button flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 sm:pr-3"
+          [class.account-button--open]="isMenuOpen()"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="isMenuOpen()"
+          (click)="toggleMenu()"
+        >
+          <span class="avatar-ring flex h-9 w-9 items-center justify-center rounded-full p-[2px]">
+            <span
+              class="flex h-full w-full items-center justify-center rounded-full bg-bg-paper text-xs font-bold text-primary-600"
+            >
+              {{ session.initials() }}
+            </span>
+          </span>
+          <span class="hidden max-w-[9rem] flex-col text-left leading-tight md:flex">
+            <span class="truncate text-sm font-semibold text-content">{{ session.displayName() }}</span>
+            <span class="text-[11px] text-content-secondary">Candidate</span>
+          </span>
+          <i
+            class="pi pi-chevron-down text-[10px] text-content-secondary transition-transform"
+            [class.rotate-180]="isMenuOpen()"
+          ></i>
+        </button>
+
+        @if (isMenuOpen()) {
+          <div
+            class="account-menu absolute right-0 top-[calc(100%+0.6rem)] w-72 overflow-hidden rounded-2xl border border-border bg-bg-paper"
+            role="menu"
+          >
+            <div class="menu-head flex items-center gap-3 px-4 py-4 text-white">
+              <span
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm font-bold ring-2 ring-white/40"
+              >
+                {{ session.initials() }}
+              </span>
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold">{{ session.displayName() }}</span>
+                <span class="block truncate text-xs text-white/80">{{ session.candidate()?.email }}</span>
+                <span
+                  class="mt-1 inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-medium"
+                >
+                  <i class="pi pi-verified text-[10px]"></i>
+                  Email verified
+                </span>
+              </span>
+            </div>
+
+            <div class="p-1.5">
+              <a
+                [routerLink]="homeLink"
+                class="menu-item"
+                role="menuitem"
+                (click)="closeMenu()"
+              >
+                <i class="pi pi-home"></i>
+                Dashboard
+              </a>
+              <a
+                [href]="careersSiteUrl()"
+                class="menu-item"
+                role="menuitem"
+              >
+                <i class="pi pi-briefcase"></i>
+                Browse open jobs
+                <i class="pi pi-arrow-up-right ml-auto text-[10px] opacity-60"></i>
+              </a>
+              <span
+                class="menu-item menu-item--disabled"
+                role="menuitem"
+                aria-disabled="true"
+              >
+                <i class="pi pi-user-edit"></i>
+                My profile
+                <span
+                  class="ml-auto rounded-full bg-surface-100 px-2 py-0.5 text-[10px] font-semibold text-content-secondary"
+                >
+                  Soon
+                </span>
+              </span>
+              <span
+                class="menu-item menu-item--disabled"
+                role="menuitem"
+                aria-disabled="true"
+              >
+                <i class="pi pi-send"></i>
+                My applications
+                <span
+                  class="ml-auto rounded-full bg-surface-100 px-2 py-0.5 text-[10px] font-semibold text-content-secondary"
+                >
+                  Soon
+                </span>
+              </span>
+            </div>
+
+            <div class="border-t border-border p-1.5">
+              <button
+                type="button"
+                class="menu-item menu-item--danger w-full"
+                role="menuitem"
+                (click)="onLogout()"
+              >
+                <i class="pi pi-sign-out"></i>
+                Sign out
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <router-outlet />
+  </main>
+</div>

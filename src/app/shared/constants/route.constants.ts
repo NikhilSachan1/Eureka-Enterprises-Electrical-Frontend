@@ -27,6 +27,12 @@ export const ROUTE_BASE_PATHS = {
   ANNOUNCEMENT: 'announcement',
   MY_FILES: 'my-files',
   COMPANY_BANK_ACCOUNT: 'company-bank-account',
+  /** Careers portal for job seekers, outside the employee app. */
+  CAREER: {
+    BASE: 'career',
+    AUTH: 'auth',
+    JOBS: 'jobs',
+  },
   RECRUITMENT: {
     BASE: 'recruitment',
     JOB_OPENING: 'job-openings',
@@ -232,6 +238,17 @@ export const ROUTES = {
 
   MY_FILES: {
     LIST: `list`,
+  },
+
+  CAREER: {
+    AUTH: {
+      LOGIN: 'login',
+      SIGNUP: 'signup',
+      VERIFY_EMAIL: 'verify-email',
+      FORGOT_PASSWORD: 'forgot-password',
+      RESET_PASSWORD: 'reset-password',
+    },
+    APPLY: 'apply',
   },
 
   RECRUITMENT: {
