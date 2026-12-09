@@ -17,7 +17,11 @@ export const InvoiceBaseSchema = z.looseObject({
   taxableAmount: z.string(),
   tdsPercentage: z.string(),
   tdsAmount: z.string(),
-  gstPercentage: z.string(),
+  // Older rows can hold NULL; read it as 0% so one row cannot break the list.
+  gstPercentage: z
+    .string()
+    .nullable()
+    .transform(value => value ?? '0'),
   gstAmount: z.string(),
   totalAmount: z.string(),
   isGstHold: z.boolean(),
