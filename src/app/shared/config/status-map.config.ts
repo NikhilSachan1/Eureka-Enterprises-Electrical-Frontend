@@ -406,6 +406,16 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   closed: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // JOB APPLICATION STATUS (in review and rejected are shared above)
+  // ═══════════════════════════════════════════════════════════════════════════
+  applied: { icon: ICONS.ACTIONS.SEND, severity: 'info' },
+  shortlisted: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  interview: { icon: ICONS.COMMON.CALENDAR, severity: 'purple' },
+  offered: { icon: ICONS.COMMON.GIFT, severity: 'success' },
+  hired: { icon: ICONS.COMMON.FORCE, severity: 'success' },
+  withdrawn: { icon: ICONS.COMMON.UNDO, severity: 'secondary' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // PETRO CARD STATUS
   // ═══════════════════════════════════════════════════════════════════════════
   link: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },

@@ -36,6 +36,7 @@ export const ROUTE_BASE_PATHS = {
   RECRUITMENT: {
     BASE: 'recruitment',
     JOB_OPENING: 'job-openings',
+    JOB_APPLICATION: 'applications',
   },
   LEDGER: 'ledger',
   SITE: {
@@ -258,6 +259,10 @@ export const ROUTES = {
       LIST: `list`,
       ADD: `add`,
       EDIT: `edit`,
+    },
+    JOB_APPLICATION: {
+      LIST: `list`,
+      VIEW: `view`,
     },
   },
 

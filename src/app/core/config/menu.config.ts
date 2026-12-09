@@ -475,6 +475,19 @@ export const appMenu: ApplicationMenu = {
                 },
               ],
             },
+            {
+              label: 'Applications',
+              icon: ICONS.COMMON.USERS,
+              basePath: ROUTE_BASE_PATHS.RECRUITMENT.JOB_APPLICATION,
+              children: [
+                {
+                  label: 'Application List',
+                  icon: ICONS.COMMON.VIEW,
+                  routerLink: ROUTES.RECRUITMENT.JOB_APPLICATION.LIST,
+                  permission: [APP_PERMISSION.JOB_APPLICATION.TABLE_VIEW],
+                },
+              ],
+            },
           ],
         },
         {

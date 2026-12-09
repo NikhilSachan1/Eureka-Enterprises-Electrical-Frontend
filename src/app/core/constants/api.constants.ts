@@ -206,6 +206,15 @@ export const API_ROUTES = {
         `job-openings/${jobOpeningId}/status`,
       DELETE: (jobOpeningId: string) => `job-openings/${jobOpeningId}`,
     },
+    JOB_APPLICATION: {
+      LIST: 'job-applications',
+      JOB_OPTIONS: 'job-applications/job-options',
+      GET_BY_ID: (applicationId: string) => `job-applications/${applicationId}`,
+      CHANGE_STATUS: (applicationId: string) =>
+        `job-applications/${applicationId}/status`,
+      DOCUMENT_URL: (applicationId: string, documentId: string) =>
+        `job-applications/${applicationId}/documents/${documentId}/url`,
+    },
   },
   COMPANY_BANK_ACCOUNT: {
     LIST: 'company-bank-accounts',

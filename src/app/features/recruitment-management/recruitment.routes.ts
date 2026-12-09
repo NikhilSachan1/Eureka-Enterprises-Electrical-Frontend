@@ -14,4 +14,11 @@ export const RECRUITMENT_MANAGEMENT_ROUTES: Routes = [
         m => m.JOB_OPENING_MANAGEMENT_ROUTES
       ),
   },
+  {
+    path: ROUTE_BASE_PATHS.RECRUITMENT.JOB_APPLICATION,
+    loadChildren: () =>
+      import('./job-application-management/job-application.routes').then(
+        m => m.JOB_APPLICATION_MANAGEMENT_ROUTES
+      ),
+  },
 ];

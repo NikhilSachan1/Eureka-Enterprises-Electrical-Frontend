@@ -1,0 +1,193 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+
+@if (isLoading() && !view()) {
+  <div class="flex flex-col gap-4 p-1">
+    <div class="h-40 animate-pulse rounded-xl bg-surface-100"></div>
+    <div class="h-72 animate-pulse rounded-xl bg-surface-100"></div>
+  </div>
+} @else if (hasLoadFailed()) {
+  <div class="rounded-xl border border-border bg-bg-paper p-10 text-center">
+    <i class="pi pi-exclamation-triangle text-3xl text-amber-500"></i>
+    <p class="mt-3 text-base font-semibold text-content">Could not load this application</p>
+    <button
+      type="button"
+      class="mt-4 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
+      (click)="load()"
+    >
+      Try again
+    </button>
+  </div>
+} @else {
+  @let app = view();
+  @if (app) {
+    <div class="flex flex-col gap-4">
+      <!-- Candidate -->
+      <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+        <div class="flex flex-col gap-5 md:flex-row md:items-start">
+          <div class="flex min-w-0 flex-1 items-start gap-4">
+            @if (photoUrl()) {
+              <img
+                [src]="photoUrl()"
+                [alt]="app.candidateName"
+                class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-primary-100"
+              />
+            } @else {
+              <span
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-50 text-lg font-bold text-primary-600"
+              >
+                {{ app.initials }}
+              </span>
+            }
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl font-bold text-content">{{ app.candidateName }}</h2>
+                <app-status-tag [value]="app.statusLabel" />
+              </div>
+              <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-content-secondary">
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="pi pi-envelope text-xs"></i>
+                  {{ app.email }}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="pi pi-phone text-xs"></i>
+                  {{ app.phone }}
+                </span>
+              </p>
+              <p class="mt-2 text-sm">
+                <span class="font-semibold text-content">{{ app.jobTitle }}</span>
+                <span class="text-content-secondary">· {{ app.jobMeta }}</span>
+                @if (!app.isJobOpen) {
+                  <span class="ml-1 rounded bg-surface-100 px-1.5 py-0.5 text-[11px] text-content-secondary">
+                    Job closed
+                  </span>
+                }
+              </p>
+              <p class="mt-1 text-xs text-content-secondary">Applied on {{ app.appliedAt }}</p>
+            </div>
+          </div>
+
+          @if (canChangeStatus() && app.moves.length) {
+            <div class="flex flex-wrap gap-2 md:justify-end">
+              @for (move of app.moves; track move.status) {
+                <app-button
+                  [buttonConfig]="{ id: move.actionType, label: move.label, icon: move.icon, severity: move.severity }"
+                  (onButtonClick)="onMove(move)"
+                />
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 md:grid-cols-4">
+          @for (item of app.headline; track item.label) {
+            <div class="rounded-lg bg-surface-50 px-3 py-2.5">
+              <p class="text-[11px] uppercase tracking-wide text-content-secondary">{{ item.label }}</p>
+              <p class="mt-0.5 text-sm font-semibold text-content">{{ item.value }}</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <!-- Profile sections -->
+        <div class="flex min-w-0 flex-col gap-4 xl:col-span-2">
+          @for (section of app.sections; track section.title) {
+            <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+              <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                <i [class]="section.icon + ' text-primary-500'"></i>
+                {{ section.title }}
+              </h3>
+              @if (section.items.length) {
+                <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+                  @for (item of section.items; track item.label) {
+                    <div [ngClass]="{ 'sm:col-span-2': item.isWide }">
+                      <dt class="text-xs text-content-secondary">{{ item.label }}</dt>
+                      <dd class="mt-0.5 whitespace-pre-line break-words text-sm text-content">{{ item.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p class="mt-2 text-sm text-content-secondary">Not given.</p>
+              }
+            </section>
+          }
+
+          @if (app.skills.length) {
+            <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+              <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                <i class="pi pi-star text-primary-500"></i>
+                Skills
+              </h3>
+              <div class="mt-3 flex flex-wrap gap-2">
+                @for (skill of app.skills; track skill) {
+                  <span class="rounded-md border border-border px-2.5 py-1 text-xs text-content">{{ skill }}</span>
+                }
+              </div>
+            </section>
+          }
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-4">
+          <!-- Files -->
+          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+              <i class="pi pi-paperclip text-primary-500"></i>
+              Files sent
+            </h3>
+            <ul class="mt-3 flex flex-col gap-2">
+              @for (document of app.documents; track document.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-left transition hover:bg-surface-50"
+                    (click)="openDocument(document.id)"
+                  >
+                    <i [class]="document.icon + ' text-lg text-primary-500'"></i>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-medium text-content">{{ document.typeLabel }}</span>
+                      <span class="block truncate text-xs text-content-secondary">
+                        {{ document.fileName }} · {{ document.sizeLabel }}
+                      </span>
+                    </span>
+                    <i class="pi pi-external-link text-xs text-content-secondary"></i>
+                  </button>
+                </li>
+              } @empty {
+                <li class="text-sm text-content-secondary">No files.</li>
+              }
+            </ul>
+          </section>
+
+          <!-- History -->
+          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+              <i class="pi pi-history text-primary-500"></i>
+              History
+            </h3>
+            <ol class="mt-4 flex flex-col">
+              @for (event of app.history; track event.id; let last = $last) {
+                <li class="relative flex gap-3 pb-4">
+                  @if (!last) {
+                    <span class="absolute left-[7px] top-4 h-full w-px bg-border"></span>
+                  }
+                  <span
+                    class="relative mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2 border-primary-500 bg-bg-paper"
+                  ></span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-content">{{ event.title }}</p>
+                    <p class="text-xs text-content-secondary">{{ event.at }} · {{ event.byLine }}</p>
+                    @if (event.note) {
+                      <p class="mt-1.5 whitespace-pre-line rounded-md bg-surface-50 px-2.5 py-1.5 text-xs text-content">
+                        {{ event.note }}
+                      </p>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  }
+}
