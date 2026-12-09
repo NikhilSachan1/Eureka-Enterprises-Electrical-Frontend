@@ -61,7 +61,7 @@ export const CAREER_APPLY_STEPS: ICareerApplyStep[] = [
   {
     title: 'Submit your application',
     description:
-      'Apply in one click once the profile is 100% complete, then track it here.',
+      'Apply in one click once the profile is 100% complete, then track it in My applications.',
     state: ECareerApplyStepState.UPCOMING,
   },
 ];
@@ -76,17 +76,29 @@ export const CAREER_HOME_JOBS_COUNT = 3;
 export const CAREER_CLOSING_SOON_DAYS = 7;
 
 export const CAREER_STAT_TILES: ICareerStatTile[] = [
-  { label: 'Applied', icon: 'pi pi-send', tone: 'bg-sky-50 text-sky-600' },
-  { label: 'In review', icon: 'pi pi-eye', tone: 'bg-amber-50 text-amber-600' },
+  {
+    label: 'Applied',
+    icon: 'pi pi-send',
+    tone: 'bg-sky-50 text-sky-600',
+    summaryKey: 'applied',
+  },
+  {
+    label: 'In review',
+    icon: 'pi pi-eye',
+    tone: 'bg-amber-50 text-amber-600',
+    summaryKey: 'inReview',
+  },
   {
     label: 'Interviews',
     icon: 'pi pi-calendar',
     tone: 'bg-violet-50 text-violet-600',
+    summaryKey: 'interviews',
   },
   {
     label: 'Offers',
     icon: 'pi pi-star',
     tone: 'bg-emerald-50 text-emerald-600',
+    summaryKey: 'offers',
   },
 ];
 

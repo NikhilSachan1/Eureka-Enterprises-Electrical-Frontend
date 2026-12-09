@@ -200,10 +200,16 @@ export const toSalaryFormValues = (
 /** The apply page's steps: the profile is current until it is complete. */
 export const toApplySteps = (
   steps: ICareerApplyStep[],
-  isProfileComplete: boolean
+  isProfileComplete: boolean,
+  hasApplied: boolean
 ): ICareerApplyStep[] =>
   steps.map((step, index) => {
-    const current = isProfileComplete ? 2 : 1;
+    let current = 1;
+    if (hasApplied) {
+      current = steps.length;
+    } else if (isProfileComplete) {
+      current = 2;
+    }
     let state = ECareerApplyStepState.UPCOMING;
     if (index < current) {
       state = ECareerApplyStepState.DONE;

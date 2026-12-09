@@ -14,6 +14,7 @@ import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import {
+  CAREER_HOME_APPLICATIONS_COUNT,
   CAREER_HIRING_STEPS,
   CAREER_HOME_JOBS_COUNT,
   CAREER_PROFILE_SECTIONS,
@@ -21,6 +22,7 @@ import {
   CAREER_STAT_TILES,
 } from '../../constants';
 import { CandidateProfileService } from '../../services/candidate-profile.service';
+import { CandidateApplicationService } from '../../services/candidate-application.service';
 import { CandidateSessionService } from '../../services/candidate-session.service';
 import { CareerJobService } from '../../services/career-job.service';
 import { CareerSiteService } from '../../services/career-site.service';
@@ -31,6 +33,7 @@ import {
   toRequiredSections,
 } from '../../utils/candidate-profile.util';
 import { ECandidateProfileSection } from '../../types/candidate-profile.enum';
+import { toApplicationCard } from '../../utils/candidate-application.util';
 
 /** Careers home: welcome, profile strength, application counts and the newest open roles. */
 @Component({
@@ -43,6 +46,7 @@ import { ECandidateProfileSection } from '../../types/candidate-profile.enum';
 export class CareerHomeComponent implements OnInit {
   private readonly careerJobService = inject(CareerJobService);
   private readonly profileService = inject(CandidateProfileService);
+  private readonly applicationService = inject(CandidateApplicationService);
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly session = inject(CandidateSessionService);
@@ -54,6 +58,11 @@ export class CareerHomeComponent implements OnInit {
     ROUTE_BASE_PATHS.CAREER.BASE,
     ROUTES.CAREER.PROFILE,
   ];
+  protected readonly applicationsLink = [
+    '/',
+    ROUTE_BASE_PATHS.CAREER.BASE,
+    ROUTES.CAREER.APPLICATIONS,
+  ];
   protected readonly hiringSteps = CAREER_HIRING_STEPS;
   protected readonly skeletonCards = Array.from({
     length: CAREER_HOME_JOBS_COUNT,
@@ -62,6 +71,20 @@ export class CareerHomeComponent implements OnInit {
   protected readonly jobs = signal<ICareerJobCard[]>([]);
   protected readonly totalOpenJobs = signal(0);
   protected readonly isLoadingJobs = signal(true);
+
+  protected readonly applicationSummary = this.applicationService.summary;
+  /** The newest few, for the home panel. */
+  protected readonly recentApplications = computed(() =>
+    this.applicationService
+      .applications()
+      .slice(0, CAREER_HOME_APPLICATIONS_COUNT)
+      .map(toApplicationCard)
+  );
+  protected readonly hasMoreApplications = computed(
+    () =>
+      this.applicationService.applications().length >
+      CAREER_HOME_APPLICATIONS_COUNT
+  );
 
   /** The parts needed to apply; the optional bank part is left out here. */
   protected readonly profileSections = computed(() =>
@@ -94,6 +117,13 @@ export class CareerHomeComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: error => this.logger.warn('Could not load the profile', error),
+      });
+    this.applicationService
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: error =>
+          this.logger.warn('Could not load the applications', error),
       });
     this.careerJobService
       .getLatestJobs(CAREER_HOME_JOBS_COUNT)

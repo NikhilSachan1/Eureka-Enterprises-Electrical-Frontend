@@ -9,6 +9,14 @@ import {
   ICandidateDocumentsFormDto,
   ICandidateProfileDto,
 } from './candidate-profile.dto';
+import {
+  ICandidateApplicationListDto,
+  ICandidateApplicationSummaryDto,
+} from './candidate-application.dto';
+import {
+  ECandidateApplicationStatus,
+  ECareerApplicationFilter,
+} from './candidate-application.enum';
 
 export interface ICareerApplyStep {
   title: string;
@@ -38,6 +46,51 @@ export interface ICareerStatTile {
   label: string;
   icon: string;
   tone: string;
+  /** The count from the applications summary. */
+  summaryKey: keyof ICandidateApplicationSummaryDto;
+}
+
+/** How an application status looks to the candidate. */
+export interface ICareerApplicationStatusMeta {
+  label: string;
+  /** What it means for the candidate, in one line. */
+  description: string;
+  icon: string;
+  /** Tailwind classes for the status chip. */
+  tone: string;
+  /** Still in progress (shown under "Active"). */
+  isActive: boolean;
+}
+
+/** An application as My applications shows it. */
+export interface ICareerApplicationCard {
+  id: string;
+  status: ECandidateApplicationStatus;
+  statusMeta: ICareerApplicationStatusMeta;
+  appliedOn: string;
+  updatedOn: string;
+  canWithdraw: boolean;
+  /** Withdrawn, and the job is still open. */
+  canApplyAgain: boolean;
+  jobId: string;
+  jobTitle: string;
+  designationLabel: string | null;
+  location: string;
+  employmentTypeLabel: string;
+  initials: string;
+  isJobOpen: boolean;
+}
+
+/** A tab on My applications. */
+export interface ICareerApplicationFilterTab {
+  filter: ECareerApplicationFilter;
+  label: string;
+}
+
+/** The candidate's applications, kept with the candidate they belong to. */
+export interface ICareerApplicationState {
+  candidateId: string;
+  list: ICandidateApplicationListDto;
 }
 
 /** One part of the candidate profile. */

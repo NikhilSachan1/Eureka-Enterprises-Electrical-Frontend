@@ -70,7 +70,9 @@
           <i [class]="tile.icon + ' text-lg'"></i>
         </span>
         <div class="min-w-0">
-          <p class="text-2xl font-bold leading-none text-content">0</p>
+          <p class="text-2xl font-bold leading-none text-content">
+            {{ applicationSummary()?.[tile.summaryKey] ?? 0 }}
+          </p>
           <p class="mt-1 truncate text-xs font-medium text-content-secondary">{{ tile.label }}</p>
         </div>
       </div>
@@ -81,29 +83,77 @@
     <!-- My applications -->
     <div class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm lg:col-span-2">
       <div class="flex items-center justify-between gap-3">
-        <h2 class="text-base font-semibold text-content">My applications</h2>
+        <a
+          [routerLink]="applicationsLink"
+          class="text-base font-semibold text-content hover:text-primary-600"
+        >
+          My applications
+        </a>
         <span class="rounded-full bg-surface-100 px-2.5 py-0.5 text-xs font-medium text-content-secondary">
-          0 active
+          {{ applicationSummary()?.active ?? 0 }} active
         </span>
       </div>
 
-      <div
-        class="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-medium px-4 py-10 text-center"
-      >
-        <span class="relative flex h-16 w-16 items-center justify-center">
-          <span
-            class="absolute inset-0 animate-ping rounded-full bg-primary-100 opacity-60 motion-reduce:animate-none"
-          ></span>
-          <span class="relative flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-500">
-            <i class="pi pi-send text-2xl"></i>
+      @if (recentApplications().length) {
+        <ul class="mt-4 flex flex-col divide-y divide-border">
+          @for (application of recentApplications(); track application.id) {
+            <li>
+              <a
+                [routerLink]="applicationsLink"
+                class="-mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition hover:bg-surface-50"
+              >
+                <span
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-xs font-bold text-white"
+                >
+                  {{ application.initials }}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-content">{{ application.jobTitle }}</p>
+                  <p class="truncate text-xs text-content-secondary">
+                    {{ application.location }} · Applied {{ application.appliedOn }}
+                  </p>
+                </div>
+                <span
+                  class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                  [ngClass]="application.statusMeta.tone"
+                >
+                  <i [class]="application.statusMeta.icon + ' text-[10px]'"></i>
+                  {{ application.statusMeta.label }}
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+        @if (hasMoreApplications()) {
+          <a
+            [routerLink]="applicationsLink"
+            class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary-500 hover:underline"
+          >
+            See all applications
+            <i class="pi pi-arrow-right text-xs"></i>
+          </a>
+        }
+      } @else {
+        <div
+          class="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-medium px-4 py-10 text-center"
+        >
+          <span class="relative flex h-16 w-16 items-center justify-center">
+            <span
+              class="absolute inset-0 animate-ping rounded-full bg-primary-100 opacity-60 motion-reduce:animate-none"
+            ></span>
+            <span
+              class="relative flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-500"
+            >
+              <i class="pi pi-send text-2xl"></i>
+            </span>
           </span>
-        </span>
-        <p class="text-base font-semibold text-content">Your first application is one click away</p>
-        <p class="max-w-md text-sm text-content-secondary">
-          Pick a role below or on our careers page. Every application shows up here with its live status, from screening
-          to your joining date.
-        </p>
-      </div>
+          <p class="text-base font-semibold text-content">Your first application is one click away</p>
+          <p class="max-w-md text-sm text-content-secondary">
+            Pick a role below or on our careers page. Every application shows up here with its live status, from
+            screening to your joining date.
+          </p>
+        </div>
+      }
     </div>
 
     <!-- Profile checklist -->

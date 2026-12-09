@@ -1,0 +1,55 @@
+import { JOB_EMPLOYMENT_TYPE_DATA } from '@shared/config';
+import { getMappedValueFromArrayOfObjects } from '@shared/utility';
+import { CAREER_APPLICATION_STATUS_META } from '../constants/career-application.constants';
+import { ICandidateApplicationDto } from '../types/candidate-application.dto';
+import {
+  ECandidateApplicationStatus,
+  ECareerApplicationFilter,
+} from '../types/candidate-application.enum';
+import { ICareerApplicationCard } from '../types/candidate.interface';
+import { toInitials } from './career-job.util';
+
+const dateLabel = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+export const toApplicationCard = (
+  application: ICandidateApplicationDto
+): ICareerApplicationCard => {
+  const { job } = application;
+  const isWithdrawn =
+    application.status === ECandidateApplicationStatus.WITHDRAWN;
+  return {
+    id: application.id,
+    status: application.status,
+    statusMeta: CAREER_APPLICATION_STATUS_META[application.status],
+    appliedOn: dateLabel.format(new Date(application.appliedAt)),
+    updatedOn: dateLabel.format(new Date(application.statusChangedAt)),
+    canWithdraw: application.canWithdraw,
+    canApplyAgain: isWithdrawn && job.isAcceptingApplications,
+    jobId: job.id,
+    jobTitle: job.title,
+    designationLabel: job.designationLabel,
+    location: job.location,
+    employmentTypeLabel: getMappedValueFromArrayOfObjects(
+      JOB_EMPLOYMENT_TYPE_DATA,
+      job.employmentType
+    ),
+    initials: toInitials(job.title),
+    isJobOpen: job.isAcceptingApplications,
+  };
+};
+
+export const matchesApplicationFilter = (
+  card: ICareerApplicationCard,
+  filter: ECareerApplicationFilter
+): boolean => {
+  if (filter === ECareerApplicationFilter.ALL) {
+    return true;
+  }
+  return filter === ECareerApplicationFilter.ACTIVE
+    ? card.statusMeta.isActive
+    : !card.statusMeta.isActive;
+};

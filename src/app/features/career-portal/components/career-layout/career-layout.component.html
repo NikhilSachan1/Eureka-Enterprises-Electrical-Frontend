@@ -41,6 +41,14 @@
           Dashboard
         </a>
         <a
+          [routerLink]="applicationsLink"
+          routerLinkActive="nav-link--active"
+          class="nav-link"
+        >
+          <i class="pi pi-send text-xs"></i>
+          My applications
+        </a>
+        <a
           [href]="careersSiteUrl()"
           class="nav-link"
         >
@@ -131,19 +139,15 @@
                 <i class="pi pi-user-edit"></i>
                 My profile
               </a>
-              <span
-                class="menu-item menu-item--disabled"
+              <a
+                [routerLink]="applicationsLink"
+                class="menu-item"
                 role="menuitem"
-                aria-disabled="true"
+                (click)="closeMenu()"
               >
                 <i class="pi pi-send"></i>
                 My applications
-                <span
-                  class="ml-auto rounded-full bg-surface-100 px-2 py-0.5 text-[10px] font-semibold text-content-secondary"
-                >
-                  Soon
-                </span>
-              </span>
+              </a>
             </div>
 
             <div class="border-t border-border p-1.5">

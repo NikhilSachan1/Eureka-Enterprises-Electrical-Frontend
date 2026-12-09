@@ -250,6 +250,7 @@ export const ROUTES = {
     },
     APPLY: 'apply',
     PROFILE: 'profile',
+    APPLICATIONS: 'applications',
   },
 
   RECRUITMENT: {

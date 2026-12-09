@@ -31,7 +31,7 @@ export const toCareerJobSummary = (
 });
 
 /** "Senior Testing Engineer" → "ST". */
-const toInitials = (title: string): string =>
+export const toInitials = (title: string): string =>
   title
     .split(/[\s–-]+/)
     .filter(word => /^[a-z]/i.test(word))

@@ -187,6 +187,12 @@ export const API_ROUTES = {
       DOCUMENT_URL: (documentId: string) =>
         `career/profile/documents/${documentId}/url`,
     },
+    APPLICATIONS: {
+      LIST: 'career/applications',
+      APPLY: 'career/applications',
+      WITHDRAW: (applicationId: string) =>
+        `career/applications/${applicationId}/withdraw`,
+    },
     PUBLIC_JOBS: 'public/careers/jobs',
     PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
   },
