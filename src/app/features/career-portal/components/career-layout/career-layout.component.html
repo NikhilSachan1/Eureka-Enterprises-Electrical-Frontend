@@ -122,19 +122,15 @@
                 Browse open jobs
                 <i class="pi pi-arrow-up-right ml-auto text-[10px] opacity-60"></i>
               </a>
-              <span
-                class="menu-item menu-item--disabled"
+              <a
+                [routerLink]="profileLink"
+                class="menu-item"
                 role="menuitem"
-                aria-disabled="true"
+                (click)="closeMenu()"
               >
                 <i class="pi pi-user-edit"></i>
                 My profile
-                <span
-                  class="ml-auto rounded-full bg-surface-100 px-2 py-0.5 text-[10px] font-semibold text-content-secondary"
-                >
-                  Soon
-                </span>
-              </span>
+              </a>
               <span
                 class="menu-item menu-item--disabled"
                 role="menuitem"

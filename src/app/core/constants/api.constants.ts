@@ -173,6 +173,20 @@ export const API_ROUTES = {
       LOGOUT: 'career/auth/logout',
       ME: 'career/auth/me',
     },
+    PROFILE: {
+      GET: 'career/profile',
+      OPTIONS: 'career/profile/options',
+      PERSONAL: 'career/profile/personal',
+      EDUCATION_EXPERIENCE: 'career/profile/education-experience',
+      SALARY_NOTICE: 'career/profile/salary-notice',
+      IDENTITY: 'career/profile/identity',
+      BANK: 'career/profile/bank',
+      DOCUMENTS: 'career/profile/documents',
+      DOCUMENT: (documentId: string) =>
+        `career/profile/documents/${documentId}`,
+      DOCUMENT_URL: (documentId: string) =>
+        `career/profile/documents/${documentId}/url`,
+    },
     PUBLIC_JOBS: 'public/careers/jobs',
     PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
   },

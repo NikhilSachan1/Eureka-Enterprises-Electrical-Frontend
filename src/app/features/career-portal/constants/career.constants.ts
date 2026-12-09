@@ -6,6 +6,7 @@ import {
   ICareerProfileSection,
   ICareerStatTile,
 } from '../types/candidate.interface';
+import { ECandidateProfileSection } from '../types/candidate-profile.enum';
 
 /** The candidate session (tokens + candidate), apart from the employee session. */
 export const CAREER_SESSION_STORAGE_KEY = 'career_session';
@@ -89,37 +90,46 @@ export const CAREER_STAT_TILES: ICareerStatTile[] = [
   },
 ];
 
-/** The parts of the profile. Only the account is filled in until the profile form ships. */
+/** The parts of the profile, in the order the profile page shows them. */
 export const CAREER_PROFILE_SECTIONS: ICareerProfileSection[] = [
   {
+    section: ECandidateProfileSection.ACCOUNT,
     title: 'Account',
     description: 'Name, email and mobile number',
     icon: 'pi pi-user',
-    isDone: true,
   },
   {
+    section: ECandidateProfileSection.PERSONAL,
     title: 'Personal details',
-    description: 'Date of birth, address, photo',
+    description: 'Photo, family, blood group, address',
     icon: 'pi pi-id-card',
-    isDone: false,
   },
   {
+    section: ECandidateProfileSection.EDUCATION_EXPERIENCE,
     title: 'Education & experience',
     description: 'Degrees, past jobs, skills',
     icon: 'pi pi-book',
-    isDone: false,
   },
   {
+    section: ECandidateProfileSection.SALARY_NOTICE,
     title: 'Salary & notice period',
     description: 'Current and expected salary',
     icon: 'pi pi-wallet',
-    isDone: false,
+    needsCareerAnswer: true,
   },
   {
+    section: ECandidateProfileSection.DOCUMENTS,
     title: 'Documents',
-    description: 'Resume, salary slips, bank statement',
+    description: 'Resume, ID proofs, certificates',
     icon: 'pi pi-file',
-    isDone: false,
+    needsCareerAnswer: true,
+  },
+  {
+    section: ECandidateProfileSection.BANK,
+    title: 'Bank account',
+    description: 'Where your salary goes',
+    icon: 'pi pi-building-columns',
+    isOptional: true,
   },
 ];
 

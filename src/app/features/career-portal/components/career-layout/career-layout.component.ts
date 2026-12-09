@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { LoggerService } from '@core/services';
-import { ROUTE_BASE_PATHS } from '@shared/constants';
+import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { CareerSiteService } from '../../services/career-site.service';
 import { CandidateAuthService } from '../../services/candidate-auth.service';
 import { CandidateSessionService } from '../../services/candidate-session.service';
@@ -35,6 +35,11 @@ export class CareerLayoutComponent implements OnInit {
   protected readonly session = inject(CandidateSessionService);
 
   protected readonly homeLink = ['/', ROUTE_BASE_PATHS.CAREER.BASE];
+  protected readonly profileLink = [
+    '/',
+    ROUTE_BASE_PATHS.CAREER.BASE,
+    ROUTES.CAREER.PROFILE,
+  ];
   protected readonly careersSiteUrl = inject(CareerSiteService).careersUrl;
   protected readonly isMenuOpen = signal(false);
   private readonly accountMenu =

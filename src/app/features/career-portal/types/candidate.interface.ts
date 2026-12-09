@@ -1,5 +1,14 @@
 import { Signal } from '@angular/core';
 import { ECareerApplyStepState } from './candidate-auth.enum';
+import {
+  ECandidateDocumentField,
+  ECandidateDocumentType,
+  ECandidateProfileSection,
+} from './candidate-profile.enum';
+import {
+  ICandidateDocumentsFormDto,
+  ICandidateProfileDto,
+} from './candidate-profile.dto';
 
 export interface ICareerApplyStep {
   title: string;
@@ -31,14 +40,37 @@ export interface ICareerStatTile {
   tone: string;
 }
 
-/** One part of the candidate profile and whether it is filled in. */
+/** One part of the candidate profile. */
 export interface ICareerProfileSection {
+  section: ECandidateProfileSection;
   title: string;
   description: string;
   icon: string;
-  isDone: boolean;
+  /** Not needed to apply, and not counted in the percent. */
+  isOptional?: boolean;
+  /** Locked until Education & experience says fresher or experienced. */
+  needsCareerAnswer?: boolean;
 }
 
+/** A profile part with whether the candidate has filled it in. */
+export interface ICareerProfileSectionView extends ICareerProfileSection {
+  isDone: boolean;
+  /** Can't be opened yet: it depends on an earlier part. */
+  isLocked: boolean;
+}
+
+/**
+ * A section of the documents step. Each cell is one grid column of fields stacked
+ * together, e.g. a card's number above its upload.
+ */
+export interface ICareerDocumentSection {
+  title: string;
+  description: string;
+  icon: string;
+  cells: (keyof ICandidateDocumentsFormDto)[][];
+}
+
+/** A saved degree or job, as shown in the list on the education step. */
 export interface ICareerHiringStep {
   title: string;
   description: string;
@@ -64,3 +96,20 @@ export interface ICareerJobDetail extends ICareerJobCard {
   skills: string[];
   qualifications: string[];
 }
+
+/** The loaded profile with the candidate it belongs to. */
+export interface ICandidateProfileState {
+  candidateId: string;
+  profile: ICandidateProfileDto;
+}
+
+/** A file in the documents form and the document type it is for. */
+export interface ICareerDocumentFile {
+  type: ECandidateDocumentType;
+  file: File;
+}
+
+/** Files per field of the documents form. */
+export type ICareerDocumentFiles = Partial<
+  Record<ECandidateDocumentField, File[]>
+>;

@@ -1,0 +1,116 @@
+// Shared look of the profile steps. Each step's stylesheet includes `step-styles`.
+
+@mixin step-styles {
+  // Two-column field grids: a field left alone on the last row takes the full width.
+  .field-grid {
+    @media (min-width: 768px) {
+      > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--p-surface-200);
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.65rem 1.15rem;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  .btn-primary {
+    color: white;
+    background: linear-gradient(135deg, var(--p-primary-500), var(--p-primary-700));
+    box-shadow: 0 8px 18px -10px var(--p-primary-600);
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 10px 22px -10px var(--p-primary-700);
+    }
+  }
+
+  .btn-secondary {
+    color: var(--p-primary-700);
+    background: var(--p-primary-50);
+    border: 1px solid var(--p-primary-200);
+
+    &:hover:not(:disabled) {
+      background: var(--p-primary-100);
+    }
+  }
+
+  .btn-ghost {
+    padding: 0.45rem 0.7rem;
+    font-weight: 500;
+    color: var(--p-text-muted-color, #64748b);
+
+    &:hover:not(:disabled) {
+      color: var(--p-primary-600);
+      background: var(--p-primary-50);
+    }
+
+    &.is-danger:hover:not(:disabled) {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+  }
+
+  .step-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.75rem;
+    font-size: 0.85rem;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+  }
+
+  .sub-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--p-text-color);
+  }
+
+  .entry-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    color: var(--p-primary-600);
+    background: var(--p-primary-50);
+  }
+}

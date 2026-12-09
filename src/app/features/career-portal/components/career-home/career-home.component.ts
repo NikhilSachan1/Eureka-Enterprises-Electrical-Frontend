@@ -17,13 +17,20 @@ import {
   CAREER_HIRING_STEPS,
   CAREER_HOME_JOBS_COUNT,
   CAREER_PROFILE_SECTIONS,
+  CAREER_PROFILE_STEP_QUERY_PARAM,
   CAREER_STAT_TILES,
 } from '../../constants';
+import { CandidateProfileService } from '../../services/candidate-profile.service';
 import { CandidateSessionService } from '../../services/candidate-session.service';
 import { CareerJobService } from '../../services/career-job.service';
 import { CareerSiteService } from '../../services/career-site.service';
 import { ICareerJobCard } from '../../types/candidate.interface';
 import { toCareerJobCard } from '../../utils/career-job.util';
+import {
+  toProfileSectionViews,
+  toRequiredSections,
+} from '../../utils/candidate-profile.util';
+import { ECandidateProfileSection } from '../../types/candidate-profile.enum';
 
 /** Careers home: welcome, profile strength, application counts and the newest open roles. */
 @Component({
@@ -35,13 +42,18 @@ import { toCareerJobCard } from '../../utils/career-job.util';
 })
 export class CareerHomeComponent implements OnInit {
   private readonly careerJobService = inject(CareerJobService);
+  private readonly profileService = inject(CandidateProfileService);
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly session = inject(CandidateSessionService);
   protected readonly careersSiteUrl = inject(CareerSiteService).careersUrl;
 
   protected readonly statTiles = CAREER_STAT_TILES;
-  protected readonly profileSections = CAREER_PROFILE_SECTIONS;
+  protected readonly profileLink = [
+    '/',
+    ROUTE_BASE_PATHS.CAREER.BASE,
+    ROUTES.CAREER.PROFILE,
+  ];
   protected readonly hiringSteps = CAREER_HIRING_STEPS;
   protected readonly skeletonCards = Array.from({
     length: CAREER_HOME_JOBS_COUNT,
@@ -51,10 +63,22 @@ export class CareerHomeComponent implements OnInit {
   protected readonly totalOpenJobs = signal(0);
   protected readonly isLoadingJobs = signal(true);
 
+  /** The parts needed to apply; the optional bank part is left out here. */
+  protected readonly profileSections = computed(() =>
+    toRequiredSections(
+      toProfileSectionViews(
+        CAREER_PROFILE_SECTIONS,
+        this.profileService.completion(),
+        this.profileService.isCareerKnown()
+      )
+    )
+  );
   protected readonly profilePercent = computed(() => {
-    const done = this.profileSections.filter(section => section.isDone).length;
-    return Math.round((done / this.profileSections.length) * 100);
+    const sections = this.profileSections();
+    const done = sections.filter(section => section.isDone).length;
+    return Math.round((done / sections.length) * 100);
   });
+  protected readonly isProfileComplete = this.profileService.isComplete;
   /** Morning / afternoon / evening, by the candidate's clock. */
   protected readonly greeting = computed(() => {
     const hour = new Date().getHours();
@@ -65,6 +89,12 @@ export class CareerHomeComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.profileService
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: error => this.logger.warn('Could not load the profile', error),
+      });
     this.careerJobService
       .getLatestJobs(CAREER_HOME_JOBS_COUNT)
       .pipe(
@@ -78,6 +108,12 @@ export class CareerHomeComponent implements OnInit {
         },
         error: error => this.logger.warn('Could not load open jobs', error),
       });
+  }
+
+  protected stepQuery(
+    section: ECandidateProfileSection
+  ): Record<string, string> {
+    return { [CAREER_PROFILE_STEP_QUERY_PARAM]: section };
   }
 
   protected applyLink(jobId: string): string[] {

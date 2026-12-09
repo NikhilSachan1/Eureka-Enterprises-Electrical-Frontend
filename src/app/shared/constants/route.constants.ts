@@ -249,6 +249,7 @@ export const ROUTES = {
       RESET_PASSWORD: 'reset-password',
     },
     APPLY: 'apply',
+    PROFILE: 'profile',
   },
 
   RECRUITMENT: {
