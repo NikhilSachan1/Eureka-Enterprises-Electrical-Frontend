@@ -450,6 +450,9 @@ export const toJobApplicationDetailView = (
     : [];
 
   const { identity } = profile;
+  const photo = profile.documents.find(
+    document => document.type === ECandidateDocumentType.PROFILE_PICTURE
+  );
   const { bank } = profile;
 
   return {
@@ -571,10 +574,8 @@ export const toJobApplicationDetailView = (
     ],
     skills: career.skills,
     documents: toDocuments(profile.documents),
-    photoDocumentId:
-      profile.documents.find(
-        document => document.type === ECandidateDocumentType.PROFILE_PICTURE
-      )?.id ?? null,
+    photoDocumentId: photo?.id ?? null,
+    photoFileName: photo?.fileName ?? null,
     history: detail.history.map(toHistoryItem),
     moves: toMoveActions(detail.allowedMoves),
     closure: toClosure(detail),

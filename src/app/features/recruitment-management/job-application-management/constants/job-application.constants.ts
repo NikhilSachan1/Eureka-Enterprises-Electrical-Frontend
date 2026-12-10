@@ -100,6 +100,12 @@ export const JOB_APPLICATION_DOCUMENT_LABELS: Record<
   [ECandidateDocumentType.UAN]: 'UAN card',
 };
 
+export const JOB_APPLICATION_FILES_TEXT = {
+  VIEW_ALL: 'View all',
+  PHOTO: 'Profile photo',
+  OPEN_PHOTO: 'Open photo',
+} as const;
+
 export const JOB_APPLICATION_MESSAGES = {
   LOADING: {
     MOVE: (label: string) => ({

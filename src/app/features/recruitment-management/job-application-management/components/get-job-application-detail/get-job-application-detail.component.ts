@@ -10,13 +10,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin, map } from 'rxjs';
 import { AppPermissionService, LoggerService } from '@core/services';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
   DrawerService,
+  GalleryService,
   LoadingService,
   NotificationService,
 } from '@shared/services';
@@ -41,6 +42,7 @@ import {
 import {
   JOB_APPLICATION_CLOSURE_TEXT,
   JOB_APPLICATION_DETAIL_SKELETON,
+  JOB_APPLICATION_FILES_TEXT,
   JOB_APPLICATION_MESSAGES,
   JOB_APPLICATION_SEND_TEST_ACTION,
   JOB_APPLICATION_TEST_ACTIONS,
@@ -86,6 +88,7 @@ export class GetJobApplicationDetailComponent implements OnInit {
   private readonly permissionService = inject(AppPermissionService);
   private readonly loadingService = inject(LoadingService);
   private readonly drawerService = inject(DrawerService);
+  private readonly galleryService = inject(GalleryService);
   private readonly notificationService = inject(NotificationService);
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
@@ -119,6 +122,7 @@ export class GetJobApplicationDetailComponent implements OnInit {
   protected readonly sendTestAction = JOB_APPLICATION_SEND_TEST_ACTION;
   protected readonly testActions = JOB_APPLICATION_TEST_ACTIONS;
   protected readonly closureText = JOB_APPLICATION_CLOSURE_TEXT;
+  protected readonly filesText = JOB_APPLICATION_FILES_TEXT;
   private readonly tests = signal<IJobApplicationTestDto[]>([]);
   protected readonly isLoadingTests = signal(true);
   protected readonly testViews = computed(() =>
@@ -263,31 +267,54 @@ export class GetJobApplicationDetailComponent implements OnInit {
     );
   }
 
-  /** Opens a file in a new tab through a short-lived link. */
+  /** Opens the files in the shared gallery, starting with the one clicked. */
   protected openDocument(documentId: string): void {
-    // Opened first so the browser does not block it as a pop-up.
-    const tab = window.open('', '_blank');
+    const documents = this.view()?.documents ?? [];
+    const start = documents.findIndex(document => document.id === documentId);
+    if (start < 0) {
+      return;
+    }
+    const ordered = [...documents.slice(start), ...documents.slice(0, start)];
     this.loadingService.show(JOB_APPLICATION_MESSAGES.LOADING.FILE);
-    this.jobApplicationService
-      .getDocumentUrl(this.applicationId(), documentId)
+    forkJoin(
+      ordered.map(document =>
+        this.jobApplicationService
+          .getDocumentUrl(this.applicationId(), document.id)
+          .pipe(
+            map(({ url }) => ({
+              // The gallery reads the file type from the name and shows it as the caption.
+              mediaKey: `${document.typeLabel} - ${document.fileName}`,
+              actualMediaUrl: url,
+            }))
+          )
+      )
+    )
       .pipe(
         finalize(() => this.loadingService.hide()),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: ({ url }) => {
-          if (tab) {
-            tab.location.href = url;
-          } else {
-            window.open(url, '_blank', 'noopener');
-          }
-        },
+        next: media => this.galleryService.show(media),
         error: error => {
-          tab?.close();
           this.notificationService.error(JOB_APPLICATION_MESSAGES.ERROR.FILE);
-          this.logger.error('Could not open the application file', error);
+          this.logger.error('Could not open the application files', error);
         },
       });
+  }
+
+  /** The photo is already loaded for the header, so no extra request. */
+  protected openPhoto(): void {
+    const url = this.photoUrl();
+    const fileName = this.view()?.photoFileName;
+    if (!url || !fileName) {
+      return;
+    }
+    this.galleryService.show([
+      {
+        mediaKey: `${JOB_APPLICATION_FILES_TEXT.PHOTO} - ${fileName}`,
+        actualMediaUrl: url,
+      },
+    ]);
   }
 
   private loadPhoto(documentId: string | null): void {

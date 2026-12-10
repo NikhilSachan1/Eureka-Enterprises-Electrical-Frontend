@@ -106,6 +106,8 @@ export interface IJobApplicationDetailView {
   skills: string[];
   documents: IJobApplicationDocumentItem[];
   photoDocumentId: string | null;
+  /** With its extension, so the gallery can tell the file type. */
+  photoFileName: string | null;
   history: IJobApplicationHistoryItem[];
   moves: IJobApplicationMoveAction[];
   /** Why it was rejected or withdrawn, and who did it; null while it is still moving. */
