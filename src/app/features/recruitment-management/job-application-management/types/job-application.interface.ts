@@ -18,9 +18,22 @@ export interface IJobApplication {
   location: string;
   statusValue: ECandidateApplicationStatus;
   status: string;
-  testStatus: string;
+  progress: IJobApplicationProgress;
   appliedAt: string;
   originalRawData: IJobApplicationGetBaseResponseDto;
+}
+
+/** One step of the pipeline column. */
+export interface IJobApplicationProgressStep {
+  label: string;
+  /** What the step means for this application: a date, "HR is reviewing", "Passed", … */
+  note: string;
+  stateClass: string;
+}
+
+/** The vertical pipeline shown in the applications list. */
+export interface IJobApplicationProgress {
+  steps: IJobApplicationProgressStep[];
 }
 
 /** A button that moves an application to another status. */
@@ -95,6 +108,17 @@ export interface IJobApplicationDetailView {
   photoDocumentId: string | null;
   history: IJobApplicationHistoryItem[];
   moves: IJobApplicationMoveAction[];
+  /** Why it was rejected or withdrawn, and who did it; null while it is still moving. */
+  closure: IJobApplicationClosure | null;
+}
+
+/** The banner on a rejected or withdrawn application. */
+export interface IJobApplicationClosure {
+  title: string;
+  reason: string;
+  byLine: string;
+  at: string;
+  isRejected: boolean;
 }
 
 /** Config lists used to show labels instead of stored codes. */

@@ -55,6 +55,7 @@ export const JobApplicationGetBaseResponseSchema = z.looseObject({
   city: z.string().nullable(),
   state: z.string().nullable(),
   testStatus: z.enum(ECandidateTestStatus).nullable(),
+  previousStatus: z.enum(ECandidateApplicationStatus).nullable().optional(),
 });
 
 export const JobApplicationGetResponseSchema = z.looseObject({

@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { NgClass } from '@angular/common';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
@@ -48,7 +49,12 @@ import {
 /** HR's list of applications across all jobs. */
 @Component({
   selector: 'app-get-job-application',
-  imports: [PageHeaderComponent, SearchFilterComponent, DataTableComponent],
+  imports: [
+    NgClass,
+    PageHeaderComponent,
+    SearchFilterComponent,
+    DataTableComponent,
+  ],
   templateUrl: './get-job-application.component.html',
   styleUrl: './get-job-application.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

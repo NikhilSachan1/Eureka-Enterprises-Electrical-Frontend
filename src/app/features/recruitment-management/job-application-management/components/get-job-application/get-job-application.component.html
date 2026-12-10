@@ -7,6 +7,29 @@
   />
 </div>
 
+<ng-template
+  #applicationProgress
+  let-row
+>
+  @let progress = $any(row).progress;
+  <div class="ja-flow">
+    @for (step of progress.steps; track step.label) {
+      <div
+        class="ja-flow__step"
+        [ngClass]="step.stateClass"
+      >
+        <span class="ja-flow__dot"></span>
+        <span class="ja-flow__text">
+          <span class="ja-flow__label">{{ step.label }}</span>
+          @if (step.note) {
+            <span class="ja-flow__note">{{ step.note }}</span>
+          }
+        </span>
+      </div>
+    }
+  </div>
+</ng-template>
+
 <app-data-table
   #dataTable
   [tableConfig]="table.tableConfig()"
@@ -15,6 +38,7 @@
   [loading]="table.loading()"
   [bulkActionButtons]="table.bulkActions()"
   [rowActions]="table.rowActions()"
+  [customBodyTemplates]="{ applicationProgress: applicationProgress }"
   (rowActionClick)="handleTableActionClick($any($event))"
   (filterData)="onTableStateChange($event)"
 />

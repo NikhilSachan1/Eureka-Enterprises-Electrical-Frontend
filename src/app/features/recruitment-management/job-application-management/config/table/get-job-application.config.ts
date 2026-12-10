@@ -37,14 +37,8 @@ export const JOB_APPLICATION_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig
     { field: 'location', header: 'Location', showSort: false },
     {
       field: 'status',
-      header: 'Status',
-      bodyTemplate: EDataType.STATUS,
-      showSort: false,
-    },
-    {
-      field: 'testStatus',
-      header: 'MCQ Test',
-      bodyTemplate: EDataType.STATUS,
+      header: 'Progress',
+      customTemplateKey: 'applicationProgress',
       showSort: false,
     },
     {
@@ -63,6 +57,13 @@ export const JOB_APPLICATION_TABLE_ROW_ACTIONS_CONFIG: Partial<
     ...COMMON_ROW_ACTIONS.VIEW,
     tooltip: 'Open application',
     permission: [APP_PERMISSION.JOB_APPLICATION.TABLE_VIEW],
+  },
+  {
+    id: EButtonActionType.CHANGE_STATUS,
+    tooltip: 'Mark In Review',
+    permission: [APP_PERMISSION.JOB_APPLICATION.CHANGE_STATUS],
+    hideWhen: row =>
+      !canMove(row.statusValue, ECandidateApplicationStatus.IN_REVIEW),
   },
   {
     ...COMMON_ROW_ACTIONS.APPROVE,

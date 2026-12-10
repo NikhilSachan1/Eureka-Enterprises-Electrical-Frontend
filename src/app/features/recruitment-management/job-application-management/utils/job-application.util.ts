@@ -1,5 +1,6 @@
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import { ECandidateDocumentType } from '@features/career-portal/types/candidate-profile.enum';
+import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
 import {
   formatCtc,
   noticePeriodLabel,
@@ -10,18 +11,25 @@ import { ICONS } from '@shared/constants';
 import { IOptionDropdown } from '@shared/types';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
 import {
+  JOB_APPLICATION_CLOSURE_TEXT,
   JOB_APPLICATION_DOCUMENT_LABELS,
   JOB_APPLICATION_HISTORY_DOT,
   JOB_APPLICATION_HISTORY_TEXT,
   JOB_APPLICATION_HR_TRANSITIONS,
   JOB_APPLICATION_MOVE_ACTIONS,
+  JOB_APPLICATION_PIPELINE_INDEX,
+  JOB_APPLICATION_PIPELINE_STEPS,
   JOB_APPLICATION_STATUS_LABELS,
+  JOB_APPLICATION_STEP_CLASS,
+  JOB_APPLICATION_STEP_NOTES,
+  JOB_APPLICATION_STEP_NOW_NOTES,
+  JOB_APPLICATION_STEP_TEST_NOTES,
 } from '../constants/job-application.constants';
 import {
   EApplicationActorType,
   EApplicationHistoryKind,
+  EJobApplicationStepState,
 } from '../types/job-application.enum';
-import { testStatusLabel } from './job-application-test.util';
 import {
   IJobApplicationDetailResponseDto,
   IJobApplicationEventDto,
@@ -29,12 +37,14 @@ import {
 } from '../types/job-application.dto';
 import {
   IJobApplication,
+  IJobApplicationClosure,
   IJobApplicationDetailView,
   IJobApplicationDocumentItem,
   IJobApplicationHistoryItem,
   IJobApplicationInfoItem,
   IJobApplicationLookups,
   IJobApplicationMoveAction,
+  IJobApplicationProgress,
 } from '../types/job-application.interface';
 
 const EMPTY = '—';
@@ -80,6 +90,150 @@ export const experienceLabel = (
   return `${years} ${years === 1 ? 'yr' : 'yrs'}`;
 };
 
+const PIPE = JOB_APPLICATION_PIPELINE_INDEX;
+
+/** Where a live application sits in the pipeline. */
+const pipelineIndex = (
+  status: ECandidateApplicationStatus,
+  testStatus: ECandidateTestStatus | null
+): number => {
+  switch (status) {
+    case ECandidateApplicationStatus.IN_REVIEW:
+      return PIPE.REVIEW;
+    case ECandidateApplicationStatus.SHORTLISTED:
+      return testStatus ? PIPE.TEST : PIPE.SHORTLIST;
+    case ECandidateApplicationStatus.INTERVIEW:
+      return PIPE.INTERVIEW;
+    case ECandidateApplicationStatus.OFFERED:
+      return PIPE.OFFER;
+    case ECandidateApplicationStatus.HIRED:
+      return PIPE.HIRED;
+    default:
+      return PIPE.APPLIED;
+  }
+};
+
+/** The step a rejection or withdrawal from this status counts against. */
+const stopIndex = (
+  previous: ECandidateApplicationStatus | null | undefined,
+  testStatus: ECandidateTestStatus | null
+): number => {
+  const afterTest =
+    testStatus === ECandidateTestStatus.PASSED ? PIPE.INTERVIEW : PIPE.TEST;
+  switch (previous) {
+    case ECandidateApplicationStatus.SHORTLISTED:
+      return afterTest;
+    case ECandidateApplicationStatus.INTERVIEW:
+      return PIPE.INTERVIEW;
+    case ECandidateApplicationStatus.OFFERED:
+      return PIPE.OFFER;
+    case ECandidateApplicationStatus.APPLIED:
+    case ECandidateApplicationStatus.IN_REVIEW:
+      return PIPE.REVIEW;
+    default:
+      return testStatus ? afterTest : PIPE.REVIEW;
+  }
+};
+
+/** The state of the step the application is on. */
+const reachedState = (
+  record: IJobApplicationGetBaseResponseDto,
+  index: number
+): EJobApplicationStepState => {
+  if (record.status === ECandidateApplicationStatus.REJECTED) {
+    return EJobApplicationStepState.FAILED;
+  }
+  if (record.status === ECandidateApplicationStatus.WITHDRAWN) {
+    return EJobApplicationStepState.STOPPED;
+  }
+  if (record.status === ECandidateApplicationStatus.HIRED) {
+    return EJobApplicationStepState.DONE;
+  }
+  if (index !== PIPE.TEST) {
+    return EJobApplicationStepState.CURRENT;
+  }
+  switch (record.testStatus) {
+    case ECandidateTestStatus.PASSED:
+      return EJobApplicationStepState.DONE;
+    case ECandidateTestStatus.FAILED:
+      return EJobApplicationStepState.FAILED;
+    case ECandidateTestStatus.SUBMITTED:
+      return EJobApplicationStepState.WAITING;
+    default:
+      return EJobApplicationStepState.CURRENT;
+  }
+};
+
+const stepState = (
+  i: number,
+  index: number,
+  atIndex: EJobApplicationStepState
+): EJobApplicationStepState => {
+  if (i < index) {
+    return EJobApplicationStepState.DONE;
+  }
+  return i === index ? atIndex : EJobApplicationStepState.UPCOMING;
+};
+
+/** The short line next to a step: what it means for this application. */
+const stepNote = (
+  record: IJobApplicationGetBaseResponseDto,
+  i: number,
+  index: number,
+  state: EJobApplicationStepState
+): string => {
+  if (state === EJobApplicationStepState.UPCOMING) {
+    return '';
+  }
+  if (i === PIPE.APPLIED) {
+    return state === EJobApplicationStepState.CURRENT
+      ? `${formatDate(record.appliedAt)} · ${JOB_APPLICATION_STEP_NOW_NOTES[i]}`
+      : formatDate(record.appliedAt);
+  }
+  if (i === PIPE.TEST) {
+    if (record.testStatus) {
+      return JOB_APPLICATION_STEP_TEST_NOTES[record.testStatus];
+    }
+    if (i < index) {
+      return JOB_APPLICATION_STEP_NOTES.SKIPPED;
+    }
+  }
+  switch (state) {
+    case EJobApplicationStepState.FAILED:
+      return JOB_APPLICATION_STEP_NOTES.REJECTED;
+    case EJobApplicationStepState.STOPPED:
+      return JOB_APPLICATION_STEP_NOTES.WITHDRAWN;
+    case EJobApplicationStepState.CURRENT:
+      return JOB_APPLICATION_STEP_NOW_NOTES[i];
+    default:
+      return JOB_APPLICATION_STEP_NOTES.DONE;
+  }
+};
+
+/** Applied → Review → Shortlist → Test → Interview → Offer → Hired, each with a short note. */
+export const toJobApplicationProgress = (
+  record: IJobApplicationGetBaseResponseDto
+): IJobApplicationProgress => {
+  const isStopped =
+    record.status === ECandidateApplicationStatus.REJECTED ||
+    record.status === ECandidateApplicationStatus.WITHDRAWN;
+  const index = isStopped
+    ? stopIndex(record.previousStatus, record.testStatus)
+    : pipelineIndex(record.status, record.testStatus);
+  const atIndex = reachedState(record, index);
+
+  return {
+    steps: JOB_APPLICATION_PIPELINE_STEPS.map((step, i) => {
+      const state = stepState(i, index, atIndex);
+      return {
+        label: step,
+        note: stepNote(record, i, index, state),
+        stateClass: JOB_APPLICATION_STEP_CLASS[state],
+      };
+    }),
+  };
+};
+
 export const toJobApplicationRow = (
   record: IJobApplicationGetBaseResponseDto
 ): IJobApplication => ({
@@ -96,7 +250,7 @@ export const toJobApplicationRow = (
   location: [record.city, record.state].filter(Boolean).join(', ') || EMPTY,
   statusValue: record.status,
   status: JOB_APPLICATION_STATUS_LABELS[record.status],
-  testStatus: testStatusLabel(record.testStatus),
+  progress: toJobApplicationProgress(record),
   appliedAt: record.appliedAt,
   originalRawData: record,
 });
@@ -216,6 +370,30 @@ const toHistoryItem = (
     byLine: historyByLine(event),
     at: dateTimeLabel.format(new Date(event.createdAt)),
     dotClass: JOB_APPLICATION_HISTORY_DOT[event.kind],
+  };
+};
+
+/** The latest rejection or withdrawal, with its reason and who did it. */
+const toClosure = (
+  detail: IJobApplicationDetailResponseDto
+): IJobApplicationClosure | null => {
+  const isRejected = detail.status === ECandidateApplicationStatus.REJECTED;
+  if (!isRejected && detail.status !== ECandidateApplicationStatus.WITHDRAWN) {
+    return null;
+  }
+  // History comes newest first.
+  const event = detail.history.find(
+    item =>
+      item.kind === EApplicationHistoryKind.STATUS &&
+      item.toStatus === detail.status
+  );
+  const text = JOB_APPLICATION_CLOSURE_TEXT;
+  return {
+    title: isRejected ? text.REJECTED : text.WITHDRAWN,
+    reason: event?.note ?? text.NO_REASON,
+    byLine: event ? historyByLine(event) : '',
+    at: event ? dateTimeLabel.format(new Date(event.createdAt)) : '',
+    isRejected,
   };
 };
 
@@ -399,5 +577,6 @@ export const toJobApplicationDetailView = (
       )?.id ?? null,
     history: detail.history.map(toHistoryItem),
     moves: toMoveActions(detail.allowedMoves),
+    closure: toClosure(detail),
   };
 };

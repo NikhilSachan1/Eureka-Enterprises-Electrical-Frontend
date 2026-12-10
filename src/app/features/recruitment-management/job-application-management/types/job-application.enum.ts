@@ -23,3 +23,15 @@ export enum EJobApplicationAnswerFilter {
   SKIPPED = 'SKIPPED',
   CORRECT = 'CORRECT',
 }
+
+/** A step of the pipeline column in the applications list. */
+export enum EJobApplicationStepState {
+  DONE = 'DONE',
+  CURRENT = 'CURRENT',
+  /** Waiting on HR, e.g. a submitted test. */
+  WAITING = 'WAITING',
+  FAILED = 'FAILED',
+  /** The candidate withdrew here. */
+  STOPPED = 'STOPPED',
+  UPCOMING = 'UPCOMING',
+}

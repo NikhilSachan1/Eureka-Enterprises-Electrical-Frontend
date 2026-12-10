@@ -1,5 +1,11 @@
-import { ECandidateAutoSubmitReason } from '@features/career-portal/types/candidate-test.enum';
-import { EApplicationHistoryKind } from '../types/job-application.enum';
+import {
+  ECandidateAutoSubmitReason,
+  ECandidateTestStatus,
+} from '@features/career-portal/types/candidate-test.enum';
+import {
+  EApplicationHistoryKind,
+  EJobApplicationStepState,
+} from '../types/job-application.enum';
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import { ECandidateDocumentType } from '@features/career-portal/types/candidate-profile.enum';
 import { ICONS } from '@shared/constants';
@@ -29,13 +35,12 @@ export const JOB_APPLICATION_STATUS_OPTIONS = Object.values(
   value: status,
 }));
 
-/** Same moves as the API allows HR in this phase; interview and offer steps come later. */
+/** Same moves as the API allows HR: review comes before shortlist; interview and offer steps come later. */
 export const JOB_APPLICATION_HR_TRANSITIONS: Partial<
   Record<ECandidateApplicationStatus, ECandidateApplicationStatus[]>
 > = {
   [ECandidateApplicationStatus.APPLIED]: [
     ECandidateApplicationStatus.IN_REVIEW,
-    ECandidateApplicationStatus.SHORTLISTED,
     ECandidateApplicationStatus.REJECTED,
   ],
   [ECandidateApplicationStatus.IN_REVIEW]: [
@@ -57,7 +62,7 @@ export const JOB_APPLICATION_MOVE_ACTIONS: IJobApplicationMoveAction[] = [
     actionType: EButtonActionType.CHANGE_STATUS,
     label: 'Mark In Review',
     icon: ICONS.COMMON.VIEW,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.WARNING,
     needsNote: false,
   },
   {
@@ -170,4 +175,78 @@ export const JOB_APPLICATION_HISTORY_DOT: Record<
 export const JOB_APPLICATION_DETAIL_SKELETON = {
   TILES: [1, 2, 3, 4],
   CARDS: [1, 2],
+} as const;
+
+/** The pipeline column in the applications list, in order. */
+export const JOB_APPLICATION_PIPELINE_STEPS = [
+  'Applied',
+  'Review',
+  'Shortlist',
+  'Test',
+  'Interview',
+  'Offer',
+  'Hired',
+] as const;
+
+/** Index of each step in JOB_APPLICATION_PIPELINE_STEPS. */
+export const JOB_APPLICATION_PIPELINE_INDEX = {
+  APPLIED: 0,
+  REVIEW: 1,
+  SHORTLIST: 2,
+  TEST: 3,
+  INTERVIEW: 4,
+  OFFER: 5,
+  HIRED: 6,
+} as const;
+
+/** The banner on a rejected or withdrawn application. */
+export const JOB_APPLICATION_CLOSURE_TEXT = {
+  REJECTED: 'Application rejected',
+  WITHDRAWN: 'Candidate withdrew the application',
+  NO_REASON: 'No reason was written.',
+  REASON: 'Reason',
+} as const;
+
+/** Class modifier for each step state (styles live in the list component). */
+export const JOB_APPLICATION_STEP_CLASS: Record<
+  EJobApplicationStepState,
+  string
+> = {
+  [EJobApplicationStepState.DONE]: 'ja-flow__step--done',
+  [EJobApplicationStepState.CURRENT]: 'ja-flow__step--current',
+  [EJobApplicationStepState.WAITING]: 'ja-flow__step--waiting',
+  [EJobApplicationStepState.FAILED]: 'ja-flow__step--failed',
+  [EJobApplicationStepState.STOPPED]: 'ja-flow__step--stopped',
+  [EJobApplicationStepState.UPCOMING]: 'ja-flow__step--upcoming',
+};
+
+/** What the step the application is on means right now, by step index. */
+export const JOB_APPLICATION_STEP_NOW_NOTES = [
+  'Not reviewed yet',
+  'HR is reviewing',
+  'Test not sent yet',
+  'Test sent',
+  'Interview going on',
+  'Offer made',
+  'Joined',
+] as const;
+
+/** The test step, by the latest test status. */
+export const JOB_APPLICATION_STEP_TEST_NOTES: Record<
+  ECandidateTestStatus,
+  string
+> = {
+  [ECandidateTestStatus.SENT]: 'Sent, not started',
+  [ECandidateTestStatus.IN_PROGRESS]: 'Candidate is taking it',
+  [ECandidateTestStatus.SUBMITTED]: 'Submitted, HR to decide',
+  [ECandidateTestStatus.PASSED]: 'Passed',
+  [ECandidateTestStatus.FAILED]: 'Failed',
+  [ECandidateTestStatus.CANCELLED]: 'Cancelled',
+};
+
+export const JOB_APPLICATION_STEP_NOTES = {
+  DONE: 'Done',
+  SKIPPED: 'Skipped',
+  REJECTED: 'Rejected here',
+  WITHDRAWN: 'Candidate withdrew',
 } as const;

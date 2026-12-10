@@ -39,6 +39,7 @@ import {
   JOB_APPLICATION_TEST_ACTION_CONFIG_MAP,
 } from '../../config';
 import {
+  JOB_APPLICATION_CLOSURE_TEXT,
   JOB_APPLICATION_DETAIL_SKELETON,
   JOB_APPLICATION_MESSAGES,
   JOB_APPLICATION_SEND_TEST_ACTION,
@@ -117,6 +118,7 @@ export class GetJobApplicationDetailComponent implements OnInit {
   protected readonly testMessages = JOB_APPLICATION_TEST_MESSAGES;
   protected readonly sendTestAction = JOB_APPLICATION_SEND_TEST_ACTION;
   protected readonly testActions = JOB_APPLICATION_TEST_ACTIONS;
+  protected readonly closureText = JOB_APPLICATION_CLOSURE_TEXT;
   private readonly tests = signal<IJobApplicationTestDto[]>([]);
   protected readonly isLoadingTests = signal(true);
   protected readonly testViews = computed(() =>
