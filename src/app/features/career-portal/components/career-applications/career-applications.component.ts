@@ -19,6 +19,7 @@ import { SkeletonComponent } from '@shared/components/skeleton/skeleton.componen
 import {
   CAREER_APPLICATION_FILTER_TABS,
   CAREER_APPLICATION_MESSAGES,
+  CAREER_INTERVIEW_TEXT,
 } from '../../constants';
 import { CandidateApplicationService } from '../../services/candidate-application.service';
 import { CareerSiteService } from '../../services/career-site.service';
@@ -47,6 +48,7 @@ export class CareerApplicationsComponent implements OnInit {
   protected readonly homeLink = ['/', ROUTE_BASE_PATHS.CAREER.BASE];
   protected readonly filterTabs = CAREER_APPLICATION_FILTER_TABS;
   protected readonly emptyMessages = CAREER_APPLICATION_MESSAGES.EMPTY;
+  protected readonly interviewText = CAREER_INTERVIEW_TEXT;
 
   protected readonly isLoading = signal(true);
   protected readonly hasLoadFailed = signal(false);

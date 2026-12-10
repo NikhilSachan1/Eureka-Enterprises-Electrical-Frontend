@@ -12,6 +12,20 @@ export const JOB_APPLICATION_ACTION_CONFIG_MAP: Record<
   string,
   IDialogActionConfig
 > = {
+  [EButtonActionType.UNLOCK]: {
+    dialogConfig: {
+      ...CONFIRMATION_DIALOG_CONFIG,
+      header: 'Reopen this application?',
+      message:
+        'It goes back to the stage it was rejected from. The candidate sees it is active again, with your reason.',
+      acceptButtonProps: {
+        ...CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
+        label: 'Reopen',
+        icon: ICONS.COMMON.UNDO,
+      },
+    },
+    dynamicComponent: ChangeStatusJobApplicationComponent,
+  },
   [EButtonActionType.CHANGE_STATUS]: {
     dialogConfig: {
       ...CONFIRMATION_DIALOG_CONFIG,

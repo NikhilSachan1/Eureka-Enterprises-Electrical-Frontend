@@ -46,6 +46,18 @@ export const JobApplicationTestSchema = z.looseObject({
   sentByName: z.string().nullable(),
   note: z.string().nullable(),
   cancelledAt: z.string().nullable(),
+  /** HR's corrections of the pass or fail, oldest first. */
+  resultChanges: z.array(
+    z.looseObject({
+      at: z.string(),
+      byName: z.string(),
+      from: z.enum(ECandidateTestStatus),
+      to: z.enum(ECandidateTestStatus),
+      reason: z.string(),
+    })
+  ),
+  /** The latest test, passed or failed, on an open application. */
+  canChangeResult: z.boolean(),
   review: z.array(JobApplicationTestReviewSchema),
 });
 
@@ -75,6 +87,10 @@ export const JobApplicationDecideTestRequestSchema = z
 
 export const JobApplicationCancelTestRequestSchema = z
   .object({ note: optionalNote })
+  .strict();
+
+export const JobApplicationChangeTestResultRequestSchema = z
+  .object({ decision: z.enum(ETestDecision), reason: z.string().trim().min(1) })
   .strict();
 
 export const JobApplicationTestMessageResponseSchema = z.looseObject({

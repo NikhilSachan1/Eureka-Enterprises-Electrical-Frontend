@@ -88,4 +88,6 @@ export const CAREER_APPLICATION_MESSAGES = {
     [ECareerApplicationFilter.CLOSED]: 'No closed applications.',
     [ECareerApplicationFilter.ALL]: 'You have not applied for any job yet.',
   },
+  /** HR's note when a rejection was undone. */
+  REOPENED: 'Reopened',
 } as const;

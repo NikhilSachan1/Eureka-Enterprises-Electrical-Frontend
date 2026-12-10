@@ -7,6 +7,11 @@ import {
   ECandidateTestStatus,
 } from '@features/career-portal/types/candidate-test.enum';
 import {
+  EInterviewMode,
+  EInterviewRoundType,
+  EInterviewStatus,
+} from '@features/career-portal/types/candidate-interview.enum';
+import {
   EApplicationActorType,
   EApplicationHistoryKind,
 } from '../types/job-application.enum';
@@ -56,6 +61,10 @@ export const JobApplicationGetBaseResponseSchema = z.looseObject({
   state: z.string().nullable(),
   testStatus: z.enum(ECandidateTestStatus).nullable(),
   previousStatus: z.enum(ECandidateApplicationStatus).nullable().optional(),
+  /** The latest round that was not cancelled. */
+  interviewStatus: z.enum(EInterviewStatus).nullable().optional(),
+  interviewRound: z.number().int().nullable().optional(),
+  interviewScheduledAt: z.string().nullable().optional(),
 });
 
 export const JobApplicationGetResponseSchema = z.looseObject({
@@ -85,6 +94,18 @@ export const JobApplicationHistoryTestSchema = z.looseObject({
   tabSwitchCount: z.number().int().nonnegative(),
 });
 
+/** The interview round behind a history row. */
+export const JobApplicationHistoryInterviewSchema = z.looseObject({
+  roundNumber: z.number().int().positive(),
+  roundType: z.enum(EInterviewRoundType),
+  mode: z.enum(EInterviewMode),
+  durationMinutes: z.number().int(),
+  interviewerName: z.string(),
+  scheduledAt: z.string(),
+  previousScheduledAt: z.string().nullable(),
+  rating: z.number().int().nullable(),
+});
+
 export const JobApplicationEventSchema = z.looseObject({
   /** A uuid for status changes; "<test id>:<step>" for test steps. */
   id: z.string(),
@@ -97,6 +118,10 @@ export const JobApplicationEventSchema = z.looseObject({
   actorName: z.string(),
   createdAt: z.string(),
   test: JobApplicationHistoryTestSchema.nullable(),
+  /** Only for interview steps. */
+  interview: JobApplicationHistoryInterviewSchema.nullable(),
+  /** Only for a corrected test or interview result: the raw statuses. */
+  resultChange: z.looseObject({ from: z.string(), to: z.string() }).nullable(),
 });
 
 export const JobApplicationDetailResponseSchema = z.looseObject({
@@ -139,6 +164,17 @@ export const JobApplicationChangeStatusRequestSchema = z
 
 export const JobApplicationChangeStatusResponseSchema = z.looseObject({
   message: z.string(),
+});
+
+// ---------- Reopen ----------
+
+export const JobApplicationReopenRequestSchema = z
+  .object({ reason: z.string().trim().min(1) })
+  .strict();
+
+export const JobApplicationReopenResponseSchema = z.looseObject({
+  message: z.string(),
+  status: z.enum(ECandidateApplicationStatus),
 });
 
 /** The note field in the change-status dialog. */

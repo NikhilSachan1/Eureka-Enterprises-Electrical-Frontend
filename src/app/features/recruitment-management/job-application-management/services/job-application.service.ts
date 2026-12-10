@@ -11,6 +11,8 @@ import {
 import {
   JobApplicationChangeStatusRequestSchema,
   JobApplicationChangeStatusResponseSchema,
+  JobApplicationReopenRequestSchema,
+  JobApplicationReopenResponseSchema,
   JobApplicationDetailResponseSchema,
   JobApplicationDocumentUrlResponseSchema,
   JobApplicationGetRequestSchema,
@@ -20,6 +22,8 @@ import {
 import {
   IJobApplicationChangeStatusRequestDto,
   IJobApplicationChangeStatusResponseDto,
+  IJobApplicationReopenRequestDto,
+  IJobApplicationReopenResponseDto,
   IJobApplicationDetailResponseDto,
   IJobApplicationDocumentUrlResponseDto,
   IJobApplicationGetFormDto,
@@ -116,6 +120,30 @@ export class JobApplicationService {
       .pipe(
         this.logResult<IJobApplicationChangeStatusResponseDto>(
           'Change Job Application Status'
+        )
+      );
+  }
+
+  /** Undo a rejection: back to the stage it was rejected from. */
+  reopen(
+    applicationId: string,
+    body: IJobApplicationReopenRequestDto
+  ): Observable<IJobApplicationReopenResponseDto> {
+    this.logger.logUserAction('Reopen Job Application Request', {
+      applicationId,
+    });
+    return this.apiService
+      .patchValidated(
+        API_ROUTES.RECRUITMENT.JOB_APPLICATION.REOPEN(applicationId),
+        {
+          request: JobApplicationReopenRequestSchema,
+          response: JobApplicationReopenResponseSchema,
+        },
+        body
+      )
+      .pipe(
+        this.logResult<IJobApplicationReopenResponseDto>(
+          'Reopen Job Application'
         )
       );
   }

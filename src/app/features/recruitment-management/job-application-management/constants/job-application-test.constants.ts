@@ -80,6 +80,12 @@ export const JOB_APPLICATION_TEST_ACTIONS = {
     icon: ICONS.ACTIONS.BAN,
     severity: EButtonSeverity.SECONDARY,
   },
+  CHANGE_RESULT: {
+    actionType: EButtonActionType.EDIT,
+    label: 'Change Result',
+    icon: ICONS.ACTIONS.EDIT,
+    severity: EButtonSeverity.SECONDARY,
+  },
 } as const satisfies Record<string, IJobApplicationTestAction>;
 
 /** With both kinds in the bank, this share of a test is single-answer (same as the API). */
@@ -94,6 +100,7 @@ export const JOB_APPLICATION_TEST_MESSAGES = {
     PASS: { title: 'Marking as passed', message: 'Saving the result…' },
     FAIL: { title: 'Marking as failed', message: 'Saving the result…' },
     CANCEL: { title: 'Cancelling test', message: 'Stopping the test…' },
+    CHANGE: { title: 'Changing result', message: 'Saving the new result…' },
   },
   ERROR: {
     LOAD: 'Could not load the test.',
@@ -102,6 +109,11 @@ export const JOB_APPLICATION_TEST_MESSAGES = {
     ACTION: 'Could not update the test.',
   },
   NOTE_HINT: 'Optional. The candidate sees it with their test result.',
+  REASON_HINT:
+    'Required. Say why the result is wrong. The candidate sees the new result with this reason; the first result stays in the history.',
+  CHANGE_TO: 'Change to',
+  /** "Changed from Test Passed to Test Failed" */
+  CHANGED: (from: string, to: string) => `Changed from ${from} to ${to}`,
   BANK_SIZE: (count: number) => `${count} in bank`,
   BANK_SPLIT: (single: number, multiple: number) =>
     `${single} single-answer · ${multiple} multiple-answer`,

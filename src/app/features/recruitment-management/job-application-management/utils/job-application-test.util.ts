@@ -1,3 +1,4 @@
+import { toActionByLine } from '@features/career-portal/utils/career-date.util';
 import {
   ECandidateAutoSubmitReason,
   ECandidateTestStatus,
@@ -130,8 +131,41 @@ export const toJobApplicationTestView = (
       : null,
     canDecide: test.status === ECandidateTestStatus.SUBMITTED,
     canCancel: JOB_APPLICATION_CANCELLABLE_TEST_STATUSES.includes(test.status),
+    canChangeResult: test.canChangeResult,
+    changeTo: oppositeResult(test.status),
+    changeToLabel: changeToLabel(test.status),
+    resultChanges: test.resultChanges.map(change => ({
+      note: change.reason,
+      byLine: toActionByLine(
+        JOB_APPLICATION_TEST_MESSAGES.CHANGED(
+          JOB_APPLICATION_TEST_STATUS_LABELS[change.from],
+          JOB_APPLICATION_TEST_STATUS_LABELS[change.to]
+        ),
+        change.byName,
+        change.at
+      ),
+    })),
     review: test.review.map(toReviewItem),
   };
+};
+
+/** Passed ↔ failed; null for any other status. */
+const oppositeResult = (
+  status: ECandidateTestStatus
+): ECandidateTestStatus | null => {
+  switch (status) {
+    case ECandidateTestStatus.PASSED:
+      return ECandidateTestStatus.FAILED;
+    case ECandidateTestStatus.FAILED:
+      return ECandidateTestStatus.PASSED;
+    default:
+      return null;
+  }
+};
+
+const changeToLabel = (status: ECandidateTestStatus): string | null => {
+  const to = oppositeResult(status);
+  return to ? JOB_APPLICATION_TEST_STATUS_LABELS[to] : null;
 };
 
 /** No test is waiting on the candidate or on HR, and none was passed (a pass settles it). */
@@ -141,6 +175,11 @@ export const canSendAnotherTest = (tests: IJobApplicationTestDto[]): boolean =>
       JOB_APPLICATION_OPEN_TEST_STATUSES.includes(test.status) ||
       test.status === ECandidateTestStatus.PASSED
   );
+
+/** The latest test that was not cancelled was failed (tests come newest first). */
+export const isLatestTestFailed = (tests: IJobApplicationTestDto[]): boolean =>
+  tests.find(test => test.status !== ECandidateTestStatus.CANCELLED)?.status ===
+  ECandidateTestStatus.FAILED;
 
 export const hasPassedTest = (tests: IJobApplicationTestDto[]): boolean =>
   tests.some(test => test.status === ECandidateTestStatus.PASSED);

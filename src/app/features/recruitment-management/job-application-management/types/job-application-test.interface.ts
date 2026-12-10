@@ -60,6 +60,13 @@ export interface IJobApplicationTestView {
   tabSwitchLabel: string | null;
   canDecide: boolean;
   canCancel: boolean;
+  /** The latest test, passed or failed, on an open application. */
+  canChangeResult: boolean;
+  /** Passed or failed: what a change moves it to. */
+  changeTo: ECandidateTestStatus | null;
+  changeToLabel: string | null;
+  /** HR's corrections, oldest first: reason and "Changed from … by … · when". */
+  resultChanges: { note: string; byLine: string }[];
   review: IJobApplicationTestReviewItem[];
 }
 

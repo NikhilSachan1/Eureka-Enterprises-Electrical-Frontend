@@ -7,10 +7,14 @@ import {
   EJobApplicationStepState,
 } from '../types/job-application.enum';
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
 import { ECandidateDocumentType } from '@features/career-portal/types/candidate-profile.enum';
 import { ICONS } from '@shared/constants';
 import { EButtonActionType, EButtonSeverity } from '@shared/types';
-import { IJobApplicationMoveAction } from '../types/job-application.interface';
+import {
+  IJobApplicationButtonAction,
+  IJobApplicationMoveAction,
+} from '../types/job-application.interface';
 
 /** HR's names for each status (the candidate sees friendlier ones). */
 export const JOB_APPLICATION_STATUS_LABELS: Record<
@@ -83,6 +87,23 @@ export const JOB_APPLICATION_MOVE_ACTIONS: IJobApplicationMoveAction[] = [
   },
 ];
 
+/** Undo a rejection made by mistake. */
+export const JOB_APPLICATION_REOPEN_ACTION: IJobApplicationButtonAction = {
+  actionType: EButtonActionType.UNLOCK,
+  label: 'Reopen',
+  icon: ICONS.COMMON.UNDO,
+  severity: EButtonSeverity.WARNING,
+};
+
+/** A reopened application goes back to where it was rejected; anything else lands in review. Same as the API. */
+export const JOB_APPLICATION_REOPENABLE_TARGETS: ECandidateApplicationStatus[] =
+  [
+    ECandidateApplicationStatus.APPLIED,
+    ECandidateApplicationStatus.IN_REVIEW,
+    ECandidateApplicationStatus.SHORTLISTED,
+    ECandidateApplicationStatus.INTERVIEW,
+  ];
+
 export const JOB_APPLICATION_DOCUMENT_LABELS: Record<
   ECandidateDocumentType,
   string
@@ -112,14 +133,18 @@ export const JOB_APPLICATION_MESSAGES = {
       title: label,
       message: 'Updating the application…',
     }),
+    REOPEN: { title: 'Reopening', message: 'Reopening the application…' },
     FILE: { title: 'Opening file', message: 'Getting a secure link…' },
   },
   ERROR: {
     LOAD: 'Could not load this application.',
     MOVE: 'Could not update the application.',
+    REOPEN: 'Could not reopen the application.',
     FILE: 'Could not open this file.',
   },
   NOTE_HINT: {
+    REOPEN:
+      'Required. Say why the rejection was a mistake. The candidate sees it, and it stays in the history. Tests and interviews cancelled by the rejection stay cancelled; send new ones.',
     REQUIRED:
       'The candidate sees this on My applications, and it stays in the history.',
     OPTIONAL:
@@ -149,6 +174,8 @@ export const JOB_APPLICATION_HISTORY_TEXT = {
     [EApplicationHistoryKind.TEST_FAILED]: (n: number) => `Test ${n} failed`,
     [EApplicationHistoryKind.TEST_CANCELLED]: (n: number) =>
       `Test ${n} cancelled`,
+    [EApplicationHistoryKind.TEST_RESULT_CHANGED]: (n: number) =>
+      `Test ${n} result changed`,
   },
   SETUP: (questions: number, minutes: number, pass: number, total: number) =>
     `${questions} questions · ${minutes} min · pass ${pass} / ${total}`,
@@ -162,6 +189,41 @@ export const JOB_APPLICATION_HISTORY_TEXT = {
   },
   TAB_SWITCHES: (count: number) =>
     count === 1 ? 'left the tab once' : `left the tab ${count} times`,
+  /** Interview steps: (round number, round name). */
+  INTERVIEW_TITLE: {
+    [EApplicationHistoryKind.INTERVIEW_SCHEDULED]: (n: number, type: string) =>
+      `Interview round ${n} (${type}) scheduled`,
+    [EApplicationHistoryKind.INTERVIEW_RESCHEDULED]: (
+      n: number,
+      type: string
+    ) => `Interview round ${n} (${type}) rescheduled`,
+    [EApplicationHistoryKind.INTERVIEW_CANCELLED]: (n: number, type: string) =>
+      `Interview round ${n} (${type}) cancelled`,
+    [EApplicationHistoryKind.INTERVIEW_COMPLETED]: (n: number, type: string) =>
+      `Interview round ${n} (${type}) held, feedback added`,
+    [EApplicationHistoryKind.INTERVIEW_ON_HOLD]: (n: number, type: string) =>
+      `Interview round ${n} (${type}) on hold`,
+    [EApplicationHistoryKind.INTERVIEW_PASSED]: (n: number, type: string) =>
+      `Interview round ${n} (${type}) passed`,
+    [EApplicationHistoryKind.INTERVIEW_FAILED]: (n: number, type: string) =>
+      `Interview round ${n} (${type}) failed`,
+    [EApplicationHistoryKind.INTERVIEW_RESULT_CHANGED]: (
+      n: number,
+      type: string
+    ) => `Interview round ${n} (${type}) result changed`,
+  },
+  INTERVIEW_SETUP: (when: string, minutes: number, mode: string, who: string) =>
+    `${when} · ${minutes} min · ${mode} · with ${who}`,
+  INTERVIEW_MOVED: (from: string, to: string) => `From ${from} to ${to}`,
+  INTERVIEW_RATING: (rating: number) => `Rating ${rating} / 5 (internal)`,
+  /** Raw test or interview result statuses, as shown in a correction. */
+  RESULT_NAMES: {
+    PASSED: 'Passed',
+    FAILED: 'Failed',
+    ON_HOLD: 'On Hold',
+  } as Partial<Record<string, string>>,
+  /** "Passed → Failed" */
+  RESULT_CHANGE: (from: string, to: string) => `${from} → ${to}`,
 } as const;
 
 /** Timeline dot per kind of history row. */
@@ -176,6 +238,20 @@ export const JOB_APPLICATION_HISTORY_DOT: Record<
   [EApplicationHistoryKind.TEST_PASSED]: 'border-green-600 bg-green-600',
   [EApplicationHistoryKind.TEST_FAILED]: 'border-red-500 bg-red-500',
   [EApplicationHistoryKind.TEST_CANCELLED]: 'border-surface-300 bg-surface-200',
+  [EApplicationHistoryKind.INTERVIEW_SCHEDULED]:
+    'border-violet-500 bg-violet-50',
+  [EApplicationHistoryKind.INTERVIEW_RESCHEDULED]:
+    'border-violet-500 bg-violet-50',
+  [EApplicationHistoryKind.INTERVIEW_COMPLETED]:
+    'border-violet-500 bg-violet-500',
+  [EApplicationHistoryKind.INTERVIEW_ON_HOLD]: 'border-amber-500 bg-amber-400',
+  [EApplicationHistoryKind.INTERVIEW_PASSED]: 'border-green-600 bg-green-600',
+  [EApplicationHistoryKind.INTERVIEW_FAILED]: 'border-red-500 bg-red-500',
+  [EApplicationHistoryKind.INTERVIEW_CANCELLED]:
+    'border-surface-300 bg-surface-200',
+  [EApplicationHistoryKind.TEST_RESULT_CHANGED]: 'border-amber-500 bg-amber-50',
+  [EApplicationHistoryKind.INTERVIEW_RESULT_CHANGED]:
+    'border-amber-500 bg-amber-50',
 };
 
 export const JOB_APPLICATION_DETAIL_SKELETON = {
@@ -210,6 +286,7 @@ export const JOB_APPLICATION_CLOSURE_TEXT = {
   REJECTED: 'Application rejected',
   WITHDRAWN: 'Candidate withdrew the application',
   NO_REASON: 'No reason was written.',
+  REOPEN_HINT: 'Rejected by mistake? Reopen it to move it back to',
   REASON: 'Reason',
 } as const;
 
@@ -232,7 +309,7 @@ export const JOB_APPLICATION_STEP_NOW_NOTES = [
   'HR is reviewing',
   'Test not sent yet',
   'Test sent',
-  'Interview going on',
+  'No round scheduled yet',
   'Offer made',
   'Joined',
 ] as const;
@@ -248,6 +325,18 @@ export const JOB_APPLICATION_STEP_TEST_NOTES: Record<
   [ECandidateTestStatus.PASSED]: 'Passed',
   [ECandidateTestStatus.FAILED]: 'Failed',
   [ECandidateTestStatus.CANCELLED]: 'Cancelled',
+};
+
+/** The interview step, by the latest round's status: (round, date). */
+export const JOB_APPLICATION_STEP_INTERVIEW_NOTES: Record<
+  Exclude<EInterviewStatus, EInterviewStatus.CANCELLED>,
+  (round: number, date: string) => string
+> = {
+  [EInterviewStatus.SCHEDULED]: (round, date) => `Round ${round} on ${date}`,
+  [EInterviewStatus.COMPLETED]: round => `Round ${round} held, result pending`,
+  [EInterviewStatus.ON_HOLD]: round => `Round ${round} on hold`,
+  [EInterviewStatus.PASSED]: round => `Round ${round} passed`,
+  [EInterviewStatus.FAILED]: round => `Round ${round} failed`,
 };
 
 export const JOB_APPLICATION_STEP_NOTES = {

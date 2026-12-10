@@ -36,6 +36,14 @@ export interface IJobApplicationProgress {
   steps: IJobApplicationProgressStep[];
 }
 
+/** A button with its dialog type. */
+export interface IJobApplicationButtonAction {
+  actionType: EButtonActionType;
+  label: string;
+  icon: string;
+  severity: EButtonSeverity;
+}
+
 /** A button that moves an application to another status. */
 export interface IJobApplicationMoveAction {
   status: ECandidateApplicationStatus;
@@ -53,6 +61,8 @@ export interface IJobApplicationMoveTarget {
   candidateName: string;
   jobTitle: string;
   status: ECandidateApplicationStatus;
+  /** Reopen only: where the application goes back to. */
+  reopenTo?: ECandidateApplicationStatus | null;
 }
 
 export interface IJobApplicationInfoItem {
@@ -112,6 +122,8 @@ export interface IJobApplicationDetailView {
   moves: IJobApplicationMoveAction[];
   /** Why it was rejected or withdrawn, and who did it; null while it is still moving. */
   closure: IJobApplicationClosure | null;
+  /** Rejected: the status a reopen moves it back to. */
+  reopenTo: ECandidateApplicationStatus | null;
 }
 
 /** The banner on a rejected or withdrawn application. */

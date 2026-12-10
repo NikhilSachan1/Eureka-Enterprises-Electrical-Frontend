@@ -81,6 +81,8 @@ export interface ICareerApplicationCard {
   initials: string;
   isJobOpen: boolean;
   test: ICareerApplicationTestCard | null;
+  /** Interview rounds, newest first. */
+  interviews: ICareerInterviewCard[];
   /** Notes left when the application was moved, newest first. */
   actionNotes: ICareerActionNote[];
 }
@@ -243,4 +245,38 @@ export interface ICareerTestReviewTab {
 /** A page that may hold the user back when they try to leave it. */
 export interface ICareerLeaveCheck {
   canLeave: () => boolean;
+}
+
+/** How an interview status looks to the candidate. */
+export interface ICareerInterviewStatusMeta {
+  label: string;
+  icon: string;
+  /** Tailwind classes for the status pill. */
+  tone: string;
+}
+
+export interface ICareerInterviewModeMeta {
+  label: string;
+  icon: string;
+}
+
+/** One interview round on My applications. */
+export interface ICareerInterviewCard {
+  id: string;
+  /** "Round 1 · Technical interview" */
+  title: string;
+  statusMeta: ICareerInterviewStatusMeta;
+  isCancelled: boolean;
+  /** "Mon, 15 Dec 2026, 10:30 am" */
+  when: string;
+  duration: string;
+  modeLabel: string;
+  modeIcon: string;
+  interviewerName: string;
+  location: string | null;
+  meetingLink: string | null;
+  isPhone: boolean;
+  candidateNote: string | null;
+  /** The latest reschedule, the cancellation and the result, each with who and when. */
+  notes: ICareerActionNote[];
 }

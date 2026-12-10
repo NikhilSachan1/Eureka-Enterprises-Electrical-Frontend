@@ -10,6 +10,7 @@ import {
 } from 'rxjs';
 import {
   JobApplicationCancelTestRequestSchema,
+  JobApplicationChangeTestResultRequestSchema,
   JobApplicationDecideTestRequestSchema,
   JobApplicationBankSizeResponseSchema,
   JobApplicationSendTestRequestSchema,
@@ -18,6 +19,7 @@ import {
 } from '../schemas/job-application-test.schema';
 import {
   IJobApplicationCancelTestRequestDto,
+  IJobApplicationChangeTestResultRequestDto,
   IJobApplicationDecideTestRequestDto,
   IJobApplicationBankSizeResponseDto,
   IJobApplicationSendTestRequestDto,
@@ -136,6 +138,35 @@ export class JobApplicationTestService {
       .pipe(
         this.logResult<IJobApplicationTestMessageResponseDto>(
           'Cancel Application Test'
+        )
+      );
+  }
+
+  /** Correct a pass or fail given by mistake. */
+  changeResult(
+    applicationId: string,
+    testId: string,
+    body: IJobApplicationChangeTestResultRequestDto
+  ): Observable<IJobApplicationTestMessageResponseDto> {
+    this.logger.logUserAction('Change Test Result Request', {
+      applicationId,
+      testId,
+    });
+    return this.apiService
+      .patchValidated(
+        API_ROUTES.RECRUITMENT.JOB_APPLICATION.CHANGE_TEST_RESULT(
+          applicationId,
+          testId
+        ),
+        {
+          request: JobApplicationChangeTestResultRequestSchema,
+          response: JobApplicationTestMessageResponseSchema,
+        },
+        body
+      )
+      .pipe(
+        this.logResult<IJobApplicationTestMessageResponseDto>(
+          'Change Test Result'
         )
       );
   }

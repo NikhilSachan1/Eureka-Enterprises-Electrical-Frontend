@@ -168,6 +168,24 @@
               @if (closure.byLine) {
                 <p class="mt-1 text-xs text-content-secondary">{{ closure.byLine }} · {{ closure.at }}</p>
               }
+              @if (canChangeStatus() && app.reopenTo) {
+                <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-red-200 pt-3">
+                  <p class="text-xs text-content-secondary">
+                    {{ closureText.REOPEN_HINT }}
+                    <span class="font-semibold text-content">{{ statusLabels[app.reopenTo] }}</span>
+                    .
+                  </p>
+                  <app-button
+                    [buttonConfig]="{
+                      id: reopenAction.actionType,
+                      label: reopenAction.label,
+                      icon: reopenAction.icon,
+                      severity: reopenAction.severity,
+                    }"
+                    (onButtonClick)="onReopen()"
+                  />
+                </div>
+              }
             </div>
           </div>
         }
@@ -246,6 +264,12 @@
                             {{ test.note }}
                           </p>
                         }
+                        @for (change of test.resultChanges; track $index) {
+                          <div class="mt-2 rounded-md border border-amber-100 bg-amber-50/60 px-2.5 py-1.5">
+                            <p class="whitespace-pre-line text-xs text-content">{{ change.note }}</p>
+                            <p class="text-[11px] text-content-secondary">{{ change.byLine }}</p>
+                          </div>
+                        }
                       </div>
 
                       @if (test.scoreLabel) {
@@ -293,6 +317,17 @@
                           (onButtonClick)="onTestAction(testActions.FAIL, test)"
                         />
                       }
+                      @if (canChangeStatus() && test.canChangeResult) {
+                        <app-button
+                          [buttonConfig]="{
+                            id: testActions.CHANGE_RESULT.actionType,
+                            label: testActions.CHANGE_RESULT.label,
+                            icon: testActions.CHANGE_RESULT.icon,
+                            severity: testActions.CHANGE_RESULT.severity,
+                          }"
+                          (onButtonClick)="onTestAction(testActions.CHANGE_RESULT, test)"
+                        />
+                      }
                       @if (canChangeStatus() && test.canCancel) {
                         <app-button
                           [buttonConfig]="{
@@ -316,7 +351,7 @@
                 @if (!testViews().length) {
                   <p class="text-sm text-content-secondary">
                     {{ testMessages.NO_TEST }}
-                    @if (!isShortlisted()) {
+                    @if (isBeforeShortlist()) {
                       {{ testMessages.SHORTLIST_FIRST }}
                     }
                   </p>
@@ -324,6 +359,17 @@
               </div>
             }
           </section>
+
+          <app-interviews-job-application
+            [applicationId]="app.id"
+            [candidateName]="app.candidateName"
+            [jobTitle]="app.jobTitle"
+            [applicationStatus]="app.status"
+            [canManage]="canChangeStatus()"
+            [hasOpenTest]="hasOpenTest()"
+            [hasFailedTest]="hasFailedTest()"
+            (changed)="load()"
+          />
 
           @for (section of app.sections; track section.title) {
             <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">

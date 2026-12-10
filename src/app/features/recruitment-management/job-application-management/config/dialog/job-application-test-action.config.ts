@@ -53,6 +53,20 @@ export const JOB_APPLICATION_TEST_ACTION_CONFIG_MAP: Record<
     },
     dynamicComponent: TestActionJobApplicationComponent,
   },
+  [EButtonActionType.EDIT]: {
+    dialogConfig: {
+      ...CONFIRMATION_DIALOG_CONFIG,
+      header: 'Change the test result?',
+      message:
+        'Passed becomes failed, or failed becomes passed. The candidate sees the new result and your reason.',
+      acceptButtonProps: {
+        ...CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
+        label: 'Change Result',
+        icon: ICONS.ACTIONS.EDIT,
+      },
+    },
+    dynamicComponent: TestActionJobApplicationComponent,
+  },
   [EButtonActionType.CANCEL]: {
     dialogConfig: {
       ...CANCEL_CONFIRMATION_DIALOG_CONFIG,

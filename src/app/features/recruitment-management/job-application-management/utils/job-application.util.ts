@@ -1,6 +1,12 @@
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import { ECandidateDocumentType } from '@features/career-portal/types/candidate-profile.enum';
 import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
+import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
+import {
+  INTERVIEW_MODE_META,
+  INTERVIEW_ROUND_LABELS,
+} from '@features/career-portal/constants/career-interview.constants';
+import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
 import {
   formatCtc,
   noticePeriodLabel,
@@ -19,10 +25,12 @@ import {
   JOB_APPLICATION_MOVE_ACTIONS,
   JOB_APPLICATION_PIPELINE_INDEX,
   JOB_APPLICATION_PIPELINE_STEPS,
+  JOB_APPLICATION_REOPENABLE_TARGETS,
   JOB_APPLICATION_STATUS_LABELS,
   JOB_APPLICATION_STEP_CLASS,
   JOB_APPLICATION_STEP_NOTES,
   JOB_APPLICATION_STEP_NOW_NOTES,
+  JOB_APPLICATION_STEP_INTERVIEW_NOTES,
   JOB_APPLICATION_STEP_TEST_NOTES,
 } from '../constants/job-application.constants';
 import {
@@ -149,6 +157,17 @@ const reachedState = (
   if (record.status === ECandidateApplicationStatus.HIRED) {
     return EJobApplicationStepState.DONE;
   }
+  if (index === PIPE.INTERVIEW) {
+    switch (record.interviewStatus) {
+      case EInterviewStatus.COMPLETED:
+      case EInterviewStatus.ON_HOLD:
+        return EJobApplicationStepState.WAITING;
+      case EInterviewStatus.FAILED:
+        return EJobApplicationStepState.FAILED;
+      default:
+        return EJobApplicationStepState.CURRENT;
+    }
+  }
   if (index !== PIPE.TEST) {
     return EJobApplicationStepState.CURRENT;
   }
@@ -189,6 +208,20 @@ const stepNote = (
     return state === EJobApplicationStepState.CURRENT
       ? `${formatDate(record.appliedAt)} · ${JOB_APPLICATION_STEP_NOW_NOTES[i]}`
       : formatDate(record.appliedAt);
+  }
+  if (i === PIPE.INTERVIEW) {
+    const status = record.interviewStatus;
+    if (
+      status &&
+      status !== EInterviewStatus.CANCELLED &&
+      record.interviewRound &&
+      record.interviewScheduledAt
+    ) {
+      return JOB_APPLICATION_STEP_INTERVIEW_NOTES[status](
+        record.interviewRound,
+        formatDate(record.interviewScheduledAt)
+      );
+    }
   }
   if (i === PIPE.TEST) {
     if (record.testStatus) {
@@ -343,29 +376,99 @@ const testHistoryDetail = (
   }
 };
 
-/** A status change or a test step, as a history row. */
+/** The line under an interview step: when and how, the move, or the rating. */
+const interviewHistoryDetail = (
+  kind: EApplicationHistoryKind,
+  interview: NonNullable<IJobApplicationEventDto['interview']>
+): string | null => {
+  const text = JOB_APPLICATION_HISTORY_TEXT;
+  switch (kind) {
+    case EApplicationHistoryKind.INTERVIEW_SCHEDULED:
+      return text.INTERVIEW_SETUP(
+        formatInterviewTime(interview.scheduledAt),
+        interview.durationMinutes,
+        INTERVIEW_MODE_META[interview.mode].label,
+        interview.interviewerName
+      );
+    case EApplicationHistoryKind.INTERVIEW_RESCHEDULED:
+      return interview.previousScheduledAt
+        ? text.INTERVIEW_MOVED(
+            formatInterviewTime(interview.previousScheduledAt),
+            formatInterviewTime(interview.scheduledAt)
+          )
+        : null;
+    case EApplicationHistoryKind.INTERVIEW_COMPLETED:
+      return interview.rating === null
+        ? null
+        : text.INTERVIEW_RATING(interview.rating);
+    default:
+      return null;
+  }
+};
+
+const isInterviewKind = (
+  kind: EApplicationHistoryKind
+): kind is keyof typeof JOB_APPLICATION_HISTORY_TEXT.INTERVIEW_TITLE =>
+  kind in JOB_APPLICATION_HISTORY_TEXT.INTERVIEW_TITLE;
+
+const isTestKind = (
+  kind: EApplicationHistoryKind
+): kind is keyof typeof JOB_APPLICATION_HISTORY_TEXT.TITLE =>
+  kind in JOB_APPLICATION_HISTORY_TEXT.TITLE;
+
+/** "Passed → Failed" for a corrected result. */
+const resultChangeDetail = (
+  change: IJobApplicationEventDto['resultChange']
+): string | null => {
+  if (!change) {
+    return null;
+  }
+  const names = JOB_APPLICATION_HISTORY_TEXT.RESULT_NAMES;
+  return JOB_APPLICATION_HISTORY_TEXT.RESULT_CHANGE(
+    names[change.from] ?? change.from,
+    names[change.to] ?? change.to
+  );
+};
+
+/** Title and detail line of a history row. */
+const historyHeading = (
+  event: IJobApplicationEventDto
+): { title: string; detail: string | null } => {
+  const { kind, test, interview, resultChange } = event;
+  if (isInterviewKind(kind) && interview) {
+    return {
+      title: JOB_APPLICATION_HISTORY_TEXT.INTERVIEW_TITLE[kind](
+        interview.roundNumber,
+        INTERVIEW_ROUND_LABELS[interview.roundType]
+      ),
+      detail: resultChange
+        ? resultChangeDetail(resultChange)
+        : interviewHistoryDetail(kind, interview),
+    };
+  }
+  if (isTestKind(kind) && test) {
+    return {
+      title: JOB_APPLICATION_HISTORY_TEXT.TITLE[kind](test.number),
+      detail: resultChange
+        ? resultChangeDetail(resultChange)
+        : testHistoryDetail(kind, test),
+    };
+  }
+  return {
+    title: event.toStatus ? JOB_APPLICATION_STATUS_LABELS[event.toStatus] : '',
+    detail: null,
+  };
+};
+
+/** A status change, a test step or an interview step, as a history row. */
 const toHistoryItem = (
   event: IJobApplicationEventDto
 ): IJobApplicationHistoryItem => {
-  const isTestStep =
-    event.kind !== EApplicationHistoryKind.STATUS && event.test !== null;
+  const { title, detail } = historyHeading(event);
   return {
     id: event.id,
-    title:
-      isTestStep && event.test
-        ? JOB_APPLICATION_HISTORY_TEXT.TITLE[
-            event.kind as Exclude<
-              EApplicationHistoryKind,
-              EApplicationHistoryKind.STATUS
-            >
-          ](event.test.number)
-        : event.toStatus
-          ? JOB_APPLICATION_STATUS_LABELS[event.toStatus]
-          : '',
-    detail:
-      isTestStep && event.test
-        ? testHistoryDetail(event.kind, event.test)
-        : null,
+    title,
+    detail,
     note: event.note,
     byLine: historyByLine(event),
     at: dateTimeLabel.format(new Date(event.createdAt)),
@@ -395,6 +498,24 @@ const toClosure = (
     at: event ? dateTimeLabel.format(new Date(event.createdAt)) : '',
     isRejected,
   };
+};
+
+/** Rejected: back to where it was rejected from, as the API does. */
+const toReopenTarget = (
+  detail: IJobApplicationDetailResponseDto
+): ECandidateApplicationStatus | null => {
+  if (detail.status !== ECandidateApplicationStatus.REJECTED) {
+    return null;
+  }
+  // History comes newest first.
+  const from = detail.history.find(
+    item =>
+      item.kind === EApplicationHistoryKind.STATUS &&
+      item.toStatus === ECandidateApplicationStatus.REJECTED
+  )?.fromStatus;
+  return from && JOB_APPLICATION_REOPENABLE_TARGETS.includes(from)
+    ? from
+    : ECandidateApplicationStatus.IN_REVIEW;
 };
 
 export const toJobApplicationDetailView = (
@@ -579,5 +700,6 @@ export const toJobApplicationDetailView = (
     history: detail.history.map(toHistoryItem),
     moves: toMoveActions(detail.allowedMoves),
     closure: toClosure(detail),
+    reopenTo: toReopenTarget(detail),
   };
 };

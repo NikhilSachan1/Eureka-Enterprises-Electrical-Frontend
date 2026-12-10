@@ -14,11 +14,17 @@ import { FormBase } from '@shared/base/form.base';
 import { ConfirmationDialogService } from '@shared/services';
 import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
 import { EButtonActionType } from '@shared/types';
-import { ETestDecision } from '@features/career-portal/types/candidate-test.enum';
+import {
+  ECandidateTestStatus,
+  ETestDecision,
+} from '@features/career-portal/types/candidate-test.enum';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
-import { TEST_ACTION_JOB_APPLICATION_FORM_CONFIG } from '../../config/form/test-action-job-application.config';
+import {
+  TEST_ACTION_JOB_APPLICATION_FORM_CONFIG,
+  TEST_RESULT_CHANGE_JOB_APPLICATION_FORM_CONFIG,
+} from '../../config/form/test-action-job-application.config';
 import { JOB_APPLICATION_TEST_MESSAGES } from '../../constants/job-application-test.constants';
 import {
   IJobApplicationTestActionFormDto,
@@ -26,7 +32,7 @@ import {
 } from '../../types/job-application-test.dto';
 import { IJobApplicationTestTarget } from '../../types/job-application-test.interface';
 
-/** Dialog body for pass, fail or cancel: the test's score and an optional note. */
+/** Dialog body for pass, fail, cancel or change result: the test's score and a note (a reason for a change). */
 @Component({
   selector: 'app-test-action-job-application',
   imports: [
@@ -55,6 +61,10 @@ export class TestActionJobApplicationComponent
 
   protected readonly target = computed(() => this.selectedRecord()[0]);
   protected readonly test = computed(() => this.target()?.test ?? null);
+  protected readonly isChange = computed(
+    () => this.dialogActionType() === EButtonActionType.EDIT
+  );
+  protected readonly messages = JOB_APPLICATION_TEST_MESSAGES;
 
   ngOnInit(): void {
     if (!this.test()) {
@@ -65,7 +75,9 @@ export class TestActionJobApplicationComponent
       return;
     }
     this.form = this.formService.createForm<IJobApplicationTestActionFormDto>(
-      TEST_ACTION_JOB_APPLICATION_FORM_CONFIG,
+      this.isChange()
+        ? TEST_RESULT_CHANGE_JOB_APPLICATION_FORM_CONFIG
+        : TEST_ACTION_JOB_APPLICATION_FORM_CONFIG,
       { destroyRef: this.destroyRef }
     );
   }
@@ -114,6 +126,15 @@ export class TestActionJobApplicationComponent
     note: string | null
   ): Observable<IJobApplicationTestMessageResponseDto> {
     const { applicationId } = this.target();
+    if (actionType === EButtonActionType.EDIT) {
+      return this.testService.changeResult(applicationId, testId, {
+        decision:
+          this.test()?.changeTo === ECandidateTestStatus.PASSED
+            ? ETestDecision.PASSED
+            : ETestDecision.FAILED,
+        reason: note ?? '',
+      });
+    }
     if (actionType === EButtonActionType.CANCEL) {
       return this.testService.cancelTest(applicationId, testId, { note });
     }
@@ -132,6 +153,9 @@ export class TestActionJobApplicationComponent
   } {
     if (actionType === EButtonActionType.CANCEL) {
       return JOB_APPLICATION_TEST_MESSAGES.LOADING.CANCEL;
+    }
+    if (actionType === EButtonActionType.EDIT) {
+      return JOB_APPLICATION_TEST_MESSAGES.LOADING.CHANGE;
     }
     return actionType === EButtonActionType.APPROVE
       ? JOB_APPLICATION_TEST_MESSAGES.LOADING.PASS

@@ -427,6 +427,16 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   'no test': { icon: ICONS.COMMON.FILE, severity: 'secondary' },
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // INTERVIEW ROUND STATUS
+  // ═══════════════════════════════════════════════════════════════════════════
+  'interview scheduled': { icon: ICONS.COMMON.CALENDAR, severity: 'info' },
+  'result pending': { icon: ICONS.COMMON.CLOCK, severity: 'purple' },
+  'interview on hold': { icon: ICONS.COMMON.CLOCK, severity: 'warning' },
+  'interview passed': { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  'interview failed': { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+  'interview cancelled': { icon: ICONS.ACTIONS.BAN, severity: 'secondary' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // PETRO CARD STATUS
   // ═══════════════════════════════════════════════════════════════════════════
   link: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },

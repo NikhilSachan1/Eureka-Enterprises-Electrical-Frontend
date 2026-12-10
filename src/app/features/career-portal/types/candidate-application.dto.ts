@@ -7,6 +7,9 @@ import {
   CandidateApplyResponseSchema,
   CandidateWithdrawResponseSchema,
 } from '../schemas/candidate-application.schema';
+import { CandidateInterviewSchema } from '../schemas/candidate-interview.schema';
+
+export type ICandidateInterviewDto = z.infer<typeof CandidateInterviewSchema>;
 
 export type ICandidateApplicationDto = z.infer<
   typeof CandidateApplicationSchema

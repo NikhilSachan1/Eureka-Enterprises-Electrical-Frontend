@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import {
   JobApplicationCancelTestRequestSchema,
+  JobApplicationChangeTestResultRequestSchema,
   JobApplicationDecideTestRequestSchema,
   JobApplicationBankSizeResponseSchema,
   JobApplicationSendTestFormSchema,
@@ -40,4 +41,7 @@ export type IJobApplicationSendTestFormDto = Required<
 >;
 export type IJobApplicationTestActionFormDto = Required<
   z.input<typeof JobApplicationTestActionFormSchema>
+>;
+export type IJobApplicationChangeTestResultRequestDto = z.input<
+  typeof JobApplicationChangeTestResultRequestSchema
 >;

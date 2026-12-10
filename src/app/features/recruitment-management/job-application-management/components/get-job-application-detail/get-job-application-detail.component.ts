@@ -33,6 +33,7 @@ import { StatusTagComponent } from '@shared/components/status-tag/status-tag.com
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { TestAnswersJobApplicationComponent } from '../test-answers-job-application/test-answers-job-application.component';
+import { InterviewsJobApplicationComponent } from '../interviews-job-application/interviews-job-application.component';
 import { JobApplicationService } from '../../services/job-application.service';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
 import {
@@ -44,6 +45,9 @@ import {
   JOB_APPLICATION_DETAIL_SKELETON,
   JOB_APPLICATION_FILES_TEXT,
   JOB_APPLICATION_MESSAGES,
+  JOB_APPLICATION_OPEN_TEST_STATUSES,
+  JOB_APPLICATION_REOPEN_ACTION,
+  JOB_APPLICATION_STATUS_LABELS,
   JOB_APPLICATION_SEND_TEST_ACTION,
   JOB_APPLICATION_TEST_ACTIONS,
   JOB_APPLICATION_TEST_MESSAGES,
@@ -56,6 +60,7 @@ import {
 import {
   canSendAnotherTest,
   hasPassedTest,
+  isLatestTestFailed,
   toJobApplicationTestView,
 } from '../../utils/job-application-test.util';
 import {
@@ -73,6 +78,7 @@ import { toJobApplicationDetailView } from '../../utils/job-application.util';
     StatusTagComponent,
     ButtonComponent,
     SkeletonComponent,
+    InterviewsJobApplicationComponent,
   ],
   templateUrl: './get-job-application-detail.component.html',
   styleUrl: './get-job-application-detail.component.scss',
@@ -122,6 +128,8 @@ export class GetJobApplicationDetailComponent implements OnInit {
   protected readonly sendTestAction = JOB_APPLICATION_SEND_TEST_ACTION;
   protected readonly testActions = JOB_APPLICATION_TEST_ACTIONS;
   protected readonly closureText = JOB_APPLICATION_CLOSURE_TEXT;
+  protected readonly reopenAction = JOB_APPLICATION_REOPEN_ACTION;
+  protected readonly statusLabels = JOB_APPLICATION_STATUS_LABELS;
   protected readonly filesText = JOB_APPLICATION_FILES_TEXT;
   private readonly tests = signal<IJobApplicationTestDto[]>([]);
   protected readonly isLoadingTests = signal(true);
@@ -135,11 +143,26 @@ export class GetJobApplicationDetailComponent implements OnInit {
       this.detail()?.status === ECandidateApplicationStatus.SHORTLISTED &&
       canSendAnotherTest(this.tests())
   );
-  protected readonly isShortlisted = computed(
-    () => this.detail()?.status === ECandidateApplicationStatus.SHORTLISTED
+  /** Still applied or in review: tests and interviews come after the shortlist. */
+  protected readonly isBeforeShortlist = computed(() => {
+    const status = this.detail()?.status;
+    return (
+      status === ECandidateApplicationStatus.APPLIED ||
+      status === ECandidateApplicationStatus.IN_REVIEW
+    );
+  });
+  /** A test is waiting on the candidate or on HR: no interview until it is settled. */
+  protected readonly hasOpenTest = computed(() =>
+    this.tests().some(test =>
+      JOB_APPLICATION_OPEN_TEST_STATUSES.includes(test.status)
+    )
   );
   protected readonly hasPassedTest = computed(() =>
     hasPassedTest(this.tests())
+  );
+  /** The latest test was failed: no interview until that is settled. */
+  protected readonly hasFailedTest = computed(() =>
+    isLatestTestFailed(this.tests())
   );
 
   ngOnInit(): void {
@@ -176,13 +199,22 @@ export class GetJobApplicationDetailComponent implements OnInit {
   }
 
   protected onMove(move: IJobApplicationMoveAction): void {
+    this.openStatusDialog(move.actionType);
+  }
+
+  /** Undo a rejection made by mistake. */
+  protected onReopen(): void {
+    this.openStatusDialog(JOB_APPLICATION_REOPEN_ACTION.actionType);
+  }
+
+  private openStatusDialog(actionType: EButtonActionType): void {
     const view = this.detail();
     if (!view) {
       return;
     }
     this.confirmationDialogService.showConfirmationDialog(
-      move.actionType,
-      JOB_APPLICATION_ACTION_CONFIG_MAP[move.actionType],
+      actionType,
+      JOB_APPLICATION_ACTION_CONFIG_MAP[actionType],
       null,
       false,
       false,
@@ -193,9 +225,10 @@ export class GetJobApplicationDetailComponent implements OnInit {
             candidateName: view.candidateName,
             jobTitle: view.jobTitle,
             status: view.status,
+            reopenTo: view.reopenTo,
           },
         ],
-        dialogActionType: move.actionType,
+        dialogActionType: actionType,
         onSuccess: () => this.load(),
       }
     );

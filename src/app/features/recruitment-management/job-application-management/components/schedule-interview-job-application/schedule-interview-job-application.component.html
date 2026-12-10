@@ -1,0 +1,109 @@
+@let record = target();
+@if (record && isFormReady()) {
+  <div class="flex flex-col gap-4">
+    <div class="flex items-center gap-3 rounded-xl border border-border bg-surface-50 px-4 py-3">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-500 text-sm font-bold uppercase text-white"
+      >
+        {{ record.candidateName.charAt(0) }}
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-semibold text-content">{{ record.candidateName }}</p>
+        <p class="truncate text-xs text-content-secondary">
+          {{ record.jobTitle }}
+          @if (record.view) {
+            · {{ record.view.title }} · now {{ record.view.when }}
+          }
+        </p>
+      </div>
+    </div>
+
+    <form
+      [formGroup]="form.formGroup"
+      class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2"
+    >
+      @if (!isReschedule()) {
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.roundType"
+        />
+      }
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.scheduledAt"
+      />
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.durationMinutes"
+      />
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.mode"
+      />
+
+      @switch (mode()) {
+        @case (EInterviewMode.IN_PERSON) {
+          <div class="sm:col-span-2">
+            <app-input-field
+              [formGroup]="form.formGroup"
+              [inputFieldConfig]="form.fieldConfigs.location"
+            />
+          </div>
+        }
+        @case (EInterviewMode.VIDEO) {
+          <div class="sm:col-span-2">
+            <app-input-field
+              [formGroup]="form.formGroup"
+              [inputFieldConfig]="form.fieldConfigs.meetingLink"
+            />
+          </div>
+        }
+        @case (EInterviewMode.PHONE) {
+          <p class="flex items-center gap-2 text-xs text-content-secondary sm:col-span-2">
+            <i class="pi pi-info-circle text-[11px]"></i>
+            {{ messages.HINT.PHONE }}
+          </p>
+        }
+      }
+
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        @if (isExternal()) {
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.interviewerName"
+          />
+        } @else {
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.interviewerUserId"
+          />
+        }
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.isExternalInterviewer"
+        />
+      </div>
+
+      <div class="sm:col-span-2">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.candidateNote"
+        />
+      </div>
+
+      @if (isReschedule()) {
+        <div class="sm:col-span-2">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.reason"
+          />
+        </div>
+      }
+    </form>
+
+    <p class="flex items-start gap-2 rounded-lg bg-primary-50/60 px-3 py-2 text-xs text-content-secondary">
+      <i class="pi pi-eye mt-0.5 text-[11px] text-primary-500"></i>
+      {{ messages.HINT.SCHEDULE }}
+    </p>
+  </div>
+}

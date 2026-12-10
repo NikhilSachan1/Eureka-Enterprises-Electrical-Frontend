@@ -219,6 +219,12 @@ export const API_ROUTES = {
       GET_BY_ID: (applicationId: string) => `job-applications/${applicationId}`,
       CHANGE_STATUS: (applicationId: string) =>
         `job-applications/${applicationId}/status`,
+      REOPEN: (applicationId: string) =>
+        `job-applications/${applicationId}/reopen`,
+      CHANGE_TEST_RESULT: (applicationId: string, testId: string) =>
+        `job-applications/${applicationId}/tests/${testId}/result-change`,
+      CHANGE_INTERVIEW_RESULT: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/result-change`,
       DOCUMENT_URL: (applicationId: string, documentId: string) =>
         `job-applications/${applicationId}/documents/${documentId}/url`,
       TESTS: (applicationId: string) =>
@@ -229,6 +235,16 @@ export const API_ROUTES = {
         `job-applications/${applicationId}/tests/${testId}/cancel`,
       DECIDE_TEST: (applicationId: string, testId: string) =>
         `job-applications/${applicationId}/tests/${testId}/decision`,
+      INTERVIEWS: (applicationId: string) =>
+        `job-applications/${applicationId}/interviews`,
+      RESCHEDULE_INTERVIEW: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/reschedule`,
+      CANCEL_INTERVIEW: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/cancel`,
+      INTERVIEW_FEEDBACK: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/feedback`,
+      INTERVIEW_RESULT: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/result`,
     },
     MCQ_QUESTION: {
       LIST: 'mcq/questions',

@@ -1,6 +1,9 @@
 import { JOB_EMPLOYMENT_TYPE_DATA } from '@shared/config';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
-import { CAREER_APPLICATION_STATUS_META } from '../constants/career-application.constants';
+import {
+  CAREER_APPLICATION_MESSAGES,
+  CAREER_APPLICATION_STATUS_META,
+} from '../constants/career-application.constants';
 import { ICandidateApplicationDto } from '../types/candidate-application.dto';
 import {
   ECandidateApplicationStatus,
@@ -10,6 +13,7 @@ import { ICareerApplicationCard } from '../types/candidate.interface';
 import { toInitials } from './career-job.util';
 import { toApplicationTestCard } from './candidate-test.util';
 import { toActionByLine } from './career-date.util';
+import { toInterviewCard } from './candidate-interview.util';
 
 const dateLabel = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
@@ -42,10 +46,14 @@ export const toApplicationCard = (
     initials: toInitials(job.title),
     isJobOpen: job.isAcceptingApplications,
     test: toApplicationTestCard(application.test),
+    // Newest round first: the one the candidate needs is on top.
+    interviews: [...application.interviews].reverse().map(toInterviewCard),
     actionNotes: application.hrMessages.map(message => ({
       note: message.note,
       byLine: toActionByLine(
-        CAREER_APPLICATION_STATUS_META[message.status].label,
+        message.fromStatus === ECandidateApplicationStatus.REJECTED
+          ? CAREER_APPLICATION_MESSAGES.REOPENED
+          : CAREER_APPLICATION_STATUS_META[message.status].label,
         message.byName,
         message.at
       ),

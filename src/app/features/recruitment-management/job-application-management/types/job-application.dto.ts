@@ -3,6 +3,8 @@ import {
   JobApplicationChangeStatusFormSchema,
   JobApplicationChangeStatusRequestSchema,
   JobApplicationChangeStatusResponseSchema,
+  JobApplicationReopenRequestSchema,
+  JobApplicationReopenResponseSchema,
   JobApplicationDetailResponseSchema,
   JobApplicationDocumentUrlResponseSchema,
   JobApplicationEventSchema,
@@ -40,4 +42,10 @@ export type IJobApplicationChangeStatusResponseDto = z.infer<
 // Required<> so the field has a config; an empty note holds null.
 export type IJobApplicationChangeStatusFormDto = Required<
   z.input<typeof JobApplicationChangeStatusFormSchema>
+>;
+export type IJobApplicationReopenRequestDto = z.input<
+  typeof JobApplicationReopenRequestSchema
+>;
+export type IJobApplicationReopenResponseDto = z.infer<
+  typeof JobApplicationReopenResponseSchema
 >;

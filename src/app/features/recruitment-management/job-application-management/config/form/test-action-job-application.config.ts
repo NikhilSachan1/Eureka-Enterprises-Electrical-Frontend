@@ -18,5 +18,23 @@ const TEST_ACTION_FIELDS: IFormInputFieldsConfig<IJobApplicationTestActionFormDt
     },
   };
 
+/** Change result: the reason is required. */
+export const TEST_RESULT_CHANGE_JOB_APPLICATION_FORM_CONFIG: IFormConfig<IJobApplicationTestActionFormDto> =
+  {
+    fields: {
+      note: {
+        fieldType: EDataType.TEXT_AREA,
+        id: 'jobApplicationTestChangeReason',
+        fieldName: 'note',
+        label: 'Reason',
+        hint: JOB_APPLICATION_TEST_MESSAGES.REASON_HINT,
+        validators: [
+          Validators.required,
+          Validators.maxLength(JOB_APPLICATION_NOTE_MAX_LENGTH),
+        ],
+      },
+    },
+  };
+
 export const TEST_ACTION_JOB_APPLICATION_FORM_CONFIG: IFormConfig<IJobApplicationTestActionFormDto> =
   { fields: TEST_ACTION_FIELDS };
