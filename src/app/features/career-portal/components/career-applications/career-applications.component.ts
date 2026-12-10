@@ -16,10 +16,13 @@ import { NotificationService } from '@shared/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { ESkeletonVariant } from '@shared/types';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
+import { ApplicationJourneyComponent } from '../application-journey/application-journey.component';
+import { ApplicationNextStepComponent } from '../application-next-step/application-next-step.component';
 import {
   CAREER_APPLICATION_FILTER_TABS,
   CAREER_APPLICATION_MESSAGES,
   CAREER_INTERVIEW_TEXT,
+  CAREER_NEXT_STEP_TEXT,
 } from '../../constants';
 import { CandidateApplicationService } from '../../services/candidate-application.service';
 import { CareerSiteService } from '../../services/career-site.service';
@@ -32,7 +35,13 @@ import {
 /** `/career/applications`: every job the candidate applied for, with its status. */
 @Component({
   selector: 'app-career-applications',
-  imports: [NgClass, RouterLink, SkeletonComponent],
+  imports: [
+    NgClass,
+    RouterLink,
+    SkeletonComponent,
+    ApplicationJourneyComponent,
+    ApplicationNextStepComponent,
+  ],
   templateUrl: './career-applications.component.html',
   styleUrl: './career-applications.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +58,9 @@ export class CareerApplicationsComponent implements OnInit {
   protected readonly filterTabs = CAREER_APPLICATION_FILTER_TABS;
   protected readonly emptyMessages = CAREER_APPLICATION_MESSAGES.EMPTY;
   protected readonly interviewText = CAREER_INTERVIEW_TEXT;
+  protected readonly nextStepText = CAREER_NEXT_STEP_TEXT;
+  /** Cards whose interviews, test and HR notes are open. */
+  protected readonly expandedIds = signal<ReadonlySet<string>>(new Set());
 
   protected readonly isLoading = signal(true);
   protected readonly hasLoadFailed = signal(false);
@@ -136,6 +148,16 @@ export class CareerApplicationsComponent implements OnInit {
     this.hasLoadFailed.set(false);
     this.isLoading.set(true);
     this.ngOnInit();
+  }
+
+  protected toggleUpdates(id: string): void {
+    this.expandedIds.update(ids => {
+      const next = new Set(ids);
+      if (!next.delete(id)) {
+        next.add(id);
+      }
+      return next;
+    });
   }
 
   protected testLink(testId: string): string[] {

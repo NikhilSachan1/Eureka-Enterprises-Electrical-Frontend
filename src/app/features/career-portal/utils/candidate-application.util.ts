@@ -14,6 +14,12 @@ import { toInitials } from './career-job.util';
 import { toApplicationTestCard } from './candidate-test.util';
 import { toActionByLine } from './career-date.util';
 import { toInterviewCard } from './candidate-interview.util';
+import { toApplicationJourney } from './application-journey.util';
+import {
+  toCandidateJourneyFacts,
+  toCandidateNextStep,
+} from './candidate-next-step.util';
+import { CAREER_JOURNEY_CLOSED_TEXT } from '../constants/career-journey.constants';
 
 const dateLabel = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
@@ -25,13 +31,24 @@ export const toApplicationCard = (
   application: ICandidateApplicationDto
 ): ICareerApplicationCard => {
   const { job } = application;
+  const appliedOn = dateLabel.format(new Date(application.appliedAt));
+  const actionNotes = application.hrMessages.map(message => ({
+    note: message.note,
+    byLine: toActionByLine(
+      message.fromStatus === ECandidateApplicationStatus.REJECTED
+        ? CAREER_APPLICATION_MESSAGES.REOPENED
+        : CAREER_APPLICATION_STATUS_META[message.status].label,
+      message.byName,
+      message.at
+    ),
+  }));
   const isWithdrawn =
     application.status === ECandidateApplicationStatus.WITHDRAWN;
   return {
     id: application.id,
     status: application.status,
     statusMeta: CAREER_APPLICATION_STATUS_META[application.status],
-    appliedOn: dateLabel.format(new Date(application.appliedAt)),
+    appliedOn,
     updatedOn: dateLabel.format(new Date(application.statusChangedAt)),
     canWithdraw: application.canWithdraw,
     canApplyAgain: isWithdrawn && job.isAcceptingApplications,
@@ -48,16 +65,16 @@ export const toApplicationCard = (
     test: toApplicationTestCard(application.test),
     // Newest round first: the one the candidate needs is on top.
     interviews: [...application.interviews].reverse().map(toInterviewCard),
-    actionNotes: application.hrMessages.map(message => ({
-      note: message.note,
-      byLine: toActionByLine(
-        message.fromStatus === ECandidateApplicationStatus.REJECTED
-          ? CAREER_APPLICATION_MESSAGES.REOPENED
-          : CAREER_APPLICATION_STATUS_META[message.status].label,
-        message.byName,
-        message.at
-      ),
-    })),
+    actionNotes,
+    journey: toApplicationJourney(
+      toCandidateJourneyFacts(application, appliedOn),
+      CAREER_JOURNEY_CLOSED_TEXT
+    ),
+    nextStep: toCandidateNextStep(application, actionNotes[0] ?? null),
+    updateCount:
+      application.interviews.length +
+      (application.test ? 1 : 0) +
+      actionNotes.length,
   };
 };
 

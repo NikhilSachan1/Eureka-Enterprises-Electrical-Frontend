@@ -1,4 +1,5 @@
 import { ECareerTestReviewFilter } from './candidate-test.enum';
+import { IJourneyStep, INextStep } from './application-journey.interface';
 import { Signal } from '@angular/core';
 import { ECareerApplyStepState } from './candidate-auth.enum';
 import {
@@ -85,6 +86,10 @@ export interface ICareerApplicationCard {
   interviews: ICareerInterviewCard[];
   /** Notes left when the application was moved, newest first. */
   actionNotes: ICareerActionNote[];
+  journey: IJourneyStep[];
+  nextStep: ICareerNextStep;
+  /** Interviews, test and HR notes: how many there are to show. */
+  updateCount: number;
 }
 
 /** A note left with an action, and "Shortlisted by Asha Verma · 10 Dec 2026, 12:30 pm". */
@@ -279,4 +284,16 @@ export interface ICareerInterviewCard {
   candidateNote: string | null;
   /** The latest reschedule, the cancellation and the result, each with who and when. */
   notes: ICareerActionNote[];
+}
+
+/** The "what now" box on an application card, with the one thing to do, if any. */
+export interface ICareerNextStep extends INextStep {
+  /** Start or continue the test. */
+  testAction: { label: string; testId: string } | null;
+  /** Video interview link, for the next round. */
+  joinUrl: string | null;
+  /** "Round 1 · Technical · Video call with Asha Verma" */
+  detail: string | null;
+  /** HR's latest note, when the application is closed. */
+  note: ICareerActionNote | null;
 }

@@ -190,18 +190,43 @@
           </div>
         }
 
-        <div class="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 md:grid-cols-4">
-          @for (item of app.headline; track item.label) {
-            <div class="rounded-lg bg-surface-50 px-3 py-2.5">
-              <p class="text-[11px] uppercase tracking-wide text-content-secondary">{{ item.label }}</p>
-              <p class="mt-0.5 text-sm font-semibold text-content">{{ item.value }}</p>
-            </div>
-          }
+        <div class="mt-5 border-t border-border pt-5">
+          <app-application-journey [steps]="journey()" />
         </div>
       </section>
 
-      <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <!-- Profile sections -->
+      @if (nextStep(); as next) {
+        <app-application-next-step [step]="next" />
+      }
+
+      <div
+        class="inline-flex w-fit flex-wrap gap-1 rounded-xl border border-border bg-bg-paper p-1"
+        role="tablist"
+        aria-label="Application sections"
+      >
+        @for (tab of tabs; track tab.id) {
+          @let isSelected = tab.id === activeTab();
+          <button
+            type="button"
+            role="tab"
+            class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition"
+            [ngClass]="
+              isSelected ? 'bg-primary-500 text-white shadow-sm' : 'text-content-secondary hover:bg-surface-50'
+            "
+            [attr.aria-selected]="isSelected"
+            (click)="selectTab(tab.id)"
+          >
+            <i [class]="tab.icon + ' text-xs'"></i>
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      <!-- Progress: kept in the page when hidden, so the interviews panel keeps its state -->
+      <div
+        class="grid grid-cols-1 gap-4 xl:grid-cols-3"
+        [class.hidden]="activeTab() !== EJobApplicationDetailTab.PROGRESS"
+      >
         <div class="flex min-w-0 flex-col gap-4 xl:col-span-2">
           <!-- MCQ test -->
           <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
@@ -368,8 +393,69 @@
             [canManage]="canChangeStatus()"
             [hasOpenTest]="hasOpenTest()"
             [hasFailedTest]="hasFailedTest()"
-            (changed)="load()"
+            (changed)="onInterviewsChanged()"
+            (interviewsLoaded)="onInterviewsLoaded($event)"
           />
+        </div>
+        <div class="flex min-w-0 flex-col gap-4">
+          <!-- History -->
+          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+              <i class="pi pi-history text-primary-500"></i>
+              History
+              <span class="rounded-full bg-surface-100 px-2 py-0.5 text-[11px] font-semibold text-content-secondary">
+                {{ app.history.length }}
+              </span>
+            </h3>
+            <ol class="mt-4 -mr-2 flex max-h-[26rem] flex-col overflow-y-auto pr-2">
+              @for (event of app.history; track event.id; let last = $last) {
+                <li class="relative flex gap-3 pb-4">
+                  @if (!last) {
+                    <span class="absolute left-[7px] top-4 h-full w-px bg-border"></span>
+                  }
+                  <span
+                    class="relative mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2"
+                    [ngClass]="event.dotClass"
+                  ></span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-content">{{ event.title }}</p>
+                    @if (event.detail) {
+                      <p class="text-xs text-content">{{ event.detail }}</p>
+                    }
+                    <p class="text-xs text-content-secondary">{{ event.at }} · {{ event.byLine }}</p>
+                    @if (event.note) {
+                      <p class="mt-1.5 whitespace-pre-line rounded-md bg-surface-50 px-2.5 py-1.5 text-xs text-content">
+                        {{ event.note }}
+                      </p>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          </section>
+        </div>
+      </div>
+
+      <!-- Profile & files -->
+      <div
+        class="grid grid-cols-1 gap-4 xl:grid-cols-3"
+        [class.hidden]="activeTab() !== EJobApplicationDetailTab.PROFILE"
+      >
+        <div class="flex min-w-0 flex-col gap-4 xl:col-span-2">
+          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+              <i class="pi pi-bolt text-primary-500"></i>
+              At a glance
+            </h3>
+            <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+              @for (item of app.headline; track item.label) {
+                <div class="rounded-lg bg-surface-50 px-3 py-2.5">
+                  <p class="text-[11px] uppercase tracking-wide text-content-secondary">{{ item.label }}</p>
+                  <p class="mt-0.5 text-sm font-semibold text-content">{{ item.value }}</p>
+                </div>
+              }
+            </div>
+          </section>
 
           @for (section of app.sections; track section.title) {
             <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
@@ -406,7 +492,6 @@
             </section>
           }
         </div>
-
         <div class="flex min-w-0 flex-col gap-4">
           <!-- Files -->
           <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
@@ -448,42 +533,6 @@
                 <li class="text-sm text-content-secondary">No files.</li>
               }
             </ul>
-          </section>
-
-          <!-- History -->
-          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
-              <i class="pi pi-history text-primary-500"></i>
-              History
-              <span class="rounded-full bg-surface-100 px-2 py-0.5 text-[11px] font-semibold text-content-secondary">
-                {{ app.history.length }}
-              </span>
-            </h3>
-            <ol class="mt-4 -mr-2 flex max-h-[26rem] flex-col overflow-y-auto pr-2">
-              @for (event of app.history; track event.id; let last = $last) {
-                <li class="relative flex gap-3 pb-4">
-                  @if (!last) {
-                    <span class="absolute left-[7px] top-4 h-full w-px bg-border"></span>
-                  }
-                  <span
-                    class="relative mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2"
-                    [ngClass]="event.dotClass"
-                  ></span>
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold text-content">{{ event.title }}</p>
-                    @if (event.detail) {
-                      <p class="text-xs text-content">{{ event.detail }}</p>
-                    }
-                    <p class="text-xs text-content-secondary">{{ event.at }} · {{ event.byLine }}</p>
-                    @if (event.note) {
-                      <p class="mt-1.5 whitespace-pre-line rounded-md bg-surface-50 px-2.5 py-1.5 text-xs text-content">
-                        {{ event.note }}
-                      </p>
-                    }
-                  </div>
-                </li>
-              }
-            </ol>
           </section>
         </div>
       </div>

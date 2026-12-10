@@ -1,0 +1,162 @@
+import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
+import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
+import { ENextStepTone } from '@features/career-portal/types/application-journey.enum';
+import {
+  IJourneyFacts,
+  INextStep,
+} from '@features/career-portal/types/application-journey.interface';
+import { INTERVIEW_ROUND_LABELS } from '@features/career-portal/constants/career-interview.constants';
+import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
+import {
+  JOB_APPLICATION_NEXT_STEP_BADGES,
+  JOB_APPLICATION_NEXT_STEP_TEXT,
+} from '../constants/job-application-next-step.constants';
+import { IJobApplicationTestDto } from '../types/job-application-test.dto';
+import { IJobApplicationInterviewDto } from '../types/job-application-interview.dto';
+
+const TEXT = JOB_APPLICATION_NEXT_STEP_TEXT;
+
+const dateLabel = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+const step = (
+  tone: ENextStepTone,
+  text: { title: string; message: string }
+): INextStep => ({
+  tone,
+  badge: JOB_APPLICATION_NEXT_STEP_BADGES[tone],
+  ...text,
+});
+
+/** Tests come newest first. */
+const latestTest = (
+  tests: IJobApplicationTestDto[]
+): IJobApplicationTestDto | null =>
+  tests.find(test => test.status !== ECandidateTestStatus.CANCELLED) ?? null;
+
+/** Rounds come oldest first. */
+const latestRound = (
+  interviews: IJobApplicationInterviewDto[]
+): IJobApplicationInterviewDto | null =>
+  [...interviews]
+    .reverse()
+    .find(round => round.status !== EInterviewStatus.CANCELLED) ?? null;
+
+/** What the journey row is drawn from, on HR's page. */
+export const toHrJourneyFacts = (
+  status: ECandidateApplicationStatus,
+  appliedOn: string,
+  tests: IJobApplicationTestDto[],
+  interviews: IJobApplicationInterviewDto[]
+): IJourneyFacts => {
+  const round = latestRound(interviews);
+  return {
+    status,
+    appliedOn,
+    testStatus: latestTest(tests)?.status ?? null,
+    interview: round
+      ? {
+          status: round.status,
+          roundNumber: round.roundNumber,
+          scheduledAt: round.scheduledAt,
+        }
+      : null,
+  };
+};
+
+const testStep = (tests: IJobApplicationTestDto[]): INextStep => {
+  const test = latestTest(tests);
+  if (!test) {
+    return step(ENextStepTone.ACTION, TEXT.SHORTLISTED);
+  }
+  // Numbered like the test cards: the oldest is Test 1.
+  const n = tests.length - tests.indexOf(test);
+  switch (test.status) {
+    case ECandidateTestStatus.SENT:
+      return step(
+        ENextStepTone.WAITING,
+        TEXT.TEST_SENT(n, dateLabel.format(new Date(test.sentAt)))
+      );
+    case ECandidateTestStatus.IN_PROGRESS:
+      return step(
+        ENextStepTone.WAITING,
+        TEXT.TEST_IN_PROGRESS(
+          n,
+          test.deadlineAt ? formatInterviewTime(test.deadlineAt) : null
+        )
+      );
+    case ECandidateTestStatus.SUBMITTED:
+      return step(
+        ENextStepTone.ACTION,
+        TEXT.TEST_SUBMITTED(
+          n,
+          TEXT.SCORE(test.score ?? 0, test.totalMarks, test.passMarks)
+        )
+      );
+    case ECandidateTestStatus.FAILED:
+      return step(ENextStepTone.ACTION, TEXT.TEST_FAILED(n));
+    default:
+      return step(ENextStepTone.ACTION, TEXT.TEST_PASSED);
+  }
+};
+
+const interviewStep = (
+  interviews: IJobApplicationInterviewDto[],
+  now: number
+): INextStep => {
+  const round = latestRound(interviews);
+  if (!round) {
+    return step(ENextStepTone.ACTION, TEXT.NO_ROUND);
+  }
+  const name = TEXT.ROUND(
+    round.roundNumber,
+    INTERVIEW_ROUND_LABELS[round.roundType]
+  );
+  const when = formatInterviewTime(round.scheduledAt);
+  switch (round.status) {
+    case EInterviewStatus.SCHEDULED:
+      return new Date(round.scheduledAt).getTime() > now
+        ? step(
+            ENextStepTone.WAITING,
+            TEXT.ROUND_UPCOMING(name, when, round.interviewerName)
+          )
+        : step(ENextStepTone.ACTION, TEXT.ROUND_OVERDUE(name, when));
+    case EInterviewStatus.COMPLETED:
+      return step(ENextStepTone.ACTION, TEXT.ROUND_HELD(name));
+    case EInterviewStatus.ON_HOLD:
+      return step(ENextStepTone.ACTION, TEXT.ROUND_ON_HOLD(name));
+    case EInterviewStatus.PASSED:
+      return step(ENextStepTone.ACTION, TEXT.ROUND_PASSED(name));
+    default:
+      return step(ENextStepTone.ACTION, TEXT.ROUND_FAILED(name));
+  }
+};
+
+/** What HR should do next, in plain words. Null once rejected or withdrawn: the banner says it. */
+export const toHrNextStep = (
+  status: ECandidateApplicationStatus,
+  tests: IJobApplicationTestDto[],
+  interviews: IJobApplicationInterviewDto[],
+  now: number = Date.now()
+): INextStep | null => {
+  switch (status) {
+    case ECandidateApplicationStatus.APPLIED:
+      return step(ENextStepTone.ACTION, TEXT.APPLIED);
+    case ECandidateApplicationStatus.IN_REVIEW:
+      return step(ENextStepTone.ACTION, TEXT.IN_REVIEW);
+    case ECandidateApplicationStatus.SHORTLISTED:
+      return testStep(tests);
+    case ECandidateApplicationStatus.INTERVIEW:
+      return interviewStep(interviews, now);
+    case ECandidateApplicationStatus.OFFERED:
+      return step(ENextStepTone.ACTION, TEXT.OFFERED);
+    case ECandidateApplicationStatus.HIRED:
+      return step(ENextStepTone.GOOD, TEXT.HIRED);
+    default:
+      return null;
+  }
+};

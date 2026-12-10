@@ -5,6 +5,7 @@ import {
   IOptionDropdown,
 } from '@shared/types';
 import { IJobApplicationGetBaseResponseDto } from './job-application.dto';
+import { EJobApplicationDetailTab } from './job-application.enum';
 
 /** A row in HR's applications table. */
 export interface IJobApplication {
@@ -142,4 +143,11 @@ export interface IJobApplicationLookups {
   genders: IOptionDropdown[];
   bloodGroups: IOptionDropdown[];
   bankNames: IOptionDropdown[];
+}
+
+/** A tab on HR's application page. */
+export interface IJobApplicationDetailTab {
+  id: EJobApplicationDetailTab;
+  label: string;
+  icon: string;
 }

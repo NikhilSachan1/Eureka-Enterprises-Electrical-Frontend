@@ -57,3 +57,9 @@ export enum EJobApplicationInterviewAction {
   /** Correct a pass or fail given by mistake. */
   CHANGE_RESULT = 'CHANGE_RESULT',
 }
+
+/** The tabs on HR's application page. */
+export enum EJobApplicationDetailTab {
+  PROGRESS = 'PROGRESS',
+  PROFILE = 'PROFILE',
+}

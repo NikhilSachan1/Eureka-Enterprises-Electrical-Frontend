@@ -62,6 +62,8 @@ export class InterviewsJobApplicationComponent implements OnInit {
   readonly hasFailedTest = input(false);
   /** Something changed: the page reloads the status and history. */
   readonly changed = output<void>();
+  /** The rounds, oldest first, each time they load: the page uses them for "what now". */
+  readonly interviewsLoaded = output<IJobApplicationInterviewDto[]>();
 
   protected readonly ESkeletonVariant = ESkeletonVariant;
   protected readonly messages = JOB_APPLICATION_INTERVIEW_MESSAGES;
@@ -126,7 +128,10 @@ export class InterviewsJobApplicationComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: interviews => this.interviews.set(interviews),
+        next: interviews => {
+          this.interviews.set(interviews);
+          this.interviewsLoaded.emit(interviews);
+        },
         error: error =>
           this.logger.error('Could not load the interviews', error),
       });

@@ -1,0 +1,167 @@
+import {
+  CAREER_NEXT_STEP_BADGES,
+  CAREER_NEXT_STEP_TEXT,
+} from '../constants/career-journey.constants';
+import { CAREER_TEST_STATUS_META } from '../constants/career-test.constants';
+import {
+  INTERVIEW_MODE_META,
+  INTERVIEW_ROUND_LABELS,
+} from '../constants/career-interview.constants';
+import {
+  ICandidateApplicationDto,
+  ICandidateInterviewDto,
+} from '../types/candidate-application.dto';
+import { ICandidateTestSummaryDto } from '../types/candidate-test.dto';
+import { ECandidateApplicationStatus } from '../types/candidate-application.enum';
+import { ECandidateTestStatus } from '../types/candidate-test.enum';
+import { EInterviewStatus } from '../types/candidate-interview.enum';
+import { ENextStepTone } from '../types/application-journey.enum';
+import { IJourneyFacts } from '../types/application-journey.interface';
+import {
+  ICareerActionNote,
+  ICareerNextStep,
+} from '../types/candidate.interface';
+import { formatInterviewTime } from './candidate-interview.util';
+
+const TEXT = CAREER_NEXT_STEP_TEXT;
+
+const step = (
+  tone: ENextStepTone,
+  text: { title: string; message: string },
+  extra: Partial<ICareerNextStep> = {}
+): ICareerNextStep => ({
+  tone,
+  badge: CAREER_NEXT_STEP_BADGES[tone],
+  ...text,
+  testAction: null,
+  joinUrl: null,
+  detail: null,
+  note: null,
+  ...extra,
+});
+
+/** Rounds come oldest first. */
+const latestRound = (
+  interviews: ICandidateInterviewDto[]
+): ICandidateInterviewDto | null =>
+  [...interviews]
+    .reverse()
+    .find(round => round.status !== EInterviewStatus.CANCELLED) ?? null;
+
+const liveTest = (
+  test: ICandidateTestSummaryDto | null
+): ICandidateTestSummaryDto | null =>
+  test && test.status !== ECandidateTestStatus.CANCELLED ? test : null;
+
+/** What the journey row is drawn from, on the candidate's card. */
+export const toCandidateJourneyFacts = (
+  application: ICandidateApplicationDto,
+  appliedOn: string
+): IJourneyFacts => {
+  const round = latestRound(application.interviews);
+  return {
+    status: application.status,
+    appliedOn,
+    testStatus: liveTest(application.test)?.status ?? null,
+    interview: round
+      ? {
+          status: round.status,
+          roundNumber: round.roundNumber,
+          scheduledAt: round.scheduledAt,
+        }
+      : null,
+  };
+};
+
+const testStep = (test: ICandidateTestSummaryDto | null): ICareerNextStep => {
+  if (!test) {
+    return step(ENextStepTone.WAITING, TEXT.SHORTLISTED);
+  }
+  const action = CAREER_TEST_STATUS_META[test.status].actionLabel;
+  const testAction = action ? { label: action, testId: test.id } : null;
+  switch (test.status) {
+    case ECandidateTestStatus.SENT:
+      return step(
+        ENextStepTone.ACTION,
+        TEXT.TEST_READY(test.questionCount, test.durationMinutes),
+        { testAction }
+      );
+    case ECandidateTestStatus.IN_PROGRESS:
+      return step(
+        ENextStepTone.ACTION,
+        TEXT.TEST_IN_PROGRESS(
+          test.deadlineAt ? formatInterviewTime(test.deadlineAt) : null
+        ),
+        { testAction }
+      );
+    case ECandidateTestStatus.SUBMITTED:
+      return step(ENextStepTone.WAITING, TEXT.TEST_SUBMITTED);
+    case ECandidateTestStatus.FAILED:
+      return step(ENextStepTone.WAITING, TEXT.TEST_FAILED);
+    default:
+      return step(ENextStepTone.GOOD, TEXT.TEST_PASSED);
+  }
+};
+
+const interviewStep = (
+  interviews: ICandidateInterviewDto[],
+  now: number
+): ICareerNextStep => {
+  const round = latestRound(interviews);
+  if (!round) {
+    return step(ENextStepTone.WAITING, TEXT.NO_ROUND);
+  }
+  const n = round.roundNumber;
+  switch (round.status) {
+    case EInterviewStatus.SCHEDULED:
+      if (new Date(round.scheduledAt).getTime() > now) {
+        return step(
+          ENextStepTone.ACTION,
+          TEXT.ROUND_UPCOMING(formatInterviewTime(round.scheduledAt)),
+          {
+            detail: TEXT.ROUND_DETAILS(
+              n,
+              INTERVIEW_ROUND_LABELS[round.roundType],
+              INTERVIEW_MODE_META[round.mode].label,
+              round.interviewerName
+            ),
+            joinUrl: round.meetingLink,
+          }
+        );
+      }
+      return step(ENextStepTone.WAITING, TEXT.ROUND_WAITING(n));
+    case EInterviewStatus.COMPLETED:
+    case EInterviewStatus.ON_HOLD:
+      return step(ENextStepTone.WAITING, TEXT.ROUND_WAITING(n));
+    case EInterviewStatus.PASSED:
+      return step(ENextStepTone.GOOD, TEXT.ROUND_PASSED(n));
+    default:
+      return step(ENextStepTone.WAITING, TEXT.ROUND_FAILED(n));
+  }
+};
+
+/** What the candidate should do now, or who they are waiting for. */
+export const toCandidateNextStep = (
+  application: ICandidateApplicationDto,
+  latestNote: ICareerActionNote | null,
+  now: number = Date.now()
+): ICareerNextStep => {
+  switch (application.status) {
+    case ECandidateApplicationStatus.APPLIED:
+      return step(ENextStepTone.WAITING, TEXT.APPLIED);
+    case ECandidateApplicationStatus.IN_REVIEW:
+      return step(ENextStepTone.WAITING, TEXT.IN_REVIEW);
+    case ECandidateApplicationStatus.SHORTLISTED:
+      return testStep(liveTest(application.test));
+    case ECandidateApplicationStatus.INTERVIEW:
+      return interviewStep(application.interviews, now);
+    case ECandidateApplicationStatus.OFFERED:
+      return step(ENextStepTone.GOOD, TEXT.OFFERED);
+    case ECandidateApplicationStatus.HIRED:
+      return step(ENextStepTone.GOOD, TEXT.HIRED);
+    case ECandidateApplicationStatus.REJECTED:
+      return step(ENextStepTone.CLOSED, TEXT.REJECTED, { note: latestNote });
+    default:
+      return step(ENextStepTone.CLOSED, TEXT.WITHDRAWN);
+  }
+};

@@ -7,6 +7,7 @@ import {
   input,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
@@ -34,6 +35,9 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { TestAnswersJobApplicationComponent } from '../test-answers-job-application/test-answers-job-application.component';
 import { InterviewsJobApplicationComponent } from '../interviews-job-application/interviews-job-application.component';
+import { ApplicationJourneyComponent } from '@features/career-portal/components/application-journey/application-journey.component';
+import { ApplicationNextStepComponent } from '@features/career-portal/components/application-next-step/application-next-step.component';
+import { toApplicationJourney } from '@features/career-portal/utils/application-journey.util';
 import { JobApplicationService } from '../../services/job-application.service';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
 import {
@@ -42,6 +46,8 @@ import {
 } from '../../config';
 import {
   JOB_APPLICATION_CLOSURE_TEXT,
+  JOB_APPLICATION_DETAIL_TABS,
+  JOB_APPLICATION_JOURNEY_CLOSED_TEXT,
   JOB_APPLICATION_DETAIL_SKELETON,
   JOB_APPLICATION_FILES_TEXT,
   JOB_APPLICATION_MESSAGES,
@@ -53,6 +59,12 @@ import {
   JOB_APPLICATION_TEST_MESSAGES,
 } from '../../constants';
 import { IJobApplicationTestDto } from '../../types/job-application-test.dto';
+import { IJobApplicationInterviewDto } from '../../types/job-application-interview.dto';
+import { EJobApplicationDetailTab } from '../../types/job-application.enum';
+import {
+  toHrJourneyFacts,
+  toHrNextStep,
+} from '../../utils/job-application-next-step.util';
 import {
   IJobApplicationTestAction,
   IJobApplicationTestView,
@@ -79,6 +91,8 @@ import { toJobApplicationDetailView } from '../../utils/job-application.util';
     ButtonComponent,
     SkeletonComponent,
     InterviewsJobApplicationComponent,
+    ApplicationJourneyComponent,
+    ApplicationNextStepComponent,
   ],
   templateUrl: './get-job-application-detail.component.html',
   styleUrl: './get-job-application-detail.component.scss',
@@ -165,11 +179,54 @@ export class GetJobApplicationDetailComponent implements OnInit {
     isLatestTestFailed(this.tests())
   );
 
+  private readonly interviewsPanel = viewChild(
+    InterviewsJobApplicationComponent
+  );
+  /** Rounds as the interviews panel last loaded them, oldest first. */
+  private readonly interviews = signal<IJobApplicationInterviewDto[]>([]);
+  protected readonly EJobApplicationDetailTab = EJobApplicationDetailTab;
+  protected readonly tabs = JOB_APPLICATION_DETAIL_TABS;
+  /** Null until the application loads: then Profile while it is still being reviewed. */
+  protected readonly activeTab = signal<EJobApplicationDetailTab | null>(null);
+  /** Applied → … → Hired, with where this application stands. */
+  protected readonly journey = computed(() => {
+    const view = this.detail();
+    return view
+      ? toApplicationJourney(
+          toHrJourneyFacts(
+            view.status,
+            view.appliedAt,
+            this.tests(),
+            this.interviews()
+          ),
+          JOB_APPLICATION_JOURNEY_CLOSED_TEXT
+        )
+      : [];
+  });
+  /** What HR should do next. */
+  protected readonly nextStep = computed(() => {
+    const view = this.detail();
+    return view
+      ? toHrNextStep(view.status, this.tests(), this.interviews())
+      : null;
+  });
+
   ngOnInit(): void {
     this.load();
   }
 
   protected load(): void {
+    // A move (e.g. reject) can cancel rounds too.
+    this.interviewsPanel()?.load();
+    this.loadDetail();
+  }
+
+  /** The interviews panel reloads itself; the status, tests and history may have moved. */
+  protected onInterviewsChanged(): void {
+    this.loadDetail();
+  }
+
+  private loadDetail(): void {
     this.loadTests();
     this.isLoading.set(true);
     this.hasLoadFailed.set(false);
@@ -189,6 +246,13 @@ export class GetJobApplicationDetailComponent implements OnInit {
             bankNames: this.appConfigurationService.bankNames(),
           });
           this.detail.set(view);
+          if (!this.activeTab()) {
+            this.activeTab.set(
+              this.isBeforeShortlist()
+                ? EJobApplicationDetailTab.PROFILE
+                : EJobApplicationDetailTab.PROGRESS
+            );
+          }
           this.loadPhoto(view.photoDocumentId);
         },
         error: error => {
@@ -196,6 +260,16 @@ export class GetJobApplicationDetailComponent implements OnInit {
           this.logger.error('Could not load the application', error);
         },
       });
+  }
+
+  protected onInterviewsLoaded(
+    interviews: IJobApplicationInterviewDto[]
+  ): void {
+    this.interviews.set(interviews);
+  }
+
+  protected selectTab(tab: EJobApplicationDetailTab): void {
+    this.activeTab.set(tab);
   }
 
   protected onMove(move: IJobApplicationMoveAction): void {
