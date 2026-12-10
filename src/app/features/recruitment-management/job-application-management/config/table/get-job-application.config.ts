@@ -42,6 +42,12 @@ export const JOB_APPLICATION_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig
       showSort: false,
     },
     {
+      field: 'testStatus',
+      header: 'MCQ Test',
+      bodyTemplate: EDataType.STATUS,
+      showSort: false,
+    },
+    {
       field: 'appliedAt',
       header: 'Applied On',
       bodyTemplate: EDataType.DATE,

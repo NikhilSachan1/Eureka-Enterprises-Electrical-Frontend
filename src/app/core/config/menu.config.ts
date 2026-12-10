@@ -488,6 +488,31 @@ export const appMenu: ApplicationMenu = {
                 },
               ],
             },
+            {
+              label: 'MCQ Question Bank',
+              icon: ICONS.COMMON.BOOK,
+              basePath: ROUTE_BASE_PATHS.RECRUITMENT.MCQ_QUESTION,
+              children: [
+                {
+                  label: 'Question List',
+                  icon: ICONS.COMMON.VIEW,
+                  routerLink: ROUTES.RECRUITMENT.MCQ_QUESTION.LIST,
+                  permission: [APP_PERMISSION.MCQ.TABLE_VIEW],
+                },
+                {
+                  label: 'Add Question',
+                  icon: ICONS.COMMON.PLUS,
+                  routerLink: ROUTES.RECRUITMENT.MCQ_QUESTION.ADD,
+                  permission: [APP_PERMISSION.MCQ.MANAGE],
+                },
+                {
+                  label: 'Import Questions',
+                  icon: ICONS.COMMON.UPLOAD,
+                  routerLink: ROUTES.RECRUITMENT.MCQ_QUESTION.IMPORT,
+                  permission: [APP_PERMISSION.MCQ.MANAGE],
+                },
+              ],
+            },
           ],
         },
         {

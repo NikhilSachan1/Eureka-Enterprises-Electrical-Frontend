@@ -2,7 +2,14 @@ import * as z from 'zod';
 import { FilterSchema, uuidField } from '@shared/schemas';
 import { CandidateProfileResponseSchema } from '@features/career-portal/schemas/candidate-profile.schema';
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { EApplicationActorType } from '../types/job-application.enum';
+import {
+  ECandidateAutoSubmitReason,
+  ECandidateTestStatus,
+} from '@features/career-portal/types/candidate-test.enum';
+import {
+  EApplicationActorType,
+  EApplicationHistoryKind,
+} from '../types/job-application.enum';
 
 const { sortOrder, sortField, pageSize, page, search } = FilterSchema.shape;
 const numberOrNull = z.number().nullable();
@@ -47,6 +54,7 @@ export const JobApplicationGetBaseResponseSchema = z.looseObject({
   noticePeriodDays: numberOrNull,
   city: z.string().nullable(),
   state: z.string().nullable(),
+  testStatus: z.enum(ECandidateTestStatus).nullable(),
 });
 
 export const JobApplicationGetResponseSchema = z.looseObject({
@@ -64,14 +72,30 @@ export const JobApplicationJobOptionsResponseSchema = z.array(
 
 // ---------- Detail ----------
 
+/** The test behind a history row. */
+export const JobApplicationHistoryTestSchema = z.looseObject({
+  number: z.number().int().positive(),
+  questionCount: z.number().int(),
+  durationMinutes: z.number().int(),
+  totalMarks: z.number().int(),
+  passMarks: z.number().int(),
+  score: z.number().int().nullable(),
+  autoSubmitReason: z.enum(ECandidateAutoSubmitReason).nullable(),
+  tabSwitchCount: z.number().int().nonnegative(),
+});
+
 export const JobApplicationEventSchema = z.looseObject({
-  id: uuidField,
+  /** A uuid for status changes; "<test id>:<step>" for test steps. */
+  id: z.string(),
+  kind: z.enum(EApplicationHistoryKind),
   fromStatus: z.enum(ECandidateApplicationStatus).nullable(),
-  toStatus: z.enum(ECandidateApplicationStatus),
+  /** Null for test steps. */
+  toStatus: z.enum(ECandidateApplicationStatus).nullable(),
   note: z.string().nullable(),
   actorType: z.enum(EApplicationActorType),
   actorName: z.string(),
   createdAt: z.string(),
+  test: JobApplicationHistoryTestSchema.nullable(),
 });
 
 export const JobApplicationDetailResponseSchema = z.looseObject({

@@ -62,6 +62,10 @@ export const APP_PERMISSION = {
     TABLE_VIEW: 'recruitment.applications.view-list',
     CHANGE_STATUS: 'recruitment.applications.update',
   },
+  MCQ: {
+    TABLE_VIEW: 'recruitment.mcq.view-list',
+    MANAGE: 'recruitment.mcq.manage',
+  },
   COMPANY_BANK_ACCOUNT: {
     TABLE_VIEW: 'financials.company-bank-accounts.view-list',
     ADD: 'financials.company-bank-accounts.create',

@@ -16,16 +16,45 @@ import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
+  DrawerService,
   LoadingService,
   NotificationService,
 } from '@shared/services';
-import { IPageHeaderConfig } from '@shared/types';
+import {
+  EButtonActionType,
+  EDrawerSize,
+  ESkeletonVariant,
+  IPageHeaderConfig,
+} from '@shared/types';
+import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
+import { TestAnswersJobApplicationComponent } from '../test-answers-job-application/test-answers-job-application.component';
 import { JobApplicationService } from '../../services/job-application.service';
-import { JOB_APPLICATION_ACTION_CONFIG_MAP } from '../../config';
-import { JOB_APPLICATION_MESSAGES } from '../../constants';
+import { JobApplicationTestService } from '../../services/job-application-test.service';
+import {
+  JOB_APPLICATION_ACTION_CONFIG_MAP,
+  JOB_APPLICATION_TEST_ACTION_CONFIG_MAP,
+} from '../../config';
+import {
+  JOB_APPLICATION_DETAIL_SKELETON,
+  JOB_APPLICATION_MESSAGES,
+  JOB_APPLICATION_SEND_TEST_ACTION,
+  JOB_APPLICATION_TEST_ACTIONS,
+  JOB_APPLICATION_TEST_MESSAGES,
+} from '../../constants';
+import { IJobApplicationTestDto } from '../../types/job-application-test.dto';
+import {
+  IJobApplicationTestAction,
+  IJobApplicationTestView,
+} from '../../types/job-application-test.interface';
+import {
+  canSendAnotherTest,
+  hasPassedTest,
+  toJobApplicationTestView,
+} from '../../utils/job-application-test.util';
 import {
   IJobApplicationDetailView,
   IJobApplicationMoveAction,
@@ -35,19 +64,27 @@ import { toJobApplicationDetailView } from '../../utils/job-application.util';
 /** One application: the profile as the candidate sent it, its files, history and HR's moves. */
 @Component({
   selector: 'app-get-job-application-detail',
-  imports: [NgClass, PageHeaderComponent, StatusTagComponent, ButtonComponent],
+  imports: [
+    NgClass,
+    PageHeaderComponent,
+    StatusTagComponent,
+    ButtonComponent,
+    SkeletonComponent,
+  ],
   templateUrl: './get-job-application-detail.component.html',
   styleUrl: './get-job-application-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GetJobApplicationDetailComponent implements OnInit {
   private readonly jobApplicationService = inject(JobApplicationService);
+  private readonly testService = inject(JobApplicationTestService);
   private readonly appConfigurationService = inject(AppConfigurationService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
   );
   private readonly permissionService = inject(AppPermissionService);
   private readonly loadingService = inject(LoadingService);
+  private readonly drawerService = inject(DrawerService);
   private readonly notificationService = inject(NotificationService);
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
@@ -62,6 +99,9 @@ export class GetJobApplicationDetailComponent implements OnInit {
     showGoBackButton: true,
   };
 
+  protected readonly ESkeletonVariant = ESkeletonVariant;
+  protected readonly skeletonTiles = JOB_APPLICATION_DETAIL_SKELETON.TILES;
+  protected readonly skeletonCards = JOB_APPLICATION_DETAIL_SKELETON.CARDS;
   protected readonly isLoading = signal(true);
   protected readonly hasLoadFailed = signal(false);
   protected readonly photoUrl = signal<string | null>(null);
@@ -74,11 +114,34 @@ export class GetJobApplicationDetailComponent implements OnInit {
     )
   );
 
+  protected readonly testMessages = JOB_APPLICATION_TEST_MESSAGES;
+  protected readonly sendTestAction = JOB_APPLICATION_SEND_TEST_ACTION;
+  protected readonly testActions = JOB_APPLICATION_TEST_ACTIONS;
+  private readonly tests = signal<IJobApplicationTestDto[]>([]);
+  protected readonly isLoadingTests = signal(true);
+  protected readonly testViews = computed(() =>
+    this.tests().map(toJobApplicationTestView)
+  );
+  /** Shortlisted, and no test is waiting on the candidate or on HR. */
+  protected readonly canSendTest = computed(
+    () =>
+      this.canChangeStatus() &&
+      this.detail()?.status === ECandidateApplicationStatus.SHORTLISTED &&
+      canSendAnotherTest(this.tests())
+  );
+  protected readonly isShortlisted = computed(
+    () => this.detail()?.status === ECandidateApplicationStatus.SHORTLISTED
+  );
+  protected readonly hasPassedTest = computed(() =>
+    hasPassedTest(this.tests())
+  );
+
   ngOnInit(): void {
     this.load();
   }
 
   protected load(): void {
+    this.loadTests();
     this.isLoading.set(true);
     this.hasLoadFailed.set(false);
     this.jobApplicationService
@@ -127,6 +190,72 @@ export class GetJobApplicationDetailComponent implements OnInit {
           },
         ],
         dialogActionType: move.actionType,
+        onSuccess: () => this.load(),
+      }
+    );
+  }
+
+  private loadTests(): void {
+    this.isLoadingTests.set(true);
+    this.testService
+      .getTests(this.applicationId())
+      .pipe(
+        finalize(() => this.isLoadingTests.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: tests => this.tests.set(tests),
+        error: error => this.logger.error('Could not load the tests', error),
+      });
+  }
+
+  protected onSendTest(): void {
+    this.openTestDialog(EButtonActionType.ADD, null);
+  }
+
+  protected onTestAction(
+    action: IJobApplicationTestAction,
+    test: IJobApplicationTestView
+  ): void {
+    this.openTestDialog(action.actionType, test);
+  }
+
+  /** The answer sheet opens in a side drawer, so the page stays short. */
+  protected openAnswers(test: IJobApplicationTestView): void {
+    const candidateName = this.detail()?.candidateName ?? '';
+    this.drawerService.showDrawer(TestAnswersJobApplicationComponent, {
+      header:
+        JOB_APPLICATION_TEST_MESSAGES.ANSWERS_DRAWER.HEADER(candidateName),
+      subtitle: JOB_APPLICATION_TEST_MESSAGES.ANSWERS_DRAWER.SUBTITLE,
+      size: EDrawerSize.LARGE,
+      componentData: { test, candidateName },
+    });
+  }
+
+  private openTestDialog(
+    actionType: EButtonActionType,
+    test: IJobApplicationTestView | null
+  ): void {
+    const view = this.detail();
+    if (!view) {
+      return;
+    }
+    this.confirmationDialogService.showConfirmationDialog(
+      actionType,
+      JOB_APPLICATION_TEST_ACTION_CONFIG_MAP[actionType],
+      null,
+      false,
+      false,
+      {
+        selectedRecord: [
+          {
+            applicationId: view.id,
+            candidateName: view.candidateName,
+            jobTitle: view.jobTitle,
+            test,
+          },
+        ],
+        dialogActionType: actionType,
         onSuccess: () => this.load(),
       }
     );

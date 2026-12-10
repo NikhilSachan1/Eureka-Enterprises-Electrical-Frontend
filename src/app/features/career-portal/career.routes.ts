@@ -4,6 +4,7 @@ import {
   candidateAuthGuard,
   candidateGuestGuard,
 } from './guards/candidate-auth.guard';
+import { careerTestLeaveGuard } from './guards/career-test-leave.guard';
 
 /** `/career/...`: the careers portal for job seekers, apart from the employee app. */
 export const CAREER_PORTAL_ROUTES: Routes = [
@@ -78,6 +79,14 @@ export const CAREER_PORTAL_ROUTES: Routes = [
           import(
             './components/career-applications/career-applications.component'
           ).then(m => m.CareerApplicationsComponent),
+      },
+      {
+        path: `${ROUTES.CAREER.TESTS}/:testId`,
+        loadComponent: () =>
+          import('./components/career-test/career-test.component').then(
+            m => m.CareerTestComponent
+          ),
+        canDeactivate: [careerTestLeaveGuard],
       },
       {
         // The portfolio's Apply Now lands here.

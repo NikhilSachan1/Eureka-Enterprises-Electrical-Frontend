@@ -11,19 +11,27 @@ import { IOptionDropdown } from '@shared/types';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
 import {
   JOB_APPLICATION_DOCUMENT_LABELS,
+  JOB_APPLICATION_HISTORY_DOT,
+  JOB_APPLICATION_HISTORY_TEXT,
   JOB_APPLICATION_HR_TRANSITIONS,
   JOB_APPLICATION_MOVE_ACTIONS,
   JOB_APPLICATION_STATUS_LABELS,
 } from '../constants/job-application.constants';
-import { EApplicationActorType } from '../types/job-application.enum';
+import {
+  EApplicationActorType,
+  EApplicationHistoryKind,
+} from '../types/job-application.enum';
+import { testStatusLabel } from './job-application-test.util';
 import {
   IJobApplicationDetailResponseDto,
+  IJobApplicationEventDto,
   IJobApplicationGetBaseResponseDto,
 } from '../types/job-application.dto';
 import {
   IJobApplication,
   IJobApplicationDetailView,
   IJobApplicationDocumentItem,
+  IJobApplicationHistoryItem,
   IJobApplicationInfoItem,
   IJobApplicationLookups,
   IJobApplicationMoveAction,
@@ -88,6 +96,7 @@ export const toJobApplicationRow = (
   location: [record.city, record.state].filter(Boolean).join(', ') || EMPTY,
   statusValue: record.status,
   status: JOB_APPLICATION_STATUS_LABELS[record.status],
+  testStatus: testStatusLabel(record.testStatus),
   appliedAt: record.appliedAt,
   originalRawData: record,
 });
@@ -134,6 +143,81 @@ const toDocuments = (
       sizeLabel: formatSize(document.sizeBytes),
       icon: fileIcon(document.mimeType),
     }));
+
+const historyByLine = (event: IJobApplicationEventDto): string => {
+  switch (event.actorType) {
+    case EApplicationActorType.CANDIDATE:
+      return JOB_APPLICATION_HISTORY_TEXT.BY_CANDIDATE;
+    case EApplicationActorType.SYSTEM:
+      return JOB_APPLICATION_HISTORY_TEXT.BY_SYSTEM;
+    default:
+      return JOB_APPLICATION_HISTORY_TEXT.BY(event.actorName);
+  }
+};
+
+/** The line under a test step: its setup, or the score and how it was submitted. */
+const testHistoryDetail = (
+  kind: EApplicationHistoryKind,
+  test: NonNullable<IJobApplicationEventDto['test']>
+): string | null => {
+  const text = JOB_APPLICATION_HISTORY_TEXT;
+  const score =
+    test.score === null ? null : text.SCORE(test.score, test.totalMarks);
+  switch (kind) {
+    case EApplicationHistoryKind.TEST_SENT:
+      return text.SETUP(
+        test.questionCount,
+        test.durationMinutes,
+        test.passMarks,
+        test.totalMarks
+      );
+    case EApplicationHistoryKind.TEST_SUBMITTED:
+      return (
+        [
+          score,
+          test.autoSubmitReason ? text.AUTO[test.autoSubmitReason] : null,
+          test.tabSwitchCount ? text.TAB_SWITCHES(test.tabSwitchCount) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ') || null
+      );
+    case EApplicationHistoryKind.TEST_PASSED:
+    case EApplicationHistoryKind.TEST_FAILED:
+      return score ? `${score} · ${text.PASS_MARK(test.passMarks)}` : null;
+    default:
+      return null;
+  }
+};
+
+/** A status change or a test step, as a history row. */
+const toHistoryItem = (
+  event: IJobApplicationEventDto
+): IJobApplicationHistoryItem => {
+  const isTestStep =
+    event.kind !== EApplicationHistoryKind.STATUS && event.test !== null;
+  return {
+    id: event.id,
+    title:
+      isTestStep && event.test
+        ? JOB_APPLICATION_HISTORY_TEXT.TITLE[
+            event.kind as Exclude<
+              EApplicationHistoryKind,
+              EApplicationHistoryKind.STATUS
+            >
+          ](event.test.number)
+        : event.toStatus
+          ? JOB_APPLICATION_STATUS_LABELS[event.toStatus]
+          : '',
+    detail:
+      isTestStep && event.test
+        ? testHistoryDetail(event.kind, event.test)
+        : null,
+    note: event.note,
+    byLine: historyByLine(event),
+    at: dateTimeLabel.format(new Date(event.createdAt)),
+    dotClass: JOB_APPLICATION_HISTORY_DOT[event.kind],
+  };
+};
 
 export const toJobApplicationDetailView = (
   detail: IJobApplicationDetailResponseDto,
@@ -313,17 +397,7 @@ export const toJobApplicationDetailView = (
       profile.documents.find(
         document => document.type === ECandidateDocumentType.PROFILE_PICTURE
       )?.id ?? null,
-    history: detail.history.map(event => ({
-      id: event.id,
-      title: JOB_APPLICATION_STATUS_LABELS[event.toStatus],
-      statusLabel: JOB_APPLICATION_STATUS_LABELS[event.toStatus],
-      note: event.note,
-      byLine:
-        event.actorType === EApplicationActorType.CANDIDATE
-          ? `by the candidate`
-          : `by ${event.actorName}`,
-      at: dateTimeLabel.format(new Date(event.createdAt)),
-    })),
+    history: detail.history.map(toHistoryItem),
     moves: toMoveActions(detail.allowedMoves),
   };
 };

@@ -193,6 +193,13 @@ export const API_ROUTES = {
       WITHDRAW: (applicationId: string) =>
         `career/applications/${applicationId}/withdraw`,
     },
+    TESTS: {
+      GET: (testId: string) => `career/tests/${testId}`,
+      START: (testId: string) => `career/tests/${testId}/start`,
+      ANSWERS: (testId: string) => `career/tests/${testId}/answers`,
+      SUBMIT: (testId: string) => `career/tests/${testId}/submit`,
+      AWAY: (testId: string) => `career/tests/${testId}/away`,
+    },
     PUBLIC_JOBS: 'public/careers/jobs',
     PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
   },
@@ -214,6 +221,25 @@ export const API_ROUTES = {
         `job-applications/${applicationId}/status`,
       DOCUMENT_URL: (applicationId: string, documentId: string) =>
         `job-applications/${applicationId}/documents/${documentId}/url`,
+      TESTS: (applicationId: string) =>
+        `job-applications/${applicationId}/tests`,
+      SEND_TEST: (applicationId: string) =>
+        `job-applications/${applicationId}/tests`,
+      CANCEL_TEST: (applicationId: string, testId: string) =>
+        `job-applications/${applicationId}/tests/${testId}/cancel`,
+      DECIDE_TEST: (applicationId: string, testId: string) =>
+        `job-applications/${applicationId}/tests/${testId}/decision`,
+    },
+    MCQ_QUESTION: {
+      LIST: 'mcq/questions',
+      ADD: 'mcq/questions',
+      IMPORT: 'mcq/questions/import',
+      BANK_SIZE: 'mcq/questions/bank-size',
+      GET_BY_ID: (questionId: string) => `mcq/questions/${questionId}`,
+      EDIT: (questionId: string) => `mcq/questions/${questionId}`,
+      DELETE: (questionId: string) => `mcq/questions/${questionId}`,
+      CHANGE_STATUS: (questionId: string) =>
+        `mcq/questions/${questionId}/status`,
     },
   },
   COMPANY_BANK_ACCOUNT: {

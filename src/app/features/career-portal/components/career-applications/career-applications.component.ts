@@ -14,6 +14,8 @@ import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
 import { NotificationService } from '@shared/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
+import { ESkeletonVariant } from '@shared/types';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import {
   CAREER_APPLICATION_FILTER_TABS,
   CAREER_APPLICATION_MESSAGES,
@@ -29,12 +31,13 @@ import {
 /** `/career/applications`: every job the candidate applied for, with its status. */
 @Component({
   selector: 'app-career-applications',
-  imports: [NgClass, RouterLink],
+  imports: [NgClass, RouterLink, SkeletonComponent],
   templateUrl: './career-applications.component.html',
   styleUrl: './career-applications.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CareerApplicationsComponent implements OnInit {
+  protected readonly ESkeletonVariant = ESkeletonVariant;
   private readonly applicationService = inject(CandidateApplicationService);
   private readonly notificationService = inject(NotificationService);
   private readonly logger = inject(LoggerService);
@@ -131,6 +134,10 @@ export class CareerApplicationsComponent implements OnInit {
     this.hasLoadFailed.set(false);
     this.isLoading.set(true);
     this.ngOnInit();
+  }
+
+  protected testLink(testId: string): string[] {
+    return ['/', ROUTE_BASE_PATHS.CAREER.BASE, ROUTES.CAREER.TESTS, testId];
   }
 
   protected jobLink(jobId: string): string[] {

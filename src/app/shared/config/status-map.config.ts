@@ -416,6 +416,17 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   withdrawn: { icon: ICONS.COMMON.UNDO, severity: 'secondary' },
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // MCQ TEST STATUS (cancelled is shared above)
+  // ═══════════════════════════════════════════════════════════════════════════
+  'test sent': { icon: ICONS.ACTIONS.SEND, severity: 'info' },
+  'test in progress': { icon: ICONS.COMMON.CLOCK, severity: 'warning' },
+  'test submitted': { icon: ICONS.COMMON.INBOX, severity: 'purple' },
+  'test passed': { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  'test failed': { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+  'test cancelled': { icon: ICONS.ACTIONS.BAN, severity: 'secondary' },
+  'no test': { icon: ICONS.COMMON.FILE, severity: 'secondary' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // PETRO CARD STATUS
   // ═══════════════════════════════════════════════════════════════════════════
   link: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },

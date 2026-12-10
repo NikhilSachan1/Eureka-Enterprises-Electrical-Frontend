@@ -37,3 +37,10 @@ export interface IJobOpeningPayload {
   responsibilities: string | null;
   requirements: string | null;
 }
+
+/** Labels the detail drawer looks up from the recruitment configuration. */
+export interface IJobOpeningDetailLabels {
+  employmentType: string;
+  designation: string | null;
+  qualifications: string[];
+}

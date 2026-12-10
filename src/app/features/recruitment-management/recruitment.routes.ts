@@ -21,4 +21,11 @@ export const RECRUITMENT_MANAGEMENT_ROUTES: Routes = [
         m => m.JOB_APPLICATION_MANAGEMENT_ROUTES
       ),
   },
+  {
+    path: ROUTE_BASE_PATHS.RECRUITMENT.MCQ_QUESTION,
+    loadChildren: () =>
+      import('./mcq-question-management/mcq-question.routes').then(
+        m => m.MCQ_QUESTION_MANAGEMENT_ROUTES
+      ),
+  },
 ];

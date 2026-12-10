@@ -1,3 +1,4 @@
+import { ECareerTestReviewFilter } from './candidate-test.enum';
 import { Signal } from '@angular/core';
 import { ECareerApplyStepState } from './candidate-auth.enum';
 import {
@@ -79,6 +80,15 @@ export interface ICareerApplicationCard {
   employmentTypeLabel: string;
   initials: string;
   isJobOpen: boolean;
+  test: ICareerApplicationTestCard | null;
+  /** Notes left when the application was moved, newest first. */
+  actionNotes: ICareerActionNote[];
+}
+
+/** A note left with an action, and "Shortlisted by Asha Verma · 10 Dec 2026, 12:30 pm". */
+export interface ICareerActionNote {
+  note: string;
+  byLine: string;
 }
 
 /** A tab on My applications. */
@@ -166,3 +176,71 @@ export interface ICareerDocumentFile {
 export type ICareerDocumentFiles = Partial<
   Record<ECandidateDocumentField, File[]>
 >;
+
+/** The MCQ test strip on an application card. */
+export interface ICareerApplicationTestCard {
+  id: string;
+  label: string;
+  description: string;
+  icon: string;
+  /** Tailwind classes for the strip. */
+  tone: string;
+  /** Start / Continue; null when there is nothing to do. */
+  actionLabel: string | null;
+  /** The note left when it was passed, failed or cancelled. */
+  actionNote: ICareerActionNote | null;
+}
+
+/** How a test status looks to the candidate. */
+export interface ICareerTestStatusMeta {
+  label: string;
+  icon: string;
+  tone: string;
+  actionLabel: string | null;
+}
+
+export interface ICareerTestOptionView {
+  index: number;
+  letter: string;
+  text: string;
+}
+
+export interface ICareerTestQuestionView {
+  id: string;
+  number: number;
+  question: string;
+  options: ICareerTestOptionView[];
+  /** More than one right option: checkboxes and "Select all that apply". */
+  isMultiple: boolean;
+}
+
+/** An option on the candidate's answer sheet. */
+export interface ICareerTestReviewOption {
+  letter: string;
+  text: string;
+  isCorrect: boolean;
+  isChosen: boolean;
+}
+
+/** A question on the candidate's answer sheet. */
+export interface ICareerTestReviewItem {
+  id: string;
+  number: number;
+  question: string;
+  options: ICareerTestReviewOption[];
+  isCorrect: boolean;
+  isSkipped: boolean;
+  isMultiple: boolean;
+}
+
+/** A tab over the answer sheet, with how many questions it holds. */
+export interface ICareerTestReviewTab {
+  value: ECareerTestReviewFilter;
+  label: string;
+  count: number;
+}
+
+/** A page that may hold the user back when they try to leave it. */
+export interface ICareerLeaveCheck {
+  canLeave: () => boolean;
+}

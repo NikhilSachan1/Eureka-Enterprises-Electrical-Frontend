@@ -2,4 +2,24 @@
 export enum EApplicationActorType {
   CANDIDATE = 'CANDIDATE',
   HR = 'HR',
+  SYSTEM = 'SYSTEM',
+}
+
+/** What a history row records: a status change, or a step of an MCQ test; matches the API. */
+export enum EApplicationHistoryKind {
+  STATUS = 'STATUS',
+  TEST_SENT = 'TEST_SENT',
+  TEST_STARTED = 'TEST_STARTED',
+  TEST_SUBMITTED = 'TEST_SUBMITTED',
+  TEST_PASSED = 'TEST_PASSED',
+  TEST_FAILED = 'TEST_FAILED',
+  TEST_CANCELLED = 'TEST_CANCELLED',
+}
+
+/** Tabs in the test answers drawer. */
+export enum EJobApplicationAnswerFilter {
+  ALL = 'ALL',
+  WRONG = 'WRONG',
+  SKIPPED = 'SKIPPED',
+  CORRECT = 'CORRECT',
 }

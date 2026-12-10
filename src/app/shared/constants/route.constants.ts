@@ -37,6 +37,7 @@ export const ROUTE_BASE_PATHS = {
     BASE: 'recruitment',
     JOB_OPENING: 'job-openings',
     JOB_APPLICATION: 'applications',
+    MCQ_QUESTION: 'mcq-questions',
   },
   LEDGER: 'ledger',
   SITE: {
@@ -252,6 +253,7 @@ export const ROUTES = {
     APPLY: 'apply',
     PROFILE: 'profile',
     APPLICATIONS: 'applications',
+    TESTS: 'tests',
   },
 
   RECRUITMENT: {
@@ -263,6 +265,12 @@ export const ROUTES = {
     JOB_APPLICATION: {
       LIST: `list`,
       VIEW: `view`,
+    },
+    MCQ_QUESTION: {
+      LIST: `list`,
+      ADD: `add`,
+      EDIT: `edit`,
+      IMPORT: `import`,
     },
   },
 

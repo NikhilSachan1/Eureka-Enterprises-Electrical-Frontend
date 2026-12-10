@@ -1,0 +1,107 @@
+@let record = target();
+@if (record) {
+  <div class="flex flex-col gap-5">
+    <!-- Who and for what -->
+    <div class="flex items-center gap-3 rounded-xl border border-border bg-surface-50 px-4 py-3">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-500 text-sm font-bold uppercase text-white"
+      >
+        {{ record.candidateName.charAt(0) }}
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-semibold text-content">{{ record.candidateName }}</p>
+        <p class="truncate text-xs text-content-secondary">{{ record.jobTitle }}</p>
+      </div>
+      @if (!isLoadingBank() && bankSize()) {
+        <span
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700"
+          [title]="messages.BANK_SPLIT(bank().singleCount, bank().multipleCount)"
+        >
+          <i class="pi pi-database text-[11px]"></i>
+          {{ messages.BANK_SIZE(bankSize()) }}
+        </span>
+      }
+    </div>
+
+    @if (isLoadingBank()) {
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <div class="h-14 animate-pulse rounded-lg bg-surface-100"></div>
+        }
+      </div>
+      <div class="h-24 animate-pulse rounded-xl bg-surface-100"></div>
+    } @else if (!bankSize()) {
+      <p class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <i class="pi pi-exclamation-triangle mt-0.5"></i>
+        {{ messages.EMPTY_BANK }}
+      </p>
+    } @else if (isFormReady()) {
+      <form
+        [formGroup]="form.formGroup"
+        class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2"
+      >
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.questionCount"
+        />
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.marksPerQuestion"
+        />
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.passMarks"
+        />
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.durationMinutes"
+        />
+      </form>
+
+      @if (summary(); as summary) {
+        <section class="overflow-hidden rounded-xl border border-primary-100 bg-primary-50/60">
+          <p class="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-primary-700">
+            {{ messages.SECTION.SUMMARY }}
+          </p>
+          <dl class="grid grid-cols-2 gap-px p-3 sm:grid-cols-4">
+            <div class="rounded-lg px-2 py-1.5">
+              <dt class="text-[11px] text-content-secondary">{{ messages.SUMMARY.TOTAL }}</dt>
+              <dd class="text-lg font-bold text-content">{{ summary.totalMarks }}</dd>
+            </div>
+            <div class="rounded-lg px-2 py-1.5">
+              <dt class="text-[11px] text-content-secondary">{{ messages.SUMMARY.PASS }}</dt>
+              <dd
+                class="text-lg font-bold"
+                [class.text-content]="!isPassTooHigh()"
+                [class.text-red-600]="isPassTooHigh()"
+              >
+                {{ messages.SUMMARY.PASS_PERCENT(summary.passPercent) }}
+              </dd>
+            </div>
+            <div class="rounded-lg px-2 py-1.5">
+              <dt class="text-[11px] text-content-secondary">{{ messages.SUMMARY.TIME }}</dt>
+              <dd class="text-lg font-bold text-content">{{ messages.SUMMARY.MINUTES(summary.durationMinutes) }}</dd>
+            </div>
+            <div class="rounded-lg px-2 py-1.5">
+              <dt class="text-[11px] text-content-secondary">{{ messages.SUMMARY.MIX }}</dt>
+              <dd
+                class="text-sm font-bold leading-snug text-content"
+                [title]="messages.SUMMARY.MIX_NOTE"
+              >
+                {{ messages.SUMMARY.MIX_VALUE(summary.single, summary.multiple) }}
+              </dd>
+            </div>
+          </dl>
+          <ul class="flex flex-col gap-1.5 border-t border-primary-100 bg-white/60 px-4 py-3">
+            @for (note of messages.SEND_NOTES; track note.text) {
+              <li class="flex items-center gap-2 text-xs text-content-secondary">
+                <i [class]="note.icon + ' text-[11px] text-primary-500'"></i>
+                {{ note.text }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </div>
+}

@@ -8,6 +8,8 @@ import {
 } from '../types/candidate-application.enum';
 import { ICareerApplicationCard } from '../types/candidate.interface';
 import { toInitials } from './career-job.util';
+import { toApplicationTestCard } from './candidate-test.util';
+import { toActionByLine } from './career-date.util';
 
 const dateLabel = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
@@ -39,6 +41,15 @@ export const toApplicationCard = (
     ),
     initials: toInitials(job.title),
     isJobOpen: job.isAcceptingApplications,
+    test: toApplicationTestCard(application.test),
+    actionNotes: application.hrMessages.map(message => ({
+      note: message.note,
+      byLine: toActionByLine(
+        CAREER_APPLICATION_STATUS_META[message.status].label,
+        message.byName,
+        message.at
+      ),
+    })),
   };
 };
 

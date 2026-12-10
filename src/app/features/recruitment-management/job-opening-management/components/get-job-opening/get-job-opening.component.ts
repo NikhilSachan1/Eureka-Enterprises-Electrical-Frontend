@@ -14,6 +14,7 @@ import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
+  DrawerService,
   RouterNavigationService,
   TableServerSideParamsBuilderService,
   TableService,
@@ -22,6 +23,7 @@ import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
 import {
   EButtonActionType,
+  EDrawerSize,
   IDataViewDetails,
   IDataViewDetailsWithEntity,
   IEnhancedTable,
@@ -34,6 +36,7 @@ import { PageHeaderComponent } from '@shared/components/page-header/page-header.
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { JobOpeningService } from '../../services/job-opening.service';
+import { GetJobOpeningDetailComponent } from '../get-job-opening-detail/get-job-opening-detail.component';
 import {
   JOB_OPENING_ACTION_CONFIG_MAP,
   JOB_OPENING_TABLE_ENHANCED_CONFIG,
@@ -64,6 +67,7 @@ export class GetJobOpeningComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
   private readonly jobOpeningService = inject(JobOpeningService);
+  private readonly drawerService = inject(DrawerService);
   private readonly appConfigurationService = inject(AppConfigurationService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
@@ -154,6 +158,16 @@ export class GetJobOpeningComponent implements OnInit {
     // The data table already unwraps each row to its originalRawData (the API record).
     const { actionType, selectedRows } = event;
     const [selectedFirstRow] = selectedRows;
+
+    if (actionType === EButtonActionType.VIEW) {
+      this.drawerService.showDrawer(GetJobOpeningDetailComponent, {
+        header: selectedFirstRow.title,
+        subtitle: 'Job opening details',
+        size: EDrawerSize.LARGE,
+        componentData: { jobOpening: selectedFirstRow },
+      });
+      return;
+    }
 
     if (actionType === EButtonActionType.EDIT) {
       void this.routerNavigationService.navigateToRoute([

@@ -1,0 +1,547 @@
+<section class="flex w-full flex-col gap-6">
+  @if (!isInProgress()) {
+    <a
+      [routerLink]="applicationsLink"
+      class="inline-flex w-fit items-center gap-2 text-sm font-medium text-primary-500 hover:underline"
+    >
+      <i class="pi pi-arrow-left text-xs"></i>
+      Back to my applications
+    </a>
+  }
+
+  @if (isLoading() && !test()) {
+    <div
+      class="flex flex-col gap-6"
+      aria-busy="true"
+    >
+      <app-skeleton
+        [variant]="ESkeletonVariant.BLOCK"
+        height="9.5rem"
+        radius="1.5rem"
+      />
+      <div class="flex flex-col gap-4 rounded-2xl border border-border bg-bg-paper p-6 shadow-sm">
+        <div class="grid grid-cols-3 gap-3">
+          @for (tile of [1, 2, 3]; track tile) {
+            <app-skeleton
+              [variant]="ESkeletonVariant.BLOCK"
+              height="4rem"
+            />
+          }
+        </div>
+        <app-skeleton width="8rem" />
+        <app-skeleton width="90%" />
+        <app-skeleton width="80%" />
+        <app-skeleton width="85%" />
+        <app-skeleton
+          [variant]="ESkeletonVariant.BLOCK"
+          width="8rem"
+          height="2.75rem"
+        />
+      </div>
+    </div>
+  } @else if (hasLoadFailed()) {
+    <div class="flex flex-col items-center gap-3 rounded-2xl border border-border bg-bg-paper px-6 py-14 text-center">
+      <i class="pi pi-exclamation-triangle text-3xl text-amber-500"></i>
+      <p class="text-base font-semibold text-content">{{ messages.ERROR.LOAD }}</p>
+      <button
+        type="button"
+        class="rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
+        (click)="load()"
+      >
+        Try again
+      </button>
+    </div>
+  } @else {
+    @let current = test();
+    @let meta = statusMeta();
+    @if (current && meta) {
+      <!-- Header (the running test shows its own bar instead) -->
+      @if (!isInProgress()) {
+        <div class="career-hero fade-up rounded-3xl p-6 text-white shadow-lg sm:p-8">
+          <div class="relative flex flex-col gap-3">
+            <p
+              class="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur"
+            >
+              <i [class]="meta.icon + ' text-[11px]'"></i>
+              {{ meta.label }}
+            </p>
+            <div>
+              <h1 class="text-2xl font-bold sm:text-3xl">{{ messages.ASSESSMENT }}</h1>
+              <p class="mt-1 inline-flex items-center gap-2 text-sm text-white/85">
+                <i class="pi pi-briefcase text-xs"></i>
+                {{ messages.ROLE }}:
+                <span class="font-semibold text-white">{{ current.jobTitle }}</span>
+              </p>
+            </div>
+            @if (current.status !== statuses.SENT) {
+              <p class="text-xs text-white/75">
+                {{ messages.FACTS(current.questionCount, current.durationMinutes, current.totalMarks) }}
+              </p>
+            }
+          </div>
+        </div>
+      }
+
+      @switch (current.status) {
+        @case (statuses.SENT) {
+          <div class="fade-up rounded-2xl border border-border bg-bg-paper p-6 shadow-sm">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-xl bg-surface-50 px-4 py-3 text-center">
+                <p class="text-2xl font-bold text-content">{{ current.questionCount }}</p>
+                <p class="text-xs text-content-secondary">Questions</p>
+              </div>
+              <div class="rounded-xl bg-surface-50 px-4 py-3 text-center">
+                <p class="text-2xl font-bold text-content">{{ current.durationMinutes }}</p>
+                <p class="text-xs text-content-secondary">Minutes</p>
+              </div>
+              <div class="rounded-xl bg-surface-50 px-4 py-3 text-center">
+                <p class="text-2xl font-bold text-content">{{ current.totalMarks }}</p>
+                <p class="text-xs text-content-secondary">Marks</p>
+              </div>
+            </div>
+
+            <h2 class="mt-6 text-sm font-semibold text-content">Before you start</h2>
+            <ul class="mt-3 flex flex-col gap-2">
+              @for (rule of messages.RULES; track rule) {
+                <li class="flex gap-2 text-sm text-content">
+                  <i class="pi pi-check mt-1 text-xs text-primary-500"></i>
+                  {{ rule }}
+                </li>
+              }
+              <li class="flex gap-2 text-sm font-medium text-amber-800">
+                <i class="pi pi-exclamation-triangle mt-1 text-xs text-amber-600"></i>
+                {{ messages.TAB_RULE(current.tabSwitchLimit) }}
+              </li>
+            </ul>
+
+            <button
+              type="button"
+              class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60 sm:w-auto"
+              [disabled]="isStarting()"
+              (click)="start()"
+            >
+              <i [class]="isStarting() ? 'pi pi-spin pi-spinner' : 'pi pi-play'"></i>
+              Start test
+            </button>
+          </div>
+        }
+
+        @case (statuses.IN_PROGRESS) {
+          <!-- Timer bar -->
+          <div
+            class="sticky top-20 z-20 rounded-2xl border border-border bg-bg-paper/95 px-4 py-3 shadow-sm backdrop-blur"
+          >
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex min-w-0 items-center gap-3 sm:border-r sm:border-border sm:pr-4">
+                <span
+                  class="career-hero flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                  aria-hidden="true"
+                >
+                  <i class="pi pi-file-edit relative"></i>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-content">{{ messages.ASSESSMENT }}</p>
+                  <p class="truncate text-xs text-content-secondary">
+                    {{ messages.ROLE }}:
+                    <span class="font-semibold text-content">{{ current.jobTitle }}</span>
+                    · {{ current.totalMarks }} marks
+                  </p>
+                </div>
+              </div>
+              <span
+                class="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 font-mono text-lg font-bold tabular-nums"
+                [ngClass]="isTimeLow() ? 'animate-pulse bg-red-50 text-red-600' : 'bg-primary-50 text-primary-700'"
+                role="timer"
+                aria-live="off"
+              >
+                <i class="pi pi-stopwatch text-base"></i>
+                {{ countdown() }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-content">
+                  {{ answeredCount() }} / {{ questions().length }} answered
+                </p>
+                <p class="text-xs text-content-secondary">
+                  @if (isSaving()) {
+                    <i class="pi pi-spin pi-spinner text-[10px]"></i>
+                    Saving…
+                  } @else if (hasSaveFailed()) {
+                    <span class="text-red-600">Not saved, retrying</span>
+                  } @else if (answeredCount()) {
+                    <i class="pi pi-check text-[10px] text-green-600"></i>
+                    All answers saved
+                  } @else {
+                    Answers save as you go
+                  }
+                </p>
+              </div>
+              @if (!isConfirmingSubmit()) {
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
+                  [disabled]="isSubmitting()"
+                  (click)="askSubmit()"
+                >
+                  <i class="pi pi-list-check text-xs"></i>
+                  {{ messages.REVIEW.OPEN }}
+                </button>
+              }
+            </div>
+            <div
+              class="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-100"
+              aria-hidden="true"
+            >
+              <div
+                class="h-full rounded-full transition-[width] duration-1000 ease-linear"
+                [ngClass]="isTimeLow() ? 'bg-red-500' : 'bg-primary-500'"
+                [style.width.%]="timeLeftPercent()"
+              ></div>
+            </div>
+          </div>
+
+          @if (awayCount() > 0) {
+            <p
+              class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800"
+              role="alert"
+            >
+              <i class="pi pi-eye text-xs"></i>
+              {{ messages.AWAY_WARNING(awayCount(), current.tabSwitchLimit) }}
+            </p>
+          }
+
+          @if (isConfirmingSubmit()) {
+            @let left = unansweredCount();
+            <!-- Check before submitting -->
+            <div class="fade-up overflow-hidden rounded-2xl border border-border bg-bg-paper shadow-sm">
+              <div class="flex items-start gap-4 p-6 sm:p-8">
+                <span
+                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl"
+                  [ngClass]="left ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600'"
+                >
+                  <i [class]="left ? 'pi pi-exclamation-circle' : 'pi pi-check-circle'"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <h2 class="text-xl font-bold text-content">
+                    {{ left ? messages.REVIEW.TITLE_LEFT : messages.REVIEW.TITLE_READY }}
+                  </h2>
+                  <p class="mt-1 text-sm text-content-secondary">
+                    {{ left ? messages.UNANSWERED(left) : messages.READY_TO_SUBMIT }}
+                  </p>
+                  <div
+                    class="mt-4 h-2 overflow-hidden rounded-full bg-surface-100"
+                    aria-hidden="true"
+                  >
+                    <div
+                      class="h-full rounded-full transition-[width] duration-500"
+                      [ngClass]="left ? 'bg-amber-400' : 'bg-green-500'"
+                      [style.width.%]="answeredPercent()"
+                    ></div>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                    <span class="inline-flex items-center gap-1.5 text-content">
+                      <span class="h-2 w-2 rounded-full bg-primary-500"></span>
+                      {{ answeredCount() }} {{ messages.REVIEW.ANSWERED }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-content">
+                      <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+                      {{ left }} {{ messages.REVIEW.NOT_ANSWERED }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-content-secondary">
+                      <i class="pi pi-stopwatch text-[11px]"></i>
+                      {{ countdown() }} {{ messages.REVIEW.TIME_LEFT }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-border bg-surface-50/60 px-6 py-5 sm:px-8">
+                <p class="text-xs font-semibold uppercase tracking-wide text-content-secondary">
+                  {{ messages.REVIEW.GO_TO }}
+                </p>
+                <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-2">
+                  @for (question of questions(); track question.id) {
+                    @let answered = isAnswered(question.id);
+                    <button
+                      type="button"
+                      class="h-10 rounded-lg border text-sm font-semibold transition"
+                      [ngClass]="
+                        answered
+                          ? 'border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100'
+                          : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      "
+                      [attr.aria-label]="messages.QUESTION_OF(question.number, questions().length)"
+                      (click)="goToNumber(question.number)"
+                    >
+                      {{ question.number }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3 border-t border-border p-6 sm:px-8">
+                @if (left) {
+                  <p
+                    class="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800"
+                    role="status"
+                  >
+                    <i class="pi pi-lock text-xs"></i>
+                    {{ messages.REVIEW.LOCKED(left) }}
+                  </p>
+                }
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-content hover:bg-surface-50"
+                    [disabled]="isSubmitting()"
+                    (click)="cancelSubmit()"
+                  >
+                    <i class="pi pi-arrow-left text-xs"></i>
+                    {{ messages.REVIEW.BACK }}
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-surface-200 disabled:text-content-secondary"
+                    [disabled]="isSubmitting() || left > 0"
+                    [attr.title]="left ? messages.REVIEW.LOCKED(left) : null"
+                    (click)="submit()"
+                  >
+                    <i
+                      [class]="
+                        isSubmitting()
+                          ? 'pi pi-spin pi-spinner text-xs'
+                          : left
+                            ? 'pi pi-lock text-xs'
+                            : 'pi pi-check text-xs'
+                      "
+                    ></i>
+                    {{ messages.REVIEW.SUBMIT }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
+              <!-- One question -->
+              @for (question of visibleQuestions(); track question.id) {
+                <article class="fade-up rounded-2xl border border-border bg-bg-paper p-5 shadow-sm sm:p-7">
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-primary-600">
+                      {{ messages.QUESTION_OF(question.number, questions().length) }}
+                    </p>
+                    @if (isAnswered(question.id)) {
+                      <span class="inline-flex items-center gap-1 text-xs font-semibold text-green-700">
+                        <i class="pi pi-check-circle text-[11px]"></i>
+                        Answered
+                      </span>
+                    }
+                  </div>
+                  <div
+                    class="mt-2 h-1 overflow-hidden rounded-full bg-surface-100"
+                    aria-hidden="true"
+                  >
+                    <div
+                      class="h-full rounded-full bg-primary-300 transition-[width] duration-300"
+                      [style.width.%]="answeredPercent()"
+                    ></div>
+                  </div>
+
+                  <h2 class="mt-5 whitespace-pre-line text-lg font-semibold leading-relaxed text-content">
+                    {{ question.question }}
+                  </h2>
+
+                  <p
+                    class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold"
+                    [ngClass]="question.isMultiple ? 'text-primary-700' : 'text-content-secondary'"
+                  >
+                    <i
+                      [class]="question.isMultiple ? 'pi pi-check-square text-[11px]' : 'pi pi-circle text-[10px]'"
+                    ></i>
+                    {{ question.isMultiple ? messages.SELECT_ALL : messages.SELECT_ONE }}
+                  </p>
+
+                  <div
+                    class="mt-4 flex flex-col gap-2.5"
+                    [attr.role]="question.isMultiple ? 'group' : 'radiogroup'"
+                    [attr.aria-label]="messages.QUESTION_OF(question.number, questions().length)"
+                  >
+                    @for (option of question.options; track option.index) {
+                      @let selected = isChosen(question.id, option.index);
+                      <button
+                        type="button"
+                        [attr.role]="question.isMultiple ? 'checkbox' : 'radio'"
+                        class="group flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm transition"
+                        [ngClass]="
+                          selected
+                            ? 'border-primary-500 bg-primary-50 text-content shadow-sm'
+                            : 'border-border text-content hover:border-primary-300 hover:bg-surface-50'
+                        "
+                        [attr.aria-checked]="selected"
+                        (click)="choose(question, option.index)"
+                      >
+                        <span
+                          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition"
+                          [ngClass]="
+                            selected
+                              ? 'bg-primary-500 text-white'
+                              : 'bg-surface-100 text-content-secondary group-hover:bg-primary-100 group-hover:text-primary-700'
+                          "
+                        >
+                          {{ option.letter }}
+                        </span>
+                        <span class="min-w-0 flex-1 font-medium">{{ option.text }}</span>
+                        @if (question.isMultiple) {
+                          <span
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition"
+                            [ngClass]="
+                              selected ? 'border-primary-500 bg-primary-500 text-white' : 'border-surface-300 bg-white'
+                            "
+                            aria-hidden="true"
+                          >
+                            @if (selected) {
+                              <i class="pi pi-check text-[10px]"></i>
+                            }
+                          </span>
+                        } @else if (selected) {
+                          <i class="pi pi-check-circle text-primary-500"></i>
+                        }
+                      </button>
+                    }
+                  </div>
+
+                  <div class="mt-7 flex items-center justify-between gap-3 border-t border-border pt-4">
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-content hover:bg-surface-50 disabled:opacity-40"
+                      [disabled]="isFirstQuestion()"
+                      (click)="previous()"
+                    >
+                      <i class="pi pi-arrow-left text-xs"></i>
+                      Previous
+                    </button>
+                    @if (isLastQuestion()) {
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600"
+                        (click)="askSubmit()"
+                      >
+                        {{ messages.REVIEW.OPEN }}
+                        <i class="pi pi-list-check text-xs"></i>
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600"
+                        (click)="next()"
+                      >
+                        Next
+                        <i class="pi pi-arrow-right text-xs"></i>
+                      </button>
+                    }
+                  </div>
+                </article>
+              }
+
+              <!-- Question palette -->
+              <aside
+                class="rounded-2xl border border-border bg-bg-paper p-4 shadow-sm lg:sticky lg:top-48 lg:self-start"
+              >
+                <p class="text-sm font-semibold text-content">Questions</p>
+                <div class="mt-3 grid grid-cols-8 gap-1.5 sm:grid-cols-10 lg:grid-cols-5">
+                  @for (question of questions(); track question.id; let i = $index) {
+                    <button
+                      type="button"
+                      class="h-9 rounded-lg border text-xs font-semibold transition"
+                      [ngClass]="[
+                        isAnswered(question.id)
+                          ? 'border-primary-500 bg-primary-500 text-white'
+                          : 'border-border bg-bg-paper text-content hover:border-primary-300',
+                        i === currentIndex() ? 'ring-2 ring-primary-300 ring-offset-2' : '',
+                      ]"
+                      [attr.aria-label]="messages.QUESTION_OF(question.number, questions().length)"
+                      [attr.aria-current]="i === currentIndex() ? 'step' : null"
+                      (click)="goTo(i)"
+                    >
+                      {{ question.number }}
+                    </button>
+                  }
+                </div>
+                <div class="mt-4 flex flex-col gap-1.5 text-xs text-content-secondary">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="h-3 w-3 rounded bg-primary-500"></span>
+                    Answered
+                  </span>
+                  <span class="inline-flex items-center gap-2">
+                    <span class="h-3 w-3 rounded border border-border"></span>
+                    Not answered
+                  </span>
+                </div>
+                <p class="mt-4 hidden border-t border-border pt-3 text-[11px] text-content-secondary lg:block">
+                  {{ messages.SHORTCUTS }}
+                </p>
+              </aside>
+            </div>
+          }
+        }
+
+        @case (statuses.CANCELLED) {
+          <div class="rounded-2xl border border-border bg-bg-paper p-8 text-center shadow-sm">
+            <i class="pi pi-ban text-3xl text-content-secondary"></i>
+            <p class="mt-3 text-base font-semibold text-content">{{ messages.CARD.CANCELLED }}</p>
+          </div>
+        }
+
+        @default {
+          <!-- Submitted, passed or failed -->
+          <div class="fade-up rounded-2xl border border-border bg-bg-paper p-8 text-center shadow-sm">
+            @if (isScored()) {
+              <p class="text-sm font-medium text-content-secondary">Your score</p>
+              <p class="mt-1 text-5xl font-bold text-content">
+                {{ current.score }}
+                <span class="text-2xl text-content-secondary">/ {{ current.totalMarks }}</span>
+              </p>
+              <p class="mt-2 text-sm text-content-secondary">
+                {{ current.correctCount }} of {{ current.questionCount }} correct · {{ current.answeredCount }} answered
+              </p>
+            }
+            @if (current.isAutoSubmitted) {
+              <p class="mt-3 text-xs text-amber-700">{{ autoSubmitMessage() }}</p>
+            }
+            <p
+              class="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold"
+              [ngClass]="meta.tone"
+            >
+              <i [class]="meta.icon"></i>
+              {{ meta.label }}
+            </p>
+            @if (actionNote(); as note) {
+              <div
+                class="mx-auto mt-4 flex max-w-xl gap-2.5 rounded-xl border border-border bg-surface-50 px-4 py-3 text-left"
+              >
+                <i class="pi pi-comment mt-0.5 text-xs text-primary-500"></i>
+                <div class="min-w-0">
+                  <p class="whitespace-pre-line text-sm text-content">{{ note.note }}</p>
+                  <p class="mt-1 text-[11px] text-content-secondary">{{ note.byLine }}</p>
+                </div>
+              </div>
+            }
+            @if (current.status === statuses.SUBMITTED) {
+              <p class="mt-3 text-sm text-content-secondary">{{ messages.CARD.SUBMITTED_NEXT }}</p>
+            }
+            <div class="mt-6">
+              <a
+                [routerLink]="applicationsLink"
+                class="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-600"
+              >
+                <i class="pi pi-list text-xs"></i>
+                My applications
+              </a>
+            </div>
+          </div>
+          @if (current.review.length) {
+            <app-career-test-answers [review]="current.review" />
+          }
+        }
+      }
+    }
+  }
+</section>

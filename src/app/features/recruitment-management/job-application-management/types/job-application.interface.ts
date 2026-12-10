@@ -18,6 +18,7 @@ export interface IJobApplication {
   location: string;
   statusValue: ECandidateApplicationStatus;
   status: string;
+  testStatus: string;
   appliedAt: string;
   originalRawData: IJobApplicationGetBaseResponseDto;
 }
@@ -65,10 +66,13 @@ export interface IJobApplicationDocumentItem {
 export interface IJobApplicationHistoryItem {
   id: string;
   title: string;
-  statusLabel: string;
+  /** Test steps: "10 questions · 15 min · pass 4 / 10", "Score 7 / 10", … */
+  detail: string | null;
   note: string | null;
   byLine: string;
   at: string;
+  /** Classes for the timeline dot. */
+  dotClass: string;
 }
 
 /** The detail page, shaped for the template. */

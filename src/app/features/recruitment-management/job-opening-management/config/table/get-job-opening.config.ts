@@ -59,6 +59,11 @@ export const JOB_OPENING_TABLE_ROW_ACTIONS_CONFIG: Partial<
   ITableActionConfig<IJobOpening>
 >[] = [
   {
+    ...COMMON_ROW_ACTIONS.VIEW,
+    tooltip: 'View Job Opening',
+    permission: [APP_PERMISSION.JOB_OPENING.TABLE_VIEW],
+  },
+  {
     ...COMMON_ROW_ACTIONS.EDIT,
     tooltip: 'Edit Job Opening',
     permission: [APP_PERMISSION.JOB_OPENING.EDIT],

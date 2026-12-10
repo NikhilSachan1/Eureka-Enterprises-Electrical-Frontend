@@ -1,3 +1,5 @@
+import { ECandidateAutoSubmitReason } from '@features/career-portal/types/candidate-test.enum';
+import { EApplicationHistoryKind } from '../types/job-application.enum';
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import { ECandidateDocumentType } from '@features/career-portal/types/candidate-profile.enum';
 import { ICONS } from '@shared/constants';
@@ -41,7 +43,6 @@ export const JOB_APPLICATION_HR_TRANSITIONS: Partial<
     ECandidateApplicationStatus.REJECTED,
   ],
   [ECandidateApplicationStatus.SHORTLISTED]: [
-    ECandidateApplicationStatus.IN_REVIEW,
     ECandidateApplicationStatus.REJECTED,
   ],
   [ECandidateApplicationStatus.INTERVIEW]: [
@@ -109,8 +110,9 @@ export const JOB_APPLICATION_MESSAGES = {
   },
   NOTE_HINT: {
     REQUIRED:
-      'The candidate does not see this. It stays in the history for HR.',
-    OPTIONAL: 'Optional. Only HR sees it, in the history.',
+      'The candidate sees this on My applications, and it stays in the history.',
+    OPTIONAL:
+      'Optional. The candidate sees it on My applications, and it stays in the history.',
   },
 } as const;
 
@@ -119,3 +121,53 @@ export const JOB_APPLICATION_NOTE_MAX_LENGTH = 1000;
 
 /** Route data key for the job filter's options. */
 export const JOB_APPLICATION_JOB_OPTIONS_KEY = 'jobOptions';
+
+/** Placeholder counts for the detail page while it loads. */
+/** History rows for MCQ test steps. */
+export const JOB_APPLICATION_HISTORY_TEXT = {
+  BY_CANDIDATE: 'by the candidate',
+  BY_SYSTEM: 'automatically',
+  BY: (name: string) => `by ${name}`,
+  TITLE: {
+    [EApplicationHistoryKind.TEST_SENT]: (n: number) =>
+      n > 1 ? `Retest sent (Test ${n})` : 'MCQ test sent',
+    [EApplicationHistoryKind.TEST_STARTED]: (n: number) => `Test ${n} started`,
+    [EApplicationHistoryKind.TEST_SUBMITTED]: (n: number) =>
+      `Test ${n} submitted`,
+    [EApplicationHistoryKind.TEST_PASSED]: (n: number) => `Test ${n} passed`,
+    [EApplicationHistoryKind.TEST_FAILED]: (n: number) => `Test ${n} failed`,
+    [EApplicationHistoryKind.TEST_CANCELLED]: (n: number) =>
+      `Test ${n} cancelled`,
+  },
+  SETUP: (questions: number, minutes: number, pass: number, total: number) =>
+    `${questions} questions · ${minutes} min · pass ${pass} / ${total}`,
+  SCORE: (score: number, total: number) => `Score ${score} / ${total}`,
+  PASS_MARK: (pass: number) => `pass mark ${pass}`,
+  AUTO: {
+    [ECandidateAutoSubmitReason.TIME_UP]:
+      'submitted automatically: time ran out',
+    [ECandidateAutoSubmitReason.TAB_SWITCH]:
+      'submitted automatically: left the test tab too often',
+  },
+  TAB_SWITCHES: (count: number) =>
+    count === 1 ? 'left the tab once' : `left the tab ${count} times`,
+} as const;
+
+/** Timeline dot per kind of history row. */
+export const JOB_APPLICATION_HISTORY_DOT: Record<
+  EApplicationHistoryKind,
+  string
+> = {
+  [EApplicationHistoryKind.STATUS]: 'border-primary-500 bg-bg-paper',
+  [EApplicationHistoryKind.TEST_SENT]: 'border-sky-500 bg-sky-50',
+  [EApplicationHistoryKind.TEST_STARTED]: 'border-sky-500 bg-sky-50',
+  [EApplicationHistoryKind.TEST_SUBMITTED]: 'border-sky-500 bg-sky-500',
+  [EApplicationHistoryKind.TEST_PASSED]: 'border-green-600 bg-green-600',
+  [EApplicationHistoryKind.TEST_FAILED]: 'border-red-500 bg-red-500',
+  [EApplicationHistoryKind.TEST_CANCELLED]: 'border-surface-300 bg-surface-200',
+};
+
+export const JOB_APPLICATION_DETAIL_SKELETON = {
+  TILES: [1, 2, 3, 4],
+  CARDS: [1, 2],
+} as const;

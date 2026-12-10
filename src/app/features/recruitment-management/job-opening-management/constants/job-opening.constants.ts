@@ -38,3 +38,9 @@ export const JOB_OPENING_STATUS_ACTION_LABELS: Record<
   [EJobOpeningStatus.OPEN]: 'Close',
   [EJobOpeningStatus.CLOSED]: 'Reopen',
 };
+
+/** Custom template keys in the job opening detail drawer. */
+export const JOB_OPENING_DETAIL_TEMPLATES = {
+  TEXT: 'jobOpeningText',
+  CHIPS: 'jobOpeningChips',
+} as const;

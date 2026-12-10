@@ -1,0 +1,138 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+
+<div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+  <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm xl:col-span-2">
+    <h3 class="text-sm font-semibold text-content">Upload a CSV file</h3>
+    <p class="mt-1 text-xs text-content-secondary">
+      Nothing is saved if any row has a problem. You will see every problem with its row number.
+    </p>
+
+    @if (fileName(); as name) {
+      <div class="mt-4 flex items-center gap-3 rounded-lg border border-border px-4 py-3">
+        <i class="pi pi-file-excel text-2xl text-green-600"></i>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-medium text-content">{{ name }}</p>
+          <p class="text-xs text-content-secondary">{{ fileSizeLabel() }}</p>
+        </div>
+        <button
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-xs font-semibold text-content-secondary hover:bg-surface-100"
+          [disabled]="isImporting()"
+          (click)="clearFile()"
+        >
+          Remove
+        </button>
+      </div>
+      <button
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
+        [disabled]="isImporting()"
+        (click)="import()"
+      >
+        <i [class]="isImporting() ? 'pi pi-spin pi-spinner' : 'pi pi-upload'"></i>
+        Import questions
+      </button>
+    } @else {
+      <label
+        class="mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border-medium px-6 py-10 text-center transition hover:border-primary-400 hover:bg-primary-50/40"
+      >
+        <i class="pi pi-cloud-upload text-3xl text-primary-500"></i>
+        <span class="text-sm font-semibold text-content">Choose a .csv file</span>
+        <span class="text-xs text-content-secondary">Up to 2 MB, at most 2,000 questions</span>
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          class="hidden"
+          (change)="onFileChosen($event)"
+        />
+      </label>
+    }
+
+    @if (result(); as outcome) {
+      @if (outcome.errors.length) {
+        <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4">
+          <p class="flex items-center gap-2 text-sm font-semibold text-red-700">
+            <i class="pi pi-exclamation-triangle"></i>
+            {{ outcome.message }}
+          </p>
+          <div class="mt-3 max-h-80 overflow-auto rounded-md bg-bg-paper">
+            <table class="w-full text-left text-xs">
+              <thead class="sticky top-0 bg-surface-50 text-content-secondary">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">Row</th>
+                  <th class="px-3 py-2 font-semibold">Problem</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (error of outcome.errors; track $index) {
+                  <tr class="border-t border-border">
+                    <td class="px-3 py-2 font-medium text-content">{{ error.row }}</td>
+                    <td class="px-3 py-2 text-content">{{ error.message }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      } @else {
+        <div
+          class="mt-5 flex flex-col gap-3 rounded-lg border border-green-200 bg-green-50 p-4 sm:flex-row sm:items-center"
+        >
+          <i class="pi pi-check-circle text-2xl text-green-600"></i>
+          <div class="flex-1">
+            <p class="text-sm font-semibold text-green-800">{{ outcome.message }}</p>
+            <p class="text-xs text-green-700">{{ outcome.imported }} added · {{ outcome.skipped }} skipped</p>
+          </div>
+          <a
+            [routerLink]="listLink"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-bg-paper px-3 py-1.5 text-xs font-semibold text-content shadow-sm hover:bg-surface-50"
+          >
+            <i class="pi pi-list text-[10px]"></i>
+            Open question bank
+          </a>
+        </div>
+      }
+    }
+  </section>
+
+  <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+    <h3 class="text-sm font-semibold text-content">How to fill the file</h3>
+    <ol class="mt-3 flex list-decimal flex-col gap-2 pl-4 text-sm text-content">
+      <li>
+        <button
+          type="button"
+          class="font-semibold text-primary-600 hover:underline"
+          (click)="downloadTemplate()"
+        >
+          Download the template
+        </button>
+        and open it in Excel.
+      </li>
+      <li>One question per row. Keep the first row as it is.</li>
+      <li>
+        <span class="font-medium">option_a</span>
+        and
+        <span class="font-medium">option_b</span>
+        are required; C and D are optional.
+      </li>
+      <li>
+        In
+        <span class="font-medium">correct_option</span>
+        write A, B, C or D. If more than one is right, separate them with a semicolon, like
+        <span class="font-medium">A;C</span>
+        .
+      </li>
+      <li>
+        Save as
+        <span class="font-medium">CSV UTF-8 (Comma delimited)</span>
+        and upload it here.
+      </li>
+    </ol>
+    <p class="mt-4 text-xs text-content-secondary">Columns, in this order:</p>
+    <div class="mt-2 flex flex-wrap gap-1.5">
+      @for (column of columns; track column) {
+        <code class="rounded bg-surface-100 px-1.5 py-0.5 text-[11px] text-content">{{ column }}</code>
+      }
+    </div>
+  </section>
+</div>

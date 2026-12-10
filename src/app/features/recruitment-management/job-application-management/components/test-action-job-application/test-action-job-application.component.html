@@ -1,0 +1,38 @@
+@let record = target();
+@let current = test();
+@if (record && current && form) {
+  <div class="flex flex-col gap-4">
+    <div class="flex items-start justify-between gap-3 rounded-lg bg-surface-50 px-4 py-3 text-sm">
+      <div class="min-w-0">
+        <p class="font-semibold text-content">{{ record.candidateName }}</p>
+        <p class="text-xs text-content-secondary">{{ current.setupLabel }} · {{ record.jobTitle }}</p>
+      </div>
+      <app-status-tag [value]="current.statusLabel" />
+    </div>
+
+    @if (current.scoreLabel) {
+      <div class="flex items-center justify-between rounded-lg border border-border px-4 py-3">
+        <div>
+          <p class="text-2xl font-bold text-content">{{ current.scoreLabel }}</p>
+          <p class="text-xs text-content-secondary">{{ current.correctLabel }}</p>
+        </div>
+        <span
+          class="rounded-full px-2.5 py-1 text-xs font-semibold"
+          [ngClass]="current.isAbovePassMarks ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'"
+        >
+          {{ current.passMarksLabel }}
+        </span>
+      </div>
+    }
+
+    <form
+      [formGroup]="form.formGroup"
+      class="form"
+    >
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.note"
+      />
+    </form>
+  </div>
+}
