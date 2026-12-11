@@ -1,0 +1,106 @@
+<div class="flex flex-col gap-4">
+  @if (canSend()) {
+    <div class="flex justify-end">
+      <app-button
+        [buttonConfig]="{
+          id: dialogType[sendButton.action],
+          label: sendButton.label,
+          icon: sendButton.icon,
+          severity: sendButton.severity,
+        }"
+        (onButtonClick)="onSend()"
+      />
+    </div>
+  }
+
+  @let offer = current();
+  @if (isLoading() && !views().length) {
+    <app-skeleton
+      [variant]="ESkeletonVariant.BLOCK"
+      height="10rem"
+    />
+  } @else if (offer) {
+    <!-- The version on the table now -->
+    <app-detail-card-job-application
+      icon="pi pi-briefcase"
+      [title]="messages.CARD_TITLE(offer.version)"
+      [subtitle]="offer.designation"
+      [statusLabel]="offer.statusMeta.label"
+      [statusTone]="offer.statusTone"
+      [flag]="earlier().length ? messages.LATEST : null"
+      [fields]="offer.fields"
+      [steps]="offer.steps"
+      [notes]="offer.notes"
+    >
+      <ng-container cardActions>
+        <app-button
+          [buttonConfig]="{
+            id: viewButton.actionType,
+            label: viewButton.label,
+            icon: viewButton.icon,
+            severity: viewButton.severity,
+          }"
+          (onButtonClick)="openOffer(offer)"
+        />
+        @for (button of actions(); track button.action) {
+          <app-button
+            [buttonConfig]="{
+              id: dialogType[button.action],
+              label: button.label,
+              icon: button.icon,
+              severity: button.severity,
+            }"
+            (onButtonClick)="onAction(button.action, offer)"
+          />
+        }
+      </ng-container>
+    </app-detail-card-job-application>
+
+    <!-- Every earlier version, newest first, each with its own discussion -->
+    @if (earlier().length) {
+      <div class="flex items-center gap-3 pt-2">
+        <span class="h-px flex-1 bg-border"></span>
+        <span
+          class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-content-secondary"
+        >
+          <i class="pi pi-history text-[11px]"></i>
+          {{ messages.EARLIER(earlier().length) }}
+        </span>
+        <span class="h-px flex-1 bg-border"></span>
+      </div>
+      @for (version of earlier(); track version.id) {
+        <app-detail-card-job-application
+          icon="pi pi-briefcase"
+          [title]="messages.CARD_TITLE(version.version)"
+          [subtitle]="version.designation"
+          [statusLabel]="version.statusMeta.label"
+          [statusTone]="version.statusTone"
+          [fields]="version.fields"
+          [steps]="version.steps"
+          [notes]="version.notes"
+          [isMuted]="true"
+        >
+          <ng-container cardActions>
+            <app-button
+              [buttonConfig]="{
+                id: viewButton.actionType,
+                label: viewButton.label,
+                icon: viewButton.icon,
+                severity: viewButton.severity,
+              }"
+              (onButtonClick)="openOffer(version)"
+            />
+          </ng-container>
+        </app-detail-card-job-application>
+      }
+    }
+  } @else {
+    <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+      <app-empty-messages
+        icon="pi pi-briefcase"
+        [title]="messages.NO_OFFER"
+        [description]="canManage() && !isReadyForOffer() ? messages.NOT_READY : undefined"
+      />
+    </section>
+  }
+</div>

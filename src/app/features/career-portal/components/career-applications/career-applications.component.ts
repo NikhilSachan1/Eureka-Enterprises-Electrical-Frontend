@@ -160,6 +160,10 @@ export class CareerApplicationsComponent implements OnInit {
     });
   }
 
+  protected offerLink(offerId: string): string[] {
+    return ['/', ROUTE_BASE_PATHS.CAREER.BASE, ROUTES.CAREER.OFFERS, offerId];
+  }
+
   protected testLink(testId: string): string[] {
     return ['/', ROUTE_BASE_PATHS.CAREER.BASE, ROUTES.CAREER.TESTS, testId];
   }

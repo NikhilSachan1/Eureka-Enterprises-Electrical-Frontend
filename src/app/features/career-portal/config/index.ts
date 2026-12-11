@@ -9,3 +9,5 @@ export * from './form/candidate-profile-salary.config';
 export * from './form/candidate-profile-identity.config';
 export * from './form/candidate-profile-documents.config';
 export * from './form/candidate-profile-bank.config';
+export * from './form/career-offer.config';
+export * from './dialog/career-offer-response.config';

@@ -10,13 +10,13 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NgClass } from '@angular/common';
 import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
 import { ConfirmationDialogService } from '@shared/services';
 import { ESkeletonVariant } from '@shared/types';
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
+import { EmptyMessagesComponent } from '@shared/components/empty-messages/empty-messages.component';
+import { DetailCardJobApplicationComponent } from '../detail-card-job-application/detail-card-job-application.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { JobApplicationInterviewService } from '../../services/job-application-interview.service';
@@ -38,7 +38,12 @@ import {
 /** The interview rounds of one application, with HR's buttons; sits on the detail page. */
 @Component({
   selector: 'app-interviews-job-application',
-  imports: [NgClass, StatusTagComponent, ButtonComponent, SkeletonComponent],
+  imports: [
+    ButtonComponent,
+    SkeletonComponent,
+    EmptyMessagesComponent,
+    DetailCardJobApplicationComponent,
+  ],
   templateUrl: './interviews-job-application.component.html',
   styleUrl: './interviews-job-application.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,7 +81,9 @@ export class InterviewsJobApplicationComponent implements OnInit {
   private readonly interviews = signal<IJobApplicationInterviewDto[]>([]);
   /** Newest round first. */
   protected readonly views = computed(() =>
-    [...this.interviews()].reverse().map(toJobApplicationInterviewView)
+    [...this.interviews()]
+      .reverse()
+      .map(round => toJobApplicationInterviewView(round))
   );
   private readonly isSchedulableStatus = computed(() =>
     JOB_APPLICATION_INTERVIEW_SCHEDULABLE_STATUSES.includes(

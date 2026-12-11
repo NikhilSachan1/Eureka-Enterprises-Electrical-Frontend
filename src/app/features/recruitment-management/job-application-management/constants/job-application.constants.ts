@@ -216,6 +216,23 @@ export const JOB_APPLICATION_HISTORY_TEXT = {
     `${when} · ${minutes} min · ${mode} · with ${who}`,
   INTERVIEW_MOVED: (from: string, to: string) => `From ${from} to ${to}`,
   INTERVIEW_RATING: (rating: number) => `Rating ${rating} / 5 (internal)`,
+  /** Offer steps: (version). */
+  OFFER_TITLE: {
+    [EApplicationHistoryKind.OFFER_SENT]: () => 'Offer sent',
+    [EApplicationHistoryKind.OFFER_REVISED]: (version: number) =>
+      `Revised offer sent (version ${version})`,
+    [EApplicationHistoryKind.OFFER_COUNTERED]: () =>
+      'Candidate asked for changes to the offer',
+    [EApplicationHistoryKind.OFFER_KEPT]: () => 'Offer kept as it is',
+    [EApplicationHistoryKind.OFFER_ACCEPTED]: () => 'Offer accepted',
+    [EApplicationHistoryKind.OFFER_DECLINED]: () => 'Offer declined',
+    [EApplicationHistoryKind.OFFER_WITHDRAWN]: () => 'Offer withdrawn',
+  },
+  /** "₹30,000 / month gross · ₹4,02,000 a year CTC · joining 5 Jan 2027" */
+  OFFER_TERMS: (gross: string, ctc: string, joining: string) =>
+    `${gross} / month gross · ${ctc} a year CTC · joining ${joining}`,
+  OFFER_COUNTER: (expected: string, joining: string | null) =>
+    `Expects ${expected} / month${joining ? ` · joining ${joining}` : ''}`,
   /** Raw test or interview result statuses, as shown in a correction. */
   RESULT_NAMES: {
     PASSED: 'Passed',
@@ -252,6 +269,14 @@ export const JOB_APPLICATION_HISTORY_DOT: Record<
   [EApplicationHistoryKind.TEST_RESULT_CHANGED]: 'border-amber-500 bg-amber-50',
   [EApplicationHistoryKind.INTERVIEW_RESULT_CHANGED]:
     'border-amber-500 bg-amber-50',
+  [EApplicationHistoryKind.OFFER_SENT]: 'border-teal-600 bg-teal-50',
+  [EApplicationHistoryKind.OFFER_REVISED]: 'border-teal-600 bg-teal-50',
+  [EApplicationHistoryKind.OFFER_COUNTERED]: 'border-amber-500 bg-amber-400',
+  [EApplicationHistoryKind.OFFER_KEPT]: 'border-teal-600 bg-teal-50',
+  [EApplicationHistoryKind.OFFER_ACCEPTED]: 'border-green-600 bg-green-600',
+  [EApplicationHistoryKind.OFFER_DECLINED]: 'border-red-500 bg-red-500',
+  [EApplicationHistoryKind.OFFER_WITHDRAWN]:
+    'border-surface-300 bg-surface-200',
 };
 
 export const JOB_APPLICATION_DETAIL_SKELETON = {

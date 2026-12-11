@@ -5,7 +5,7 @@ export enum EApplicationActorType {
   SYSTEM = 'SYSTEM',
 }
 
-/** What a history row records: a status change, or a step of an MCQ test or interview; matches the API. */
+/** What a history row records: a status change, or a step of an MCQ test, interview or offer; matches the API. */
 export enum EApplicationHistoryKind {
   STATUS = 'STATUS',
   TEST_SENT = 'TEST_SENT',
@@ -23,6 +23,13 @@ export enum EApplicationHistoryKind {
   INTERVIEW_ON_HOLD = 'INTERVIEW_ON_HOLD',
   INTERVIEW_PASSED = 'INTERVIEW_PASSED',
   INTERVIEW_FAILED = 'INTERVIEW_FAILED',
+  OFFER_SENT = 'OFFER_SENT',
+  OFFER_REVISED = 'OFFER_REVISED',
+  OFFER_COUNTERED = 'OFFER_COUNTERED',
+  OFFER_KEPT = 'OFFER_KEPT',
+  OFFER_ACCEPTED = 'OFFER_ACCEPTED',
+  OFFER_DECLINED = 'OFFER_DECLINED',
+  OFFER_WITHDRAWN = 'OFFER_WITHDRAWN',
 }
 
 /** Tabs in the test answers drawer. */
@@ -60,6 +67,44 @@ export enum EJobApplicationInterviewAction {
 
 /** The tabs on HR's application page. */
 export enum EJobApplicationDetailTab {
-  PROGRESS = 'PROGRESS',
   PROFILE = 'PROFILE',
+  TEST = 'TEST',
+  INTERVIEWS = 'INTERVIEWS',
+  OFFER = 'OFFER',
+}
+
+/** What HR does to a job offer; picks the page or dialog. */
+export enum EJobApplicationOfferAction {
+  SEND = 'SEND',
+  REVISE = 'REVISE',
+  /** Reply to a counter-offer without changing the terms. */
+  KEEP = 'KEEP',
+  WITHDRAW = 'WITHDRAW',
+}
+
+/** Colour of a note on a test, interview or offer card. */
+export enum EJobApplicationCardNoteTone {
+  NEUTRAL = 'NEUTRAL',
+  INFO = 'INFO',
+  SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  /** Only HR sees it. */
+  INTERNAL = 'INTERNAL',
+}
+
+/** How a stage card reads at a glance. */
+export enum EJobApplicationStageTone {
+  DONE = 'DONE',
+  /** Someone else has to act. */
+  WAITING = 'WAITING',
+  /** HR has to act. */
+  ACTION = 'ACTION',
+  FAILED = 'FAILED',
+  /** Cancelled or withdrawn. */
+  CANCELLED = 'CANCELLED',
+  /** Replaced by a newer version. */
+  INFO = 'INFO',
+  /** Nothing happened in it yet. */
+  IDLE = 'IDLE',
 }

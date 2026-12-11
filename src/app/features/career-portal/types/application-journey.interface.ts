@@ -2,6 +2,7 @@ import { ECandidateApplicationStatus } from './candidate-application.enum';
 import { ECandidateTestStatus } from './candidate-test.enum';
 import { EInterviewStatus } from './candidate-interview.enum';
 import { EJourneyStepState, ENextStepTone } from './application-journey.enum';
+import { EOfferStatus } from './candidate-offer.enum';
 
 /** The latest round that was not cancelled, as the journey needs it. */
 export interface IJourneyInterviewFact {
@@ -18,6 +19,13 @@ export interface IJourneyFacts {
   /** The latest test that was not cancelled. */
   testStatus: ECandidateTestStatus | null;
   interview: IJourneyInterviewFact | null;
+  /** The newest offer version. */
+  offer: IJourneyOfferFact | null;
+}
+
+export interface IJourneyOfferFact {
+  status: EOfferStatus;
+  isExpired: boolean;
 }
 
 /** What the step a closed application stopped at says, per reader. */

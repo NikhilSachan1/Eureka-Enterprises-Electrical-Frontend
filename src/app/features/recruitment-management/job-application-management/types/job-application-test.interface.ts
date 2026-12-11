@@ -1,6 +1,14 @@
+import {
+  IJobApplicationCardField,
+  IJobApplicationCardNote,
+  IJobApplicationCardStep,
+} from './job-application.interface';
 import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
 import { EButtonActionType, EButtonSeverity } from '@shared/types';
-import { EJobApplicationAnswerFilter } from './job-application.enum';
+import {
+  EJobApplicationAnswerFilter,
+  EJobApplicationStageTone,
+} from './job-application.enum';
 
 export interface IJobApplicationTestReviewOption {
   letter: string;
@@ -44,8 +52,15 @@ export interface IJobApplicationTestTimelineItem {
 /** One test on the detail page, shaped for the template. */
 export interface IJobApplicationTestView {
   id: string;
+  /** The card: score, pass marks, setup and each step. */
+  fields: IJobApplicationCardField[];
+  notes: IJobApplicationCardNote[];
+  /** Sent, started, submitted, decided or cancelled: when and by whom. */
+  steps: IJobApplicationCardStep[];
   status: ECandidateTestStatus;
+  /** Short, for the card pill: "Passed". */
   statusLabel: string;
+  statusTone: EJobApplicationStageTone;
   setupLabel: string;
   /** "14 / 20", once scored. */
   scoreLabel: string | null;
@@ -93,4 +108,10 @@ export interface IJobApplicationSendTestSummary {
   durationMinutes: number;
   single: number;
   multiple: number;
+}
+
+/** A button pressed on a test card. */
+export interface IJobApplicationTestActionEvent {
+  action: IJobApplicationTestAction;
+  test: IJobApplicationTestView;
 }

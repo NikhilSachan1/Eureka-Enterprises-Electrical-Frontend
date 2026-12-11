@@ -6,6 +6,7 @@ import {
 import { ECandidateApplicationStatus } from '../types/candidate-application.enum';
 import { ECandidateTestStatus } from '../types/candidate-test.enum';
 import { EInterviewStatus } from '../types/candidate-interview.enum';
+import { EOfferStatus } from '../types/candidate-offer.enum';
 import { EJourneyStepState } from '../types/application-journey.enum';
 import {
   IJourneyClosedText,
@@ -42,6 +43,9 @@ const reachedIndex = (facts: IJourneyFacts): number => {
       return IDX.HIRED;
     case ECandidateApplicationStatus.REJECTED:
     case ECandidateApplicationStatus.WITHDRAWN:
+      if (facts.offer) {
+        return IDX.OFFER;
+      }
       if (facts.interview) {
         return IDX.INTERVIEW;
       }
@@ -72,6 +76,19 @@ const reachedState = (
     }
     if (facts.testStatus === ECandidateTestStatus.FAILED) {
       return EJourneyStepState.FAILED;
+    }
+  }
+  if (index === IDX.OFFER && facts.offer) {
+    if (facts.offer.isExpired) {
+      return EJourneyStepState.WAITING;
+    }
+    switch (facts.offer.status) {
+      case EOfferStatus.COUNTERED:
+        return EJourneyStepState.WAITING;
+      case EOfferStatus.ACCEPTED:
+        return EJourneyStepState.DONE;
+      default:
+        break;
     }
   }
   if (index === IDX.INTERVIEW && facts.interview) {
@@ -127,6 +144,11 @@ const stepNote = (
   }
   if (i === IDX.TEST && facts.testStatus) {
     return JOURNEY_TEXT.TEST[facts.testStatus];
+  }
+  if (i === IDX.OFFER && facts.offer) {
+    return facts.offer.isExpired
+      ? JOURNEY_TEXT.OFFER_EXPIRED
+      : JOURNEY_TEXT.OFFER[facts.offer.status];
   }
   if (i === IDX.INTERVIEW && facts.interview) {
     const { status, roundNumber, scheduledAt } = facts.interview;

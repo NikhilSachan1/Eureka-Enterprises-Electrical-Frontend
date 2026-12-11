@@ -1,0 +1,150 @@
+@let style = toneStyle[offer.statusTone];
+<div class="flex flex-col gap-6">
+  <!-- Who it is for and where it stands -->
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="min-w-0">
+      <p class="m-0 text-lg font-bold text-content">{{ offer.designation }}</p>
+      <p class="m-0 mt-0.5 text-xs text-content-secondary">{{ offer.sentLine }}</p>
+    </div>
+    <span
+      class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+      [ngClass]="style.pill"
+    >
+      <span
+        class="h-1.5 w-1.5 rounded-full"
+        [ngClass]="style.dot"
+      ></span>
+      {{ offer.statusMeta.label }}
+    </span>
+  </div>
+
+  <!-- The three numbers that matter -->
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div class="rounded-xl border border-border bg-bg-paper px-4 py-3">
+      <p class="m-0 text-xs text-content-secondary">{{ text.GROSS }}</p>
+      <p class="m-0 mt-1 text-xl font-bold text-content">{{ offer.gross.monthly }}</p>
+    </div>
+    <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3">
+      <p class="m-0 text-xs text-green-800">{{ text.TAKE_HOME }}</p>
+      <p class="m-0 mt-1 text-xl font-bold text-green-800">{{ offer.takeHome.monthly }}</p>
+    </div>
+    <div class="rounded-xl bg-slate-900 px-4 py-3 text-white">
+      <p class="m-0 text-xs text-slate-300">{{ text.CTC }}</p>
+      <p class="m-0 mt-1 text-xl font-bold">{{ offer.ctc.annual }}</p>
+    </div>
+  </div>
+
+  <!-- Key terms -->
+  <section>
+    <h4 class="m-0 mb-2 text-[11px] font-semibold uppercase tracking-wider text-content-secondary">
+      {{ text.KEY_TERMS }}
+    </h4>
+    <dl class="m-0 grid grid-cols-1 overflow-hidden rounded-xl border border-border sm:grid-cols-2">
+      @for (term of offer.terms; track term.label) {
+        <div class="border-b border-border px-4 py-2.5 sm:odd:border-r">
+          <dt class="text-xs text-content-secondary">{{ term.label }}</dt>
+          <dd class="m-0 mt-0.5 text-sm font-medium text-content">{{ term.value }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <!-- Salary breakup -->
+  <section>
+    <h4 class="m-0 mb-2 text-[11px] font-semibold uppercase tracking-wider text-content-secondary">
+      {{ text.BREAKUP }}
+    </h4>
+    <div class="overflow-x-auto rounded-xl border border-border">
+      <table class="w-full min-w-[22rem] text-sm">
+        <thead class="bg-surface-50 text-xs text-content-secondary">
+          <tr>
+            <th class="px-4 py-2 text-left font-semibold">{{ text.COMPONENT }}</th>
+            <th class="px-4 py-2 text-right font-semibold">{{ text.MONTHLY }}</th>
+            <th class="px-4 py-2 text-right font-semibold">{{ text.ANNUAL }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-border">
+            <td
+              colspan="3"
+              class="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-content-secondary"
+            >
+              {{ text.EARNINGS }}
+            </td>
+          </tr>
+          @for (row of offer.earnings; track row.label) {
+            <tr>
+              <td class="px-4 py-1.5 text-content">{{ row.label }}</td>
+              <td class="px-4 py-1.5 text-right tabular-nums text-content">{{ row.monthly }}</td>
+              <td class="px-4 py-1.5 text-right tabular-nums text-content-secondary">{{ row.annual }}</td>
+            </tr>
+          }
+          <tr class="border-t border-border bg-surface-50 font-semibold">
+            <td class="px-4 py-2 text-content">{{ offer.gross.label }}</td>
+            <td class="px-4 py-2 text-right tabular-nums text-content">{{ offer.gross.monthly }}</td>
+            <td class="px-4 py-2 text-right tabular-nums text-content">{{ offer.gross.annual }}</td>
+          </tr>
+
+          @if (offer.deductions.length) {
+            <tr class="border-t border-border">
+              <td
+                colspan="3"
+                class="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-content-secondary"
+              >
+                {{ text.DEDUCTIONS }}
+              </td>
+            </tr>
+            @for (row of offer.deductions; track row.label) {
+              <tr>
+                <td class="px-4 py-1.5 text-content">{{ row.label }}</td>
+                <td class="px-4 py-1.5 text-right tabular-nums text-red-600">− {{ row.monthly }}</td>
+                <td class="px-4 py-1.5 text-right tabular-nums text-red-600/80">− {{ row.annual }}</td>
+              </tr>
+            }
+          }
+          <tr class="border-t border-green-200 bg-green-50 font-semibold">
+            <td class="px-4 py-2 text-green-800">{{ offer.takeHome.label }}</td>
+            <td class="px-4 py-2 text-right tabular-nums text-green-800">{{ offer.takeHome.monthly }}</td>
+            <td class="px-4 py-2 text-right tabular-nums text-green-800">{{ offer.takeHome.annual }}</td>
+          </tr>
+
+          @if (offer.employer.length) {
+            <tr class="border-t border-border">
+              <td
+                colspan="3"
+                class="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-content-secondary"
+              >
+                {{ text.EMPLOYER }}
+              </td>
+            </tr>
+            @for (row of offer.employer; track row.label) {
+              <tr>
+                <td class="px-4 py-1.5 text-content">{{ row.label }}</td>
+                <td class="px-4 py-1.5 text-right tabular-nums text-content">+ {{ row.monthly }}</td>
+                <td class="px-4 py-1.5 text-right tabular-nums text-content-secondary">+ {{ row.annual }}</td>
+              </tr>
+            }
+          }
+          <tr class="border-t border-slate-900 bg-slate-900 font-bold text-white">
+            <td class="px-4 py-2.5">{{ offer.ctc.label }}</td>
+            <td class="px-4 py-2.5 text-right tabular-nums">{{ offer.ctc.monthly }}</td>
+            <td class="px-4 py-2.5 text-right tabular-nums">{{ offer.ctc.annual }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (offer.otherTerms) {
+    <section>
+      <h4 class="m-0 mb-2 text-[11px] font-semibold uppercase tracking-wider text-content-secondary">
+        {{ text.OTHER_TERMS }}
+      </h4>
+      <p
+        class="m-0 whitespace-pre-line rounded-xl border border-border bg-surface-50 px-4 py-3 text-sm leading-relaxed text-content"
+      >
+        {{ offer.otherTerms }}
+      </p>
+    </section>
+  }
+</div>

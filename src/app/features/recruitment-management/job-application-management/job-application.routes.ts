@@ -36,4 +36,15 @@ export const JOB_APPLICATION_MANAGEMENT_ROUTES: Routes = [
       permissions: [APP_PERMISSION.JOB_APPLICATION.TABLE_VIEW],
     },
   },
+  {
+    path: `${ROUTES.RECRUITMENT.JOB_APPLICATION.VIEW}/:applicationId/${ROUTES.RECRUITMENT.JOB_APPLICATION.OFFER}`,
+    loadComponent: () =>
+      import(
+        './components/send-offer-job-application/send-offer-job-application.component'
+      ).then(m => m.SendOfferJobApplicationComponent),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.JOB_APPLICATION.CHANGE_STATUS],
+    },
+  },
 ];

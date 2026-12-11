@@ -1,0 +1,42 @@
+@let now = view();
+@let tone = styles[now.step.tone];
+<section class="flex flex-col gap-5 rounded-2xl bg-slate-900 p-6 text-white shadow-sm">
+  <div class="flex items-center gap-2">
+    <span
+      class="h-2 w-2 rounded-full"
+      [ngClass]="tone.dot"
+    ></span>
+    <span
+      class="text-xs font-semibold uppercase tracking-wider"
+      [ngClass]="tone.eyebrow"
+    >
+      {{ text.NOW_HEADING(now.step.badge) }}
+    </span>
+  </div>
+  <div>
+    <h3 class="m-0 text-2xl font-bold leading-tight">{{ now.step.title }}</h3>
+    @if (now.step.message) {
+      <p class="m-0 mt-2 text-sm text-slate-300">{{ now.step.message }}</p>
+    }
+  </div>
+  @if (now.facts.length) {
+    <dl class="m-0 flex flex-wrap gap-3">
+      @for (fact of now.facts; track fact.label) {
+        <div class="min-w-[9rem] flex-1 rounded-xl bg-white/10 px-4 py-3">
+          <dt class="text-xs text-slate-300">{{ fact.label }}</dt>
+          <dd class="m-0 mt-1 truncate text-base font-semibold">{{ fact.value }}</dd>
+        </div>
+      }
+    </dl>
+  }
+  @if (showGo()) {
+    <button
+      type="button"
+      class="inline-flex items-center gap-2 self-start rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+      (click)="go.emit(now.stage)"
+    >
+      {{ goLabel() }}
+      <i class="pi pi-arrow-down text-xs"></i>
+    </button>
+  }
+</section>

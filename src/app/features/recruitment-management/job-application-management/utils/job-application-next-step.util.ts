@@ -14,6 +14,12 @@ import {
 } from '../constants/job-application-next-step.constants';
 import { IJobApplicationTestDto } from '../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../types/job-application-interview.dto';
+import { IJobApplicationOfferDto } from '../types/job-application-offer.dto';
+import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
+import {
+  formatMoney,
+  formatOfferDay,
+} from '@features/career-portal/utils/candidate-offer.util';
 
 const TEXT = JOB_APPLICATION_NEXT_STEP_TEXT;
 
@@ -51,9 +57,11 @@ export const toHrJourneyFacts = (
   status: ECandidateApplicationStatus,
   appliedOn: string,
   tests: IJobApplicationTestDto[],
-  interviews: IJobApplicationInterviewDto[]
+  interviews: IJobApplicationInterviewDto[],
+  offers: IJobApplicationOfferDto[]
 ): IJourneyFacts => {
   const round = latestRound(interviews);
+  const [offer] = offers;
   return {
     status,
     appliedOn,
@@ -65,6 +73,7 @@ export const toHrJourneyFacts = (
           scheduledAt: round.scheduledAt,
         }
       : null,
+    offer: offer ? { status: offer.status, isExpired: offer.isExpired } : null,
   };
 };
 
@@ -136,11 +145,40 @@ const interviewStep = (
   }
 };
 
+/** Offers come newest first. */
+const offerStep = (offers: IJobApplicationOfferDto[]): INextStep => {
+  const [offer] = offers;
+  if (!offer) {
+    return step(ENextStepTone.ACTION, TEXT.OFFERED);
+  }
+  const replyBy = formatOfferDay(offer.validUntil);
+  if (offer.status === EOfferStatus.COUNTERED) {
+    return step(
+      ENextStepTone.ACTION,
+      TEXT.OFFER_COUNTERED(
+        formatMoney(offer.counter?.expectedGross ?? 0),
+        formatMoney(offer.salary.grossSalary)
+      )
+    );
+  }
+  if (offer.status === EOfferStatus.ACCEPTED) {
+    return step(
+      ENextStepTone.GOOD,
+      TEXT.OFFER_ACCEPTED(formatOfferDay(offer.joiningDate))
+    );
+  }
+  if (offer.isExpired) {
+    return step(ENextStepTone.ACTION, TEXT.OFFER_EXPIRED(replyBy));
+  }
+  return step(ENextStepTone.WAITING, TEXT.OFFER_SENT(offer.version, replyBy));
+};
+
 /** What HR should do next, in plain words. Null once rejected or withdrawn: the banner says it. */
 export const toHrNextStep = (
   status: ECandidateApplicationStatus,
   tests: IJobApplicationTestDto[],
   interviews: IJobApplicationInterviewDto[],
+  offers: IJobApplicationOfferDto[],
   now: number = Date.now()
 ): INextStep | null => {
   switch (status) {
@@ -153,7 +191,7 @@ export const toHrNextStep = (
     case ECandidateApplicationStatus.INTERVIEW:
       return interviewStep(interviews, now);
     case ECandidateApplicationStatus.OFFERED:
-      return step(ENextStepTone.ACTION, TEXT.OFFERED);
+      return offerStep(offers);
     case ECandidateApplicationStatus.HIRED:
       return step(ENextStepTone.GOOD, TEXT.HIRED);
     default:

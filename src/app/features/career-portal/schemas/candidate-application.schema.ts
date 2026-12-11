@@ -3,6 +3,7 @@ import { uuidField } from '@shared/schemas';
 import { ECandidateApplicationStatus } from '../types/candidate-application.enum';
 import { CandidateTestSummarySchema } from './candidate-test.schema';
 import { CandidateInterviewSchema } from './candidate-interview.schema';
+import { CandidateOfferSummarySchema } from './candidate-offer.schema';
 
 /** The job an application is for; still sent after the job closes. */
 export const CandidateApplicationJobSchema = z.looseObject({
@@ -26,6 +27,8 @@ export const CandidateApplicationSchema = z.looseObject({
   test: CandidateTestSummarySchema.nullable(),
   /** Interview rounds in order, cancelled ones included. */
   interviews: z.array(CandidateInterviewSchema),
+  /** The newest offer version, if any. */
+  offer: CandidateOfferSummarySchema.nullable(),
   /** Notes written when the application was moved, newest first, with who and when. */
   hrMessages: z.array(
     z.looseObject({

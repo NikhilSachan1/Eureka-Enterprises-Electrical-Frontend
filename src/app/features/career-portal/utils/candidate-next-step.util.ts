@@ -22,6 +22,9 @@ import {
   ICareerNextStep,
 } from '../types/candidate.interface';
 import { formatInterviewTime } from './candidate-interview.util';
+import { formatMoney, formatOfferDay } from './candidate-offer.util';
+import { ICandidateOfferSummaryDto } from '../types/candidate-offer.dto';
+import { EOfferStatus } from '../types/candidate-offer.enum';
 
 const TEXT = CAREER_NEXT_STEP_TEXT;
 
@@ -34,6 +37,7 @@ const step = (
   badge: CAREER_NEXT_STEP_BADGES[tone],
   ...text,
   testAction: null,
+  offerAction: null,
   joinUrl: null,
   detail: null,
   note: null,
@@ -70,7 +74,50 @@ export const toCandidateJourneyFacts = (
           scheduledAt: round.scheduledAt,
         }
       : null,
+    offer: application.offer
+      ? {
+          status: application.offer.status,
+          isExpired: application.offer.isExpired,
+        }
+      : null,
   };
+};
+
+const offerStep = (
+  offer: ICandidateOfferSummaryDto | null
+): ICareerNextStep => {
+  if (!offer) {
+    return step(ENextStepTone.WAITING, TEXT.OFFERED);
+  }
+  const offerAction = { label: TEXT.VIEW_OFFER, offerId: offer.id };
+  const joiningOn = formatOfferDay(offer.joiningDate);
+  if (offer.canRespond) {
+    return step(
+      ENextStepTone.ACTION,
+      TEXT.OFFER_READY(
+        offer.designation,
+        formatMoney(offer.salary.grossSalary),
+        joiningOn,
+        formatOfferDay(offer.validUntil)
+      ),
+      { offerAction }
+    );
+  }
+  if (offer.isExpired) {
+    return step(ENextStepTone.WAITING, TEXT.OFFER_EXPIRED, { offerAction });
+  }
+  switch (offer.status) {
+    case EOfferStatus.COUNTERED:
+      return step(ENextStepTone.WAITING, TEXT.OFFER_COUNTERED, {
+        offerAction,
+      });
+    case EOfferStatus.ACCEPTED:
+      return step(ENextStepTone.GOOD, TEXT.OFFER_ACCEPTED(joiningOn), {
+        offerAction,
+      });
+    default:
+      return step(ENextStepTone.WAITING, TEXT.OFFERED, { offerAction });
+  }
 };
 
 const testStep = (test: ICandidateTestSummaryDto | null): ICareerNextStep => {
@@ -156,7 +203,7 @@ export const toCandidateNextStep = (
     case ECandidateApplicationStatus.INTERVIEW:
       return interviewStep(application.interviews, now);
     case ECandidateApplicationStatus.OFFERED:
-      return step(ENextStepTone.GOOD, TEXT.OFFERED);
+      return offerStep(application.offer);
     case ECandidateApplicationStatus.HIRED:
       return step(ENextStepTone.GOOD, TEXT.HIRED);
     case ECandidateApplicationStatus.REJECTED:

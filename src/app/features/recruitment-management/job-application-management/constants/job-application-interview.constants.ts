@@ -235,6 +235,9 @@ export const JOB_APPLICATION_INTERVIEW_MESSAGES = {
     [EInterviewStatus.FAILED]: 'Failed',
   } as Partial<Record<EInterviewStatus, string>>,
   INTERVIEWER: 'Interviewer',
+  WITH: (name: string) => `with ${name}`,
+  UPCOMING: 'Upcoming',
+  EMPTY_HINT: 'Rounds you schedule show here with the time, place and result.',
   /** "Changed from Interview Passed to Interview Failed" */
   CHANGED: (from: string, to: string) => `Changed from ${from} to ${to}`,
   NOTE_FOR_CANDIDATE: 'Note for the candidate',

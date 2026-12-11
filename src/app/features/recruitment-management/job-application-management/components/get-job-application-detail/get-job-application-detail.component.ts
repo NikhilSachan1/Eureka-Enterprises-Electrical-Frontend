@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   input,
   OnInit,
@@ -34,9 +35,12 @@ import { StatusTagComponent } from '@shared/components/status-tag/status-tag.com
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { TestAnswersJobApplicationComponent } from '../test-answers-job-application/test-answers-job-application.component';
+import { TestsJobApplicationComponent } from '../tests-job-application/tests-job-application.component';
 import { InterviewsJobApplicationComponent } from '../interviews-job-application/interviews-job-application.component';
+import { OffersJobApplicationComponent } from '../offers-job-application/offers-job-application.component';
 import { ApplicationJourneyComponent } from '@features/career-portal/components/application-journey/application-journey.component';
-import { ApplicationNextStepComponent } from '@features/career-portal/components/application-next-step/application-next-step.component';
+import { NowJobApplicationComponent } from '../now-job-application/now-job-application.component';
+import { StageTilesJobApplicationComponent } from '../stage-tiles-job-application/stage-tiles-job-application.component';
 import { toApplicationJourney } from '@features/career-portal/utils/application-journey.util';
 import { JobApplicationService } from '../../services/job-application.service';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
@@ -46,7 +50,7 @@ import {
 } from '../../config';
 import {
   JOB_APPLICATION_CLOSURE_TEXT,
-  JOB_APPLICATION_DETAIL_TABS,
+  JOB_APPLICATION_DEFAULT_TAB,
   JOB_APPLICATION_JOURNEY_CLOSED_TEXT,
   JOB_APPLICATION_DETAIL_SKELETON,
   JOB_APPLICATION_FILES_TEXT,
@@ -54,12 +58,12 @@ import {
   JOB_APPLICATION_OPEN_TEST_STATUSES,
   JOB_APPLICATION_REOPEN_ACTION,
   JOB_APPLICATION_STATUS_LABELS,
-  JOB_APPLICATION_SEND_TEST_ACTION,
-  JOB_APPLICATION_TEST_ACTIONS,
   JOB_APPLICATION_TEST_MESSAGES,
 } from '../../constants';
 import { IJobApplicationTestDto } from '../../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../../types/job-application-interview.dto';
+import { IJobApplicationOfferDto } from '../../types/job-application-offer.dto';
+import { isLatestRoundPassed } from '../../utils/job-application-interview.util';
 import { EJobApplicationDetailTab } from '../../types/job-application.enum';
 import {
   toHrJourneyFacts,
@@ -80,6 +84,10 @@ import {
   IJobApplicationMoveAction,
 } from '../../types/job-application.interface';
 import { toJobApplicationDetailView } from '../../utils/job-application.util';
+import {
+  toJobApplicationNowView,
+  toJobApplicationStageTiles,
+} from '../../utils/job-application-stage.util';
 
 /** One application: the profile as the candidate sent it, its files, history and HR's moves. */
 @Component({
@@ -90,9 +98,12 @@ import { toJobApplicationDetailView } from '../../utils/job-application.util';
     StatusTagComponent,
     ButtonComponent,
     SkeletonComponent,
+    TestsJobApplicationComponent,
     InterviewsJobApplicationComponent,
+    OffersJobApplicationComponent,
     ApplicationJourneyComponent,
-    ApplicationNextStepComponent,
+    NowJobApplicationComponent,
+    StageTilesJobApplicationComponent,
   ],
   templateUrl: './get-job-application-detail.component.html',
   styleUrl: './get-job-application-detail.component.scss',
@@ -138,9 +149,6 @@ export class GetJobApplicationDetailComponent implements OnInit {
     )
   );
 
-  protected readonly testMessages = JOB_APPLICATION_TEST_MESSAGES;
-  protected readonly sendTestAction = JOB_APPLICATION_SEND_TEST_ACTION;
-  protected readonly testActions = JOB_APPLICATION_TEST_ACTIONS;
   protected readonly closureText = JOB_APPLICATION_CLOSURE_TEXT;
   protected readonly reopenAction = JOB_APPLICATION_REOPEN_ACTION;
   protected readonly statusLabels = JOB_APPLICATION_STATUS_LABELS;
@@ -148,7 +156,9 @@ export class GetJobApplicationDetailComponent implements OnInit {
   private readonly tests = signal<IJobApplicationTestDto[]>([]);
   protected readonly isLoadingTests = signal(true);
   protected readonly testViews = computed(() =>
-    this.tests().map(toJobApplicationTestView)
+    this.tests().map(test =>
+      toJobApplicationTestView(test, this.detail()?.candidateName ?? '')
+    )
   );
   /** Shortlisted, and no test is waiting on the candidate or on HR. */
   protected readonly canSendTest = computed(
@@ -184,10 +194,75 @@ export class GetJobApplicationDetailComponent implements OnInit {
   );
   /** Rounds as the interviews panel last loaded them, oldest first. */
   private readonly interviews = signal<IJobApplicationInterviewDto[]>([]);
+  private readonly offersPanel = viewChild(OffersJobApplicationComponent);
+  /** Offer versions as the offer panel last loaded them, newest first. */
+  private readonly offers = signal<IJobApplicationOfferDto[]>([]);
+  /** In Interview with the latest round passed: an offer can go out. */
+  protected readonly isReadyForOffer = computed(
+    () =>
+      this.detail()?.status === ECandidateApplicationStatus.INTERVIEW &&
+      isLatestRoundPassed(this.interviews())
+  );
   protected readonly EJobApplicationDetailTab = EJobApplicationDetailTab;
-  protected readonly tabs = JOB_APPLICATION_DETAIL_TABS;
-  /** Null until the application loads: then Profile while it is still being reviewed. */
+  /** Null until the application loads: then the tab of the stage it is at. */
   protected readonly activeTab = signal<EJobApplicationDetailTab | null>(null);
+  /** A stage opens once the application got there, or once something happened in it. */
+  private readonly reachedStages = computed(() => {
+    const reached = new Set<EJobApplicationDetailTab>([
+      EJobApplicationDetailTab.PROFILE,
+    ]);
+    const status = this.detail()?.status;
+    if (!status) {
+      return reached;
+    }
+    const later = [
+      ECandidateApplicationStatus.INTERVIEW,
+      ECandidateApplicationStatus.OFFERED,
+      ECandidateApplicationStatus.HIRED,
+    ];
+    const isShortlisted = [
+      ECandidateApplicationStatus.SHORTLISTED,
+      ...later,
+    ].includes(status);
+    if (isShortlisted || this.tests().length) {
+      reached.add(EJobApplicationDetailTab.TEST);
+    }
+    if (isShortlisted || this.interviews().length) {
+      reached.add(EJobApplicationDetailTab.INTERVIEWS);
+    }
+    if (later.includes(status) || this.offers().length) {
+      reached.add(EJobApplicationDetailTab.OFFER);
+    }
+    return reached;
+  });
+  /** What the stage cards and the "right now" card are read from. */
+  private readonly stageSource = computed(() => {
+    const detail = this.detail();
+    return detail
+      ? {
+          detail,
+          tests: this.tests(),
+          testViews: this.testViews(),
+          interviews: this.interviews(),
+          offers: this.offers(),
+        }
+      : null;
+  });
+  /** Profile, MCQ test, Interviews, Offer: each with where it stands. */
+  protected readonly stageTiles = computed(() => {
+    const source = this.stageSource();
+    return source
+      ? toJobApplicationStageTiles(source, this.reachedStages())
+      : [];
+  });
+  /** The dark card on top: what is happening right now. Hidden once closed. */
+  protected readonly nowView = computed(() => {
+    const source = this.stageSource();
+    const step = this.nextStep();
+    return source && step ? toJobApplicationNowView(step, source) : null;
+  });
+  private readonly stagePanel =
+    viewChild<ElementRef<HTMLElement>>('stagePanel');
   /** Applied → … → Hired, with where this application stands. */
   protected readonly journey = computed(() => {
     const view = this.detail();
@@ -197,7 +272,8 @@ export class GetJobApplicationDetailComponent implements OnInit {
             view.status,
             view.appliedAt,
             this.tests(),
-            this.interviews()
+            this.interviews(),
+            this.offers()
           ),
           JOB_APPLICATION_JOURNEY_CLOSED_TEXT
         )
@@ -207,7 +283,12 @@ export class GetJobApplicationDetailComponent implements OnInit {
   protected readonly nextStep = computed(() => {
     const view = this.detail();
     return view
-      ? toHrNextStep(view.status, this.tests(), this.interviews())
+      ? toHrNextStep(
+          view.status,
+          this.tests(),
+          this.interviews(),
+          this.offers()
+        )
       : null;
   });
 
@@ -216,8 +297,9 @@ export class GetJobApplicationDetailComponent implements OnInit {
   }
 
   protected load(): void {
-    // A move (e.g. reject) can cancel rounds too.
+    // A move (e.g. reject) can cancel rounds and offers too.
     this.interviewsPanel()?.load();
+    this.offersPanel()?.load();
     this.loadDetail();
   }
 
@@ -247,11 +329,7 @@ export class GetJobApplicationDetailComponent implements OnInit {
           });
           this.detail.set(view);
           if (!this.activeTab()) {
-            this.activeTab.set(
-              this.isBeforeShortlist()
-                ? EJobApplicationDetailTab.PROFILE
-                : EJobApplicationDetailTab.PROGRESS
-            );
+            this.activeTab.set(JOB_APPLICATION_DEFAULT_TAB[view.status]);
           }
           this.loadPhoto(view.photoDocumentId);
         },
@@ -262,14 +340,27 @@ export class GetJobApplicationDetailComponent implements OnInit {
       });
   }
 
+  protected onOffersLoaded(offers: IJobApplicationOfferDto[]): void {
+    this.offers.set(offers);
+  }
+
   protected onInterviewsLoaded(
     interviews: IJobApplicationInterviewDto[]
   ): void {
     this.interviews.set(interviews);
   }
 
-  protected selectTab(tab: EJobApplicationDetailTab): void {
-    this.activeTab.set(tab);
+  protected onStageSelected(stage: EJobApplicationDetailTab): void {
+    this.activeTab.set(stage);
+  }
+
+  /** From the "right now" card: open that stage and bring it into view. */
+  protected goToStage(stage: EJobApplicationDetailTab): void {
+    this.activeTab.set(stage);
+    this.stagePanel()?.nativeElement.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
   }
 
   protected onMove(move: IJobApplicationMoveAction): void {

@@ -1,0 +1,139 @@
+@if (isFormReady()) {
+  <app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
+
+  <p class="mb-4 text-sm font-medium text-content">{{ forLine() }}</p>
+
+  @if (revising()?.counter; as counter) {
+    <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3">
+      <p class="text-xs font-semibold text-amber-800">{{ text.COUNTER_TITLE }}</p>
+      <p class="mt-1 text-sm font-semibold text-content">
+        {{ offerText.COUNTER_EXPECTED }}: {{ counter.expected }}
+        @if (counter.joiningOn) {
+          <span class="font-normal text-content-secondary">
+            · {{ offerText.COUNTER_JOINING }}: {{ counter.joiningOn }}
+          </span>
+        }
+      </p>
+      <p class="mt-1 whitespace-pre-line text-sm text-content">{{ counter.message }}</p>
+      <p class="mt-1 text-[11px] text-content-secondary">{{ counter.at }}</p>
+    </div>
+  }
+
+  <form
+    (ngSubmit)="onSubmit()"
+    [formGroup]="form.formGroup"
+    class="form"
+  >
+    <div class="form-section">
+      <div class="form-section__header form-section__header--bordered">
+        <h3 class="form-section__title">{{ text.SECTION.ROLE }}</h3>
+      </div>
+      <div class="form-section__content">
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.designation"
+          />
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.workLocation"
+          />
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.joiningDate"
+          />
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.validUntil"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly salary: gross, % split, PF / ESIC, take-home and CTC, as for employees -->
+    <app-salary-structure-editor
+      [formGroup]="form.formGroup"
+      [grossFieldConfig]="form.fieldConfigs.grossSalary"
+    />
+
+    <div class="form-section">
+      <div class="form-section__header form-section__header--bordered">
+        <h3 class="form-section__title">{{ text.SECTION.PROBATION }}</h3>
+      </div>
+      <div class="form-section__content">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.isProbation"
+        />
+        <div class="grid grid-cols-1 md:grid-cols-3">
+          @if (showProbation()) {
+            <app-input-field
+              [formGroup]="form.formGroup"
+              [inputFieldConfig]="form.fieldConfigs.probationMonths"
+            />
+            <app-input-field
+              [formGroup]="form.formGroup"
+              [inputFieldConfig]="form.fieldConfigs.probationNoticeDays"
+            />
+          }
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.noticePeriodDays"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section__header form-section__header--bordered">
+        <h3 class="form-section__title">{{ text.SECTION.OTHER }}</h3>
+      </div>
+      <div class="form-section__content">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.terms"
+        />
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.note"
+        />
+      </div>
+    </div>
+
+    <div class="button-container">
+      <app-button
+        class="form-reset-action"
+        [buttonConfig]="resetButtonConfig()"
+        [showDisabledButton]="!formDirty()"
+        (onButtonClick)="onReset()"
+      />
+      <app-button
+        [buttonConfig]="form.buttonConfigs['submit']"
+        [showButtonLoader]="isSubmitting()"
+      />
+    </div>
+  </form>
+} @else if (hasLoadFailed()) {
+  <div class="rounded-xl border border-border bg-bg-paper p-10 text-center">
+    <i class="pi pi-exclamation-triangle text-3xl text-amber-500"></i>
+    <p class="mt-3 text-base font-semibold text-content">{{ text.ERROR.LOAD }}</p>
+    <button
+      type="button"
+      class="mt-4 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
+      (click)="load()"
+    >
+      {{ text.RETRY }}
+    </button>
+  </div>
+} @else if (isLoading()) {
+  <div class="flex flex-col gap-4">
+    <app-skeleton
+      [variant]="ESkeletonVariant.BLOCK"
+      height="3rem"
+    />
+    <app-skeleton
+      [variant]="ESkeletonVariant.BLOCK"
+      height="16rem"
+    />
+  </div>
+}

@@ -188,3 +188,20 @@ export const JOB_APPLICATION_ANSWER_FILTER_LABELS: Record<
   [EJobApplicationAnswerFilter.SKIPPED]: 'Not answered',
   [EJobApplicationAnswerFilter.CORRECT]: 'Correct',
 };
+
+/** The MCQ Test tab. */
+export const JOB_APPLICATION_TEST_PANEL_TEXT = {
+  TITLE: 'MCQ test',
+  LATEST_FLAG: 'Latest',
+  TEST: (n: number) => (n > 1 ? `Test ${n} (retest)` : 'Test 1'),
+  EMPTY_HINT:
+    'Send a timed MCQ test; the score and answers show here once the candidate submits it.',
+} as const;
+
+/** Opens the answer sheet of a test. */
+export const JOB_APPLICATION_VIEW_ANSWERS_ACTION: IJobApplicationTestAction = {
+  actionType: EButtonActionType.VIEW,
+  label: 'View Answers',
+  icon: ICONS.ACTIONS.EYE,
+  severity: EButtonSeverity.SECONDARY,
+};

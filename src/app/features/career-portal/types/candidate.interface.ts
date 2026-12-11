@@ -290,6 +290,8 @@ export interface ICareerInterviewCard {
 export interface ICareerNextStep extends INextStep {
   /** Start or continue the test. */
   testAction: { label: string; testId: string } | null;
+  /** Open the offer page. */
+  offerAction: { label: string; offerId: string } | null;
   /** Video interview link, for the next round. */
   joinUrl: string | null;
   /** "Round 1 · Technical · Video call with Asha Verma" */

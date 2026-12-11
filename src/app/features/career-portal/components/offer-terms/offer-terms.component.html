@@ -1,0 +1,69 @@
+@let view = offer();
+<div class="flex flex-col gap-4">
+  <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+    @for (term of view.terms; track term.label) {
+      <div>
+        <dt class="text-xs text-content-secondary">{{ term.label }}</dt>
+        <dd class="mt-0.5 text-sm font-medium text-content">{{ term.value }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="overflow-x-auto rounded-lg border border-border">
+    <table class="w-full min-w-[22rem] text-sm">
+      <caption class="sr-only">{{ text.SALARY_TITLE }}</caption>
+      <thead class="bg-surface-50 text-xs text-content-secondary">
+        <tr>
+          <th class="px-3 py-2 text-left font-medium"></th>
+          <th class="px-3 py-2 text-right font-medium">{{ text.MONTHLY }}</th>
+          <th class="px-3 py-2 text-right font-medium">{{ text.ANNUAL }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of view.earnings; track row.label) {
+          <tr class="border-t border-border">
+            <td class="px-3 py-1.5 text-content-secondary">{{ row.label }}</td>
+            <td class="px-3 py-1.5 text-right text-content">{{ row.monthly }}</td>
+            <td class="px-3 py-1.5 text-right text-content">{{ row.annual }}</td>
+          </tr>
+        }
+        <tr class="border-t border-border bg-surface-50/60 font-semibold">
+          <td class="px-3 py-1.5 text-content">{{ view.gross.label }}</td>
+          <td class="px-3 py-1.5 text-right text-content">{{ view.gross.monthly }}</td>
+          <td class="px-3 py-1.5 text-right text-content">{{ view.gross.annual }}</td>
+        </tr>
+        @for (row of view.deductions; track row.label) {
+          <tr class="border-t border-border">
+            <td class="px-3 py-1.5 text-content-secondary">− {{ row.label }}</td>
+            <td class="px-3 py-1.5 text-right text-content">{{ row.monthly }}</td>
+            <td class="px-3 py-1.5 text-right text-content">{{ row.annual }}</td>
+          </tr>
+        }
+        <tr class="border-t border-border bg-green-50/60 font-semibold">
+          <td class="px-3 py-1.5 text-green-800">{{ view.takeHome.label }}</td>
+          <td class="px-3 py-1.5 text-right text-green-800">{{ view.takeHome.monthly }}</td>
+          <td class="px-3 py-1.5 text-right text-green-800">{{ view.takeHome.annual }}</td>
+        </tr>
+        @for (row of view.employer; track row.label) {
+          <tr class="border-t border-border">
+            <td class="px-3 py-1.5 text-content-secondary">+ {{ row.label }}</td>
+            <td class="px-3 py-1.5 text-right text-content">{{ row.monthly }}</td>
+            <td class="px-3 py-1.5 text-right text-content">{{ row.annual }}</td>
+          </tr>
+        }
+        <tr class="border-t border-border bg-primary-50/60 font-bold">
+          <td class="px-3 py-2 text-primary-800">{{ view.ctc.label }}</td>
+          <td class="px-3 py-2 text-right text-primary-800">{{ view.ctc.monthly }}</td>
+          <td class="px-3 py-2 text-right text-primary-800">{{ view.ctc.annual }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  @if (view.otherTerms) {
+    <div>
+      <p class="text-xs text-content-secondary">{{ text.OTHER_TERMS }}</p>
+      <p class="mt-0.5 whitespace-pre-line text-sm text-content">{{ view.otherTerms }}</p>
+    </div>
+  }
+</div>

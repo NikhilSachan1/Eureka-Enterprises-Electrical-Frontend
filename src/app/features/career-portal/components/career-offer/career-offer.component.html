@@ -1,0 +1,135 @@
+<a
+  [routerLink]="applicationsLink"
+  class="inline-flex items-center gap-1.5 text-xs font-medium text-content-secondary hover:text-content"
+>
+  <i class="pi pi-arrow-left text-[10px]"></i>
+  {{ text.BACK }}
+</a>
+
+@if (isLoading() && !view()) {
+  <div
+    class="mt-4 flex flex-col gap-4"
+    aria-busy="true"
+  >
+    <app-skeleton
+      [variant]="ESkeletonVariant.BLOCK"
+      height="8rem"
+      radius="1rem"
+    />
+    <app-skeleton
+      [variant]="ESkeletonVariant.BLOCK"
+      height="18rem"
+      radius="1rem"
+    />
+  </div>
+} @else if (hasLoadFailed()) {
+  <div class="mt-4 rounded-2xl border border-border bg-bg-paper p-10 text-center">
+    <i class="pi pi-exclamation-triangle text-3xl text-amber-500"></i>
+    <p class="mt-3 text-base font-semibold text-content">{{ text.LOAD_ERROR }}</p>
+    <button
+      type="button"
+      class="mt-4 rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
+      (click)="load()"
+    >
+      {{ text.RETRY }}
+    </button>
+  </div>
+} @else {
+  @let offer = view();
+  @if (offer) {
+    <!-- Headline -->
+    <section class="career-hero fade-up mt-4 rounded-3xl px-6 py-7 text-white sm:px-8">
+      <div class="relative z-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold uppercase tracking-wider text-white/80">
+            {{ text.EYEBROW }} · {{ text.VERSION(offer.version) }}
+          </p>
+          <h1 class="mt-1 text-2xl font-bold sm:text-3xl">{{ offer.designation }}</h1>
+          <p class="mt-1 text-sm text-white/85">{{ jobTitle() }}</p>
+        </div>
+        <div class="md:text-right">
+          <p class="text-3xl font-bold leading-none">{{ offer.ctcHeadline }}</p>
+          <p class="mt-1 text-sm text-white/85">{{ text.REPLY_BY(offer.validUntil) }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-4 rounded-2xl border border-border bg-bg-paper p-5 shadow-sm sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <span
+          class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold"
+          [ngClass]="offer.statusMeta.tone"
+        >
+          {{ offer.statusMeta.label }}
+        </span>
+        <p class="text-xs text-content-secondary">{{ offer.sentLine }}</p>
+      </div>
+
+      <app-offer-terms [offer]="offer" />
+
+      @if (offer.counter; as counter) {
+        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3">
+          <p class="text-sm font-semibold text-content">{{ text.YOUR_REQUEST }}</p>
+          <p class="mt-1 text-sm text-content">
+            {{ counter.expected }}
+            @if (counter.joiningOn) {
+              · {{ counter.joiningOn }}
+            }
+          </p>
+          <p class="mt-1 whitespace-pre-line text-sm text-content-secondary">{{ counter.message }}</p>
+          <p class="mt-1 text-[11px] text-content-secondary">{{ counter.at }}</p>
+        </div>
+      }
+
+      @if (stateNote(); as note) {
+        <p class="mt-4 rounded-xl bg-surface-50 px-4 py-3 text-sm text-content">{{ note }}</p>
+      }
+
+      @if (canRespond()) {
+        <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+            (click)="respond(EResponse.ACCEPT)"
+          >
+            <i class="pi pi-check text-xs"></i>
+            {{ text.ACCEPT }}
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-content hover:bg-surface-50"
+            (click)="respond(EResponse.COUNTER)"
+          >
+            <i class="pi pi-comments text-xs"></i>
+            {{ text.COUNTER }}
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+            (click)="respond(EResponse.DECLINE)"
+          >
+            <i class="pi pi-times text-xs"></i>
+            {{ text.DECLINE }}
+          </button>
+        </div>
+      }
+    </section>
+
+    @if (offer.events.length) {
+      <section class="mt-4 rounded-2xl border border-border bg-bg-paper p-5 shadow-sm sm:p-6">
+        <h2 class="text-sm font-semibold text-content">{{ text.TIMELINE }}</h2>
+        <ol class="mt-3 flex flex-col gap-3">
+          @for (event of offer.events; track $index) {
+            <li class="border-l-2 border-primary-200 pl-3">
+              <p class="text-sm font-medium text-content">{{ event.title }}</p>
+              @if (event.note) {
+                <p class="whitespace-pre-line text-sm text-content-secondary">{{ event.note }}</p>
+              }
+              <p class="text-[11px] text-content-secondary">{{ event.byLine }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+}

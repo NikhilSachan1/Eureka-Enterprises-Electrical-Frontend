@@ -8,7 +8,6 @@ import {
 } from '@features/career-portal/types/candidate-interview.enum';
 import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
 import {
-  JOB_APPLICATION_HISTORY_TEXT,
   JOB_APPLICATION_INTERVIEW_ACTION_BUTTONS,
   JOB_APPLICATION_INTERVIEW_ACTIONS_BY_STATUS,
   JOB_APPLICATION_INTERVIEW_LIMITS,
@@ -17,7 +16,18 @@ import {
   JOB_APPLICATION_INTERVIEW_STATUS_LABELS,
   JOB_APPLICATION_OPEN_INTERVIEW_STATUSES,
 } from '../constants';
-import { EJobApplicationInterviewAction } from '../types/job-application.enum';
+import {
+  EJobApplicationCardNoteTone,
+  EJobApplicationInterviewAction,
+} from '../types/job-application.enum';
+import { JOB_APPLICATION_INTERVIEW_CARD } from '../constants/job-application-card.constants';
+import {
+  IJobApplicationCardField,
+  IJobApplicationCardNote,
+  IJobApplicationCardStep,
+} from '../types/job-application.interface';
+import { JOB_APPLICATION_ROUND_STAGE } from '../constants/job-application-stage.constants';
+import { toCardNote, toCardStep } from './job-application-card.util';
 import {
   IJobApplicationInterviewDetailsRequestDto,
   IJobApplicationInterviewDto,
@@ -27,16 +37,24 @@ import {
 } from '../types/job-application-interview.dto';
 import {
   IJobApplicationInterviewActionButton,
+  IJobApplicationInterviewNote,
   IJobApplicationInterviewView,
 } from '../types/job-application-interview.interface';
 
 const TEXT = JOB_APPLICATION_INTERVIEW_MESSAGES;
 
-/** "Scheduled by Asha Verma · Mon, 15 Dec 2026, 10:30 am" */
-const byLine = (action: string, name: string | null, at: string): string =>
-  name
-    ? `${action} ${JOB_APPLICATION_HISTORY_TEXT.BY(name)} · ${formatInterviewTime(at)}`
-    : `${action} · ${formatInterviewTime(at)}`;
+/** What was done on a round, by whom and when. */
+const entry = (
+  action: string,
+  byName: string | null,
+  at: string,
+  note: string | null = null
+): IJobApplicationInterviewNote => ({
+  note,
+  action,
+  byName,
+  at: formatInterviewTime(at),
+});
 
 const toActions = (
   interview: IJobApplicationInterviewDto
@@ -65,9 +83,138 @@ export const isResultCorrection = (
 ): boolean =>
   interview.status === EInterviewStatus.ON_HOLD && interview.result !== null;
 
+type TInterviewViewBase = Omit<
+  IJobApplicationInterviewView,
+  'fields' | 'notes' | 'steps'
+>;
+
+/** When, how long, how, who, where and the rating, as labelled values. */
+const interviewCardFields = (
+  view: TInterviewViewBase
+): IJobApplicationCardField[] => {
+  const card = JOB_APPLICATION_INTERVIEW_CARD;
+  return [
+    { ...card.WHEN, value: view.when },
+    { ...card.DURATION, value: view.duration },
+    { ...card.MODE, icon: view.modeIcon, value: view.modeLabel },
+    { ...card.INTERVIEWER, value: view.interviewerName },
+    ...(view.meetingLink
+      ? [{ ...card.LINK, value: view.meetingLink, href: view.meetingLink }]
+      : []),
+    ...(view.location ? [{ ...card.LOCATION, value: view.location }] : []),
+    ...(view.rating === null
+      ? []
+      : [{ ...card.RATING, value: card.RATING_VALUE(view.rating) }]),
+  ];
+};
+
+/** A note on the card; the action shows under the name when it says more than the label. */
+const note = (
+  label: string,
+  item: IJobApplicationInterviewNote,
+  tone: EJobApplicationCardNoteTone
+): IJobApplicationCardNote =>
+  toCardNote({
+    label,
+    detail: item.action === label ? null : item.action,
+    text: item.note ?? '',
+    byName: item.byName,
+    at: item.at,
+    tone,
+  });
+
+/** Scheduled, held, feedback, result or hold, cancelled: in order. */
+const interviewCardSteps = (
+  view: TInterviewViewBase
+): IJobApplicationCardStep[] => {
+  const step = JOB_APPLICATION_INTERVIEW_CARD.STEP;
+  const tone = EJobApplicationCardNoteTone;
+  const of = (
+    base: { label: string; icon: string },
+    item: IJobApplicationInterviewNote,
+    stepTone: EJobApplicationCardNoteTone
+  ): IJobApplicationCardStep =>
+    toCardStep(base, item.at, item.byName, stepTone);
+  return [
+    of(step.SCHEDULED, view.scheduled, tone.INFO),
+    ...(view.completed ? [of(step.HELD, view.completed, tone.INFO)] : []),
+    ...(view.feedbackBy
+      ? [of(step.FEEDBACK, view.feedbackBy, tone.INTERNAL)]
+      : []),
+    ...(view.hold ? [of(step.ON_HOLD, view.hold, tone.WARNING)] : []),
+    ...(view.result
+      ? [
+          of(
+            view.result.isPassed ? step.PASSED : step.FAILED,
+            view.result,
+            view.result.isPassed ? tone.SUCCESS : tone.DANGER
+          ),
+        ]
+      : []),
+    ...(view.cancel ? [of(step.CANCELLED, view.cancel, tone.NEUTRAL)] : []),
+  ];
+};
+
+/** What was said on the round, oldest first; the feedback last. */
+const interviewCardNotes = (
+  view: TInterviewViewBase
+): IJobApplicationCardNote[] => {
+  const card = JOB_APPLICATION_INTERVIEW_CARD;
+  const tone = EJobApplicationCardNoteTone;
+  return [
+    ...(view.candidateNote
+      ? [
+          note(
+            card.NOTE_FOR_CANDIDATE,
+            { ...view.scheduled, note: view.candidateNote },
+            tone.INFO
+          ),
+        ]
+      : []),
+    ...view.reschedules.map(item => note(card.RESCHEDULED, item, tone.NEUTRAL)),
+    ...(view.hold ? [note(card.ON_HOLD, view.hold, tone.WARNING)] : []),
+    ...(view.result
+      ? [
+          note(
+            card.RESULT,
+            view.result,
+            view.result.isPassed ? tone.SUCCESS : tone.DANGER
+          ),
+        ]
+      : []),
+    ...view.resultChanges.map(item =>
+      note(card.RESULT_CHANGED, item, tone.WARNING)
+    ),
+    ...(view.cancel ? [note(card.CANCELLED, view.cancel, tone.NEUTRAL)] : []),
+    ...(view.feedback && view.feedbackBy
+      ? [
+          note(
+            card.FEEDBACK,
+            { ...view.feedbackBy, note: view.feedback },
+            tone.INTERNAL
+          ),
+        ]
+      : []),
+  ].filter(item => item.text);
+};
+
 export const toJobApplicationInterviewView = (
-  interview: IJobApplicationInterviewDto
+  interview: IJobApplicationInterviewDto,
+  now: number = Date.now()
 ): IJobApplicationInterviewView => {
+  const base = toInterviewViewBase(interview, now);
+  return {
+    ...base,
+    fields: interviewCardFields(base),
+    notes: interviewCardNotes(base),
+    steps: interviewCardSteps(base),
+  };
+};
+
+const toInterviewViewBase = (
+  interview: IJobApplicationInterviewDto,
+  now: number
+): TInterviewViewBase => {
   const mode = INTERVIEW_MODE_META[interview.mode];
   // The first decision: a later correction must not relabel it.
   const firstStatus = interview.resultChanges[0]?.from ?? interview.status;
@@ -79,9 +226,13 @@ export const toJobApplicationInterviewView = (
       interview.roundNumber,
       INTERVIEW_ROUND_LABELS[interview.roundType]
     ),
-    statusLabel: JOB_APPLICATION_INTERVIEW_STATUS_LABELS[interview.status],
+    statusLabel: JOB_APPLICATION_ROUND_STAGE[interview.status].label,
+    statusTone: JOB_APPLICATION_ROUND_STAGE[interview.status].tone,
     isCancelled: interview.status === EInterviewStatus.CANCELLED,
     when: formatInterviewTime(interview.scheduledAt),
+    isUpcoming:
+      interview.status === EInterviewStatus.SCHEDULED &&
+      new Date(interview.scheduledAt).getTime() > now,
     duration: TEXT.DURATION(interview.durationMinutes),
     modeLabel: mode.label,
     modeIcon: mode.icon,
@@ -89,72 +240,75 @@ export const toJobApplicationInterviewView = (
     location: interview.location,
     meetingLink: interview.meetingLink,
     candidateNote: interview.candidateNote,
-    scheduledByLine: byLine(
+    scheduled: entry(
       TEXT.SCHEDULED_BY,
       interview.scheduledByName,
       interview.createdAt
     ),
-    reschedules: interview.reschedules.map(entry => ({
-      note: entry.reason,
-      byLine: byLine(
+    completed: interview.completedAt
+      ? entry(
+          JOB_APPLICATION_INTERVIEW_CARD.STEP.HELD.label,
+          null,
+          interview.completedAt
+        )
+      : null,
+    reschedules: interview.reschedules.map(item =>
+      entry(
         TEXT.RESCHEDULED(
-          formatInterviewTime(entry.previousScheduledAt),
-          formatInterviewTime(entry.scheduledAt)
+          formatInterviewTime(item.previousScheduledAt),
+          formatInterviewTime(item.scheduledAt)
         ),
-        entry.byName,
-        entry.at
-      ),
-    })),
+        item.byName,
+        item.at,
+        item.reason
+      )
+    ),
     cancel: interview.cancelledAt
-      ? {
-          note: interview.cancelReason ?? TEXT.CANCELLED_AUTOMATICALLY,
-          byLine: byLine(
-            TEXT.CANCELLED,
-            interview.cancelledByName,
-            interview.cancelledAt
-          ),
-        }
+      ? entry(
+          TEXT.CANCELLED,
+          interview.cancelledByName,
+          interview.cancelledAt,
+          interview.cancelReason ?? TEXT.CANCELLED_AUTOMATICALLY
+        )
       : null,
     rating: interview.rating,
     feedback: interview.feedback,
-    feedbackByLine: interview.feedbackAt
-      ? byLine(TEXT.FEEDBACK_BY, interview.feedbackByName, interview.feedbackAt)
+    feedbackBy: interview.feedbackAt
+      ? entry(TEXT.FEEDBACK_BY, interview.feedbackByName, interview.feedbackAt)
       : null,
     hold: interview.hold
-      ? {
-          note: interview.hold.note || null,
-          byLine: byLine(
-            TEXT.ON_HOLD,
-            interview.hold.byName,
-            interview.hold.at
-          ),
-        }
+      ? entry(
+          TEXT.ON_HOLD,
+          interview.hold.byName,
+          interview.hold.at,
+          interview.hold.note || null
+        )
       : null,
     result:
       interview.result && resultLabel
         ? {
-            label: resultLabel,
-            isPassed: firstStatus === EInterviewStatus.PASSED,
-            note: interview.result.note,
-            byLine: byLine(
+            ...entry(
               resultLabel,
               interview.result.byName,
-              interview.result.at
+              interview.result.at,
+              interview.result.note
             ),
+            label: resultLabel,
+            isPassed: firstStatus === EInterviewStatus.PASSED,
           }
         : null,
     actions: toActions(interview),
-    resultChanges: interview.resultChanges.map(change => ({
-      note: change.reason,
-      byLine: byLine(
+    resultChanges: interview.resultChanges.map(change =>
+      entry(
         TEXT.CHANGED(
           JOB_APPLICATION_INTERVIEW_STATUS_LABELS[change.from],
           JOB_APPLICATION_INTERVIEW_STATUS_LABELS[change.to]
         ),
         change.byName,
-        change.at
-      ),
-    })),
+        change.at,
+        change.reason
+      )
+    ),
   };
 };
 
@@ -171,6 +325,15 @@ export const canScheduleNextRound = (
   !interviews.some(interview =>
     JOB_APPLICATION_OPEN_INTERVIEW_STATUSES.includes(interview.status)
   );
+
+/** The latest round that was not cancelled was passed: an offer can go out (the API checks the same). */
+export const isLatestRoundPassed = (
+  interviews: IJobApplicationInterviewDto[]
+): boolean =>
+  [...interviews]
+    .reverse()
+    .find(interview => interview.status !== EInterviewStatus.CANCELLED)
+    ?.status === EInterviewStatus.PASSED;
 
 /** The form filled with a round's current details, for a reschedule. */
 export const toScheduleFormValues = (

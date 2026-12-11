@@ -1,0 +1,169 @@
+<section class="overflow-hidden rounded-xl border border-border bg-bg-paper shadow-sm">
+  <header
+    class="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+    [class.opacity-70]="isMuted()"
+  >
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50">
+        <i [class]="icon() + ' text-primary-600'"></i>
+      </span>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="m-0 text-base font-semibold text-content">{{ title() }}</h3>
+          @if (statusLabel(); as status) {
+            @let style = statusStyle[statusTone()];
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              [ngClass]="style.pill"
+            >
+              <span
+                class="h-1.5 w-1.5 rounded-full"
+                [ngClass]="style.dot"
+              ></span>
+              {{ status }}
+            </span>
+          }
+          @if (flag(); as flag) {
+            <span class="rounded-full bg-primary-500 px-2 py-0.5 text-[11px] font-semibold text-white">{{ flag }}</span>
+          }
+        </div>
+        @if (subtitle(); as subtitle) {
+          <p class="m-0 mt-0.5 text-xs text-content-secondary">{{ subtitle }}</p>
+        }
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <ng-content select="[cardActions]" />
+    </div>
+  </header>
+
+  @if (fields().length) {
+    <dl
+      class="m-0 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border px-5 py-4 sm:grid-cols-2 lg:grid-cols-3"
+      [class.opacity-70]="isMuted()"
+    >
+      @for (field of fields(); track field.label) {
+        <div class="flex min-w-0 items-start gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-50">
+            <i [class]="field.icon + ' text-sm text-content-secondary'"></i>
+          </span>
+          <div class="min-w-0">
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-content-secondary">{{ field.label }}</dt>
+            <dd class="m-0 mt-0.5 break-words text-sm font-medium text-content">
+              @if (field.href) {
+                <a
+                  [href]="field.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-primary-600 hover:underline"
+                >
+                  {{ field.value }}
+                </a>
+              } @else {
+                <span [ngClass]="field.valueClass ?? ''">{{ field.value }}</span>
+              }
+            </dd>
+          </div>
+        </div>
+      }
+    </dl>
+  }
+
+  @if (steps().length) {
+    <div class="border-t border-border bg-surface-50/60 px-5 py-4">
+      <p class="m-0 mb-3 text-[11px] font-semibold uppercase tracking-wider text-content-secondary">
+        {{ text.TIMELINE }}
+      </p>
+      <ol class="m-0 flex list-none flex-col gap-4 p-0 md:flex-row md:gap-0">
+        @for (step of steps(); track $index; let last = $last) {
+          @let tone = noteTone[step.tone];
+          <li class="relative flex min-w-0 gap-3 md:flex-1 md:flex-col md:gap-2 md:pr-4">
+            @if (!last) {
+              <span
+                class="absolute left-3 top-6 h-[calc(100%-0.5rem)] w-px bg-border md:left-6 md:right-0 md:top-3 md:h-px md:w-auto"
+                aria-hidden="true"
+              ></span>
+            }
+            <span
+              class="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-bg-paper"
+              [ngClass]="tone.iconBox"
+            >
+              <i [class]="step.icon + ' text-[10px]'"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="m-0 text-sm font-semibold text-content">{{ step.label }}</p>
+              <p class="m-0 text-xs text-content-secondary">{{ step.at }}</p>
+              @if (step.byName) {
+                <p class="m-0 mt-1.5 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-content">
+                  <span
+                    class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 text-[9px] font-bold text-primary-700"
+                  >
+                    {{ step.byInitials }}
+                  </span>
+                  <span class="truncate">{{ step.byName }}</span>
+                </p>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+
+  @if (notes().length) {
+    <div class="border-t border-border px-5 py-4">
+      <p class="m-0 mb-3 text-[11px] font-semibold uppercase tracking-wider text-content-secondary">
+        {{ text.DISCUSSION }}
+      </p>
+      <ul class="m-0 flex list-none flex-col gap-4 p-0">
+        @for (note of notes(); track $index) {
+          @let tone = noteTone[note.tone];
+          <li class="flex gap-3">
+            @if (note.byInitials) {
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700"
+              >
+                {{ note.byInitials }}
+              </span>
+            } @else {
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                [ngClass]="tone.iconBox"
+              >
+                <i [class]="tone.icon + ' text-xs'"></i>
+              </span>
+            }
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                @if (note.byName) {
+                  <span class="text-sm font-semibold text-content">{{ note.byName }}</span>
+                }
+                <span
+                  class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                  [ngClass]="tone.chip"
+                >
+                  <i [class]="tone.icon + ' text-[10px]'"></i>
+                  {{ note.label }}
+                </span>
+                @if (note.at) {
+                  <span class="text-xs text-content-secondary">{{ note.at }}</span>
+                }
+              </div>
+              @if (note.detail) {
+                <p class="m-0 mt-1 text-xs text-content-secondary">{{ note.detail }}</p>
+              }
+              <p
+                class="m-0 mt-2 whitespace-pre-line break-words rounded-xl rounded-tl-sm px-3.5 py-2.5 text-sm leading-relaxed text-content"
+                [ngClass]="tone.box"
+              >
+                {{ note.text }}
+              </p>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <ng-content />
+</section>

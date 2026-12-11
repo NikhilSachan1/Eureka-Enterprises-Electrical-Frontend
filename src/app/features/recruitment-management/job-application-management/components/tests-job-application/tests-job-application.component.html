@@ -1,0 +1,77 @@
+<div class="flex flex-col gap-4">
+  @if (canSend()) {
+    <div class="flex justify-end">
+      <app-button
+        [buttonConfig]="{
+          id: sendAction.actionType,
+          label: sendAction.label,
+          icon: sendAction.icon,
+          severity: sendAction.severity,
+        }"
+        (onButtonClick)="send.emit()"
+      />
+    </div>
+  }
+
+  @if (isLoading() && !tests().length) {
+    <app-skeleton
+      [variant]="ESkeletonVariant.BLOCK"
+      height="10rem"
+    />
+  } @else {
+    @for (test of tests(); track test.id; let i = $index; let first = $first) {
+      <app-detail-card-job-application
+        icon="pi pi-list-check"
+        [title]="text.TEST(tests().length - i)"
+        [statusLabel]="test.statusLabel"
+        [statusTone]="test.statusTone"
+        [steps]="test.steps"
+        [isMuted]="test.status === ECandidateTestStatus.CANCELLED"
+        [flag]="first && tests().length > 1 ? text.LATEST_FLAG : null"
+        [fields]="test.fields"
+        [notes]="test.notes"
+      >
+        <ng-container cardActions>
+          @if (test.review.length) {
+            <app-button
+              [buttonConfig]="{
+                id: viewAnswers.actionType,
+                label: viewAnswers.label,
+                icon: viewAnswers.icon,
+                severity: viewAnswers.severity,
+              }"
+              (onButtonClick)="answers.emit(test)"
+            />
+          }
+          @if (first) {
+            @for (button of latestActions(); track button.actionType) {
+              <app-button
+                [buttonConfig]="{
+                  id: button.actionType,
+                  label: button.label,
+                  icon: button.icon,
+                  severity: button.severity,
+                }"
+                (onButtonClick)="onAction(button, test)"
+              />
+            }
+          }
+        </ng-container>
+      </app-detail-card-job-application>
+    } @empty {
+      <section class="rounded-lg border border-border bg-bg-paper shadow-sm">
+        <app-empty-messages
+          icon="pi pi-list-check"
+          [title]="messages.NO_TEST"
+          [description]="isBeforeShortlist() ? messages.SHORTLIST_FIRST : text.EMPTY_HINT"
+        />
+      </section>
+    }
+    @if (hasPassedTest()) {
+      <p class="m-0 flex items-center gap-2 text-xs text-green-700">
+        <i class="pi pi-check-circle text-[11px]"></i>
+        {{ messages.PASSED_NO_RESEND }}
+      </p>
+    }
+  }
+</div>

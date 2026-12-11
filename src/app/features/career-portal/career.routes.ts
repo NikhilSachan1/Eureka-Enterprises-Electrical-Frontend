@@ -89,6 +89,13 @@ export const CAREER_PORTAL_ROUTES: Routes = [
         canDeactivate: [careerTestLeaveGuard],
       },
       {
+        path: `${ROUTES.CAREER.OFFERS}/:offerId`,
+        loadComponent: () =>
+          import('./components/career-offer/career-offer.component').then(
+            m => m.CareerOfferComponent
+          ),
+      },
+      {
         // The portfolio's Apply Now lands here.
         path: `${ROUTE_BASE_PATHS.CAREER.JOBS}/:jobId/${ROUTES.CAREER.APPLY}`,
         loadComponent: () =>

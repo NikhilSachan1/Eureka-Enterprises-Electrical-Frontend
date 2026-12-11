@@ -8,6 +8,10 @@ import {
 } from '@features/career-portal/constants/career-interview.constants';
 import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
 import {
+  formatMoney,
+  formatOfferDay,
+} from '@features/career-portal/utils/candidate-offer.util';
+import {
   formatCtc,
   noticePeriodLabel,
 } from '@features/career-portal/utils/candidate-profile.util';
@@ -411,6 +415,39 @@ const isInterviewKind = (
 ): kind is keyof typeof JOB_APPLICATION_HISTORY_TEXT.INTERVIEW_TITLE =>
   kind in JOB_APPLICATION_HISTORY_TEXT.INTERVIEW_TITLE;
 
+const isOfferKind = (
+  kind: EApplicationHistoryKind
+): kind is keyof typeof JOB_APPLICATION_HISTORY_TEXT.OFFER_TITLE =>
+  kind in JOB_APPLICATION_HISTORY_TEXT.OFFER_TITLE;
+
+/** The money and joining date of a sent offer, or what the candidate asked for. */
+const offerHistoryDetail = (
+  kind: EApplicationHistoryKind,
+  offer: NonNullable<IJobApplicationEventDto['offer']>
+): string | null => {
+  const text = JOB_APPLICATION_HISTORY_TEXT;
+  switch (kind) {
+    case EApplicationHistoryKind.OFFER_SENT:
+    case EApplicationHistoryKind.OFFER_REVISED:
+      return text.OFFER_TERMS(
+        formatMoney(offer.grossSalary),
+        formatMoney(offer.annualCtc),
+        formatOfferDay(offer.joiningDate)
+      );
+    case EApplicationHistoryKind.OFFER_COUNTERED:
+      return offer.counterGross === null
+        ? null
+        : text.OFFER_COUNTER(
+            formatMoney(offer.counterGross),
+            offer.counterJoiningDate
+              ? formatOfferDay(offer.counterJoiningDate)
+              : null
+          );
+    default:
+      return null;
+  }
+};
+
 const isTestKind = (
   kind: EApplicationHistoryKind
 ): kind is keyof typeof JOB_APPLICATION_HISTORY_TEXT.TITLE =>
@@ -434,7 +471,13 @@ const resultChangeDetail = (
 const historyHeading = (
   event: IJobApplicationEventDto
 ): { title: string; detail: string | null } => {
-  const { kind, test, interview, resultChange } = event;
+  const { kind, test, interview, offer, resultChange } = event;
+  if (isOfferKind(kind) && offer) {
+    return {
+      title: JOB_APPLICATION_HISTORY_TEXT.OFFER_TITLE[kind](offer.version),
+      detail: offerHistoryDetail(kind, offer),
+    };
+  }
   if (isInterviewKind(kind) && interview) {
     return {
       title: JOB_APPLICATION_HISTORY_TEXT.INTERVIEW_TITLE[kind](
@@ -460,7 +503,7 @@ const historyHeading = (
   };
 };
 
-/** A status change, a test step or an interview step, as a history row. */
+/** A status change, or a step of a test, interview or offer, as a history row. */
 const toHistoryItem = (
   event: IJobApplicationEventDto
 ): IJobApplicationHistoryItem => {

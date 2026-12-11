@@ -254,6 +254,7 @@ export const ROUTES = {
     PROFILE: 'profile',
     APPLICATIONS: 'applications',
     TESTS: 'tests',
+    OFFERS: 'offers',
   },
 
   RECRUITMENT: {
@@ -265,6 +266,7 @@ export const ROUTES = {
     JOB_APPLICATION: {
       LIST: `list`,
       VIEW: `view`,
+      OFFER: `offer`,
     },
     MCQ_QUESTION: {
       LIST: `list`,

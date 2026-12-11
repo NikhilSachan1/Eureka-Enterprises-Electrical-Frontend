@@ -76,9 +76,31 @@ export const CAREER_NEXT_STEP_TEXT = {
     message: 'You will see the date and time here once it is scheduled.',
   },
   OFFERED: {
-    title: 'You have an offer!',
-    message: 'HR will contact you with the details.',
+    title: 'Your offer is being prepared',
+    message: 'You will see it here as soon as HR sends it.',
   },
+  OFFER_READY: (
+    designation: string,
+    gross: string,
+    joiningOn: string,
+    replyBy: string
+  ) => ({
+    title: 'You have a job offer!',
+    message: `${designation} · ${gross} a month (gross) · joining on ${joiningOn}. Please reply by ${replyBy}.`,
+  }),
+  OFFER_COUNTERED: {
+    title: 'Your request was sent to HR',
+    message: 'HR will send a revised offer or reply to you here.',
+  },
+  OFFER_ACCEPTED: (joiningOn: string) => ({
+    title: 'You accepted the offer',
+    message: `Joining on ${joiningOn}. HR will share the joining details here.`,
+  }),
+  OFFER_EXPIRED: {
+    title: 'Your offer has expired',
+    message: 'The reply date has passed. HR may send you a new offer.',
+  },
+  VIEW_OFFER: 'View offer',
   HIRED: {
     title: 'Welcome aboard!',
     message: 'You have joined the team.',

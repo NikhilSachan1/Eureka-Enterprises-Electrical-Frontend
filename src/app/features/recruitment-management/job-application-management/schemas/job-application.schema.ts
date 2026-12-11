@@ -106,6 +106,16 @@ export const JobApplicationHistoryInterviewSchema = z.looseObject({
   rating: z.number().int().nullable(),
 });
 
+/** What an offer step in the history needs: the version and the money. */
+export const JobApplicationHistoryOfferSchema = z.looseObject({
+  version: z.number().int(),
+  grossSalary: z.number(),
+  annualCtc: z.number(),
+  joiningDate: z.string(),
+  counterGross: z.number().nullable(),
+  counterJoiningDate: z.string().nullable(),
+});
+
 export const JobApplicationEventSchema = z.looseObject({
   /** A uuid for status changes; "<test id>:<step>" for test steps. */
   id: z.string(),
@@ -120,6 +130,8 @@ export const JobApplicationEventSchema = z.looseObject({
   test: JobApplicationHistoryTestSchema.nullable(),
   /** Only for interview steps. */
   interview: JobApplicationHistoryInterviewSchema.nullable(),
+  /** Only for offer steps. */
+  offer: JobApplicationHistoryOfferSchema.nullable().optional(),
   /** Only for a corrected test or interview result: the raw statuses. */
   resultChange: z.looseObject({ from: z.string(), to: z.string() }).nullable(),
 });

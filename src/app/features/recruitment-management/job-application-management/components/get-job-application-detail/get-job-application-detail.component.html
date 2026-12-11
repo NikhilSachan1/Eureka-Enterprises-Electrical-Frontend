@@ -195,219 +195,196 @@
         </div>
       </section>
 
-      @if (nextStep(); as next) {
-        <app-application-next-step [step]="next" />
-      }
-
-      <div
-        class="inline-flex w-fit flex-wrap gap-1 rounded-xl border border-border bg-bg-paper p-1"
-        role="tablist"
-        aria-label="Application sections"
-      >
-        @for (tab of tabs; track tab.id) {
-          @let isSelected = tab.id === activeTab();
-          <button
-            type="button"
-            role="tab"
-            class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition"
-            [ngClass]="
-              isSelected ? 'bg-primary-500 text-white shadow-sm' : 'text-content-secondary hover:bg-surface-50'
-            "
-            [attr.aria-selected]="isSelected"
-            (click)="selectTab(tab.id)"
-          >
-            <i [class]="tab.icon + ' text-xs'"></i>
-            {{ tab.label }}
-          </button>
-        }
-      </div>
-
-      <!-- Progress: kept in the page when hidden, so the interviews panel keeps its state -->
-      <div
-        class="grid grid-cols-1 gap-4 xl:grid-cols-3"
-        [class.hidden]="activeTab() !== EJobApplicationDetailTab.PROGRESS"
-      >
+      <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
         <div class="flex min-w-0 flex-col gap-4 xl:col-span-2">
-          <!-- MCQ test -->
-          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
-                <i class="pi pi-list-check text-primary-500"></i>
-                MCQ test
-              </h3>
-              @if (canSendTest()) {
-                <app-button
-                  [buttonConfig]="{
-                    id: sendTestAction.actionType,
-                    label: sendTestAction.label,
-                    icon: sendTestAction.icon,
-                    severity: sendTestAction.severity,
-                  }"
-                  (onButtonClick)="onSendTest()"
-                />
+          @if (nowView(); as now) {
+            <app-now-job-application
+              [view]="now"
+              [activeStage]="activeTab()"
+              (go)="goToStage($event)"
+            />
+          }
+
+          <app-stage-tiles-job-application
+            [tiles]="stageTiles()"
+            [active]="activeTab()"
+            (selected)="onStageSelected($event)"
+          />
+
+          <div
+            #stagePanel
+            class="flex min-w-0 scroll-mt-4 flex-col gap-4"
+          >
+            <!-- Every stage stays in the page when hidden, so the panels keep their state and feed "right now" -->
+            <!-- Profile & files -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.PROFILE"
+              role="tabpanel"
+            >
+              <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                  <i class="pi pi-bolt text-primary-500"></i>
+                  At a glance
+                </h3>
+                <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+                  @for (item of app.headline; track item.label) {
+                    <div class="rounded-lg bg-surface-50 px-3 py-2.5">
+                      <p class="text-[11px] uppercase tracking-wide text-content-secondary">{{ item.label }}</p>
+                      <p class="mt-0.5 text-sm font-semibold text-content">{{ item.value }}</p>
+                    </div>
+                  }
+                </div>
+              </section>
+
+              @for (section of app.sections; track section.title) {
+                <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                  <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                    <i [class]="section.icon + ' text-primary-500'"></i>
+                    {{ section.title }}
+                  </h3>
+                  @if (section.items.length) {
+                    <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+                      @for (item of section.items; track item.label) {
+                        <div [ngClass]="{ 'sm:col-span-2': item.isWide }">
+                          <dt class="text-xs text-content-secondary">{{ item.label }}</dt>
+                          <dd class="mt-0.5 whitespace-pre-line break-words text-sm text-content">{{ item.value }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  } @else {
+                    <p class="mt-2 text-sm text-content-secondary">Not given.</p>
+                  }
+                </section>
               }
+
+              @if (app.skills.length) {
+                <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                  <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                    <i class="pi pi-star text-primary-500"></i>
+                    Skills
+                  </h3>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    @for (skill of app.skills; track skill) {
+                      <span class="rounded-md border border-border px-2.5 py-1 text-xs text-content">{{ skill }}</span>
+                    }
+                  </div>
+                </section>
+              }
+              <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                    <i class="pi pi-paperclip text-primary-500"></i>
+                    Files sent
+                  </h3>
+                  @if (app.documents.length > 1) {
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-primary-600 transition hover:bg-primary-50"
+                      (click)="openDocument(app.documents[0].id)"
+                    >
+                      <i class="pi pi-images text-xs"></i>
+                      {{ filesText.VIEW_ALL }} ({{ app.documents.length }})
+                    </button>
+                  }
+                </div>
+                <ul class="mt-3 flex flex-col gap-2">
+                  @for (document of app.documents; track document.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-left transition hover:bg-surface-50"
+                        (click)="openDocument(document.id)"
+                      >
+                        <i [class]="document.icon + ' text-lg text-primary-500'"></i>
+                        <span class="min-w-0 flex-1">
+                          <span class="block text-sm font-medium text-content">{{ document.typeLabel }}</span>
+                          <span class="block truncate text-xs text-content-secondary">
+                            {{ document.fileName }} · {{ document.sizeLabel }}
+                          </span>
+                        </span>
+                        <i class="pi pi-external-link text-xs text-content-secondary"></i>
+                      </button>
+                    </li>
+                  } @empty {
+                    <li class="text-sm text-content-secondary">No files.</li>
+                  }
+                </ul>
+              </section>
             </div>
 
-            @if (isLoadingTests() && !testViews().length) {
-              <div class="mt-3">
-                <app-skeleton
-                  [variant]="ESkeletonVariant.BLOCK"
-                  height="4.5rem"
-                />
-              </div>
-            } @else {
-              <div class="mt-3 flex flex-col gap-3">
-                @for (test of testViews(); track test.id; let i = $index) {
-                  <div class="rounded-lg border border-border p-4">
-                    <div class="flex flex-col gap-3 md:flex-row md:items-start">
-                      <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                          <p class="text-sm font-semibold text-content">Test {{ testViews().length - i }}</p>
-                          <app-status-tag [value]="test.statusLabel" />
-                        </div>
-                        <p class="mt-0.5 text-xs text-content-secondary">{{ test.setupLabel }}</p>
-                        <dl class="mt-2 flex flex-col gap-0.5 text-xs">
-                          @for (item of test.timeline; track item.label) {
-                            <div class="flex gap-2">
-                              <dt class="w-20 shrink-0 text-content-secondary">{{ item.label }}</dt>
-                              <dd class="text-content">{{ item.value }}</dd>
-                            </div>
-                          }
-                        </dl>
-                        @if (test.tabSwitchLabel) {
-                          <p
-                            class="mt-2 inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
-                          >
-                            <i class="pi pi-eye text-[11px]"></i>
-                            {{ test.tabSwitchLabel }}
-                          </p>
-                        }
-                        @if (test.note) {
-                          <p
-                            class="mt-2 whitespace-pre-line rounded-md bg-surface-50 px-2.5 py-1.5 text-xs text-content"
-                          >
-                            {{ test.note }}
-                          </p>
-                        }
-                        @for (change of test.resultChanges; track $index) {
-                          <div class="mt-2 rounded-md border border-amber-100 bg-amber-50/60 px-2.5 py-1.5">
-                            <p class="whitespace-pre-line text-xs text-content">{{ change.note }}</p>
-                            <p class="text-[11px] text-content-secondary">{{ change.byLine }}</p>
-                          </div>
-                        }
-                      </div>
+            <!-- MCQ test -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.TEST"
+              role="tabpanel"
+            >
+              <app-tests-job-application
+                [tests]="testViews()"
+                [isLoading]="isLoadingTests()"
+                [canManage]="canChangeStatus()"
+                [canSend]="canSendTest()"
+                [isBeforeShortlist]="isBeforeShortlist()"
+                [hasPassedTest]="hasPassedTest()"
+                (send)="onSendTest()"
+                (action)="onTestAction($event.action, $event.test)"
+                (answers)="openAnswers($event)"
+              />
+            </div>
 
-                      @if (test.scoreLabel) {
-                        <div class="flex shrink-0 flex-col items-start gap-1 md:items-end">
-                          <p class="text-2xl font-bold leading-none text-content">{{ test.scoreLabel }}</p>
-                          <p class="text-xs text-content-secondary">{{ test.correctLabel }}</p>
-                          <span
-                            class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                            [ngClass]="test.isAbovePassMarks ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'"
-                          >
-                            {{ test.passMarksLabel }}
-                          </span>
-                        </div>
-                      }
-                    </div>
+            <!-- Interviews -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.INTERVIEWS"
+              role="tabpanel"
+            >
+              <app-interviews-job-application
+                [applicationId]="app.id"
+                [candidateName]="app.candidateName"
+                [jobTitle]="app.jobTitle"
+                [applicationStatus]="app.status"
+                [canManage]="canChangeStatus()"
+                [hasOpenTest]="hasOpenTest()"
+                [hasFailedTest]="hasFailedTest()"
+                (changed)="onInterviewsChanged()"
+                (interviewsLoaded)="onInterviewsLoaded($event)"
+              />
+            </div>
 
-                    <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                      @if (test.review.length) {
-                        <button
-                          type="button"
-                          class="inline-flex items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100"
-                          (click)="openAnswers(test)"
-                        >
-                          <i class="pi pi-list-check text-[11px]"></i>
-                          {{ testMessages.VIEW_ANSWERS }}
-                        </button>
-                      }
-                      @if (canChangeStatus() && test.canDecide) {
-                        <app-button
-                          [buttonConfig]="{
-                            id: testActions.PASS.actionType,
-                            label: testActions.PASS.label,
-                            icon: testActions.PASS.icon,
-                            severity: testActions.PASS.severity,
-                          }"
-                          (onButtonClick)="onTestAction(testActions.PASS, test)"
-                        />
-                        <app-button
-                          [buttonConfig]="{
-                            id: testActions.FAIL.actionType,
-                            label: testActions.FAIL.label,
-                            icon: testActions.FAIL.icon,
-                            severity: testActions.FAIL.severity,
-                          }"
-                          (onButtonClick)="onTestAction(testActions.FAIL, test)"
-                        />
-                      }
-                      @if (canChangeStatus() && test.canChangeResult) {
-                        <app-button
-                          [buttonConfig]="{
-                            id: testActions.CHANGE_RESULT.actionType,
-                            label: testActions.CHANGE_RESULT.label,
-                            icon: testActions.CHANGE_RESULT.icon,
-                            severity: testActions.CHANGE_RESULT.severity,
-                          }"
-                          (onButtonClick)="onTestAction(testActions.CHANGE_RESULT, test)"
-                        />
-                      }
-                      @if (canChangeStatus() && test.canCancel) {
-                        <app-button
-                          [buttonConfig]="{
-                            id: testActions.CANCEL.actionType,
-                            label: testActions.CANCEL.label,
-                            icon: testActions.CANCEL.icon,
-                            severity: testActions.CANCEL.severity,
-                          }"
-                          (onButtonClick)="onTestAction(testActions.CANCEL, test)"
-                        />
-                      }
-                    </div>
-                  </div>
-                }
-                @if (hasPassedTest()) {
-                  <p class="flex items-center gap-2 text-xs text-green-700">
-                    <i class="pi pi-check-circle text-[11px]"></i>
-                    {{ testMessages.PASSED_NO_RESEND }}
-                  </p>
-                }
-                @if (!testViews().length) {
-                  <p class="text-sm text-content-secondary">
-                    {{ testMessages.NO_TEST }}
-                    @if (isBeforeShortlist()) {
-                      {{ testMessages.SHORTLIST_FIRST }}
-                    }
-                  </p>
-                }
-              </div>
-            }
-          </section>
-
-          <app-interviews-job-application
-            [applicationId]="app.id"
-            [candidateName]="app.candidateName"
-            [jobTitle]="app.jobTitle"
-            [applicationStatus]="app.status"
-            [canManage]="canChangeStatus()"
-            [hasOpenTest]="hasOpenTest()"
-            [hasFailedTest]="hasFailedTest()"
-            (changed)="onInterviewsChanged()"
-            (interviewsLoaded)="onInterviewsLoaded($event)"
-          />
+            <!-- Offer -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.OFFER"
+              role="tabpanel"
+            >
+              <app-offers-job-application
+                [applicationId]="app.id"
+                [candidateName]="app.candidateName"
+                [jobTitle]="app.jobTitle"
+                [canManage]="canChangeStatus()"
+                [isReadyForOffer]="isReadyForOffer()"
+                (changed)="onInterviewsChanged()"
+                (offersLoaded)="onOffersLoaded($event)"
+              />
+            </div>
+          </div>
         </div>
-        <div class="flex min-w-0 flex-col gap-4">
-          <!-- History -->
-          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
-              <i class="pi pi-history text-primary-500"></i>
-              History
+
+        <!-- History: always on the right -->
+        <aside class="min-w-0 xl:sticky xl:top-4">
+          <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+            <header class="flex items-center gap-3 px-5 py-4">
+              <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50">
+                <i class="pi pi-history text-primary-600"></i>
+              </span>
+              <h3 class="m-0 text-base font-semibold text-content">History</h3>
               <span class="rounded-full bg-surface-100 px-2 py-0.5 text-[11px] font-semibold text-content-secondary">
                 {{ app.history.length }}
               </span>
-            </h3>
-            <ol class="mt-4 -mr-2 flex max-h-[26rem] flex-col overflow-y-auto pr-2">
+            </header>
+            <ol
+              class="m-0 flex list-none flex-col overflow-y-auto border-t border-border px-5 pt-4 xl:max-h-[calc(100vh-9rem)]"
+            >
               @for (event of app.history; track event.id; let last = $last) {
                 <li class="relative flex gap-3 pb-4">
                   @if (!last) {
@@ -433,108 +410,7 @@
               }
             </ol>
           </section>
-        </div>
-      </div>
-
-      <!-- Profile & files -->
-      <div
-        class="grid grid-cols-1 gap-4 xl:grid-cols-3"
-        [class.hidden]="activeTab() !== EJobApplicationDetailTab.PROFILE"
-      >
-        <div class="flex min-w-0 flex-col gap-4 xl:col-span-2">
-          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
-              <i class="pi pi-bolt text-primary-500"></i>
-              At a glance
-            </h3>
-            <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-              @for (item of app.headline; track item.label) {
-                <div class="rounded-lg bg-surface-50 px-3 py-2.5">
-                  <p class="text-[11px] uppercase tracking-wide text-content-secondary">{{ item.label }}</p>
-                  <p class="mt-0.5 text-sm font-semibold text-content">{{ item.value }}</p>
-                </div>
-              }
-            </div>
-          </section>
-
-          @for (section of app.sections; track section.title) {
-            <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
-              <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
-                <i [class]="section.icon + ' text-primary-500'"></i>
-                {{ section.title }}
-              </h3>
-              @if (section.items.length) {
-                <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-                  @for (item of section.items; track item.label) {
-                    <div [ngClass]="{ 'sm:col-span-2': item.isWide }">
-                      <dt class="text-xs text-content-secondary">{{ item.label }}</dt>
-                      <dd class="mt-0.5 whitespace-pre-line break-words text-sm text-content">{{ item.value }}</dd>
-                    </div>
-                  }
-                </dl>
-              } @else {
-                <p class="mt-2 text-sm text-content-secondary">Not given.</p>
-              }
-            </section>
-          }
-
-          @if (app.skills.length) {
-            <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
-              <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
-                <i class="pi pi-star text-primary-500"></i>
-                Skills
-              </h3>
-              <div class="mt-3 flex flex-wrap gap-2">
-                @for (skill of app.skills; track skill) {
-                  <span class="rounded-md border border-border px-2.5 py-1 text-xs text-content">{{ skill }}</span>
-                }
-              </div>
-            </section>
-          }
-        </div>
-        <div class="flex min-w-0 flex-col gap-4">
-          <!-- Files -->
-          <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
-                <i class="pi pi-paperclip text-primary-500"></i>
-                Files sent
-              </h3>
-              @if (app.documents.length > 1) {
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-primary-600 transition hover:bg-primary-50"
-                  (click)="openDocument(app.documents[0].id)"
-                >
-                  <i class="pi pi-images text-xs"></i>
-                  {{ filesText.VIEW_ALL }} ({{ app.documents.length }})
-                </button>
-              }
-            </div>
-            <ul class="mt-3 flex flex-col gap-2">
-              @for (document of app.documents; track document.id) {
-                <li>
-                  <button
-                    type="button"
-                    class="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-left transition hover:bg-surface-50"
-                    (click)="openDocument(document.id)"
-                  >
-                    <i [class]="document.icon + ' text-lg text-primary-500'"></i>
-                    <span class="min-w-0 flex-1">
-                      <span class="block text-sm font-medium text-content">{{ document.typeLabel }}</span>
-                      <span class="block truncate text-xs text-content-secondary">
-                        {{ document.fileName }} · {{ document.sizeLabel }}
-                      </span>
-                    </span>
-                    <i class="pi pi-external-link text-xs text-content-secondary"></i>
-                  </button>
-                </li>
-              } @empty {
-                <li class="text-sm text-content-secondary">No files.</li>
-              }
-            </ul>
-          </section>
-        </div>
+        </aside>
       </div>
     </div>
   }

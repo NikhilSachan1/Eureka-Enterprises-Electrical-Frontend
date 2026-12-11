@@ -19,7 +19,21 @@ import {
   IJobApplicationTestDto,
   IJobApplicationTestReviewDto,
 } from '../types/job-application-test.dto';
-import { EJobApplicationAnswerFilter } from '../types/job-application.enum';
+import {
+  EJobApplicationAnswerFilter,
+  EJobApplicationCardNoteTone,
+} from '../types/job-application.enum';
+import {
+  JOB_APPLICATION_CARD_VALUE_CLASS,
+  JOB_APPLICATION_TEST_CARD,
+} from '../constants/job-application-card.constants';
+import {
+  IJobApplicationCardField,
+  IJobApplicationCardNote,
+  IJobApplicationCardStep,
+} from '../types/job-application.interface';
+import { JOB_APPLICATION_TEST_STAGE } from '../constants/job-application-stage.constants';
+import { toCardNote, toCardStep } from './job-application-card.util';
 import {
   IJobApplicationSendTestSummary,
   IJobApplicationTestReviewItem,
@@ -102,17 +116,179 @@ const toReviewItem = (
   correctLabel: optionLabel(item.options, item.correctIndexes),
 });
 
-export const toJobApplicationTestView = (
+/** Sent, started, submitted, then passed, failed or cancelled: when and by whom. */
+const testCardSteps = (
+  test: IJobApplicationTestDto,
+  candidateName: string
+): IJobApplicationCardStep[] => {
+  const step = JOB_APPLICATION_TEST_CARD.STEP;
+  const tone = EJobApplicationCardNoteTone;
+  const steps: IJobApplicationCardStep[] = [
+    toCardStep(step.SENT, at(test.sentAt), test.sentByName, tone.INFO),
+  ];
+  if (test.startedAt) {
+    steps.push(
+      toCardStep(step.STARTED, at(test.startedAt), candidateName, tone.INFO)
+    );
+  }
+  if (test.submittedAt) {
+    steps.push(
+      test.isAutoSubmitted
+        ? toCardStep(
+            {
+              ...step.AUTO_SUBMITTED,
+              label: `${step.AUTO_SUBMITTED.label}${
+                JOB_APPLICATION_TEST_MESSAGES.AUTO_SUBMIT_SUFFIX[
+                  test.autoSubmitReason ?? ECandidateAutoSubmitReason.TIME_UP
+                ]
+              }`,
+            },
+            at(test.submittedAt),
+            null,
+            tone.WARNING
+          )
+        : toCardStep(
+            step.SUBMITTED,
+            at(test.submittedAt),
+            candidateName,
+            tone.INFO
+          )
+    );
+  }
+  if (test.decidedAt) {
+    const isPassed = test.status === ECandidateTestStatus.PASSED;
+    steps.push(
+      toCardStep(
+        isPassed ? step.PASSED : step.FAILED,
+        at(test.decidedAt),
+        test.decidedByName,
+        isPassed ? tone.SUCCESS : tone.DANGER
+      )
+    );
+  }
+  if (test.cancelledAt) {
+    steps.push(
+      toCardStep(
+        step.CANCELLED,
+        at(test.cancelledAt),
+        test.decidedByName,
+        tone.NEUTRAL
+      )
+    );
+  }
+  return steps;
+};
+
+/** Score, pass marks and setup, as labelled values. */
+const testCardFields = (
+  test: IJobApplicationTestDto,
+  isScored: boolean
+): IJobApplicationCardField[] => {
+  const card = JOB_APPLICATION_TEST_CARD;
+  const score = test.score ?? 0;
+  const percent = test.totalMarks
+    ? Math.round((score / test.totalMarks) * 100)
+    : 0;
+  return [
+    {
+      ...card.SCORE,
+      value: isScored
+        ? card.SCORE_VALUE(`${score} / ${test.totalMarks}`, percent)
+        : card.NOT_SCORED,
+      valueClass: isScored
+        ? score >= test.passMarks
+          ? JOB_APPLICATION_CARD_VALUE_CLASS.GOOD
+          : JOB_APPLICATION_CARD_VALUE_CLASS.BAD
+        : undefined,
+    },
+    { ...card.PASS_MARKS, value: `${test.passMarks} / ${test.totalMarks}` },
+    ...(isScored
+      ? [
+          {
+            ...card.CORRECT,
+            value: `${test.correctCount ?? 0} correct · ${test.answeredCount} answered`,
+          },
+        ]
+      : []),
+    {
+      ...card.QUESTIONS,
+      value: card.QUESTIONS_VALUE(test.questionCount, test.marksPerQuestion),
+    },
+    { ...card.TIME, value: card.MINUTES(test.durationMinutes) },
+  ];
+};
+
+/** Tab switching, HR's note on the decision or the cancel, and every correction. */
+const testCardNotes = (
   test: IJobApplicationTestDto
+): IJobApplicationCardNote[] => {
+  const card = JOB_APPLICATION_TEST_CARD;
+  const tone = EJobApplicationCardNoteTone;
+  const notes: IJobApplicationCardNote[] = [];
+  if (test.tabSwitchCount) {
+    notes.push(
+      toCardNote({
+        label: card.TAB_SWITCH,
+        text: JOB_APPLICATION_TEST_MESSAGES.TAB_SWITCHES(test.tabSwitchCount),
+        tone: tone.WARNING,
+      })
+    );
+  }
+  const noteAt = test.cancelledAt ?? test.decidedAt;
+  if (test.note) {
+    const label =
+      test.status === ECandidateTestStatus.CANCELLED
+        ? card.NOTE_LABEL.CANCELLED
+        : test.status === ECandidateTestStatus.FAILED
+          ? card.NOTE_LABEL.FAILED
+          : test.status === ECandidateTestStatus.PASSED
+            ? card.NOTE_LABEL.PASSED
+            : card.NOTE;
+    notes.push(
+      toCardNote({
+        label,
+        text: test.note,
+        byName: test.decidedByName,
+        at: noteAt ? at(noteAt) : null,
+        tone: tone.NEUTRAL,
+      })
+    );
+  }
+  for (const change of test.resultChanges) {
+    notes.push(
+      toCardNote({
+        label: card.RESULT_CHANGED,
+        detail: JOB_APPLICATION_TEST_MESSAGES.CHANGED(
+          JOB_APPLICATION_TEST_STATUS_LABELS[change.from],
+          JOB_APPLICATION_TEST_STATUS_LABELS[change.to]
+        ),
+        text: change.reason,
+        byName: change.byName,
+        at: at(change.at),
+        tone: tone.WARNING,
+      })
+    );
+  }
+  return notes;
+};
+
+export const toJobApplicationTestView = (
+  test: IJobApplicationTestDto,
+  candidateName: string
 ): IJobApplicationTestView => {
   const isScored =
     JOB_APPLICATION_SCORED_TEST_STATUSES.includes(test.status) &&
     test.score !== null;
   const score = test.score ?? 0;
+  const timeline = toTimeline(test);
   return {
     id: test.id,
+    fields: testCardFields(test, isScored),
+    notes: testCardNotes(test),
+    steps: testCardSteps(test, candidateName),
     status: test.status,
-    statusLabel: JOB_APPLICATION_TEST_STATUS_LABELS[test.status],
+    statusLabel: JOB_APPLICATION_TEST_STAGE[test.status].label,
+    statusTone: JOB_APPLICATION_TEST_STAGE[test.status].tone,
     setupLabel: `${test.questionCount} questions · ${test.marksPerQuestion} mark${test.marksPerQuestion === 1 ? '' : 's'} each · ${test.durationMinutes} min`,
     scoreLabel: isScored ? `${score} / ${test.totalMarks}` : null,
     scorePercent:
@@ -124,7 +300,7 @@ export const toJobApplicationTestView = (
     correctLabel: isScored
       ? `${test.correctCount ?? 0} of ${test.questionCount} correct · ${test.answeredCount} answered`
       : null,
-    timeline: toTimeline(test),
+    timeline,
     note: test.note,
     tabSwitchLabel: test.tabSwitchCount
       ? JOB_APPLICATION_TEST_MESSAGES.TAB_SWITCHES(test.tabSwitchCount)

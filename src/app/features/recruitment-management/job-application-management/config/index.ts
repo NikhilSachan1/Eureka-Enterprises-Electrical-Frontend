@@ -11,3 +11,6 @@ export {
 export { JOB_APPLICATION_INTERVIEW_ACTION_CONFIG_MAP } from './dialog/job-application-interview-action.config';
 export { buildScheduleInterviewJobApplicationFormConfig } from './form/schedule-interview-job-application.config';
 export { buildInterviewActionJobApplicationFormConfig } from './form/interview-action-job-application.config';
+export { JOB_APPLICATION_OFFER_ACTION_CONFIG_MAP } from './dialog/job-application-offer-action.config';
+export { buildSendOfferJobApplicationFormConfig } from './form/send-offer-job-application.config';
+export { buildOfferActionJobApplicationFormConfig } from './form/offer-action-job-application.config';

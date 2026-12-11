@@ -1,3 +1,4 @@
+import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import { ENextStepTone } from '@features/career-portal/types/application-journey.enum';
 import { IJourneyClosedText } from '@features/career-portal/types/application-journey.interface';
 import { EJobApplicationDetailTab } from '../types/job-application.enum';
@@ -31,7 +32,7 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
   SHORTLISTED: {
     title: 'Shortlisted: choose the next step',
     message:
-      'Send an MCQ test from the Progress tab, or schedule the first interview directly.',
+      'Send an MCQ test, or schedule the first interview, from the cards below.',
   },
   TEST_SENT: (n: number, sentOn: string) => ({
     title: `Test ${n} sent, waiting for the candidate`,
@@ -54,11 +55,11 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
   }),
   TEST_PASSED: {
     title: 'Test passed: schedule the first interview',
-    message: 'Use Schedule Interview in the Interviews section.',
+    message: 'Open Interviews below and schedule it.',
   },
   NO_ROUND: {
     title: 'No interview scheduled',
-    message: 'Schedule the next round in the Interviews section.',
+    message: 'Open Interviews below and schedule the next round.',
   },
   ROUND_UPCOMING: (round: string, when: string, who: string) => ({
     title: `${round} on ${when}`,
@@ -79,7 +80,7 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
   }),
   ROUND_PASSED: (round: string) => ({
     title: `${round} passed`,
-    message: 'Schedule the next round, or move the application to Offer.',
+    message: 'Open Offer below to send it, or schedule another round.',
   }),
   ROUND_FAILED: (round: string) => ({
     title: `${round} failed`,
@@ -88,9 +89,27 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
   }),
   OFFERED: {
     title: 'Offer made',
-    message:
-      'Mark the candidate Hired when they join. If they decline, reject with the reason.',
+    message: 'Open Offer below to see where it stands.',
   },
+  OFFER_SENT: (version: number, replyBy: string) => ({
+    title:
+      version > 1
+        ? `Revised offer sent (version ${version}), waiting for the candidate`
+        : 'Offer sent, waiting for the candidate',
+    message: `They can accept, decline or ask for changes until ${replyBy}.`,
+  }),
+  OFFER_COUNTERED: (expected: string, offered: string) => ({
+    title: 'The candidate asked for changes',
+    message: `They expect ${expected} a month against ${offered} offered. Send a revised offer, keep it as it is with a reply, or withdraw it.`,
+  }),
+  OFFER_EXPIRED: (replyBy: string) => ({
+    title: 'The offer expired without a reply',
+    message: `The reply date was ${replyBy}. Send a revised offer with a new date, or withdraw it.`,
+  }),
+  OFFER_ACCEPTED: (joiningOn: string) => ({
+    title: 'Offer accepted',
+    message: `The candidate joins on ${joiningOn}. Joining formalities come next.`,
+  }),
   HIRED: {
     title: 'Hired',
     message: 'The candidate has joined. Nothing more to do here.',
@@ -101,16 +120,44 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
     `Score ${score} / ${total}, pass mark ${pass}`,
 } as const;
 
-/** Progress first: where it stands. Profile: what the candidate sent. */
-export const JOB_APPLICATION_DETAIL_TABS: IJobApplicationDetailTab[] = [
-  {
-    id: EJobApplicationDetailTab.PROGRESS,
-    label: 'Progress',
-    icon: 'pi pi-sitemap',
+/** The stage an application opens on: the one it is at. */
+export const JOB_APPLICATION_DEFAULT_TAB: Record<
+  ECandidateApplicationStatus,
+  EJobApplicationDetailTab
+> = {
+  [ECandidateApplicationStatus.APPLIED]: EJobApplicationDetailTab.PROFILE,
+  [ECandidateApplicationStatus.IN_REVIEW]: EJobApplicationDetailTab.PROFILE,
+  [ECandidateApplicationStatus.SHORTLISTED]: EJobApplicationDetailTab.TEST,
+  [ECandidateApplicationStatus.INTERVIEW]: EJobApplicationDetailTab.INTERVIEWS,
+  [ECandidateApplicationStatus.OFFERED]: EJobApplicationDetailTab.OFFER,
+  [ECandidateApplicationStatus.HIRED]: EJobApplicationDetailTab.OFFER,
+  [ECandidateApplicationStatus.REJECTED]: EJobApplicationDetailTab.PROFILE,
+  [ECandidateApplicationStatus.WITHDRAWN]: EJobApplicationDetailTab.PROFILE,
+};
+
+/** What the candidate sent, then one card per stage; the history sits beside them. */
+export const JOB_APPLICATION_DETAIL_TABS: Record<
+  EJobApplicationDetailTab,
+  IJobApplicationDetailTab
+> = {
+  [EJobApplicationDetailTab.TEST]: {
+    id: EJobApplicationDetailTab.TEST,
+    label: 'MCQ Test',
+    icon: 'pi pi-list-check',
   },
-  {
+  [EJobApplicationDetailTab.INTERVIEWS]: {
+    id: EJobApplicationDetailTab.INTERVIEWS,
+    label: 'Interviews',
+    icon: 'pi pi-users',
+  },
+  [EJobApplicationDetailTab.OFFER]: {
+    id: EJobApplicationDetailTab.OFFER,
+    label: 'Offer',
+    icon: 'pi pi-briefcase',
+  },
+  [EJobApplicationDetailTab.PROFILE]: {
     id: EJobApplicationDetailTab.PROFILE,
-    label: 'Profile & files',
+    label: 'Profile',
     icon: 'pi pi-id-card',
   },
-];
+};

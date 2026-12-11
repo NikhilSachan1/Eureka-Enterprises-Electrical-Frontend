@@ -1,0 +1,172 @@
+import { ICONS } from '@shared/constants';
+import { EButtonActionType, EButtonSeverity } from '@shared/types';
+import { EJobApplicationOfferAction } from '../types/job-application.enum';
+import { IJobApplicationOfferActionButton } from '../types/job-application-offer.interface';
+
+/** Same limits as the API. */
+export const JOB_APPLICATION_OFFER_LIMITS = {
+  NOTE_MAX_LENGTH: 2000,
+  DESIGNATION_MAX_LENGTH: 150,
+  LOCATION_MAX_LENGTH: 255,
+  MAX_PROBATION_MONTHS: 24,
+  MAX_NOTICE_DAYS: 180,
+  /** How long an offer can stay open. */
+  MAX_VALID_DAYS: 60,
+  MAX_MONTHLY_AMOUNT: 10_000_000,
+} as const;
+
+/** What a new offer starts with. */
+export const JOB_APPLICATION_OFFER_DEFAULTS = {
+  VALID_DAYS: 7,
+  NOTICE_DAYS: 30,
+  PROBATION_MONTHS: 6,
+  PROBATION_NOTICE_DAYS: 15,
+} as const;
+
+/** Query param on the offer page that names the version being revised. */
+export const JOB_APPLICATION_OFFER_REVISE_PARAM = 'revise';
+
+export const JOB_APPLICATION_OFFER_ACTION_BUTTONS: Record<
+  EJobApplicationOfferAction,
+  IJobApplicationOfferActionButton
+> = {
+  [EJobApplicationOfferAction.SEND]: {
+    action: EJobApplicationOfferAction.SEND,
+    label: 'Send Offer',
+    icon: ICONS.ACTIONS.SEND,
+    severity: EButtonSeverity.PRIMARY,
+  },
+  [EJobApplicationOfferAction.REVISE]: {
+    action: EJobApplicationOfferAction.REVISE,
+    label: 'Revise Offer',
+    icon: ICONS.ACTIONS.EDIT,
+    severity: EButtonSeverity.PRIMARY,
+  },
+  [EJobApplicationOfferAction.KEEP]: {
+    action: EJobApplicationOfferAction.KEEP,
+    label: 'Keep As It Is',
+    icon: ICONS.ACTIONS.CHECK,
+    severity: EButtonSeverity.SECONDARY,
+  },
+  [EJobApplicationOfferAction.WITHDRAW]: {
+    action: EJobApplicationOfferAction.WITHDRAW,
+    label: 'Withdraw',
+    icon: ICONS.ACTIONS.BAN,
+    severity: EButtonSeverity.DANGER,
+  },
+};
+
+/** Dialog colour and icon per action (the shared dialog reads them from the button type). */
+export const JOB_APPLICATION_OFFER_DIALOG_TYPE: Record<
+  EJobApplicationOfferAction,
+  EButtonActionType
+> = {
+  [EJobApplicationOfferAction.SEND]: EButtonActionType.ADD,
+  [EJobApplicationOfferAction.REVISE]: EButtonActionType.EDIT,
+  [EJobApplicationOfferAction.KEEP]: EButtonActionType.CHANGE_STATUS,
+  [EJobApplicationOfferAction.WITHDRAW]: EButtonActionType.CANCEL,
+};
+
+/** Opens one version's full letter in a drawer. */
+export const JOB_APPLICATION_OFFER_VIEW_BUTTON = {
+  actionType: EButtonActionType.VIEW,
+  label: 'Salary Breakup',
+  icon: ICONS.ACTIONS.EYE,
+  severity: EButtonSeverity.SECONDARY,
+} as const;
+
+/** The offers panel on the application page. */
+export const JOB_APPLICATION_OFFER_MESSAGES = {
+  SECTION_TITLE: 'Offer',
+  NO_OFFER: 'No offer sent yet.',
+  NOT_READY: 'An offer can be sent once the latest interview round is passed.',
+  VERSION: (n: number) => `Version ${n}`,
+  /** The card title: "Offer v2". */
+  CARD_TITLE: (version: number) => `Offer v${version}`,
+  LATEST: 'Latest',
+  /** The divider above older versions. */
+  EARLIER: (count: number) =>
+    `Earlier version${count === 1 ? '' : 's'} (${count})`,
+  /** Beside the gross of a revised version. */
+  GROSS_CHANGE: (change: string, version: number) => `${change} vs v${version}`,
+  SUBTITLE: (version: number, sent: string) => `Version ${version} · ${sent}`,
+  PER_MONTH: (amount: string) => `${amount} / month`,
+  DATES: (joining: string, replyBy: string) =>
+    `Joining ${joining} · Reply by ${replyBy}`,
+  DRAWER_HEADER: (version: number) => `Offer v${version} · structure`,
+  DRAWER_SUBTITLE: (candidate: string) =>
+    `${candidate}: the terms and the salary breakup, as the letter shows them.`,
+  /** Headings inside the structure drawer. */
+  DRAWER: {
+    GROSS: 'Gross / month',
+    TAKE_HOME: 'Take-home / month',
+    CTC: 'CTC / year',
+    KEY_TERMS: 'Key terms',
+    BREAKUP: 'Salary breakup',
+    EARNINGS: 'Earnings',
+    DEDUCTIONS: 'Deductions',
+    EMPLOYER: 'Paid by the company on top',
+    OTHER_TERMS: 'Other terms',
+    COMPONENT: 'Component',
+    MONTHLY: 'Monthly',
+    ANNUAL: 'Yearly',
+  },
+  CANDIDATE_ASKS: 'Candidate asks for',
+  EXPIRED_HINT:
+    'The reply date has passed. Send a revised offer with a new date, or withdraw it.',
+  HINT: {
+    KEEP: 'Required. The candidate sees this reply; the offer goes back to them unchanged.',
+    WITHDRAW:
+      'Required. The candidate sees the reason; the application goes back to Interview.',
+  },
+  LOADING: {
+    KEEP: { title: 'Replying', message: 'Sending your reply…' },
+    WITHDRAW: { title: 'Withdrawing', message: 'Withdrawing the offer…' },
+  },
+  ERROR: {
+    LOAD: 'Could not load the offers.',
+  },
+} as const;
+
+/** The send / revise offer page. */
+export const JOB_APPLICATION_OFFER_PAGE_TEXT = {
+  SEND_TITLE: 'Send Offer',
+  REVISE_TITLE: (version: number) => `Revise Offer (version ${version})`,
+  SUBTITLE:
+    'The candidate sees these terms and the salary breakup on their careers page, and can accept, decline or ask for changes.',
+  FOR: (candidate: string, job: string) => `${candidate} · ${job}`,
+  SECTION: {
+    ROLE: 'Role and dates',
+    PROBATION: 'Probation and notice',
+    OTHER: 'Other terms and note',
+  },
+  COUNTER_TITLE: 'What the candidate asked for',
+  SUBMIT_SEND: 'Send Offer',
+  SUBMIT_REVISE: 'Send Revised Offer',
+  HINT: {
+    DESIGNATION: 'As it will appear on the offer.',
+    VALID_UNTIL: (days: number) =>
+      `The last day the candidate can reply; at most ${days} days from today and not after the joining date.`,
+    PROBATION_NOTICE: 'Notice period while on probation.',
+    NOTICE: 'Notice period once confirmed.',
+    TERMS:
+      'Benefits, working hours, documents to bring on day one. The candidate sees this.',
+    NOTE_SEND:
+      'Optional. A short message with the offer; the candidate sees it.',
+    NOTE_REVISE:
+      'Optional. Say what changed; the candidate sees it with the new version.',
+  },
+  LOADING: {
+    SEND: { title: 'Sending', message: 'Sending the offer…' },
+    REVISE: { title: 'Sending', message: 'Sending the revised offer…' },
+  },
+  ERROR: {
+    LOAD: 'Could not load the application.',
+    NOT_OPEN: 'This offer can no longer be revised.',
+    VALID_AFTER_JOINING:
+      'The reply date must be on or before the joining date.',
+    PROBATION: 'Give the probation period in months.',
+    GROSS: 'Give the monthly gross salary.',
+  },
+  RETRY: 'Try again',
+} as const;

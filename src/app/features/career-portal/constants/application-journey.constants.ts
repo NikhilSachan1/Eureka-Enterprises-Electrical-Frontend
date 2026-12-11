@@ -1,5 +1,6 @@
 import { ECandidateTestStatus } from '../types/candidate-test.enum';
 import { EInterviewStatus } from '../types/candidate-interview.enum';
+import { EOfferStatus } from '../types/candidate-offer.enum';
 import {
   EJourneyStepState,
   ENextStepTone,
@@ -38,10 +39,19 @@ export const JOURNEY_TEXT = {
     'Test or interview next',
     'Not sent yet',
     'Not scheduled yet',
-    'Offer made',
+    'Being prepared',
     'Joined',
   ],
   DONE: 'Done',
+  OFFER_EXPIRED: 'Expired',
+  OFFER: {
+    [EOfferStatus.SENT]: 'Waiting for reply',
+    [EOfferStatus.COUNTERED]: 'Counter-offer',
+    [EOfferStatus.ACCEPTED]: 'Accepted',
+    [EOfferStatus.DECLINED]: 'Declined',
+    [EOfferStatus.REVISED]: 'Revised',
+    [EOfferStatus.WITHDRAWN]: 'Withdrawn',
+  } as Record<EOfferStatus, string>,
   SKIPPED: 'Not needed',
   TEST: {
     [ECandidateTestStatus.SENT]: 'Sent, not started',

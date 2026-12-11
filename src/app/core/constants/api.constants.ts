@@ -200,6 +200,12 @@ export const API_ROUTES = {
       SUBMIT: (testId: string) => `career/tests/${testId}/submit`,
       AWAY: (testId: string) => `career/tests/${testId}/away`,
     },
+    OFFERS: {
+      GET: (offerId: string) => `career/offers/${offerId}`,
+      ACCEPT: (offerId: string) => `career/offers/${offerId}/accept`,
+      DECLINE: (offerId: string) => `career/offers/${offerId}/decline`,
+      COUNTER: (offerId: string) => `career/offers/${offerId}/counter`,
+    },
     PUBLIC_JOBS: 'public/careers/jobs',
     PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
   },
@@ -245,6 +251,14 @@ export const API_ROUTES = {
         `job-applications/${applicationId}/interviews/${interviewId}/feedback`,
       INTERVIEW_RESULT: (applicationId: string, interviewId: string) =>
         `job-applications/${applicationId}/interviews/${interviewId}/result`,
+      OFFERS: (applicationId: string) =>
+        `job-applications/${applicationId}/offers`,
+      REVISE_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/revise`,
+      KEEP_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/keep`,
+      WITHDRAW_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/withdraw`,
     },
     MCQ_QUESTION: {
       LIST: 'mcq/questions',
