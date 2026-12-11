@@ -1,27 +1,29 @@
-<div
-  class="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4"
-  role="tablist"
->
-  @for (tile of tiles(); track tile.id) {
-    @let style = styles[tile.tone];
-    @let isActive = tile.id === active();
-    <button
-      type="button"
-      role="tab"
-      class="group relative flex min-w-0 flex-col gap-2 rounded-xl border p-4 text-left shadow-sm transition duration-150"
-      [ngClass]="
-        isActive
-          ? 'border-primary-500 bg-primary-50/40 ring-2 ring-primary-100'
-          : tile.isReached
-            ? 'cursor-pointer border-border bg-bg-paper hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md'
-            : 'cursor-not-allowed border-dashed border-border bg-bg-paper opacity-60'
-      "
-      [attr.aria-selected]="isActive"
-      [disabled]="!tile.isReached"
-      (click)="selected.emit(tile.id)"
-    >
-      <span class="flex items-center justify-between gap-2">
-        <span class="flex min-w-0 items-center gap-2 text-sm font-semibold text-content">
+<!-- Columns follow the space the tiles get: 1 on a phone, 2 on a small panel, all 4 in one row on a laptop and up -->
+<div class="@container">
+  <div
+    class="grid grid-cols-1 gap-3 @sm:grid-cols-2 @3xl:grid-cols-4"
+    role="tablist"
+  >
+    @for (tile of tiles(); track tile.id) {
+      @let style = styles[tile.tone];
+      @let isActive = tile.id === active();
+      <button
+        type="button"
+        role="tab"
+        class="group relative flex min-w-0 flex-col gap-2 rounded-xl border p-3.5 text-left shadow-sm transition duration-150"
+        [ngClass]="
+          isActive
+            ? 'border-primary-500 bg-primary-50/40 ring-2 ring-primary-100'
+            : tile.isReached
+              ? 'cursor-pointer border-border bg-bg-paper hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md'
+              : 'cursor-not-allowed border-dashed border-border bg-bg-paper opacity-60'
+        "
+        [attr.aria-selected]="isActive"
+        [disabled]="!tile.isReached"
+        (click)="selected.emit(tile.id)"
+      >
+        <!-- Stage name on its own line, the status under it: stacked, so four fit in one row -->
+        <span class="flex items-center gap-2 text-sm font-semibold text-content">
           <span
             class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
             [ngClass]="style.icon"
@@ -31,7 +33,7 @@
           {{ tile.label }}
         </span>
         <span
-          class="inline-flex items-center gap-1.5 truncate rounded-full px-2 py-0.5 text-[11px] font-semibold"
+          class="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold"
           [ngClass]="style.pill"
         >
           <span
@@ -40,21 +42,21 @@
           ></span>
           {{ tile.status }}
         </span>
-      </span>
-      <span class="truncate text-xl font-bold text-content">{{ tile.value }}</span>
-      <span class="truncate text-xs text-content-secondary">{{ tile.caption }}</span>
-      @if (tile.isReached) {
-        <span
-          class="mt-1 flex items-center justify-between border-t border-border pt-2 text-xs font-semibold"
-          [ngClass]="isActive ? 'text-primary-700' : 'text-primary-600'"
-        >
-          {{ isActive ? text.SHOWING : text.VIEW }}
-          <i
-            class="pi text-[10px] transition-transform"
-            [ngClass]="isActive ? 'pi-arrow-down' : 'pi-arrow-right group-hover:translate-x-0.5'"
-          ></i>
-        </span>
-      }
-    </button>
-  }
+        <span class="break-words text-lg font-bold leading-tight text-content">{{ tile.value }}</span>
+        <span class="break-words text-xs text-content-secondary">{{ tile.caption }}</span>
+        @if (tile.isReached) {
+          <span
+            class="mt-auto flex items-center justify-between border-t border-border pt-2 text-xs font-semibold"
+            [ngClass]="isActive ? 'text-primary-700' : 'text-primary-600'"
+          >
+            {{ isActive ? text.SHOWING : text.VIEW }}
+            <i
+              class="pi text-[10px] transition-transform"
+              [ngClass]="isActive ? 'pi-arrow-down' : 'pi-arrow-right group-hover:translate-x-0.5'"
+            ></i>
+          </span>
+        }
+      </button>
+    }
+  </div>
 </div>

@@ -24,7 +24,7 @@
       @for (fact of now.facts; track fact.label) {
         <div class="min-w-[9rem] flex-1 rounded-xl bg-white/10 px-4 py-3">
           <dt class="text-xs text-slate-300">{{ fact.label }}</dt>
-          <dd class="m-0 mt-1 truncate text-base font-semibold">{{ fact.value }}</dd>
+          <dd class="m-0 mt-1 break-words text-base font-semibold">{{ fact.value }}</dd>
         </div>
       }
     </dl>

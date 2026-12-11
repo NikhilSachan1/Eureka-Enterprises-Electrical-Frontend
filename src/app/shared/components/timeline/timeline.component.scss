@@ -39,7 +39,14 @@
     }
   }
 
+  // Each step keeps room for its text; when they do not fit, the row scrolls sideways.
   &.p-timeline-horizontal {
+    overflow-x: auto;
+
+    .p-timeline-event {
+      min-width: 10rem;
+    }
+
     .p-timeline-event:last-child {
       flex: 1;
     }

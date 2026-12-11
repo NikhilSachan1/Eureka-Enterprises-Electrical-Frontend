@@ -9,8 +9,8 @@
         {{ record.candidateName.charAt(0) }}
       </span>
       <div class="min-w-0 flex-1">
-        <p class="truncate text-sm font-semibold text-content">{{ record.candidateName }}</p>
-        <p class="truncate text-xs text-content-secondary">{{ record.jobTitle }}</p>
+        <p class="break-words text-sm font-semibold text-content">{{ record.candidateName }}</p>
+        <p class="break-words text-xs text-content-secondary">{{ record.jobTitle }}</p>
       </div>
       @if (!isLoadingBank() && bankSize()) {
         <span
