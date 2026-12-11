@@ -94,7 +94,15 @@ export const CAREER_NEXT_STEP_TEXT = {
   },
   OFFER_ACCEPTED: (joiningOn: string) => ({
     title: 'You accepted the offer',
-    message: `Joining on ${joiningOn}. HR will share the joining details here.`,
+    message: `Joining on ${joiningOn}. HR will send your joining letter here.`,
+  }),
+  JOINING_LETTER_READY: (joiningOn: string) => ({
+    title: 'Your joining letter is ready',
+    message: `Open your offer to read the letter and accept it. Joining on ${joiningOn}.`,
+  }),
+  JOINING_LETTER_ACCEPTED: (joiningOn: string) => ({
+    title: 'Joining letter accepted',
+    message: `See you on ${joiningOn}. HR confirms your joining on the day you report.`,
   }),
   OFFER_EXPIRED: {
     title: 'Your offer has expired',

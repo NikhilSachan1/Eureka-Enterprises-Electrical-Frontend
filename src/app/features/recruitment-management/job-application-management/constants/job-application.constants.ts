@@ -229,6 +229,18 @@ export const JOB_APPLICATION_HISTORY_TEXT = {
     [EApplicationHistoryKind.OFFER_WITHDRAWN]: () => 'Offer withdrawn',
     [EApplicationHistoryKind.OFFER_AMENDED]: () => 'Offer terms changed',
   },
+  /** Joining letter steps. */
+  JOINING_TITLE: {
+    [EApplicationHistoryKind.JOINING_LETTER_SENT]: 'Joining letter sent',
+    [EApplicationHistoryKind.JOINING_LETTER_ACCEPTED]:
+      'Joining letter accepted',
+    [EApplicationHistoryKind.JOINING_LETTER_REISSUED]:
+      'Joining letter re-issued after the offer changed',
+    [EApplicationHistoryKind.JOINED]: 'Joined: employee created',
+    [EApplicationHistoryKind.JOINING_CANCELLED]: 'Joining letter cancelled',
+  },
+  JOINING_REF: (ref: string) => `Ref ${ref}`,
+  JOINING_EMPLOYEE: (code: string) => `Employee code ${code}`,
   /** "₹30,000 / month gross · ₹4,02,000 a year CTC · joining 5 Jan 2027" */
   OFFER_TERMS: (gross: string, ctc: string, joining: string) =>
     `${gross} / month gross · ${ctc} a year CTC · joining ${joining}`,
@@ -281,6 +293,15 @@ export const JOB_APPLICATION_HISTORY_DOT: Record<
   [EApplicationHistoryKind.OFFER_AMENDED]: 'border-amber-500 bg-amber-50',
   [EApplicationHistoryKind.TEST_SKIPPED]: 'border-violet-500 bg-bg-paper',
   [EApplicationHistoryKind.INTERVIEW_SKIPPED]: 'border-violet-500 bg-bg-paper',
+  [EApplicationHistoryKind.JOINING_LETTER_SENT]:
+    'border-indigo-500 bg-indigo-50',
+  [EApplicationHistoryKind.JOINING_LETTER_ACCEPTED]:
+    'border-green-600 bg-green-50',
+  [EApplicationHistoryKind.JOINING_LETTER_REISSUED]:
+    'border-amber-500 bg-amber-50',
+  [EApplicationHistoryKind.JOINED]: 'border-green-600 bg-green-600',
+  [EApplicationHistoryKind.JOINING_CANCELLED]:
+    'border-surface-300 bg-surface-200',
 };
 
 export const JOB_APPLICATION_DETAIL_SKELETON = {

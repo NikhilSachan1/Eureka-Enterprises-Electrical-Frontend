@@ -42,6 +42,7 @@ import {
   activeInterviewSkip,
   activeTestSkip,
 } from './job-application-skip.util';
+import { joiningStatusMeta } from './job-application-joining.util';
 
 const TEXT = JOB_APPLICATION_STAGE_TEXT;
 const FACT = JOB_APPLICATION_NOW_FACT_LABELS;
@@ -204,7 +205,48 @@ const offerTile = (
   };
 };
 
-/** Profile, MCQ test, Interviews and Offer, each with where it stands. */
+const joiningTile = (
+  source: IJobApplicationStageSource,
+  isReached: boolean
+): IJobApplicationStageTile => {
+  const base = { ...TABS[EJobApplicationDetailTab.JOINING], isReached };
+  const panel = source.joining;
+  const letter = panel?.joining;
+  if (!panel || !letter) {
+    const canSend = !!panel?.canSend;
+    return {
+      ...base,
+      value: TEXT.EMPTY,
+      caption: panel?.joiningDate
+        ? TEXT.JOINS_ON(formatOfferDay(panel.joiningDate))
+        : TEXT.NO_LETTER,
+      status: canSend
+        ? TEXT.LETTER_TO_SEND
+        : isReached
+          ? TEXT.NO_LETTER
+          : TEXT.NOT_REACHED,
+      tone: canSend
+        ? EJobApplicationStageTone.ACTION
+        : EJobApplicationStageTone.IDLE,
+    };
+  }
+  const meta = joiningStatusMeta(panel, letter);
+  const day = (at: string): string => dayLabel.format(new Date(at));
+  const caption = letter.joinedAt
+    ? TEXT.JOINED_ON(day(letter.joinedAt))
+    : letter.acceptedAt
+      ? TEXT.LETTER_ACCEPTED(day(letter.acceptedAt))
+      : TEXT.LETTER_SENT(day(letter.issuedAt), letter.sentByName);
+  return {
+    ...base,
+    value: letter.employeeId ?? formatOfferDay(letter.joiningDate),
+    caption,
+    status: meta.label,
+    tone: meta.tone,
+  };
+};
+
+/** Profile, MCQ test, Interviews, Offer and Joining, each with where it stands. */
 export const toJobApplicationStageTiles = (
   source: IJobApplicationStageSource,
   reached: Set<EJobApplicationDetailTab>
@@ -217,7 +259,45 @@ export const toJobApplicationStageTiles = (
     reached.has(EJobApplicationDetailTab.INTERVIEWS)
   ),
   offerTile(source.offers, reached.has(EJobApplicationDetailTab.OFFER)),
+  joiningTile(source, reached.has(EJobApplicationDetailTab.JOINING)),
 ];
+
+const joiningFacts = (
+  source: IJobApplicationStageSource
+): IJobApplicationNowFact[] => {
+  const panel = source.joining;
+  const letter = panel?.joining;
+  const facts: IJobApplicationNowFact[] = [];
+  if (panel?.joiningDate) {
+    facts.push({
+      label: FACT.JOINING,
+      value: formatOfferDay(panel.joiningDate),
+    });
+  }
+  if (letter) {
+    facts.push(
+      { label: FACT.LETTER, value: joiningStatusMeta(panel, letter).label },
+      { label: FACT.REFERENCE, value: letter.refNumber }
+    );
+  }
+  const code = letter?.employeeId ?? panel?.nextEmployeeId;
+  if (code) {
+    facts.push({ label: FACT.EMPLOYEE_CODE, value: code });
+  }
+  return facts;
+};
+
+/** The stage to act in: the joining once the offer is accepted. */
+const nowStage = (
+  source: IJobApplicationStageSource
+): EJobApplicationDetailTab => {
+  const { status } = source.detail;
+  const [offer] = source.offers;
+  return status === ECandidateApplicationStatus.OFFERED &&
+    offer?.status === EOfferStatus.ACCEPTED
+    ? EJobApplicationDetailTab.JOINING
+    : JOB_APPLICATION_DEFAULT_TAB[status];
+};
 
 const profileFacts = (
   detail: IJobApplicationDetailView
@@ -310,8 +390,7 @@ export const toJobApplicationNowView = (
   step: INextStep,
   source: IJobApplicationStageSource
 ): IJobApplicationNowView => {
-  const { status } = source.detail;
-  const stage = JOB_APPLICATION_DEFAULT_TAB[status];
+  const stage = nowStage(source);
   const factsByStage: Record<
     EJobApplicationDetailTab,
     () => IJobApplicationNowFact[]
@@ -321,6 +400,7 @@ export const toJobApplicationNowView = (
     [EJobApplicationDetailTab.INTERVIEWS]: () =>
       interviewFacts(source.interviews, source.detail.skips),
     [EJobApplicationDetailTab.OFFER]: () => offerFacts(source.offers),
+    [EJobApplicationDetailTab.JOINING]: () => joiningFacts(source),
   };
   return { step, facts: factsByStage[stage](), stage };
 };

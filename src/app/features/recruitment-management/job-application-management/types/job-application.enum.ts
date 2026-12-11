@@ -31,6 +31,11 @@ export enum EApplicationHistoryKind {
   OFFER_DECLINED = 'OFFER_DECLINED',
   OFFER_WITHDRAWN = 'OFFER_WITHDRAWN',
   OFFER_AMENDED = 'OFFER_AMENDED',
+  JOINING_LETTER_SENT = 'JOINING_LETTER_SENT',
+  JOINING_LETTER_ACCEPTED = 'JOINING_LETTER_ACCEPTED',
+  JOINING_LETTER_REISSUED = 'JOINING_LETTER_REISSUED',
+  JOINED = 'JOINED',
+  JOINING_CANCELLED = 'JOINING_CANCELLED',
   TEST_SKIPPED = 'TEST_SKIPPED',
   INTERVIEW_SKIPPED = 'INTERVIEW_SKIPPED',
 }
@@ -74,6 +79,15 @@ export enum EJobApplicationDetailTab {
   TEST = 'TEST',
   INTERVIEWS = 'INTERVIEWS',
   OFFER = 'OFFER',
+  JOINING = 'JOINING',
+}
+
+/** What HR does with the joining letter; picks the dialog or the gallery. */
+export enum EJobApplicationJoiningAction {
+  PREVIEW = 'PREVIEW',
+  SEND = 'SEND',
+  VIEW = 'VIEW',
+  MARK_JOINED = 'MARK_JOINED',
 }
 
 /** What HR does to a job offer; picks the page or dialog. */

@@ -136,6 +136,15 @@ export const JobApplicationEventSchema = z.looseObject({
   interview: JobApplicationHistoryInterviewSchema.nullable(),
   /** Only for offer steps. */
   offer: JobApplicationHistoryOfferSchema.nullable().optional(),
+  /** Only for joining steps. */
+  joining: z
+    .looseObject({
+      issueNumber: z.number(),
+      refNumber: z.string(),
+      employeeId: z.string().nullable(),
+    })
+    .nullable()
+    .optional(),
   /** Only for a corrected test or interview result: the raw statuses. */
   resultChange: z.looseObject({ from: z.string(), to: z.string() }).nullable(),
 });

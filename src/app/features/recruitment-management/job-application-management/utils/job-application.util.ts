@@ -483,6 +483,11 @@ const offerHistoryDetail = (
   }
 };
 
+const isJoiningKind = (
+  kind: EApplicationHistoryKind
+): kind is keyof typeof JOB_APPLICATION_HISTORY_TEXT.JOINING_TITLE =>
+  kind in JOB_APPLICATION_HISTORY_TEXT.JOINING_TITLE;
+
 const isTestKind = (
   kind: EApplicationHistoryKind
 ): kind is keyof typeof JOB_APPLICATION_HISTORY_TEXT.TITLE =>
@@ -506,7 +511,17 @@ const resultChangeDetail = (
 const historyHeading = (
   event: IJobApplicationEventDto
 ): { title: string; detail: string | null } => {
-  const { kind, test, interview, offer, resultChange } = event;
+  const { kind, test, interview, offer, joining, resultChange } = event;
+  if (isJoiningKind(kind) && joining) {
+    const text = JOB_APPLICATION_HISTORY_TEXT;
+    return {
+      title: text.JOINING_TITLE[kind],
+      detail:
+        kind === EApplicationHistoryKind.JOINED && joining.employeeId
+          ? text.JOINING_EMPLOYEE(joining.employeeId)
+          : text.JOINING_REF(joining.refNumber),
+    };
+  }
   if (isOfferKind(kind) && offer) {
     return {
       title: JOB_APPLICATION_HISTORY_TEXT.OFFER_TITLE[kind](offer.version),
@@ -542,7 +557,7 @@ const historyHeading = (
   };
 };
 
-/** A status change, or a step of a test, interview or offer, as a history row. */
+/** A status change, or a step of a test, interview, offer or joining, as a history row. */
 const toHistoryItem = (
   event: IJobApplicationEventDto
 ): IJobApplicationHistoryItem => {

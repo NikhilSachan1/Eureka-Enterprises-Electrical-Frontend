@@ -1,7 +1,7 @@
-<!-- Columns follow the space the tiles get: 1 on a phone, 2 on a small panel, all 4 in one row on a laptop and up -->
+<!-- Columns follow the space the tiles get: 1 on a phone, 2 on a small panel, 3 on a mid panel, all 5 in one row when there is room -->
 <div class="@container">
   <div
-    class="grid grid-cols-1 gap-3 @sm:grid-cols-2 @3xl:grid-cols-4"
+    class="grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-5"
     role="tablist"
   >
     @for (tile of tiles(); track tile.id) {

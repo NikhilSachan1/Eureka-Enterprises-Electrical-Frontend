@@ -373,6 +373,22 @@
                 (offersLoaded)="onOffersLoaded($event)"
               />
             </div>
+
+            <!-- Joining -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.JOINING"
+              role="tabpanel"
+            >
+              <app-joining-job-application
+                [applicationId]="app.id"
+                [candidateName]="app.candidateName"
+                [jobTitle]="app.jobTitle"
+                [canManage]="canChangeStatus()"
+                (changed)="onInterviewsChanged()"
+                (joiningLoaded)="onJoiningLoaded($event)"
+              />
+            </div>
           </div>
         </div>
 

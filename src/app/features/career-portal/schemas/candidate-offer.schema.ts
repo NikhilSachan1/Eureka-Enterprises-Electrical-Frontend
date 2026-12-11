@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { EJoiningStatus } from '../types/candidate-joining.enum';
 import { uuidField } from '@shared/schemas';
 import {
   EOfferActorType,
@@ -81,6 +82,8 @@ export const OfferEventSchema = z.looseObject({
 /** The newest offer on a My applications card. */
 export const CandidateOfferSummarySchema = OfferTermsSchema.extend({
   canRespond: z.boolean(),
+  /** Where the joining letter stands, once HR sends it. */
+  joiningStatus: z.enum(EJoiningStatus).nullable().default(null),
 });
 
 /** GET career/offers/:id */

@@ -25,6 +25,7 @@ import { formatInterviewTime } from './candidate-interview.util';
 import { formatMoney, formatOfferDay } from './candidate-offer.util';
 import { ICandidateOfferSummaryDto } from '../types/candidate-offer.dto';
 import { EOfferStatus } from '../types/candidate-offer.enum';
+import { EJoiningStatus } from '../types/candidate-joining.enum';
 
 const TEXT = CAREER_NEXT_STEP_TEXT;
 
@@ -112,9 +113,20 @@ const offerStep = (
         offerAction,
       });
     case EOfferStatus.ACCEPTED:
-      return step(ENextStepTone.GOOD, TEXT.OFFER_ACCEPTED(joiningOn), {
-        offerAction,
-      });
+      if (offer.joiningStatus === EJoiningStatus.SENT) {
+        return step(
+          ENextStepTone.ACTION,
+          TEXT.JOINING_LETTER_READY(joiningOn),
+          { offerAction }
+        );
+      }
+      return step(
+        ENextStepTone.GOOD,
+        offer.joiningStatus === EJoiningStatus.ACCEPTED
+          ? TEXT.JOINING_LETTER_ACCEPTED(joiningOn)
+          : TEXT.OFFER_ACCEPTED(joiningOn),
+        { offerAction }
+      );
     default:
       return step(ENextStepTone.WAITING, TEXT.OFFERED, { offerAction });
   }

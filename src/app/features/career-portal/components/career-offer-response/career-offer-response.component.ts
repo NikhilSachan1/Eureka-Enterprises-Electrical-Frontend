@@ -25,6 +25,7 @@ import {
 } from '../../config/form/career-offer.config';
 import { CAREER_OFFER_PAGE_TEXT } from '../../constants/career-offer.constants';
 import { CandidateOfferService } from '../../services/candidate-offer.service';
+import { CandidateJoiningService } from '../../services/candidate-joining.service';
 import { ICandidateOfferMessageResponseDto } from '../../types/candidate-offer.dto';
 import { ECareerOfferResponse } from '../../types/candidate-offer.enum';
 import {
@@ -32,7 +33,7 @@ import {
   ICareerOfferDeclineForm,
 } from '../../types/career-offer.interface';
 
-/** Popup body for accepting, declining or asking for changes to an offer. */
+/** Popup body for accepting, declining or asking for changes to an offer, or accepting its joining letter. */
 @Component({
   selector: 'app-career-offer-response',
   imports: [ReactiveFormsModule, InputFieldComponent],
@@ -41,6 +42,7 @@ import {
 })
 export class CareerOfferResponseComponent implements IDialogActionHandler {
   private readonly offerService = inject(CandidateOfferService);
+  private readonly joiningService = inject(CandidateJoiningService);
   private readonly formService = inject(FormService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
@@ -103,6 +105,8 @@ export class CareerOfferResponseComponent implements IDialogActionHandler {
     switch (this.response()) {
       case ECareerOfferResponse.ACCEPT:
         return this.offerService.accept(offerId);
+      case ECareerOfferResponse.ACCEPT_JOINING:
+        return this.joiningService.accept(offerId);
       case ECareerOfferResponse.COUNTER: {
         if (!this.counterForm.validateAndMarkTouched()) {
           return null;

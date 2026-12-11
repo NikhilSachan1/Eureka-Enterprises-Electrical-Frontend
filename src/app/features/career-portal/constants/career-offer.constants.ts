@@ -106,6 +106,8 @@ export const CAREER_OFFER_PAGE_TEXT = {
   DECLINE: 'Decline',
   ACCEPT_BODY: (day: string) =>
     `You agree to the terms of this offer and to join on ${day}.`,
+  ACCEPT_JOINING_BODY: (day: string) =>
+    `You have read the joining letter and its salary annexure, accept its terms, and will report on ${day}.`,
   SENDING: { title: 'Sending', message: 'Sending your answer…' },
   YOUR_REQUEST: 'Your request',
   TIMELINE: 'What happened',

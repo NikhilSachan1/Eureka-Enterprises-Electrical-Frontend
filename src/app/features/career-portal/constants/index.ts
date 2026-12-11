@@ -6,3 +6,4 @@ export * from './career-interview.constants';
 export * from './application-journey.constants';
 export * from './career-journey.constants';
 export * from './career-offer.constants';
+export * from './career-joining.constants';

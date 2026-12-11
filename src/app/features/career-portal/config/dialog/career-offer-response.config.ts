@@ -16,9 +16,10 @@ export const CAREER_OFFER_RESPONSE_DIALOG_TYPE: Record<
   [ECareerOfferResponse.ACCEPT]: EButtonActionType.APPROVE,
   [ECareerOfferResponse.COUNTER]: EButtonActionType.EDIT,
   [ECareerOfferResponse.DECLINE]: EButtonActionType.REJECT,
+  [ECareerOfferResponse.ACCEPT_JOINING]: EButtonActionType.APPROVE,
 };
 
-/** Accept, ask for changes and decline popups on the candidate's offer page. */
+/** Accept, ask for changes, decline and accept-joining-letter popups on the candidate's offer page. */
 export const CAREER_OFFER_RESPONSE_DIALOG_CONFIG: Record<
   ECareerOfferResponse,
   IDialogActionConfig
@@ -28,6 +29,18 @@ export const CAREER_OFFER_RESPONSE_DIALOG_CONFIG: Record<
       ...APPROVE_CONFIRMATION_DIALOG_CONFIG,
       header: 'Accept this offer?',
       message: 'HR will then share the joining details.',
+      acceptButtonProps: {
+        ...APPROVE_CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
+        label: 'Yes, Accept',
+      },
+    },
+    dynamicComponent: CareerOfferResponseComponent,
+  },
+  [ECareerOfferResponse.ACCEPT_JOINING]: {
+    dialogConfig: {
+      ...APPROVE_CONFIRMATION_DIALOG_CONFIG,
+      header: 'Accept the joining letter?',
+      message: 'HR sees that you accepted it, with the date and time.',
       acceptButtonProps: {
         ...APPROVE_CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
         label: 'Yes, Accept',

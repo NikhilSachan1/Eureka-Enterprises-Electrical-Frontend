@@ -174,6 +174,12 @@ export const JOB_APPLICATION_STAGE_TEXT = {
   ROUND_WITH: (round: string, interviewer: string) =>
     `${round} with ${interviewer}`,
   NO_OFFER: 'No offer yet',
+  NO_LETTER: 'No letter yet',
+  LETTER_TO_SEND: 'To send',
+  JOINS_ON: (day: string) => `Joins on ${day}`,
+  LETTER_SENT: (day: string, by: string) => `Letter sent on ${day} by ${by}`,
+  LETTER_ACCEPTED: (day: string) => `Letter accepted on ${day}`,
+  JOINED_ON: (day: string) => `Joined on ${day}`,
   SKIPPED: 'Skipped',
   SKIPPED_ON: (day: string) => `Skipped on ${day}`,
   PER_MONTH: (amount: string) => `${amount} / month`,
@@ -200,4 +206,7 @@ export const JOB_APPLICATION_NOW_FACT_LABELS = {
   SKIPPED_BY: 'Skipped by',
   SKIPPED_ON: 'Skipped on',
   REASON: 'Reason',
+  LETTER: 'Joining letter',
+  REFERENCE: 'Reference',
+  EMPLOYEE_CODE: 'Employee code',
 } as const;

@@ -36,6 +36,8 @@ export enum ECareerOfferResponse {
   ACCEPT = 'ACCEPT',
   DECLINE = 'DECLINE',
   COUNTER = 'COUNTER',
+  /** Accept the joining letter that follows an accepted offer. */
+  ACCEPT_JOINING = 'ACCEPT_JOINING',
 }
 
 /** Who took a step on an offer; matches the API. */

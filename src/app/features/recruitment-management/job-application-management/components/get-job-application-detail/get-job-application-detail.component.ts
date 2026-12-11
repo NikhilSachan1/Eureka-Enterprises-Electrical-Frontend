@@ -40,6 +40,7 @@ import { TestAnswersJobApplicationComponent } from '../test-answers-job-applicat
 import { TestsJobApplicationComponent } from '../tests-job-application/tests-job-application.component';
 import { InterviewsJobApplicationComponent } from '../interviews-job-application/interviews-job-application.component';
 import { OffersJobApplicationComponent } from '../offers-job-application/offers-job-application.component';
+import { JoiningJobApplicationComponent } from '../joining-job-application/joining-job-application.component';
 import { ApplicationJourneyComponent } from '@features/career-portal/components/application-journey/application-journey.component';
 import { NowJobApplicationComponent } from '../now-job-application/now-job-application.component';
 import { StageTilesJobApplicationComponent } from '../stage-tiles-job-application/stage-tiles-job-application.component';
@@ -67,6 +68,8 @@ import {
 import { IJobApplicationTestDto } from '../../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../../types/job-application-interview.dto';
 import { IJobApplicationOfferDto } from '../../types/job-application-offer.dto';
+import { IJobApplicationJoiningPanelDto } from '../../types/job-application-joining.dto';
+import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
 import { isLatestRoundPassed } from '../../utils/job-application-interview.util';
 import {
   EJobApplicationDetailTab,
@@ -115,6 +118,7 @@ import {
     TestsJobApplicationComponent,
     InterviewsJobApplicationComponent,
     OffersJobApplicationComponent,
+    JoiningJobApplicationComponent,
     ApplicationJourneyComponent,
     NowJobApplicationComponent,
     StageTilesJobApplicationComponent,
@@ -230,6 +234,11 @@ export class GetJobApplicationDetailComponent implements OnInit {
   private readonly offersPanel = viewChild(OffersJobApplicationComponent);
   /** Offer versions as the offer panel last loaded them, newest first. */
   private readonly offers = signal<IJobApplicationOfferDto[]>([]);
+  private readonly joiningPanel = viewChild(JoiningJobApplicationComponent);
+  /** The joining letter and joining day, as the joining panel last loaded them. */
+  private readonly joining = signal<IJobApplicationJoiningPanelDto | null>(
+    null
+  );
   private readonly interviewSkip = computed(() =>
     activeInterviewSkip(this.skips(), this.interviews())
   );
@@ -282,6 +291,14 @@ export class GetJobApplicationDetailComponent implements OnInit {
     if (later.includes(status) || this.offers().length) {
       reached.add(EJobApplicationDetailTab.OFFER);
     }
+    const isOfferAccepted = this.offers()[0]?.status === EOfferStatus.ACCEPTED;
+    if (
+      isOfferAccepted ||
+      status === ECandidateApplicationStatus.HIRED ||
+      this.joining()?.joining
+    ) {
+      reached.add(EJobApplicationDetailTab.JOINING);
+    }
     return reached;
   });
   /** What the stage cards and the "right now" card are read from. */
@@ -294,10 +311,11 @@ export class GetJobApplicationDetailComponent implements OnInit {
           testViews: this.testViews(),
           interviews: this.interviews(),
           offers: this.offers(),
+          joining: this.joining(),
         }
       : null;
   });
-  /** Profile, MCQ test, Interviews, Offer: each with where it stands. */
+  /** Profile, MCQ test, Interviews, Offer, Joining: each with where it stands. */
   protected readonly stageTiles = computed(() => {
     const source = this.stageSource();
     return source
@@ -337,7 +355,8 @@ export class GetJobApplicationDetailComponent implements OnInit {
           this.tests(),
           this.interviews(),
           this.offers(),
-          this.skips()
+          this.skips(),
+          this.joining()
         )
       : null;
   });
@@ -350,12 +369,19 @@ export class GetJobApplicationDetailComponent implements OnInit {
     // A move (e.g. reject) can cancel rounds and offers too.
     this.interviewsPanel()?.load();
     this.offersPanel()?.load();
+    this.joiningPanel()?.load();
     this.loadDetail();
   }
 
   /** The interviews panel reloads itself; the status, tests and history may have moved. */
   protected onInterviewsChanged(): void {
+    // An offer change can re-issue or cancel the joining letter.
+    this.joiningPanel()?.load();
     this.loadDetail();
+  }
+
+  protected onJoiningLoaded(panel: IJobApplicationJoiningPanelDto): void {
+    this.joining.set(panel);
   }
 
   private loadDetail(): void {

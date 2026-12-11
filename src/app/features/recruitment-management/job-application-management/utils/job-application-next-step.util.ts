@@ -16,6 +16,8 @@ import { IJobApplicationTestDto } from '../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../types/job-application-interview.dto';
 import { IJobApplicationOfferDto } from '../types/job-application-offer.dto';
 import { IJobApplicationSkipDto } from '../types/job-application.dto';
+import { IJobApplicationJoiningPanelDto } from '../types/job-application-joining.dto';
+import { EJoiningStatus } from '@features/career-portal/types/candidate-joining.enum';
 import {
   activeInterviewSkip,
   activeTestSkip,
@@ -162,8 +164,31 @@ const interviewStep = (
   }
 };
 
+/** After the offer is accepted: the joining letter, then the joining day. */
+const joiningStep = (
+  joining: IJobApplicationJoiningPanelDto | null,
+  joiningOn: string
+): INextStep => {
+  const letter = joining?.joining;
+  if (!joining) {
+    return step(ENextStepTone.GOOD, TEXT.OFFER_ACCEPTED(joiningOn));
+  }
+  if (!letter) {
+    return step(ENextStepTone.ACTION, TEXT.JOINING_SEND(joiningOn));
+  }
+  if (letter.status === EJoiningStatus.SENT) {
+    return step(ENextStepTone.WAITING, TEXT.JOINING_SENT(joiningOn));
+  }
+  return joining.canMarkJoined
+    ? step(ENextStepTone.ACTION, TEXT.JOINING_DUE(joiningOn))
+    : step(ENextStepTone.WAITING, TEXT.JOINING_ACCEPTED(joiningOn));
+};
+
 /** Offers come newest first. */
-const offerStep = (offers: IJobApplicationOfferDto[]): INextStep => {
+const offerStep = (
+  offers: IJobApplicationOfferDto[],
+  joining: IJobApplicationJoiningPanelDto | null
+): INextStep => {
   const [offer] = offers;
   if (!offer) {
     return step(ENextStepTone.ACTION, TEXT.OFFERED);
@@ -179,10 +204,7 @@ const offerStep = (offers: IJobApplicationOfferDto[]): INextStep => {
     );
   }
   if (offer.status === EOfferStatus.ACCEPTED) {
-    return step(
-      ENextStepTone.GOOD,
-      TEXT.OFFER_ACCEPTED(formatOfferDay(offer.joiningDate))
-    );
+    return joiningStep(joining, formatOfferDay(offer.joiningDate));
   }
   if (offer.isExpired) {
     return step(ENextStepTone.ACTION, TEXT.OFFER_EXPIRED(replyBy));
@@ -197,6 +219,7 @@ export const toHrNextStep = (
   interviews: IJobApplicationInterviewDto[],
   offers: IJobApplicationOfferDto[],
   skips: IJobApplicationSkipDto[] = [],
+  joining: IJobApplicationJoiningPanelDto | null = null,
   now: number = Date.now()
 ): INextStep | null => {
   switch (status) {
@@ -209,7 +232,7 @@ export const toHrNextStep = (
     case ECandidateApplicationStatus.INTERVIEW:
       return interviewStep(interviews, skips, now);
     case ECandidateApplicationStatus.OFFERED:
-      return offerStep(offers);
+      return offerStep(offers, joining);
     case ECandidateApplicationStatus.HIRED:
       return step(ENextStepTone.GOOD, TEXT.HIRED);
     default:

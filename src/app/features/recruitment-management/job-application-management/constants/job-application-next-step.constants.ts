@@ -122,6 +122,22 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
     title: 'Hired',
     message: 'The candidate has joined. Nothing more to do here.',
   },
+  JOINING_SEND: (joiningOn: string) => ({
+    title: 'Offer accepted: send the joining letter',
+    message: `The candidate joins on ${joiningOn}. Open Joining below, preview the letter and send it.`,
+  }),
+  JOINING_SENT: (joiningOn: string) => ({
+    title: 'Joining letter sent, waiting for the candidate',
+    message: `They read and accept it on their careers page. Joining on ${joiningOn}.`,
+  }),
+  JOINING_ACCEPTED: (joiningOn: string) => ({
+    title: 'Joining letter accepted',
+    message: `The candidate joins on ${joiningOn}. Mark the joining on that day, once they report.`,
+  }),
+  JOINING_DUE: (joiningOn: string) => ({
+    title: 'Joining day: mark the joining',
+    message: `The candidate was to join on ${joiningOn}. Once they report, mark them as joined to create the employee.`,
+  }),
   /** "Round 2 (Technical)" */
   ROUND: (n: number, type: string) => `Round ${n} (${type})`,
   SCORE: (score: number, total: number, pass: number) =>
@@ -138,7 +154,7 @@ export const JOB_APPLICATION_DEFAULT_TAB: Record<
   [ECandidateApplicationStatus.SHORTLISTED]: EJobApplicationDetailTab.TEST,
   [ECandidateApplicationStatus.INTERVIEW]: EJobApplicationDetailTab.INTERVIEWS,
   [ECandidateApplicationStatus.OFFERED]: EJobApplicationDetailTab.OFFER,
-  [ECandidateApplicationStatus.HIRED]: EJobApplicationDetailTab.OFFER,
+  [ECandidateApplicationStatus.HIRED]: EJobApplicationDetailTab.JOINING,
   [ECandidateApplicationStatus.REJECTED]: EJobApplicationDetailTab.PROFILE,
   [ECandidateApplicationStatus.WITHDRAWN]: EJobApplicationDetailTab.PROFILE,
 };
@@ -162,6 +178,11 @@ export const JOB_APPLICATION_DETAIL_TABS: Record<
     id: EJobApplicationDetailTab.OFFER,
     label: 'Offer',
     icon: 'pi pi-briefcase',
+  },
+  [EJobApplicationDetailTab.JOINING]: {
+    id: EJobApplicationDetailTab.JOINING,
+    label: 'Joining',
+    icon: 'pi pi-user-plus',
   },
   [EJobApplicationDetailTab.PROFILE]: {
     id: EJobApplicationDetailTab.PROFILE,

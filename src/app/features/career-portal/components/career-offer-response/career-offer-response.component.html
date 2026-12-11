@@ -2,6 +2,9 @@
   @case (EResponse.ACCEPT) {
     <p class="rounded-lg bg-green-50 px-4 py-3 text-sm text-content">{{ text.ACCEPT_BODY(joiningOn()) }}</p>
   }
+  @case (EResponse.ACCEPT_JOINING) {
+    <p class="rounded-lg bg-green-50 px-4 py-3 text-sm text-content">{{ text.ACCEPT_JOINING_BODY(joiningOn()) }}</p>
+  }
   @case (EResponse.COUNTER) {
     <form
       class="flex flex-col"

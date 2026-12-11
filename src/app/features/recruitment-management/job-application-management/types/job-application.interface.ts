@@ -17,6 +17,7 @@ import { IJobApplicationTestDto } from './job-application-test.dto';
 import { IJobApplicationTestView } from './job-application-test.interface';
 import { IJobApplicationInterviewDto } from './job-application-interview.dto';
 import { IJobApplicationOfferDto } from './job-application-offer.dto';
+import { IJobApplicationJoiningPanelDto } from './job-application-joining.dto';
 import { INextStep } from '@features/career-portal/types/application-journey.interface';
 
 /** A row in HR's applications table. */
@@ -265,6 +266,8 @@ export interface IJobApplicationStageSource {
   interviews: IJobApplicationInterviewDto[];
   /** Newest first. */
   offers: IJobApplicationOfferDto[];
+  /** Null until the joining panel loads. */
+  joining: IJobApplicationJoiningPanelDto | null;
 }
 
 /** The reason field of the skip dialog. */

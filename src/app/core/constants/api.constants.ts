@@ -205,6 +205,11 @@ export const API_ROUTES = {
       ACCEPT: (offerId: string) => `career/offers/${offerId}/accept`,
       DECLINE: (offerId: string) => `career/offers/${offerId}/decline`,
       COUNTER: (offerId: string) => `career/offers/${offerId}/counter`,
+      JOINING: (offerId: string) => `career/offers/${offerId}/joining`,
+      JOINING_LETTER: (offerId: string) =>
+        `career/offers/${offerId}/joining/letter`,
+      JOINING_ACCEPT: (offerId: string) =>
+        `career/offers/${offerId}/joining/accept`,
     },
     PUBLIC_JOBS: 'public/careers/jobs',
     PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
@@ -262,6 +267,12 @@ export const API_ROUTES = {
         `job-applications/${applicationId}/offers/${offerId}/withdraw`,
       AMEND_OFFER: (applicationId: string, offerId: string) =>
         `job-applications/${applicationId}/offers/${offerId}/amend`,
+      JOINING: (applicationId: string) =>
+        `job-applications/${applicationId}/joining`,
+      JOINING_LETTER: (applicationId: string) =>
+        `job-applications/${applicationId}/joining/letter`,
+      JOINED: (applicationId: string) =>
+        `job-applications/${applicationId}/joining/joined`,
     },
     MCQ_QUESTION: {
       LIST: 'mcq/questions',
