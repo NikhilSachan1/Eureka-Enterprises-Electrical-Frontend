@@ -1,7 +1,61 @@
 @if (isFormReady()) {
   <app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
 
-  <p class="mb-4 text-sm font-medium text-content">{{ forLine() }}</p>
+  @if (candidate(); as person) {
+    <section
+      class="mb-4 flex flex-col gap-4 rounded-xl border border-border bg-bg-paper p-4 shadow-sm md:flex-row md:items-center md:justify-between"
+    >
+      <div class="flex min-w-0 items-center gap-3">
+        <span
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-50 text-base font-bold text-primary-600 ring-2 ring-primary-100"
+        >
+          {{ person.initials }}
+        </span>
+        <div class="min-w-0">
+          <p class="m-0 truncate text-base font-bold text-content">{{ person.name }}</p>
+          <p class="m-0 mt-0.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-content-secondary">
+            <span class="inline-flex items-center gap-1.5">
+              <i class="pi pi-envelope text-[11px]"></i>
+              {{ person.email }}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <i class="pi pi-phone text-[11px]"></i>
+              {{ person.phone }}
+            </span>
+          </p>
+        </div>
+      </div>
+      <div
+        class="flex min-w-0 items-center gap-3 border-t border-border pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0"
+      >
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+          <i class="pi pi-briefcase"></i>
+        </span>
+        <div class="min-w-0">
+          <p class="m-0 text-[11px] font-semibold uppercase tracking-wide text-content-secondary">
+            {{ text.CANDIDATE.OFFER_FOR }}
+          </p>
+          <p class="m-0 truncate text-sm font-semibold text-content">{{ person.jobTitle }}</p>
+          @if (person.jobMeta) {
+            <p class="m-0 truncate text-xs text-content-secondary">{{ person.jobMeta }}</p>
+          }
+        </div>
+        @if (revising(); as rev) {
+          <span
+            class="ml-auto shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200"
+          >
+            {{ text.CANDIDATE.REVISING(rev.version) }}
+          </span>
+        } @else {
+          <span
+            class="ml-auto shrink-0 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-200"
+          >
+            {{ text.CANDIDATE.NEW_OFFER }}
+          </span>
+        }
+      </div>
+    </section>
+  }
 
   @if (revising()?.counter; as counter) {
     <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3">
@@ -19,100 +73,140 @@
     </div>
   }
 
-  <form
-    (ngSubmit)="onSubmit()"
-    [formGroup]="form.formGroup"
-    class="form"
-  >
-    <div class="form-section">
-      <div class="form-section__header form-section__header--bordered">
-        <h3 class="form-section__title">{{ text.SECTION.ROLE }}</h3>
-      </div>
-      <div class="form-section__content">
-        <div class="grid grid-cols-1 md:grid-cols-2">
-          <app-input-field
-            [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.designation"
-          />
-          <app-input-field
-            [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.workLocation"
-          />
-          <app-input-field
-            [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.joiningDate"
-          />
-          <app-input-field
-            [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.validUntil"
-          />
-        </div>
-      </div>
-    </div>
-
-    <!-- Monthly salary: gross, % split, PF / ESIC, take-home and CTC, as for employees -->
-    <app-salary-structure-editor
-      [formGroup]="form.formGroup"
-      [grossFieldConfig]="form.fieldConfigs.grossSalary"
+  <div class="form-page">
+    <app-stepper
+      [stepperConfig]="stepperConfig"
+      [(activeStep)]="activeStep"
+      [stepErrors]="stepErrors()"
+      [stepValid]="stepValid()"
+      [stepDirty]="stepDirty()"
+      (nextStepRequested)="onStepperNextRequested()"
+      (previousStepRequested)="onStepperPreviousRequested()"
+      (resetRequested)="onStepperResetRequested()"
+      [panelTemplates]="{
+        roleTemplate: roleTemplate,
+        salaryTemplate: salaryTemplate,
+        probationTemplate: probationTemplate,
+        sendTemplate: sendTemplate,
+      }"
     />
 
-    <div class="form-section">
-      <div class="form-section__header form-section__header--bordered">
-        <h3 class="form-section__title">{{ text.SECTION.PROBATION }}</h3>
-      </div>
-      <div class="form-section__content">
+    <div class="multi-step-button-container">
+      <app-button
+        [buttonConfig]="multiStepForm.buttonConfigs['reset']"
+        [showDisabledButton]="!anyStepDirty()"
+        (onButtonClick)="onReset()"
+      />
+      <app-button
+        [buttonConfig]="multiStepForm.buttonConfigs['submit']"
+        [showButtonLoader]="isSubmitting()"
+        (onButtonClick)="onSubmit()"
+      />
+    </div>
+  </div>
+
+  <!-- Step 1: role and dates -->
+  <ng-template #roleTemplate>
+    @let form = multiStepForm.forms[STEP.ROLE];
+    <form
+      [formGroup]="form.formGroup"
+      class="form"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-2">
         <app-input-field
           [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.isProbation"
+          [inputFieldConfig]="form.fieldConfigs.designation"
         />
-        <div class="grid grid-cols-1 md:grid-cols-3">
-          @if (showProbation()) {
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.probationMonths"
-            />
-            <app-input-field
-              [formGroup]="form.formGroup"
-              [inputFieldConfig]="form.fieldConfigs.probationNoticeDays"
-            />
-          }
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.workLocation"
+        />
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.joiningDate"
+        />
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.validUntil"
+        />
+      </div>
+    </form>
+  </ng-template>
+
+  <!-- Step 2: monthly salary: gross, % split, PF / ESIC, take-home and CTC, as for employees -->
+  <ng-template #salaryTemplate>
+    @let form = multiStepForm.forms[STEP.SALARY];
+    <form
+      [formGroup]="form.formGroup"
+      class="form"
+    >
+      <app-salary-structure-editor
+        [formGroup]="form.formGroup"
+        [grossFieldConfig]="form.fieldConfigs.grossSalary"
+        [showHeader]="false"
+      />
+    </form>
+  </ng-template>
+
+  <!-- Step 3: probation and notice -->
+  <ng-template #probationTemplate>
+    @let form = multiStepForm.forms[STEP.PROBATION];
+    <form
+      [formGroup]="form.formGroup"
+      class="form"
+    >
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.isProbation"
+      />
+      <div class="grid grid-cols-1 md:grid-cols-3">
+        @if (showProbation()) {
           <app-input-field
             [formGroup]="form.formGroup"
-            [inputFieldConfig]="form.fieldConfigs.noticePeriodDays"
+            [inputFieldConfig]="form.fieldConfigs.probationMonths"
           />
-        </div>
-      </div>
-    </div>
-
-    <div class="form-section">
-      <div class="form-section__header form-section__header--bordered">
-        <h3 class="form-section__title">{{ text.SECTION.OTHER }}</h3>
-      </div>
-      <div class="form-section__content">
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.probationNoticeDays"
+          />
+        }
         <app-input-field
           [formGroup]="form.formGroup"
-          [inputFieldConfig]="form.fieldConfigs.terms"
+          [inputFieldConfig]="form.fieldConfigs.noticePeriodDays"
         />
+      </div>
+    </form>
+  </ng-template>
+
+  <!-- Step 4: a last look, and an optional message -->
+  <ng-template #sendTemplate>
+    @let form = multiStepForm.forms[STEP.SEND];
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <form
+        [formGroup]="form.formGroup"
+        class="form lg:col-span-3"
+      >
         <app-input-field
           [formGroup]="form.formGroup"
           [inputFieldConfig]="form.fieldConfigs.note"
         />
-      </div>
+      </form>
+      <section class="rounded-xl border border-border bg-surface-50 p-4 lg:col-span-2">
+        <h4 class="m-0 flex items-center gap-2 text-sm font-semibold text-content">
+          <i class="pi pi-eye text-primary-500"></i>
+          {{ text.SUMMARY_TITLE }}
+        </h4>
+        <dl class="m-0 mt-3 flex flex-col divide-y divide-border">
+          @for (item of summary(); track item.label) {
+            <div class="flex items-center justify-between gap-3 py-2">
+              <dt class="text-xs text-content-secondary">{{ item.label }}</dt>
+              <dd class="m-0 text-right text-sm font-semibold text-content">{{ item.value }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
     </div>
-
-    <div class="button-container">
-      <app-button
-        class="form-reset-action"
-        [buttonConfig]="resetButtonConfig()"
-        [showDisabledButton]="!formDirty()"
-        (onButtonClick)="onReset()"
-      />
-      <app-button
-        [buttonConfig]="form.buttonConfigs['submit']"
-        [showButtonLoader]="isSubmitting()"
-      />
-    </div>
-  </form>
+  </ng-template>
 } @else if (hasLoadFailed()) {
   <div class="rounded-xl border border-border bg-bg-paper p-10 text-center">
     <i class="pi pi-exclamation-triangle text-3xl text-amber-500"></i>

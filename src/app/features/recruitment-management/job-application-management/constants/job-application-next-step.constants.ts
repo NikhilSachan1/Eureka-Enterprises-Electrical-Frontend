@@ -32,7 +32,7 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
   SHORTLISTED: {
     title: 'Shortlisted: choose the next step',
     message:
-      'Send an MCQ test, or schedule the first interview, from the cards below.',
+      'Send an MCQ test or schedule the first interview from the cards below. You can also skip either one.',
   },
   TEST_SENT: (n: number, sentOn: string) => ({
     title: `Test ${n} sent, waiting for the candidate`,
@@ -57,6 +57,14 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
     title: 'Test passed: schedule the first interview',
     message: 'Open Interviews below and schedule it.',
   },
+  TEST_SKIPPED: (by: string) => ({
+    title: 'MCQ test skipped: schedule the first interview',
+    message: `Skipped by ${by}. Open Interviews below and schedule it, or skip interviews too.`,
+  }),
+  INTERVIEWS_SKIPPED: (by: string) => ({
+    title: 'Interviews skipped: send the offer',
+    message: `Skipped by ${by}. Open Offer below and send it.`,
+  }),
   NO_ROUND: {
     title: 'No interview scheduled',
     message: 'Open Interviews below and schedule the next round.',
@@ -104,7 +112,7 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
   }),
   OFFER_EXPIRED: (replyBy: string) => ({
     title: 'The offer expired without a reply',
-    message: `The reply date was ${replyBy}. Send a revised offer with a new date, or withdraw it.`,
+    message: `It was valid till ${replyBy}. Send a revised offer with a new date, or withdraw it.`,
   }),
   OFFER_ACCEPTED: (joiningOn: string) => ({
     title: 'Offer accepted',

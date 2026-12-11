@@ -30,6 +30,8 @@ export enum EApplicationHistoryKind {
   OFFER_ACCEPTED = 'OFFER_ACCEPTED',
   OFFER_DECLINED = 'OFFER_DECLINED',
   OFFER_WITHDRAWN = 'OFFER_WITHDRAWN',
+  TEST_SKIPPED = 'TEST_SKIPPED',
+  INTERVIEW_SKIPPED = 'INTERVIEW_SKIPPED',
 }
 
 /** Tabs in the test answers drawer. */
@@ -107,4 +109,10 @@ export enum EJobApplicationStageTone {
   INFO = 'INFO',
   /** Nothing happened in it yet. */
   IDLE = 'IDLE',
+}
+
+/** A stage HR can skip; matches the API. */
+export enum EJobApplicationSkipStage {
+  TEST = 'TEST',
+  INTERVIEW = 'INTERVIEW',
 }

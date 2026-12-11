@@ -277,6 +277,8 @@ export const JOB_APPLICATION_HISTORY_DOT: Record<
   [EApplicationHistoryKind.OFFER_DECLINED]: 'border-red-500 bg-red-500',
   [EApplicationHistoryKind.OFFER_WITHDRAWN]:
     'border-surface-300 bg-surface-200',
+  [EApplicationHistoryKind.TEST_SKIPPED]: 'border-violet-500 bg-bg-paper',
+  [EApplicationHistoryKind.INTERVIEW_SKIPPED]: 'border-violet-500 bg-bg-paper',
 };
 
 export const JOB_APPLICATION_DETAIL_SKELETON = {

@@ -37,7 +37,6 @@ export const JobApplicationSendOfferRequestSchema = z
     hra: z.number().nonnegative(),
     specialAllowance: z.number().nonnegative(),
     pfApplicable: z.boolean(),
-    terms: optionalText,
     note: optionalText,
   })
   .strict();

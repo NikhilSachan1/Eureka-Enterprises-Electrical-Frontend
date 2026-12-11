@@ -12,6 +12,9 @@ import {
   JobApplicationGetRequestSchema,
   JobApplicationGetResponseSchema,
   JobApplicationJobOptionsResponseSchema,
+  JobApplicationSkipRequestSchema,
+  JobApplicationSkipResponseSchema,
+  JobApplicationSkipSchema,
 } from '../schemas/job-application.schema';
 
 export type IJobApplicationGetFormDto = z.input<
@@ -48,4 +51,11 @@ export type IJobApplicationReopenRequestDto = z.input<
 >;
 export type IJobApplicationReopenResponseDto = z.infer<
   typeof JobApplicationReopenResponseSchema
+>;
+export type IJobApplicationSkipDto = z.infer<typeof JobApplicationSkipSchema>;
+export type IJobApplicationSkipRequestDto = z.input<
+  typeof JobApplicationSkipRequestSchema
+>;
+export type IJobApplicationSkipResponseDto = z.infer<
+  typeof JobApplicationSkipResponseSchema
 >;

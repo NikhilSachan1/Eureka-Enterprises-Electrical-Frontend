@@ -14,6 +14,7 @@ import {
 import {
   EApplicationActorType,
   EApplicationHistoryKind,
+  EJobApplicationSkipStage,
 } from '../types/job-application.enum';
 
 const { sortOrder, sortField, pageSize, page, search } = FilterSchema.shape;
@@ -136,6 +137,15 @@ export const JobApplicationEventSchema = z.looseObject({
   resultChange: z.looseObject({ from: z.string(), to: z.string() }).nullable(),
 });
 
+/** A skipped MCQ test or interviews: why, who and when. */
+export const JobApplicationSkipSchema = z.looseObject({
+  id: uuidField,
+  stage: z.enum(EJobApplicationSkipStage),
+  reason: z.string(),
+  byName: z.string(),
+  at: z.string(),
+});
+
 export const JobApplicationDetailResponseSchema = z.looseObject({
   id: uuidField,
   status: z.enum(ECandidateApplicationStatus),
@@ -146,6 +156,7 @@ export const JobApplicationDetailResponseSchema = z.looseObject({
   job: z.looseObject({
     id: uuidField,
     title: z.string(),
+    designation: z.string().nullable().optional(),
     designationLabel: z.string().nullable(),
     location: z.string(),
     employmentType: z.string(),
@@ -155,6 +166,8 @@ export const JobApplicationDetailResponseSchema = z.looseObject({
   profile: CandidateProfileResponseSchema.omit({ completion: true }),
   allowedMoves: z.array(z.enum(ECandidateApplicationStatus)),
   history: z.array(JobApplicationEventSchema),
+  /** Newest first. */
+  skips: z.array(JobApplicationSkipSchema).default([]),
 });
 
 export const JobApplicationDocumentUrlResponseSchema = z.looseObject({
@@ -187,6 +200,19 @@ export const JobApplicationReopenRequestSchema = z
 export const JobApplicationReopenResponseSchema = z.looseObject({
   message: z.string(),
   status: z.enum(ECandidateApplicationStatus),
+});
+
+// ---------- Skip a stage ----------
+
+export const JobApplicationSkipRequestSchema = z
+  .object({
+    stage: z.enum(EJobApplicationSkipStage),
+    reason: z.string().trim().min(1),
+  })
+  .strict();
+
+export const JobApplicationSkipResponseSchema = z.looseObject({
+  message: z.string(),
 });
 
 /** The note field in the change-status dialog. */

@@ -7,14 +7,23 @@
         <p class="font-semibold text-content">{{ record.candidateName }}</p>
         <p class="text-xs text-content-secondary">{{ current.setupLabel }} · {{ record.jobTitle }}</p>
       </div>
-      <app-status-tag [value]="current.statusLabel" />
+      <app-status-pill-job-application
+        [label]="current.statusLabel"
+        [tone]="current.statusTone"
+      />
     </div>
 
-    @if (isChange() && current.changeToLabel) {
+    @if (isChange() && current.changeToLabel && current.changeToTone) {
       <div class="flex items-center justify-center gap-3">
-        <app-status-tag [value]="current.statusLabel" />
+        <app-status-pill-job-application
+          [label]="current.statusLabel"
+          [tone]="current.statusTone"
+        />
         <i class="pi pi-arrow-right text-lg text-content-secondary"></i>
-        <app-status-tag [value]="current.changeToLabel" />
+        <app-status-pill-job-application
+          [label]="current.changeToLabel"
+          [tone]="current.changeToTone"
+        />
       </div>
     }
 

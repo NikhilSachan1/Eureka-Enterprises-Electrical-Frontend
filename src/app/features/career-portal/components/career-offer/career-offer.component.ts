@@ -16,6 +16,8 @@ import { LoggerService } from '@core/services';
 import { ConfirmationDialogService } from '@shared/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { ESkeletonVariant } from '@shared/types';
+import { buildCompactTimelineConfig } from '@shared/config';
+import { TimelineComponent } from '@shared/components/timeline/timeline.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { OfferTermsComponent } from '../offer-terms/offer-terms.component';
 import {
@@ -34,7 +36,13 @@ import { toOfferView } from '../../utils/candidate-offer.util';
 /** `/career/offers/:offerId`: the offer like a letter; accept / ask for changes / decline open popups. */
 @Component({
   selector: 'app-career-offer',
-  imports: [NgClass, RouterLink, SkeletonComponent, OfferTermsComponent],
+  imports: [
+    NgClass,
+    RouterLink,
+    SkeletonComponent,
+    OfferTermsComponent,
+    TimelineComponent,
+  ],
   templateUrl: './career-offer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -67,6 +75,10 @@ export class CareerOfferComponent implements OnInit {
     return offer ? toOfferView(offer, offer.events) : null;
   });
   protected readonly jobTitle = computed(() => this.offer()?.jobTitle ?? '');
+  /** What happened to the offer, on the shared timeline. */
+  protected readonly eventsTimeline = computed(() =>
+    buildCompactTimelineConfig(this.view()?.events ?? [])
+  );
   protected readonly canRespond = computed(
     () => this.offer()?.canRespond ?? false
   );

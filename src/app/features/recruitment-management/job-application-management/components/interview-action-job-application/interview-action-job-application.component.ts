@@ -13,7 +13,7 @@ import { FormBase } from '@shared/base/form.base';
 import { ConfirmationDialogService } from '@shared/services';
 import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
+import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
 import { JobApplicationInterviewService } from '../../services/job-application-interview.service';
 import { buildInterviewActionJobApplicationFormConfig } from '../../config/form/interview-action-job-application.config';
 import { isResultCorrection } from '../../utils/job-application-interview.util';
@@ -32,7 +32,11 @@ import { IJobApplicationInterviewTarget } from '../../types/job-application-inte
 /** Dialog body for cancel (reason), feedback (rating + comments) and pass / fail / on hold (note). */
 @Component({
   selector: 'app-interview-action-job-application',
-  imports: [ReactiveFormsModule, InputFieldComponent, StatusTagComponent],
+  imports: [
+    ReactiveFormsModule,
+    InputFieldComponent,
+    StatusPillJobApplicationComponent,
+  ],
   templateUrl: './interview-action-job-application.component.html',
   styleUrl: './interview-action-job-application.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

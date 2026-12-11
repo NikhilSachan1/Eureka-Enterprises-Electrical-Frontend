@@ -80,6 +80,7 @@ export interface IJobApplicationTestView {
   /** Passed or failed: what a change moves it to. */
   changeTo: ECandidateTestStatus | null;
   changeToLabel: string | null;
+  changeToTone: EJobApplicationStageTone | null;
   /** HR's corrections, oldest first: reason and "Changed from … by … · when". */
   resultChanges: { note: string; byLine: string }[];
   review: IJobApplicationTestReviewItem[];

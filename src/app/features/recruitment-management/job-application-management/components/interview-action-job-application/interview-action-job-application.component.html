@@ -7,7 +7,10 @@
         <p class="font-semibold text-content">{{ record.candidateName }}</p>
         <p class="text-xs text-content-secondary">{{ current.title }} · {{ current.when }} · {{ record.jobTitle }}</p>
       </div>
-      <app-status-tag [value]="current.statusLabel" />
+      <app-status-pill-job-application
+        [label]="current.statusLabel"
+        [tone]="current.statusTone"
+      />
     </div>
 
     <form

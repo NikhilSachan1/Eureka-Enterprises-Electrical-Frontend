@@ -82,4 +82,7 @@ export {
 } from './chart.config';
 export { DEFAULT_PROGRESS_BAR_CONFIG } from './progress-bar.config';
 export { DEFAULT_KNOB_CONFIG } from './knob.config';
-export { DEFAULT_TIMELINE_CONFIG } from './timeline.config';
+export {
+  DEFAULT_TIMELINE_CONFIG,
+  buildCompactTimelineConfig,
+} from './timeline.config';

@@ -22,6 +22,7 @@ import {
 import {
   EJobApplicationAnswerFilter,
   EJobApplicationCardNoteTone,
+  EJobApplicationStageTone,
 } from '../types/job-application.enum';
 import {
   JOB_APPLICATION_CARD_VALUE_CLASS,
@@ -310,6 +311,7 @@ export const toJobApplicationTestView = (
     canChangeResult: test.canChangeResult,
     changeTo: oppositeResult(test.status),
     changeToLabel: changeToLabel(test.status),
+    changeToTone: changeToTone(test.status),
     resultChanges: test.resultChanges.map(change => ({
       note: change.reason,
       byLine: toActionByLine(
@@ -341,7 +343,14 @@ const oppositeResult = (
 
 const changeToLabel = (status: ECandidateTestStatus): string | null => {
   const to = oppositeResult(status);
-  return to ? JOB_APPLICATION_TEST_STATUS_LABELS[to] : null;
+  return to ? JOB_APPLICATION_TEST_STAGE[to].label : null;
+};
+
+const changeToTone = (
+  status: ECandidateTestStatus
+): EJobApplicationStageTone | null => {
+  const to = oppositeResult(status);
+  return to ? JOB_APPLICATION_TEST_STAGE[to].tone : null;
 };
 
 /** No test is waiting on the candidate or on HR, and none was passed (a pass settles it). */

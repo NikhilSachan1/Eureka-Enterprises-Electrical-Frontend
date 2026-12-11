@@ -125,6 +125,17 @@ export const JOB_APPLICATION_OFFER_STAGE_TONE: Record<
   [EOfferStatus.WITHDRAWN]: EJobApplicationStageTone.CANCELLED,
 };
 
+/** An offer version's pill on HR's cards: short, since the card says it is an offer. */
+export const JOB_APPLICATION_OFFER_STATUS_LABEL: Record<EOfferStatus, string> =
+  {
+    [EOfferStatus.SENT]: 'Awaiting reply',
+    [EOfferStatus.COUNTERED]: 'Counter-offer',
+    [EOfferStatus.ACCEPTED]: 'Accepted',
+    [EOfferStatus.DECLINED]: 'Declined',
+    [EOfferStatus.REVISED]: 'Revised',
+    [EOfferStatus.WITHDRAWN]: 'Withdrawn',
+  };
+
 /** The "right now" card's dot and heading colour. */
 export const JOB_APPLICATION_NOW_TONE_STYLE: Record<
   ENextStepTone,
@@ -163,6 +174,8 @@ export const JOB_APPLICATION_STAGE_TEXT = {
   ROUND_WITH: (round: string, interviewer: string) =>
     `${round} with ${interviewer}`,
   NO_OFFER: 'No offer yet',
+  SKIPPED: 'Skipped',
+  SKIPPED_ON: (day: string) => `Skipped on ${day}`,
   PER_MONTH: (amount: string) => `${amount} / month`,
   OFFER_CAPTION: (version: number, by: string) =>
     `Version ${version} · sent by ${by}`,
@@ -183,5 +196,8 @@ export const JOB_APPLICATION_NOW_FACT_LABELS = {
   OFFERED: 'Offered gross',
   ASKED: 'Candidate asks',
   JOINING: 'Joining',
-  REPLY_BY: 'Reply by',
+  REPLY_BY: 'Valid till',
+  SKIPPED_BY: 'Skipped by',
+  SKIPPED_ON: 'Skipped on',
+  REASON: 'Reason',
 } as const;

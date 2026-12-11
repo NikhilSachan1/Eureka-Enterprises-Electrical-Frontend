@@ -15,6 +15,11 @@ import {
 import { IJobApplicationTestDto } from '../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../types/job-application-interview.dto';
 import { IJobApplicationOfferDto } from '../types/job-application-offer.dto';
+import { IJobApplicationSkipDto } from '../types/job-application.dto';
+import {
+  activeInterviewSkip,
+  activeTestSkip,
+} from './job-application-skip.util';
 import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
 import {
   formatMoney,
@@ -77,7 +82,14 @@ export const toHrJourneyFacts = (
   };
 };
 
-const testStep = (tests: IJobApplicationTestDto[]): INextStep => {
+const testStep = (
+  tests: IJobApplicationTestDto[],
+  skips: IJobApplicationSkipDto[]
+): INextStep => {
+  const skip = activeTestSkip(skips, tests);
+  if (skip) {
+    return step(ENextStepTone.ACTION, TEXT.TEST_SKIPPED(skip.byName));
+  }
   const test = latestTest(tests);
   if (!test) {
     return step(ENextStepTone.ACTION, TEXT.SHORTLISTED);
@@ -115,8 +127,13 @@ const testStep = (tests: IJobApplicationTestDto[]): INextStep => {
 
 const interviewStep = (
   interviews: IJobApplicationInterviewDto[],
+  skips: IJobApplicationSkipDto[],
   now: number
 ): INextStep => {
+  const skip = activeInterviewSkip(skips, interviews);
+  if (skip) {
+    return step(ENextStepTone.ACTION, TEXT.INTERVIEWS_SKIPPED(skip.byName));
+  }
   const round = latestRound(interviews);
   if (!round) {
     return step(ENextStepTone.ACTION, TEXT.NO_ROUND);
@@ -179,6 +196,7 @@ export const toHrNextStep = (
   tests: IJobApplicationTestDto[],
   interviews: IJobApplicationInterviewDto[],
   offers: IJobApplicationOfferDto[],
+  skips: IJobApplicationSkipDto[] = [],
   now: number = Date.now()
 ): INextStep | null => {
   switch (status) {
@@ -187,9 +205,9 @@ export const toHrNextStep = (
     case ECandidateApplicationStatus.IN_REVIEW:
       return step(ENextStepTone.ACTION, TEXT.IN_REVIEW);
     case ECandidateApplicationStatus.SHORTLISTED:
-      return testStep(tests);
+      return testStep(tests, skips);
     case ECandidateApplicationStatus.INTERVIEW:
-      return interviewStep(interviews, now);
+      return interviewStep(interviews, skips, now);
     case ECandidateApplicationStatus.OFFERED:
       return offerStep(offers);
     case ECandidateApplicationStatus.HIRED:

@@ -4,7 +4,10 @@ import {
   EButtonSeverity,
   IOptionDropdown,
 } from '@shared/types';
-import { IJobApplicationGetBaseResponseDto } from './job-application.dto';
+import {
+  IJobApplicationGetBaseResponseDto,
+  IJobApplicationSkipDto,
+} from './job-application.dto';
 import {
   EJobApplicationCardNoteTone,
   EJobApplicationDetailTab,
@@ -134,6 +137,8 @@ export interface IJobApplicationDetailView {
   closure: IJobApplicationClosure | null;
   /** Rejected: the status a reopen moves it back to. */
   reopenTo: ECandidateApplicationStatus | null;
+  /** Stages HR skipped, newest first. */
+  skips: IJobApplicationSkipDto[];
 }
 
 /** The banner on a rejected or withdrawn application. */
@@ -260,4 +265,25 @@ export interface IJobApplicationStageSource {
   interviews: IJobApplicationInterviewDto[];
   /** Newest first. */
   offers: IJobApplicationOfferDto[];
+}
+
+/** The reason field of the skip dialog. */
+export interface IJobApplicationSkipForm {
+  reason: string | null;
+  [key: string]: unknown;
+}
+
+/** The application a skip dialog is for. */
+export interface IJobApplicationSkipTarget {
+  applicationId: string;
+  candidateName: string;
+  jobTitle: string;
+}
+
+/** The card shown in place of a skipped MCQ test or interviews. */
+export interface IJobApplicationSkipCard {
+  title: string;
+  statusLabel: string;
+  statusTone: EJobApplicationStageTone;
+  notes: IJobApplicationCardNote[];
 }

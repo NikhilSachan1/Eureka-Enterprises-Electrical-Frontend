@@ -1,16 +1,39 @@
 <div class="flex flex-col gap-4">
-  @if (canSchedule()) {
-    <div class="flex justify-end">
-      <app-button
-        [buttonConfig]="{
-          id: dialogType[scheduleButton.action],
-          label: scheduleButton.label,
-          icon: scheduleButton.icon,
-          severity: scheduleButton.severity,
-        }"
-        (onButtonClick)="onSchedule()"
-      />
+  @if (canSchedule() || canSkip()) {
+    <div class="flex flex-wrap justify-end gap-2">
+      @if (canSkip()) {
+        <app-button
+          [buttonConfig]="{
+            id: skipDialogType,
+            label: skipButton.label,
+            icon: skipButton.icon,
+            severity: skipButton.severity,
+          }"
+          (onButtonClick)="skip.emit()"
+        />
+      }
+      @if (canSchedule()) {
+        <app-button
+          [buttonConfig]="{
+            id: dialogType[scheduleButton.action],
+            label: scheduleButton.label,
+            icon: scheduleButton.icon,
+            severity: scheduleButton.severity,
+          }"
+          (onButtonClick)="onSchedule()"
+        />
+      }
     </div>
+  }
+
+  @if (skipCard(); as card) {
+    <app-detail-card-job-application
+      icon="pi pi-users"
+      [title]="card.title"
+      [statusLabel]="card.statusLabel"
+      [statusTone]="card.statusTone"
+      [notes]="card.notes"
+    />
   }
 
   @if (blockedReason(); as reason) {
@@ -57,13 +80,15 @@
         }
       </app-detail-card-job-application>
     } @empty {
-      <section class="rounded-lg border border-border bg-bg-paper shadow-sm">
-        <app-empty-messages
-          icon="pi pi-calendar-plus"
-          [title]="messages.NO_ROUNDS"
-          [description]="messages.EMPTY_HINT"
-        />
-      </section>
+      @if (!skipCard()) {
+        <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+          <app-empty-messages
+            icon="pi pi-calendar-plus"
+            [title]="messages.NO_ROUNDS"
+            [description]="messages.EMPTY_HINT"
+          />
+        </section>
+      }
     }
   }
 </div>

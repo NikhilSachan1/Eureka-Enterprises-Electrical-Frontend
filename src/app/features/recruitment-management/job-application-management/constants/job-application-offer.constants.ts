@@ -23,6 +23,14 @@ export const JOB_APPLICATION_OFFER_DEFAULTS = {
   PROBATION_NOTICE_DAYS: 15,
 } as const;
 
+/** Step numbers of the offer page. */
+export const JOB_APPLICATION_OFFER_STEP = {
+  ROLE: 1,
+  SALARY: 2,
+  PROBATION: 3,
+  SEND: 4,
+} as const;
+
 /** Query param on the offer page that names the version being revised. */
 export const JOB_APPLICATION_OFFER_REVISE_PARAM = 'revise';
 
@@ -79,7 +87,8 @@ export const JOB_APPLICATION_OFFER_VIEW_BUTTON = {
 export const JOB_APPLICATION_OFFER_MESSAGES = {
   SECTION_TITLE: 'Offer',
   NO_OFFER: 'No offer sent yet.',
-  NOT_READY: 'An offer can be sent once the latest interview round is passed.',
+  NOT_READY:
+    'An offer can be sent once the latest interview round is passed, or the interviews are skipped.',
   VERSION: (n: number) => `Version ${n}`,
   /** The card title: "Offer v2". */
   CARD_TITLE: (version: number) => `Offer v${version}`,
@@ -92,7 +101,7 @@ export const JOB_APPLICATION_OFFER_MESSAGES = {
   SUBTITLE: (version: number, sent: string) => `Version ${version} · ${sent}`,
   PER_MONTH: (amount: string) => `${amount} / month`,
   DATES: (joining: string, replyBy: string) =>
-    `Joining ${joining} · Reply by ${replyBy}`,
+    `Joining ${joining} · Valid till ${replyBy}`,
   DRAWER_HEADER: (version: number) => `Offer v${version} · structure`,
   DRAWER_SUBTITLE: (candidate: string) =>
     `${candidate}: the terms and the salary breakup, as the letter shows them.`,
@@ -113,7 +122,7 @@ export const JOB_APPLICATION_OFFER_MESSAGES = {
   },
   CANDIDATE_ASKS: 'Candidate asks for',
   EXPIRED_HINT:
-    'The reply date has passed. Send a revised offer with a new date, or withdraw it.',
+    'The offer has expired without a reply. Send a revised offer with a new date, or withdraw it.',
   HINT: {
     KEEP: 'Required. The candidate sees this reply; the offer goes back to them unchanged.',
     WITHDRAW:
@@ -134,27 +143,47 @@ export const JOB_APPLICATION_OFFER_PAGE_TEXT = {
   REVISE_TITLE: (version: number) => `Revise Offer (version ${version})`,
   SUBTITLE:
     'The candidate sees these terms and the salary breakup on their careers page, and can accept, decline or ask for changes.',
-  FOR: (candidate: string, job: string) => `${candidate} · ${job}`,
-  SECTION: {
-    ROLE: 'Role and dates',
-    PROBATION: 'Probation and notice',
-    OTHER: 'Other terms and note',
+  /** The candidate card on top of the page. */
+  CANDIDATE: {
+    OFFER_FOR: 'Offer for',
+    REVISING: (version: number) => `Revising version ${version}`,
+    NEW_OFFER: 'New offer',
+  },
+  /** The steps of the offer page. */
+  STEP: {
+    ROLE: 'Role & dates',
+    SALARY: 'Salary',
+    PROBATION: 'Probation & notice',
+    SEND: 'Review & send',
+  },
+  SUMMARY_TITLE: 'What the candidate will get',
+  SUMMARY: {
+    DESIGNATION: 'Designation',
+    LOCATION: 'Work location',
+    JOINING: 'Joining',
+    REPLY_BY: 'Valid till',
+    GROSS: 'Gross / month',
+    PROBATION: 'Probation',
+    NOTICE: 'Notice period',
+  },
+  SUMMARY_VALUE: {
+    EMPTY: '—',
+    NO_PROBATION: 'None',
+    MONTHS: (months: number) => `${months} month${months === 1 ? '' : 's'}`,
+    DAYS: (days: number) => `${days} day${days === 1 ? '' : 's'}`,
   },
   COUNTER_TITLE: 'What the candidate asked for',
   SUBMIT_SEND: 'Send Offer',
   SUBMIT_REVISE: 'Send Revised Offer',
   HINT: {
-    DESIGNATION: 'As it will appear on the offer.',
     VALID_UNTIL: (days: number) =>
-      `The last day the candidate can reply; at most ${days} days from today and not after the joining date.`,
+      `The candidate can accept until this day; after it the offer expires. At most ${days} days from today, and not after the joining date.`,
     PROBATION_NOTICE: 'Notice period while on probation.',
     NOTICE: 'Notice period once confirmed.',
-    TERMS:
-      'Benefits, working hours, documents to bring on day one. The candidate sees this.',
     NOTE_SEND:
-      'Optional. A short message with the offer; the candidate sees it.',
+      'Optional. A one-time personal message sent with this offer, shown in its discussion; it is not part of the terms.',
     NOTE_REVISE:
-      'Optional. Say what changed; the candidate sees it with the new version.',
+      'Optional. Say what changed in this version; shown in the discussion, not part of the terms.',
   },
   LOADING: {
     SEND: { title: 'Sending', message: 'Sending the offer…' },
@@ -164,7 +193,7 @@ export const JOB_APPLICATION_OFFER_PAGE_TEXT = {
     LOAD: 'Could not load the application.',
     NOT_OPEN: 'This offer can no longer be revised.',
     VALID_AFTER_JOINING:
-      'The reply date must be on or before the joining date.',
+      'The offer must be valid till a day on or before the joining date.',
     PROBATION: 'Give the probation period in months.',
     GROSS: 'Give the monthly gross salary.',
   },

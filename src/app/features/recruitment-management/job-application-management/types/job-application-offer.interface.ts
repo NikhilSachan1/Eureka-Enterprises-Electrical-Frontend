@@ -19,6 +19,8 @@ export interface IJobApplicationOfferView extends IOfferView {
   /** Sent, asked for changes, kept, accepted…: when and by whom. */
   steps: IJobApplicationCardStep[];
   statusTone: EJobApplicationStageTone;
+  /** "Revised", "Expired": short, for the pill. */
+  statusLabel: string;
   canRevise: boolean;
   canWithdraw: boolean;
   canKeep: boolean;
@@ -47,9 +49,25 @@ export interface ISendOfferForm {
   hra: number | null;
   specialAllowance: number | null;
   pfApplicable: boolean;
-  terms: string | null;
   note: string | null;
   [key: string]: unknown;
+}
+
+/** Who the offer page is for: the candidate and the job. */
+export interface IJobApplicationOfferCandidateCard {
+  name: string;
+  initials: string;
+  email: string;
+  phone: string;
+  jobTitle: string;
+  /** "Graduate Engineer Trainee · Noida · Full time" */
+  jobMeta: string;
+}
+
+/** One line of the summary on the offer page's last step. */
+export interface IJobApplicationOfferSummaryItem {
+  label: string;
+  value: string;
 }
 
 /** The keep / withdraw dialog form. */

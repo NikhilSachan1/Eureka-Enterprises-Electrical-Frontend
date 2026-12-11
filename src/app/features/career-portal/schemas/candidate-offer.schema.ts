@@ -38,7 +38,10 @@ export const OfferTermsSchema = z.looseObject({
   version: z.number().int().positive(),
   status: z.enum(EOfferStatus),
   isExpired: z.boolean(),
+  /** The designation's label. */
   designation: z.string(),
+  /** The code from the designation list; older offers hold free text. */
+  designationCode: z.string().optional(),
   workLocation: z.string().nullable(),
   joiningDate: z.string(),
   validUntil: z.string(),

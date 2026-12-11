@@ -19,6 +19,12 @@ import {
   JOB_APPLICATION_VIEW_ANSWERS_ACTION,
 } from '../../constants/job-application-test.constants';
 import {
+  JOB_APPLICATION_SKIP_BUTTON,
+  JOB_APPLICATION_SKIP_DIALOG_TYPE,
+} from '../../constants/job-application-skip.constants';
+import { EJobApplicationSkipStage } from '../../types/job-application.enum';
+import { IJobApplicationSkipCard } from '../../types/job-application.interface';
+import {
   IJobApplicationTestAction,
   IJobApplicationTestActionEvent,
   IJobApplicationTestView,
@@ -44,7 +50,12 @@ export class TestsJobApplicationComponent {
   readonly canSend = input(false);
   readonly isBeforeShortlist = input(false);
   readonly hasPassedTest = input(false);
+  /** HR can go on without a test. */
+  readonly canSkip = input(false);
+  /** The test was skipped and nothing was sent since. */
+  readonly skipCard = input<IJobApplicationSkipCard | null>(null);
   readonly send = output<void>();
+  readonly skip = output<void>();
   readonly action = output<IJobApplicationTestActionEvent>();
   readonly answers = output<IJobApplicationTestView>();
 
@@ -54,6 +65,9 @@ export class TestsJobApplicationComponent {
   protected readonly messages = JOB_APPLICATION_TEST_MESSAGES;
   protected readonly sendAction = JOB_APPLICATION_SEND_TEST_ACTION;
   protected readonly viewAnswers = JOB_APPLICATION_VIEW_ANSWERS_ACTION;
+  protected readonly skipButton =
+    JOB_APPLICATION_SKIP_BUTTON[EJobApplicationSkipStage.TEST];
+  protected readonly skipDialogType = JOB_APPLICATION_SKIP_DIALOG_TYPE;
 
   protected readonly latest = computed(() => this.tests()[0] ?? null);
   /** The buttons the latest test offers HR. */

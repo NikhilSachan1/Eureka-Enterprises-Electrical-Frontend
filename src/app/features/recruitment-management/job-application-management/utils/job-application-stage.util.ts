@@ -4,10 +4,7 @@ import { EInterviewStatus } from '@features/career-portal/types/candidate-interv
 import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
 import { INextStep } from '@features/career-portal/types/application-journey.interface';
 import { INTERVIEW_ROUND_LABELS } from '@features/career-portal/constants/career-interview.constants';
-import {
-  OFFER_EXPIRED_META,
-  OFFER_STATUS_META,
-} from '@features/career-portal/constants/career-offer.constants';
+import { OFFER_EXPIRED_META } from '@features/career-portal/constants/career-offer.constants';
 import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
 import {
   formatMoney,
@@ -21,6 +18,7 @@ import {
 import {
   JOB_APPLICATION_NOW_FACT_LABELS,
   JOB_APPLICATION_OFFER_STAGE_TONE,
+  JOB_APPLICATION_OFFER_STATUS_LABEL,
   JOB_APPLICATION_ROUND_STAGE,
   JOB_APPLICATION_STAGE_TEXT,
   JOB_APPLICATION_TEST_STAGE,
@@ -39,6 +37,11 @@ import {
 import { IJobApplicationTestDto } from '../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../types/job-application-interview.dto';
 import { IJobApplicationOfferDto } from '../types/job-application-offer.dto';
+import { IJobApplicationSkipDto } from '../types/job-application.dto';
+import {
+  activeInterviewSkip,
+  activeTestSkip,
+} from './job-application-skip.util';
 
 const TEXT = JOB_APPLICATION_STAGE_TEXT;
 const FACT = JOB_APPLICATION_NOW_FACT_LABELS;
@@ -65,12 +68,28 @@ const roundName = (round: IJobApplicationInterviewDto): string =>
   );
 
 const offerStatus = (offer: IJobApplicationOfferDto): string =>
-  (offer.isExpired ? OFFER_EXPIRED_META : OFFER_STATUS_META[offer.status])
-    .label;
+  offer.isExpired
+    ? OFFER_EXPIRED_META.label
+    : JOB_APPLICATION_OFFER_STATUS_LABEL[offer.status];
 
 const isBeforeShortlist = (status: ECandidateApplicationStatus): boolean =>
   status === ECandidateApplicationStatus.APPLIED ||
   status === ECandidateApplicationStatus.IN_REVIEW;
+
+/** A skipped stage's card: who skipped it and when. */
+const skippedTile = (
+  base: Pick<IJobApplicationStageTile, 'id' | 'label' | 'icon' | 'isReached'>,
+  skip: IJobApplicationSkipDto
+): IJobApplicationStageTile => ({
+  ...base,
+  value: TEXT.EMPTY,
+  caption: TEXT.BY(
+    TEXT.SKIPPED_ON(dayLabel.format(new Date(skip.at))),
+    skip.byName
+  ),
+  status: TEXT.SKIPPED,
+  tone: EJobApplicationStageTone.INFO,
+});
 
 const profileTile = (
   detail: IJobApplicationDetailView,
@@ -94,6 +113,10 @@ const testTile = (
   isReached: boolean
 ): IJobApplicationStageTile => {
   const base = { ...TABS[EJobApplicationDetailTab.TEST], isReached };
+  const skip = activeTestSkip(source.detail.skips, source.tests);
+  if (skip) {
+    return skippedTile(base, skip);
+  }
   const index = latestTestIndex(source.tests);
   const test = source.tests[index];
   const view = source.testViews[index];
@@ -122,9 +145,14 @@ const testTile = (
 
 const interviewTile = (
   interviews: IJobApplicationInterviewDto[],
+  skips: IJobApplicationSkipDto[],
   isReached: boolean
 ): IJobApplicationStageTile => {
   const base = { ...TABS[EJobApplicationDetailTab.INTERVIEWS], isReached };
+  const skip = activeInterviewSkip(skips, interviews);
+  if (skip) {
+    return skippedTile(base, skip);
+  }
   const rounds = liveRounds(interviews);
   const latest = rounds.at(-1);
   if (!latest) {
@@ -185,6 +213,7 @@ export const toJobApplicationStageTiles = (
   testTile(source, reached.has(EJobApplicationDetailTab.TEST)),
   interviewTile(
     source.interviews,
+    source.detail.skips,
     reached.has(EJobApplicationDetailTab.INTERVIEWS)
   ),
   offerTile(source.offers, reached.has(EJobApplicationDetailTab.OFFER)),
@@ -198,9 +227,19 @@ const profileFacts = (
   { label: FACT.JOB, value: detail.jobTitle },
 ];
 
+const skipFacts = (skip: IJobApplicationSkipDto): IJobApplicationNowFact[] => [
+  { label: FACT.SKIPPED_BY, value: skip.byName },
+  { label: FACT.SKIPPED_ON, value: dayLabel.format(new Date(skip.at)) },
+  { label: FACT.REASON, value: skip.reason },
+];
+
 const testFacts = (
   source: IJobApplicationStageSource
 ): IJobApplicationNowFact[] => {
+  const skip = activeTestSkip(source.detail.skips, source.tests);
+  if (skip) {
+    return skipFacts(skip);
+  }
   const index = latestTestIndex(source.tests);
   const test = source.tests[index];
   const view = source.testViews[index];
@@ -220,8 +259,13 @@ const testFacts = (
 };
 
 const interviewFacts = (
-  interviews: IJobApplicationInterviewDto[]
+  interviews: IJobApplicationInterviewDto[],
+  skips: IJobApplicationSkipDto[]
 ): IJobApplicationNowFact[] => {
+  const skip = activeInterviewSkip(skips, interviews);
+  if (skip) {
+    return skipFacts(skip);
+  }
   const latest = liveRounds(interviews).at(-1);
   return latest
     ? [
@@ -275,7 +319,7 @@ export const toJobApplicationNowView = (
     [EJobApplicationDetailTab.PROFILE]: () => profileFacts(source.detail),
     [EJobApplicationDetailTab.TEST]: () => testFacts(source),
     [EJobApplicationDetailTab.INTERVIEWS]: () =>
-      interviewFacts(source.interviews),
+      interviewFacts(source.interviews, source.detail.skips),
     [EJobApplicationDetailTab.OFFER]: () => offerFacts(source.offers),
   };
   return { step, facts: factsByStage[stage](), stage };

@@ -210,7 +210,11 @@ export type {
   TActivityTimelineDetailVariant,
   TActivityTimelineTone,
 } from './activity-timeline/activity-timeline.interface';
-export { ETimelineLayout, ETimelineAlign } from './timeline/timeline.types';
+export {
+  ETimelineLayout,
+  ETimelineAlign,
+  ETimelineVariant,
+} from './timeline/timeline.types';
 export type {
   ILineItemsColumnFieldsConfig,
   ILineItemsTableColumn,

@@ -118,17 +118,24 @@
     @if (offer.events.length) {
       <section class="mt-4 rounded-2xl border border-border bg-bg-paper p-5 shadow-sm sm:p-6">
         <h2 class="text-sm font-semibold text-content">{{ text.TIMELINE }}</h2>
-        <ol class="mt-3 flex flex-col gap-3">
-          @for (event of offer.events; track $index) {
-            <li class="border-l-2 border-primary-200 pl-3">
-              <p class="text-sm font-medium text-content">{{ event.title }}</p>
-              @if (event.note) {
-                <p class="whitespace-pre-line text-sm text-content-secondary">{{ event.note }}</p>
-              }
-              <p class="text-[11px] text-content-secondary">{{ event.byLine }}</p>
-            </li>
-          }
-        </ol>
+        <app-timeline
+          class="mt-3"
+          [config]="eventsTimeline()"
+        >
+          <ng-template #marker>
+            <span class="mt-1 block h-3 w-3 shrink-0 rounded-full border-2 border-primary-500 bg-bg-paper"></span>
+          </ng-template>
+          <ng-template
+            #content
+            let-event
+          >
+            <p class="m-0 text-sm font-medium text-content">{{ event.title }}</p>
+            @if (event.note) {
+              <p class="m-0 whitespace-pre-line text-sm text-content-secondary">{{ event.note }}</p>
+            }
+            <p class="m-0 text-[11px] text-content-secondary">{{ event.byLine }}</p>
+          </ng-template>
+        </app-timeline>
       </section>
     }
   }

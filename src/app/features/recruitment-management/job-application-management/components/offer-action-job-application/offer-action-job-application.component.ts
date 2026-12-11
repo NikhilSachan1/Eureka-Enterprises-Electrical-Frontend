@@ -1,3 +1,4 @@
+import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +8,6 @@ import {
   OnInit,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NgClass } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { FormBase } from '@shared/base/form.base';
@@ -25,7 +25,11 @@ import {
 /** Dialog body for keeping an offer after a counter-offer (reply) or withdrawing it (reason). */
 @Component({
   selector: 'app-offer-action-job-application',
-  imports: [NgClass, ReactiveFormsModule, InputFieldComponent],
+  imports: [
+    ReactiveFormsModule,
+    InputFieldComponent,
+    StatusPillJobApplicationComponent,
+  ],
   templateUrl: './offer-action-job-application.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -326,7 +326,10 @@
                 [canSend]="canSendTest()"
                 [isBeforeShortlist]="isBeforeShortlist()"
                 [hasPassedTest]="hasPassedTest()"
+                [canSkip]="canSkipTest()"
+                [skipCard]="testSkipCard()"
                 (send)="onSendTest()"
+                (skip)="onSkip(EJobApplicationSkipStage.TEST)"
                 (action)="onTestAction($event.action, $event.test)"
                 (answers)="openAnswers($event)"
               />
@@ -346,6 +349,9 @@
                 [canManage]="canChangeStatus()"
                 [hasOpenTest]="hasOpenTest()"
                 [hasFailedTest]="hasFailedTest()"
+                [canSkip]="canSkipInterviews()"
+                [skipCard]="interviewSkipCard()"
+                (skip)="onSkip(EJobApplicationSkipStage.INTERVIEW)"
                 (changed)="onInterviewsChanged()"
                 (interviewsLoaded)="onInterviewsLoaded($event)"
               />
@@ -382,33 +388,36 @@
                 {{ app.history.length }}
               </span>
             </header>
-            <ol
-              class="m-0 flex list-none flex-col overflow-y-auto border-t border-border px-5 pt-4 xl:max-h-[calc(100vh-9rem)]"
-            >
-              @for (event of app.history; track event.id; let last = $last) {
-                <li class="relative flex gap-3 pb-4">
-                  @if (!last) {
-                    <span class="absolute left-[7px] top-4 h-full w-px bg-border"></span>
-                  }
+            <div class="overflow-y-auto border-t border-border px-5 py-4 xl:max-h-[calc(100vh-9rem)]">
+              <app-timeline [config]="historyTimeline()">
+                <ng-template
+                  #marker
+                  let-event
+                >
                   <span
-                    class="relative mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2"
+                    class="mt-1 block h-[15px] w-[15px] shrink-0 rounded-full border-2"
                     [ngClass]="event.dotClass"
                   ></span>
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold text-content">{{ event.title }}</p>
-                    @if (event.detail) {
-                      <p class="text-xs text-content">{{ event.detail }}</p>
-                    }
-                    <p class="text-xs text-content-secondary">{{ event.at }} · {{ event.byLine }}</p>
-                    @if (event.note) {
-                      <p class="mt-1.5 whitespace-pre-line rounded-md bg-surface-50 px-2.5 py-1.5 text-xs text-content">
-                        {{ event.note }}
-                      </p>
-                    }
-                  </div>
-                </li>
-              }
-            </ol>
+                </ng-template>
+                <ng-template
+                  #content
+                  let-event
+                >
+                  <p class="m-0 text-sm font-semibold text-content">{{ event.title }}</p>
+                  @if (event.detail) {
+                    <p class="m-0 text-xs text-content">{{ event.detail }}</p>
+                  }
+                  <p class="m-0 text-xs text-content-secondary">{{ event.at }} · {{ event.byLine }}</p>
+                  @if (event.note) {
+                    <p
+                      class="m-0 mt-1.5 whitespace-pre-line rounded-md bg-surface-50 px-2.5 py-1.5 text-xs text-content"
+                    >
+                      {{ event.note }}
+                    </p>
+                  }
+                </ng-template>
+              </app-timeline>
+            </div>
           </section>
         </aside>
       </div>

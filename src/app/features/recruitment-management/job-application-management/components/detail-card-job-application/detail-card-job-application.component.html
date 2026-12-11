@@ -11,17 +11,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="m-0 text-base font-semibold text-content">{{ title() }}</h3>
           @if (statusLabel(); as status) {
-            @let style = statusStyle[statusTone()];
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
-              [ngClass]="style.pill"
-            >
-              <span
-                class="h-1.5 w-1.5 rounded-full"
-                [ngClass]="style.dot"
-              ></span>
-              {{ status }}
-            </span>
+            <app-status-pill-job-application
+              [label]="status"
+              [tone]="statusTone()"
+            />
           }
           @if (flag(); as flag) {
             <span class="rounded-full bg-primary-500 px-2 py-0.5 text-[11px] font-semibold text-white">{{ flag }}</span>
@@ -74,39 +67,21 @@
       <p class="m-0 mb-3 text-[11px] font-semibold uppercase tracking-wider text-content-secondary">
         {{ text.TIMELINE }}
       </p>
-      <ol class="m-0 flex list-none flex-col gap-4 p-0 md:flex-row md:gap-0">
-        @for (step of steps(); track $index; let last = $last) {
-          @let tone = noteTone[step.tone];
-          <li class="relative flex min-w-0 gap-3 md:flex-1 md:flex-col md:gap-2 md:pr-4">
-            @if (!last) {
-              <span
-                class="absolute left-3 top-6 h-[calc(100%-0.5rem)] w-px bg-border md:left-6 md:right-0 md:top-3 md:h-px md:w-auto"
-                aria-hidden="true"
-              ></span>
-            }
-            <span
-              class="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-bg-paper"
-              [ngClass]="tone.iconBox"
-            >
-              <i [class]="step.icon + ' text-[10px]'"></i>
-            </span>
-            <div class="min-w-0">
-              <p class="m-0 text-sm font-semibold text-content">{{ step.label }}</p>
-              <p class="m-0 text-xs text-content-secondary">{{ step.at }}</p>
-              @if (step.byName) {
-                <p class="m-0 mt-1.5 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-content">
-                  <span
-                    class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 text-[9px] font-bold text-primary-700"
-                  >
-                    {{ step.byInitials }}
-                  </span>
-                  <span class="truncate">{{ step.byName }}</span>
-                </p>
-              }
-            </div>
-          </li>
-        }
-      </ol>
+      <!-- Shared timeline, in a row -->
+      <app-timeline [config]="rowTimeline()">
+        <ng-template
+          #marker
+          let-step
+        >
+          <ng-container *ngTemplateOutlet="stepMarker; context: { $implicit: step }" />
+        </ng-template>
+        <ng-template
+          #content
+          let-step
+        >
+          <ng-container *ngTemplateOutlet="stepContent; context: { $implicit: step }" />
+        </ng-template>
+      </app-timeline>
     </div>
   }
 
@@ -167,3 +142,33 @@
 
   <ng-content />
 </section>
+
+<ng-template
+  #stepMarker
+  let-step
+>
+  <span
+    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-sm ring-4 ring-bg-paper"
+    [ngClass]="step.iconBox"
+  >
+    <i [class]="step.icon + ' text-[11px]'"></i>
+  </span>
+</ng-template>
+
+<ng-template
+  #stepContent
+  let-step
+>
+  <p class="m-0 text-sm font-semibold text-content">{{ step.label }}</p>
+  <p class="m-0 text-xs text-content-secondary">{{ step.at }}</p>
+  @if (step.byName) {
+    <p class="m-0 mt-1.5 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-content">
+      <span
+        class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 text-[9px] font-bold text-primary-700"
+      >
+        {{ step.byInitials }}
+      </span>
+      <span class="truncate">{{ step.byName }}</span>
+    </p>
+  }
+</ng-template>

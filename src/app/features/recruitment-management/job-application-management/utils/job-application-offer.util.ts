@@ -2,24 +2,32 @@ import { transformDateFormat } from '@shared/utility';
 import {
   formatMoney,
   formatOfferDateTime,
+  formatOfferDay,
   toOfferView,
 } from '@features/career-portal/utils/candidate-offer.util';
 import {
   EOfferEventKind,
   EOfferStatus,
 } from '@features/career-portal/types/candidate-offer.enum';
-import { JOB_APPLICATION_OFFER_STAGE_TONE } from '../constants/job-application-stage.constants';
+import {
+  JOB_APPLICATION_OFFER_STAGE_TONE,
+  JOB_APPLICATION_OFFER_STATUS_LABEL,
+} from '../constants/job-application-stage.constants';
 import { toCardNote, toCardStep } from './job-application-card.util';
 import { deriveGrossFromEarnings } from '@features/payroll-management/shared/utils/salary-calculation.util';
 import {
   JOB_APPLICATION_OFFER_DEFAULTS,
   JOB_APPLICATION_OFFER_MESSAGES,
+  JOB_APPLICATION_OFFER_PAGE_TEXT,
 } from '../constants/job-application-offer.constants';
 import {
   JOB_APPLICATION_CARD_VALUE_CLASS,
   JOB_APPLICATION_OFFER_CARD,
 } from '../constants/job-application-card.constants';
-import { OFFER_TEXT } from '@features/career-portal/constants/career-offer.constants';
+import {
+  OFFER_EXPIRED_META,
+  OFFER_TEXT,
+} from '@features/career-portal/constants/career-offer.constants';
 import { IOfferView } from '@features/career-portal/types/career-offer.interface';
 import {
   EJobApplicationCardNoteTone,
@@ -30,6 +38,7 @@ import {
   IJobApplicationSendOfferRequestDto,
 } from '../types/job-application-offer.dto';
 import {
+  IJobApplicationOfferSummaryItem,
   IJobApplicationOfferView,
   ISendOfferForm,
 } from '../types/job-application-offer.interface';
@@ -166,6 +175,9 @@ export const toJobApplicationOfferView = (
     fields: offerCardFields(view, grossChange(offer, previous)),
     notes: offerCardNotes(offer, view),
     steps: offerCardSteps(offer),
+    statusLabel: offer.isExpired
+      ? OFFER_EXPIRED_META.label
+      : JOB_APPLICATION_OFFER_STATUS_LABEL[offer.status],
     statusTone:
       offer.isExpired && offer.status === EOfferStatus.SENT
         ? EJobApplicationStageTone.ACTION
@@ -213,7 +225,7 @@ const futureDay = (day: string): Date | null => {
 
 /** A new offer: the job's title and place, default dates and terms, no salary yet. */
 export const newOfferFormValues = (
-  designation: string,
+  designation: string | null,
   workLocation: string | null
 ): Partial<ISendOfferForm> => ({
   designation,
@@ -225,7 +237,6 @@ export const newOfferFormValues = (
   probationNoticeDays: DEFAULTS.PROBATION_NOTICE_DAYS,
   noticePeriodDays: DEFAULTS.NOTICE_DAYS,
   pfApplicable: true,
-  terms: null,
   note: null,
 });
 
@@ -235,7 +246,7 @@ export const reviseOfferFormValues = (
 ): Partial<ISendOfferForm> => {
   const { salary } = offer;
   return {
-    designation: offer.designation,
+    designation: offer.designationCode ?? offer.designation,
     workLocation: offer.workLocation,
     joiningDate: futureDay(offer.joiningDate),
     validUntil:
@@ -255,7 +266,6 @@ export const reviseOfferFormValues = (
     hra: salary.hra,
     specialAllowance: salary.specialAllowance,
     pfApplicable: salary.pfApplicable,
-    terms: offer.terms,
     note: null,
   };
 };
@@ -284,7 +294,69 @@ export const toSendOfferRequest = (
     hra: Number(form.hra ?? 0),
     specialAllowance: Number(form.specialAllowance ?? 0),
     pfApplicable: form.pfApplicable !== false,
-    terms: form.terms,
     note: form.note,
   };
+};
+
+/** The form's starting values, split by the step each field sits on. */
+export const toOfferStepValues = (
+  values: Partial<ISendOfferForm>,
+  steps: Record<string, object>
+): Record<string, Partial<ISendOfferForm>> =>
+  Object.fromEntries(
+    Object.entries(steps).map(([step, fields]) => [
+      step,
+      Object.fromEntries(
+        Object.keys(fields)
+          .filter(key => key in values)
+          .map(key => [key, values[key]])
+      ) as Partial<ISendOfferForm>,
+    ])
+  );
+
+/** The last step's summary of what the candidate will get. */
+export const toOfferSummary = (
+  form: Partial<ISendOfferForm>,
+  designationLabel: string | null
+): IJobApplicationOfferSummaryItem[] => {
+  const { SUMMARY, SUMMARY_VALUE } = JOB_APPLICATION_OFFER_PAGE_TEXT;
+  const day = (value: Date | null | undefined): string =>
+    value ? formatOfferDay(transformDateFormat(value)) : SUMMARY_VALUE.EMPTY;
+  const count = (
+    value: number | null | undefined,
+    unit: (n: number) => string
+  ): string =>
+    value === null || value === undefined
+      ? SUMMARY_VALUE.EMPTY
+      : unit(Number(value));
+  return [
+    {
+      label: SUMMARY.DESIGNATION,
+      value: designationLabel ?? SUMMARY_VALUE.EMPTY,
+    },
+    {
+      label: SUMMARY.LOCATION,
+      value: form.workLocation?.trim()
+        ? form.workLocation.trim()
+        : SUMMARY_VALUE.EMPTY,
+    },
+    { label: SUMMARY.JOINING, value: day(form.joiningDate) },
+    { label: SUMMARY.REPLY_BY, value: day(form.validUntil) },
+    {
+      label: SUMMARY.GROSS,
+      value: form.grossSalary
+        ? formatMoney(Number(form.grossSalary))
+        : SUMMARY_VALUE.EMPTY,
+    },
+    {
+      label: SUMMARY.PROBATION,
+      value: form.isProbation
+        ? count(form.probationMonths, SUMMARY_VALUE.MONTHS)
+        : SUMMARY_VALUE.NO_PROBATION,
+    },
+    {
+      label: SUMMARY.NOTICE,
+      value: count(form.noticePeriodDays, SUMMARY_VALUE.DAYS),
+    },
+  ];
 };

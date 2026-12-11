@@ -11,32 +11,45 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { finalize, forkJoin, of } from 'rxjs';
 import { FormBase } from '@shared/base/form.base';
-import { RouterNavigationService } from '@shared/services';
+import {
+  AppConfigurationService,
+  RouterNavigationService,
+} from '@shared/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { ESkeletonVariant, IPageHeaderConfig } from '@shared/types';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
+import { StepperComponent } from '@shared/components/stepper/stepper.component';
 import { SalaryStructureEditorComponent } from '@features/payroll-management/shared/components/salary-structure-editor/salary-structure-editor.component';
 import { OFFER_TEXT } from '@features/career-portal/constants/career-offer.constants';
 import { JobApplicationService } from '../../services/job-application.service';
 import { JobApplicationOfferService } from '../../services/job-application-offer.service';
-import { buildSendOfferJobApplicationFormConfig } from '../../config/form/send-offer-job-application.config';
-import { JOB_APPLICATION_OFFER_PAGE_TEXT } from '../../constants/job-application-offer.constants';
 import {
+  buildSendOfferJobApplicationFormConfig,
+  SEND_OFFER_STEPPER_CONFIG,
+} from '../../config/form/send-offer-job-application.config';
+import {
+  JOB_APPLICATION_OFFER_PAGE_TEXT,
+  JOB_APPLICATION_OFFER_STEP,
+} from '../../constants/job-application-offer.constants';
+import {
+  IJobApplicationOfferCandidateCard,
   IJobApplicationOfferView,
   ISendOfferForm,
 } from '../../types/job-application-offer.interface';
-import { fullName } from '../../utils/job-application.util';
+import { toOfferCandidateCard } from '../../utils/job-application.util';
 import {
   newOfferFormValues,
   reviseOfferFormValues,
   toJobApplicationOfferView,
+  toOfferStepValues,
+  toOfferSummary,
   toSendOfferRequest,
 } from '../../utils/job-application-offer.util';
 
-/** Send a job offer, or a revised version of one: role and dates, monthly salary breakup, terms. */
+/** Send a job offer, or a revised version of one, in four steps: role and dates, salary, probation and notice, review. */
 @Component({
   selector: 'app-send-offer-job-application',
   imports: [
@@ -46,6 +59,7 @@ import {
     ButtonComponent,
     SkeletonComponent,
     SalaryStructureEditorComponent,
+    StepperComponent,
   ],
   templateUrl: './send-offer-job-application.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +71,7 @@ export class SendOfferJobApplicationComponent
   private readonly jobApplicationService = inject(JobApplicationService);
   private readonly offerService = inject(JobApplicationOfferService);
   private readonly routerNavigationService = inject(RouterNavigationService);
+  private readonly appConfigurationService = inject(AppConfigurationService);
 
   /** Route param, bound by withComponentInputBinding. */
   readonly applicationId = input.required<string>();
@@ -65,15 +80,32 @@ export class SendOfferJobApplicationComponent
 
   protected readonly text = JOB_APPLICATION_OFFER_PAGE_TEXT;
   protected readonly offerText = OFFER_TEXT;
+  protected readonly STEP = JOB_APPLICATION_OFFER_STEP;
   protected readonly ESkeletonVariant = ESkeletonVariant;
   protected readonly isLoading = signal(true);
   protected readonly hasLoadFailed = signal(false);
   protected readonly isFormReady = signal(false);
   protected readonly showProbation = signal(true);
-  protected readonly forLine = signal('');
+  protected readonly candidate =
+    signal<IJobApplicationOfferCandidateCard | null>(null);
   /** The version being revised, shown with what the candidate asked for. */
   protected readonly revising = signal<IJobApplicationOfferView | null>(null);
-  private initialValues: Partial<ISendOfferForm> = {};
+  private initialValues: Record<string, Partial<ISendOfferForm>> = {};
+  /** On the last step: what goes out. Read again each time the step changes. */
+  protected readonly summary = computed(() => {
+    if (
+      this.activeStep() !== JOB_APPLICATION_OFFER_STEP.SEND ||
+      !this.isFormReady()
+    ) {
+      return [];
+    }
+    const values = this.multiStepForm.getRawData();
+    const label =
+      this.appConfigurationService
+        .designations()
+        .find(option => option.value === values.designation)?.label ?? null;
+    return toOfferSummary(values, label);
+  });
 
   protected readonly pageHeaderConfig = computed<Partial<IPageHeaderConfig>>(
     () => {
@@ -118,17 +150,15 @@ export class SendOfferJobApplicationComponent
             this.goBack();
             return;
           }
-          this.forLine.set(
-            this.text.FOR(fullName(detail.candidate), detail.job.title)
-          );
+          this.candidate.set(toOfferCandidateCard(detail));
           this.revising.set(offer ? toJobApplicationOfferView(offer) : null);
-          this.initialValues = offer
+          const values = offer
             ? reviseOfferFormValues(offer)
             : newOfferFormValues(
-                detail.job.designationLabel ?? detail.job.title,
+                detail.job.designation ?? null,
                 detail.job.location
               );
-          this.buildForm(!!offer);
+          this.buildForm(!!offer, values);
         },
         error: error => {
           this.hasLoadFailed.set(true);
@@ -140,12 +170,19 @@ export class SendOfferJobApplicationComponent
       });
   }
 
-  private buildForm(isRevise: boolean): void {
-    this.form = this.formService.createForm<ISendOfferForm>(
-      buildSendOfferJobApplicationFormConfig(isRevise),
-      { destroyRef: this.destroyRef, defaultValues: this.initialValues }
+  private buildForm(isRevise: boolean, values: Partial<ISendOfferForm>): void {
+    const config = buildSendOfferJobApplicationFormConfig(isRevise);
+    this.initialValues = toOfferStepValues(values, config.fields);
+    this.stepperConfig = SEND_OFFER_STEPPER_CONFIG;
+    this.multiStepForm = this.formService.createMultiStepForm<ISendOfferForm>(
+      config,
+      this.destroyRef,
+      this.initialValues
     );
-    const probation = this.form.formGroup.get('isProbation');
+    const probation =
+      this.multiStepForm.forms[
+        JOB_APPLICATION_OFFER_STEP.PROBATION
+      ].formGroup.get('isProbation');
     this.showProbation.set(probation?.value === true);
     probation?.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -154,14 +191,16 @@ export class SendOfferJobApplicationComponent
   }
 
   protected override handleSubmit(): void {
-    const values = this.form.getRawData();
+    const values = this.multiStepForm.getRawData();
     const errors = this.text.ERROR;
     if (!values.grossSalary) {
       this.notificationService.error(errors.GROSS);
+      this.activeStep.set(JOB_APPLICATION_OFFER_STEP.SALARY);
       return;
     }
     if (values.isProbation && !values.probationMonths) {
       this.notificationService.error(errors.PROBATION);
+      this.activeStep.set(JOB_APPLICATION_OFFER_STEP.PROBATION);
       return;
     }
     if (
@@ -170,13 +209,14 @@ export class SendOfferJobApplicationComponent
       values.validUntil.getTime() > values.joiningDate.getTime()
     ) {
       this.notificationService.error(errors.VALID_AFTER_JOINING);
+      this.activeStep.set(JOB_APPLICATION_OFFER_STEP.ROLE);
       return;
     }
     const body = toSendOfferRequest(values);
     const revising = this.revising();
     const loading = this.text.LOADING;
     this.loadingService.show(revising ? loading.REVISE : loading.SEND);
-    this.form.disable();
+    this.multiStepForm.disable();
 
     const request = revising
       ? this.offerService.revise(this.applicationId(), revising.id, body)
@@ -186,7 +226,7 @@ export class SendOfferJobApplicationComponent
         finalize(() => {
           this.loadingService.hide();
           this.isSubmitting.set(false);
-          this.form.enable();
+          this.multiStepForm.enable();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -202,8 +242,15 @@ export class SendOfferJobApplicationComponent
   }
 
   protected onReset(): void {
-    this.confirmResetSingleForm(() =>
-      this.onResetSingleForm(this.initialValues)
+    this.confirmResetMultiStepForm(this.initialValues);
+  }
+
+  /** A step's reset puts back what that step started with. */
+  protected override onResetParticularForm(
+    initialData?: Partial<ISendOfferForm>
+  ): void {
+    super.onResetParticularForm(
+      initialData ?? this.initialValues[this.activeStep().toString()]
     );
   }
 

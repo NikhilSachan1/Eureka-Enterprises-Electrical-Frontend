@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TimelineModule } from 'primeng/timeline';
-import { ITimelineConfig } from '@shared/types';
+import { ETimelineVariant, ITimelineConfig } from '@shared/types';
 import { DEFAULT_TIMELINE_CONFIG } from '@shared/config';
 
 @Component({
@@ -26,6 +26,9 @@ export class TimelineComponent {
   markerTemplate = contentChild<TemplateRef<unknown>>('marker');
 
   protected timelineConfig = computed(() => this.buildTimelineConfig());
+  protected readonly isCompact = computed(
+    () => this.timelineConfig().variant === ETimelineVariant.COMPACT
+  );
 
   private buildTimelineConfig(): ITimelineConfig {
     const finalConfig: ITimelineConfig = {

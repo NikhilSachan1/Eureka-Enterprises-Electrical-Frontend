@@ -227,6 +227,7 @@ export const API_ROUTES = {
         `job-applications/${applicationId}/status`,
       REOPEN: (applicationId: string) =>
         `job-applications/${applicationId}/reopen`,
+      SKIP: (applicationId: string) => `job-applications/${applicationId}/skip`,
       CHANGE_TEST_RESULT: (applicationId: string, testId: string) =>
         `job-applications/${applicationId}/tests/${testId}/result-change`,
       CHANGE_INTERVIEW_RESULT: (applicationId: string, interviewId: string) =>

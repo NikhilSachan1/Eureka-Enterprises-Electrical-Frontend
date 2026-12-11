@@ -8,12 +8,10 @@
           {{ record.offer.designation }} · {{ record.offer.ctcHeadline }} · {{ record.jobTitle }}
         </p>
       </div>
-      <span
-        class="shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold"
-        [ngClass]="record.offer.statusMeta.tone"
-      >
-        {{ record.offer.statusMeta.label }}
-      </span>
+      <app-status-pill-job-application
+        [label]="record.offer.statusLabel"
+        [tone]="record.offer.statusTone"
+      />
     </div>
 
     <form

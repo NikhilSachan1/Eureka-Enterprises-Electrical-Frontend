@@ -14,3 +14,5 @@ export { buildInterviewActionJobApplicationFormConfig } from './form/interview-a
 export { JOB_APPLICATION_OFFER_ACTION_CONFIG_MAP } from './dialog/job-application-offer-action.config';
 export { buildSendOfferJobApplicationFormConfig } from './form/send-offer-job-application.config';
 export { buildOfferActionJobApplicationFormConfig } from './form/offer-action-job-application.config';
+export { JOB_APPLICATION_SKIP_CONFIG_MAP } from './dialog/job-application-skip.config';
+export { SKIP_STAGE_JOB_APPLICATION_FORM_CONFIG } from './form/skip-stage-job-application.config';

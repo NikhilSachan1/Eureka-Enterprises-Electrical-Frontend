@@ -38,7 +38,7 @@ export const OFFER_TEXT = {
     DESIGNATION: 'Designation',
     LOCATION: 'Work location',
     JOINING: 'Joining date',
-    VALID_UNTIL: 'Reply by',
+    VALID_UNTIL: 'Offer valid till',
     PROBATION: 'Probation',
     NOTICE: 'Notice period',
   },

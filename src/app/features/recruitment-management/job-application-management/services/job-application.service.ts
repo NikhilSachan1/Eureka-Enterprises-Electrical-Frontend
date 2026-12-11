@@ -18,6 +18,8 @@ import {
   JobApplicationGetRequestSchema,
   JobApplicationGetResponseSchema,
   JobApplicationJobOptionsResponseSchema,
+  JobApplicationSkipRequestSchema,
+  JobApplicationSkipResponseSchema,
 } from '../schemas/job-application.schema';
 import {
   IJobApplicationChangeStatusRequestDto,
@@ -29,6 +31,8 @@ import {
   IJobApplicationGetFormDto,
   IJobApplicationGetResponseDto,
   IJobApplicationJobOptionsResponseDto,
+  IJobApplicationSkipRequestDto,
+  IJobApplicationSkipResponseDto,
 } from '../types/job-application.dto';
 
 @Injectable({
@@ -144,6 +148,31 @@ export class JobApplicationService {
       .pipe(
         this.logResult<IJobApplicationReopenResponseDto>(
           'Reopen Job Application'
+        )
+      );
+  }
+
+  /** Skip the MCQ test or the interviews, with a reason. */
+  skip(
+    applicationId: string,
+    body: IJobApplicationSkipRequestDto
+  ): Observable<IJobApplicationSkipResponseDto> {
+    this.logger.logUserAction('Skip Job Application Stage Request', {
+      applicationId,
+      stage: body.stage,
+    });
+    return this.apiService
+      .patchValidated(
+        API_ROUTES.RECRUITMENT.JOB_APPLICATION.SKIP(applicationId),
+        {
+          request: JobApplicationSkipRequestSchema,
+          response: JobApplicationSkipResponseSchema,
+        },
+        body
+      )
+      .pipe(
+        this.logResult<IJobApplicationSkipResponseDto>(
+          'Skip Job Application Stage'
         )
       );
   }

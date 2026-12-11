@@ -1,16 +1,39 @@
 <div class="flex flex-col gap-4">
-  @if (canSend()) {
-    <div class="flex justify-end">
-      <app-button
-        [buttonConfig]="{
-          id: sendAction.actionType,
-          label: sendAction.label,
-          icon: sendAction.icon,
-          severity: sendAction.severity,
-        }"
-        (onButtonClick)="send.emit()"
-      />
+  @if (canSend() || canSkip()) {
+    <div class="flex flex-wrap justify-end gap-2">
+      @if (canSkip()) {
+        <app-button
+          [buttonConfig]="{
+            id: skipDialogType,
+            label: skipButton.label,
+            icon: skipButton.icon,
+            severity: skipButton.severity,
+          }"
+          (onButtonClick)="skip.emit()"
+        />
+      }
+      @if (canSend()) {
+        <app-button
+          [buttonConfig]="{
+            id: sendAction.actionType,
+            label: sendAction.label,
+            icon: sendAction.icon,
+            severity: sendAction.severity,
+          }"
+          (onButtonClick)="send.emit()"
+        />
+      }
     </div>
+  }
+
+  @if (skipCard(); as card) {
+    <app-detail-card-job-application
+      icon="pi pi-list-check"
+      [title]="card.title"
+      [statusLabel]="card.statusLabel"
+      [statusTone]="card.statusTone"
+      [notes]="card.notes"
+    />
   }
 
   @if (isLoading() && !tests().length) {
@@ -59,13 +82,15 @@
         </ng-container>
       </app-detail-card-job-application>
     } @empty {
-      <section class="rounded-lg border border-border bg-bg-paper shadow-sm">
-        <app-empty-messages
-          icon="pi pi-list-check"
-          [title]="messages.NO_TEST"
-          [description]="isBeforeShortlist() ? messages.SHORTLIST_FIRST : text.EMPTY_HINT"
-        />
-      </section>
+      @if (!skipCard()) {
+        <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+          <app-empty-messages
+            icon="pi pi-list-check"
+            [title]="messages.NO_TEST"
+            [description]="isBeforeShortlist() ? messages.SHORTLIST_FIRST : text.EMPTY_HINT"
+          />
+        </section>
+      }
     }
     @if (hasPassedTest()) {
       <p class="m-0 flex items-center gap-2 text-xs text-green-700">

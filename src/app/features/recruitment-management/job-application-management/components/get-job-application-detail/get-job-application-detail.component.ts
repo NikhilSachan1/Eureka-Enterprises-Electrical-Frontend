@@ -31,6 +31,8 @@ import {
 } from '@shared/types';
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
+import { TimelineComponent } from '@shared/components/timeline/timeline.component';
+import { buildCompactTimelineConfig } from '@shared/config';
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
@@ -46,6 +48,7 @@ import { JobApplicationService } from '../../services/job-application.service';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
 import {
   JOB_APPLICATION_ACTION_CONFIG_MAP,
+  JOB_APPLICATION_SKIP_CONFIG_MAP,
   JOB_APPLICATION_TEST_ACTION_CONFIG_MAP,
 } from '../../config';
 import {
@@ -57,6 +60,7 @@ import {
   JOB_APPLICATION_MESSAGES,
   JOB_APPLICATION_OPEN_TEST_STATUSES,
   JOB_APPLICATION_REOPEN_ACTION,
+  JOB_APPLICATION_SKIP_DIALOG_TYPE,
   JOB_APPLICATION_STATUS_LABELS,
   JOB_APPLICATION_TEST_MESSAGES,
 } from '../../constants';
@@ -64,7 +68,18 @@ import { IJobApplicationTestDto } from '../../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../../types/job-application-interview.dto';
 import { IJobApplicationOfferDto } from '../../types/job-application-offer.dto';
 import { isLatestRoundPassed } from '../../utils/job-application-interview.util';
-import { EJobApplicationDetailTab } from '../../types/job-application.enum';
+import {
+  EJobApplicationDetailTab,
+  EJobApplicationSkipStage,
+} from '../../types/job-application.enum';
+import {
+  activeInterviewSkip,
+  activeTestSkip,
+  canSkipInterviews,
+  canSkipTest,
+  isTestFailureBlocking,
+  toSkipCard,
+} from '../../utils/job-application-skip.util';
 import {
   toHrJourneyFacts,
   toHrNextStep,
@@ -76,7 +91,6 @@ import {
 import {
   canSendAnotherTest,
   hasPassedTest,
-  isLatestTestFailed,
   toJobApplicationTestView,
 } from '../../utils/job-application-test.util';
 import {
@@ -104,6 +118,7 @@ import {
     ApplicationJourneyComponent,
     NowJobApplicationComponent,
     StageTilesJobApplicationComponent,
+    TimelineComponent,
   ],
   templateUrl: './get-job-application-detail.component.html',
   styleUrl: './get-job-application-detail.component.scss',
@@ -143,6 +158,10 @@ export class GetJobApplicationDetailComponent implements OnInit {
   private readonly detail = signal<IJobApplicationDetailView | null>(null);
 
   protected readonly view = computed(() => this.detail());
+  /** The History panel, newest first, on the shared timeline. */
+  protected readonly historyTimeline = computed(() =>
+    buildCompactTimelineConfig(this.detail()?.history ?? [])
+  );
   protected readonly canChangeStatus = computed(() =>
     this.permissionService.hasPermission(
       APP_PERMISSION.JOB_APPLICATION.CHANGE_STATUS
@@ -184,10 +203,24 @@ export class GetJobApplicationDetailComponent implements OnInit {
   protected readonly hasPassedTest = computed(() =>
     hasPassedTest(this.tests())
   );
-  /** The latest test was failed: no interview until that is settled. */
+  /** The latest test was failed and not skipped since: no interview until that is settled. */
   protected readonly hasFailedTest = computed(() =>
-    isLatestTestFailed(this.tests())
+    isTestFailureBlocking(this.tests(), this.skips())
   );
+  /** Stages HR skipped, newest first. */
+  private readonly skips = computed(() => this.detail()?.skips ?? []);
+  protected readonly canSkipTest = computed(() => {
+    const status = this.detail()?.status;
+    return (
+      this.canChangeStatus() &&
+      !!status &&
+      canSkipTest(status, this.tests(), this.skips())
+    );
+  });
+  protected readonly testSkipCard = computed(() => {
+    const skip = activeTestSkip(this.skips(), this.tests());
+    return skip ? toSkipCard(skip) : null;
+  });
 
   private readonly interviewsPanel = viewChild(
     InterviewsJobApplicationComponent
@@ -197,12 +230,28 @@ export class GetJobApplicationDetailComponent implements OnInit {
   private readonly offersPanel = viewChild(OffersJobApplicationComponent);
   /** Offer versions as the offer panel last loaded them, newest first. */
   private readonly offers = signal<IJobApplicationOfferDto[]>([]);
-  /** In Interview with the latest round passed: an offer can go out. */
+  private readonly interviewSkip = computed(() =>
+    activeInterviewSkip(this.skips(), this.interviews())
+  );
+  protected readonly canSkipInterviews = computed(() => {
+    const status = this.detail()?.status;
+    return (
+      this.canChangeStatus() &&
+      !!status &&
+      canSkipInterviews(status, this.tests(), this.interviews(), this.skips())
+    );
+  });
+  protected readonly interviewSkipCard = computed(() => {
+    const skip = this.interviewSkip();
+    return skip ? toSkipCard(skip) : null;
+  });
+  /** In Interview with the latest round passed, or the interviews skipped: an offer can go out. */
   protected readonly isReadyForOffer = computed(
     () =>
       this.detail()?.status === ECandidateApplicationStatus.INTERVIEW &&
-      isLatestRoundPassed(this.interviews())
+      (isLatestRoundPassed(this.interviews()) || !!this.interviewSkip())
   );
+  protected readonly EJobApplicationSkipStage = EJobApplicationSkipStage;
   protected readonly EJobApplicationDetailTab = EJobApplicationDetailTab;
   /** Null until the application loads: then the tab of the stage it is at. */
   protected readonly activeTab = signal<EJobApplicationDetailTab | null>(null);
@@ -287,7 +336,8 @@ export class GetJobApplicationDetailComponent implements OnInit {
           view.status,
           this.tests(),
           this.interviews(),
-          this.offers()
+          this.offers(),
+          this.skips()
         )
       : null;
   });
@@ -411,6 +461,32 @@ export class GetJobApplicationDetailComponent implements OnInit {
         next: tests => this.tests.set(tests),
         error: error => this.logger.error('Could not load the tests', error),
       });
+  }
+
+  /** Skip the MCQ test or the interviews, with a reason. */
+  protected onSkip(stage: EJobApplicationSkipStage): void {
+    const view = this.detail();
+    if (!view) {
+      return;
+    }
+    this.confirmationDialogService.showConfirmationDialog(
+      JOB_APPLICATION_SKIP_DIALOG_TYPE,
+      JOB_APPLICATION_SKIP_CONFIG_MAP[stage],
+      null,
+      false,
+      false,
+      {
+        selectedRecord: [
+          {
+            applicationId: view.id,
+            candidateName: view.candidateName,
+            jobTitle: view.jobTitle,
+          },
+        ],
+        skipStage: stage,
+        onSuccess: () => this.load(),
+      }
+    );
   }
 
   protected onSendTest(): void {

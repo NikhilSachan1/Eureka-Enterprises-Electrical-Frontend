@@ -126,11 +126,11 @@ export const JOB_APPLICATION_OFFER_CARD = {
   TAKE_HOME: { label: 'Take-home / month', icon: 'pi pi-money-bill' },
   CTC: { label: 'CTC / year', icon: 'pi pi-chart-line' },
   JOINING: { label: 'Joining date', icon: 'pi pi-calendar-plus' },
-  REPLY_BY: { label: 'Reply by', icon: 'pi pi-hourglass' },
+  REPLY_BY: { label: 'Valid till', icon: 'pi pi-hourglass' },
   LOCATION: { label: 'Work location', icon: 'pi pi-map-marker' },
   COUNTER_TEXT: (expected: string, joining: string | null, message: string) =>
     `${expected}${joining ? ` · joining ${joining}` : ''}\n${message}`,
-  EXPIRED: 'Reply date passed',
+  EXPIRED: 'Offer expired',
   /** Timeline steps, by what happened. */
   STEP: {
     [EOfferEventKind.SENT]: {

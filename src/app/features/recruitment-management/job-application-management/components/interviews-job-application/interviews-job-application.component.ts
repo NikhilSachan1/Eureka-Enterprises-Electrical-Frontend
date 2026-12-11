@@ -27,7 +27,15 @@ import {
   JOB_APPLICATION_INTERVIEW_MESSAGES,
   JOB_APPLICATION_INTERVIEW_SCHEDULABLE_STATUSES,
 } from '../../constants/job-application-interview.constants';
-import { EJobApplicationInterviewAction } from '../../types/job-application.enum';
+import {
+  JOB_APPLICATION_SKIP_BUTTON,
+  JOB_APPLICATION_SKIP_DIALOG_TYPE,
+} from '../../constants/job-application-skip.constants';
+import { IJobApplicationSkipCard } from '../../types/job-application.interface';
+import {
+  EJobApplicationInterviewAction,
+  EJobApplicationSkipStage,
+} from '../../types/job-application.enum';
 import { IJobApplicationInterviewDto } from '../../types/job-application-interview.dto';
 import { IJobApplicationInterviewView } from '../../types/job-application-interview.interface';
 import {
@@ -65,6 +73,11 @@ export class InterviewsJobApplicationComponent implements OnInit {
   readonly hasOpenTest = input(false);
   /** The latest MCQ test was failed. */
   readonly hasFailedTest = input(false);
+  /** HR can go on to the offer without another round. */
+  readonly canSkip = input(false);
+  /** The interviews were skipped and no round was scheduled since. */
+  readonly skipCard = input<IJobApplicationSkipCard | null>(null);
+  readonly skip = output<void>();
   /** Something changed: the page reloads the status and history. */
   readonly changed = output<void>();
   /** The rounds, oldest first, each time they load: the page uses them for "what now". */
@@ -73,6 +86,9 @@ export class InterviewsJobApplicationComponent implements OnInit {
   protected readonly ESkeletonVariant = ESkeletonVariant;
   protected readonly messages = JOB_APPLICATION_INTERVIEW_MESSAGES;
   protected readonly dialogType = JOB_APPLICATION_INTERVIEW_DIALOG_TYPE;
+  protected readonly skipButton =
+    JOB_APPLICATION_SKIP_BUTTON[EJobApplicationSkipStage.INTERVIEW];
+  protected readonly skipDialogType = JOB_APPLICATION_SKIP_DIALOG_TYPE;
   protected readonly scheduleButton =
     JOB_APPLICATION_INTERVIEW_ACTION_BUTTONS[
       EJobApplicationInterviewAction.SCHEDULE

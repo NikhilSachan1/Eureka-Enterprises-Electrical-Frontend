@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { NgClass } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { buildCompactTimelineConfig } from '@shared/config';
+import { ETimelineLayout } from '@shared/types';
+import { TimelineComponent } from '@shared/components/timeline/timeline.component';
 import {
   JOB_APPLICATION_CARD_NOTE_TONE,
   JOB_APPLICATION_CARD_TEXT,
 } from '../../constants/job-application-card.constants';
-import { JOB_APPLICATION_STAGE_TONE_STYLE } from '../../constants/job-application-stage.constants';
+import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
 import { EJobApplicationStageTone } from '../../types/job-application.enum';
 import {
   IJobApplicationCardField,
@@ -19,7 +27,12 @@ import {
  */
 @Component({
   selector: 'app-detail-card-job-application',
-  imports: [NgClass],
+  imports: [
+    NgClass,
+    NgTemplateOutlet,
+    StatusPillJobApplicationComponent,
+    TimelineComponent,
+  ],
   templateUrl: './detail-card-job-application.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -40,6 +53,15 @@ export class DetailCardJobApplicationComponent {
   readonly isMuted = input(false);
 
   protected readonly noteTone = JOB_APPLICATION_CARD_NOTE_TONE;
-  protected readonly statusStyle = JOB_APPLICATION_STAGE_TONE_STYLE;
+  /** The steps in a row, on the shared timeline. */
+  private readonly stepsWithTone = computed(() =>
+    this.steps().map(step => ({
+      ...step,
+      iconBox: this.noteTone[step.tone].iconBox,
+    }))
+  );
+  protected readonly rowTimeline = computed(() =>
+    buildCompactTimelineConfig(this.stepsWithTone(), ETimelineLayout.HORIZONTAL)
+  );
   protected readonly text = JOB_APPLICATION_CARD_TEXT;
 }

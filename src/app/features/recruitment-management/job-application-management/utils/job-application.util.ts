@@ -37,6 +37,7 @@ import {
   JOB_APPLICATION_STEP_INTERVIEW_NOTES,
   JOB_APPLICATION_STEP_TEST_NOTES,
 } from '../constants/job-application.constants';
+import { JOB_APPLICATION_SKIP_HISTORY_TITLE } from '../constants/job-application-skip.constants';
 import {
   EApplicationActorType,
   EApplicationHistoryKind,
@@ -58,6 +59,7 @@ import {
   IJobApplicationMoveAction,
   IJobApplicationProgress,
 } from '../types/job-application.interface';
+import { IJobApplicationOfferCandidateCard } from '../types/job-application-offer.interface';
 
 const EMPTY = '—';
 const BYTES_PER_KB = 1024;
@@ -83,6 +85,36 @@ const label = (options: IOptionDropdown[], value: string | null): string =>
 
 const orDash = (value: string | number | null | undefined): string =>
   value === null || value === undefined || value === '' ? EMPTY : String(value);
+
+/** "Graduate Engineer Trainee · Noida · Full time" */
+export const toJobMeta = (
+  job: IJobApplicationDetailResponseDto['job']
+): string =>
+  [
+    job.designationLabel,
+    job.location,
+    getMappedValueFromArrayOfObjects(
+      JOB_EMPLOYMENT_TYPE_DATA,
+      job.employmentType
+    ),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+/** The candidate card on top of the offer page. */
+export const toOfferCandidateCard = (
+  detail: IJobApplicationDetailResponseDto
+): IJobApplicationOfferCandidateCard => {
+  const name = fullName(detail.candidate);
+  return {
+    name,
+    initials: toInitials(name),
+    email: detail.candidate.email,
+    phone: detail.candidate.phone,
+    jobTitle: detail.job.title,
+    jobMeta: toJobMeta(detail.job),
+  };
+};
 
 export const fullName = (person: {
   firstName: string;
@@ -497,6 +529,10 @@ const historyHeading = (
         : testHistoryDetail(kind, test),
     };
   }
+  const skipTitle = JOB_APPLICATION_SKIP_HISTORY_TITLE[kind];
+  if (skipTitle) {
+    return { title: skipTitle, detail: null };
+  }
   return {
     title: event.toStatus ? JOB_APPLICATION_STATUS_LABELS[event.toStatus] : '',
     detail: null,
@@ -628,16 +664,7 @@ export const toJobApplicationDetailView = (
     email: candidate.email,
     phone: candidate.phone,
     jobTitle: job.title,
-    jobMeta: [
-      job.designationLabel,
-      job.location,
-      getMappedValueFromArrayOfObjects(
-        JOB_EMPLOYMENT_TYPE_DATA,
-        job.employmentType
-      ),
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    jobMeta: toJobMeta(job),
     isJobOpen: job.isAcceptingApplications,
     appliedAt: formatDate(detail.appliedAt),
     headline: [
@@ -744,5 +771,6 @@ export const toJobApplicationDetailView = (
     moves: toMoveActions(detail.allowedMoves),
     closure: toClosure(detail),
     reopenTo: toReopenTarget(detail),
+    skips: detail.skips,
   };
 };

@@ -19,7 +19,7 @@ import {
   ETestDecision,
 } from '@features/career-portal/types/candidate-test.enum';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
+import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
 import {
   TEST_ACTION_JOB_APPLICATION_FORM_CONFIG,
@@ -39,7 +39,7 @@ import { IJobApplicationTestTarget } from '../../types/job-application-test.inte
     NgClass,
     ReactiveFormsModule,
     InputFieldComponent,
-    StatusTagComponent,
+    StatusPillJobApplicationComponent,
   ],
   templateUrl: './test-action-job-application.component.html',
   styleUrl: './test-action-job-application.component.scss',
