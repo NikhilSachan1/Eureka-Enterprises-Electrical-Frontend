@@ -30,6 +30,7 @@ export enum EApplicationHistoryKind {
   OFFER_ACCEPTED = 'OFFER_ACCEPTED',
   OFFER_DECLINED = 'OFFER_DECLINED',
   OFFER_WITHDRAWN = 'OFFER_WITHDRAWN',
+  OFFER_AMENDED = 'OFFER_AMENDED',
   TEST_SKIPPED = 'TEST_SKIPPED',
   INTERVIEW_SKIPPED = 'INTERVIEW_SKIPPED',
 }
@@ -82,6 +83,8 @@ export enum EJobApplicationOfferAction {
   /** Reply to a counter-offer without changing the terms. */
   KEEP = 'KEEP',
   WITHDRAW = 'WITHDRAW',
+  /** Change the terms of an accepted offer. */
+  AMEND = 'AMEND',
 }
 
 /** Colour of a note on a test, interview or offer card. */

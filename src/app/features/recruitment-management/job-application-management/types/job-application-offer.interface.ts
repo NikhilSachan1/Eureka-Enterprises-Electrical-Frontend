@@ -1,4 +1,5 @@
 import { EButtonSeverity } from '@shared/types';
+import { IJobApplicationOfferDto } from './job-application-offer.dto';
 import { IOfferView } from '@features/career-portal/types/career-offer.interface';
 import {
   EJobApplicationOfferAction,
@@ -24,6 +25,7 @@ export interface IJobApplicationOfferView extends IOfferView {
   canRevise: boolean;
   canWithdraw: boolean;
   canKeep: boolean;
+  canAmend: boolean;
 }
 
 /** What the keep / withdraw dialog needs. */
@@ -32,6 +34,8 @@ export interface IJobApplicationOfferTarget {
   candidateName: string;
   jobTitle: string;
   offer: IJobApplicationOfferView;
+  /** The version as the API sent it; the change-terms dialog starts from it. */
+  offerDto?: IJobApplicationOfferDto;
 }
 
 /** The send / revise offer page form. Salary is monthly. */
@@ -72,6 +76,19 @@ export interface IJobApplicationOfferSummaryItem {
 
 /** The keep / withdraw dialog form. */
 export interface IOfferReasonForm {
+  reason: string | null;
+  [key: string]: unknown;
+}
+
+/** The change-terms dialog: an accepted offer's terms and why they change. */
+export interface IAmendOfferForm {
+  designation: string | null;
+  workLocation: string | null;
+  joiningDate: Date | null;
+  isProbation: boolean;
+  probationMonths: number | null;
+  probationNoticeDays: number | null;
+  noticePeriodDays: number | null;
   reason: string | null;
   [key: string]: unknown;
 }

@@ -10,6 +10,8 @@ export const JobApplicationOfferSchema = OfferTermsSchema.extend({
   canRevise: z.boolean(),
   canWithdraw: z.boolean(),
   canKeep: z.boolean(),
+  /** Accepted, and the application still open: HR can change the terms. */
+  canAmend: z.boolean().default(false),
 });
 
 export const JobApplicationOfferListResponseSchema = z.array(
@@ -38,6 +40,20 @@ export const JobApplicationSendOfferRequestSchema = z
     specialAllowance: z.number().nonnegative(),
     pfApplicable: z.boolean(),
     note: optionalText,
+  })
+  .strict();
+
+/** PATCH offers/:id/amend: the terms of an accepted offer; salary needs a new offer. */
+export const JobApplicationAmendOfferRequestSchema = z
+  .object({
+    designation: z.string().trim().min(1),
+    workLocation: optionalText,
+    joiningDate: z.string().min(1),
+    isProbation: z.boolean(),
+    probationMonths: z.number().int().positive().optional(),
+    probationNoticeDays: z.number().int().nonnegative().optional(),
+    noticePeriodDays: z.number().int().nonnegative(),
+    reason: z.string().trim().min(1),
   })
   .strict();
 

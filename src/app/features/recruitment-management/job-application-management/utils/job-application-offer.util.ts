@@ -3,6 +3,7 @@ import {
   formatMoney,
   formatOfferDateTime,
   formatOfferDay,
+  toOfferChangeLines,
   toOfferView,
 } from '@features/career-portal/utils/candidate-offer.util';
 import {
@@ -34,10 +35,12 @@ import {
   EJobApplicationStageTone,
 } from '../types/job-application.enum';
 import {
+  IJobApplicationAmendOfferRequestDto,
   IJobApplicationOfferDto,
   IJobApplicationSendOfferRequestDto,
 } from '../types/job-application-offer.dto';
 import {
+  IAmendOfferForm,
   IJobApplicationOfferSummaryItem,
   IJobApplicationOfferView,
   ISendOfferForm,
@@ -77,15 +80,17 @@ const grossChange = (
   };
 };
 
-/** Monthly gross (with the change from the version before), take-home, CTC, dates, place. */
+/** Monthly gross (with the change from the version before), take-home, CTC, dates, role, place, probation and notice. */
 const offerCardFields = (
   view: IOfferView,
   change: { text: string; isUp: boolean } | null
 ): IJobApplicationCardField[] => {
   const card = JOB_APPLICATION_OFFER_CARD;
-  const location = view.terms.find(
-    term => term.label === OFFER_TEXT.TERMS.LOCATION
-  );
+  const term = (label: string): string | null =>
+    view.terms.find(item => item.label === label)?.value ?? null;
+  const location = term(OFFER_TEXT.TERMS.LOCATION);
+  const probation = term(OFFER_TEXT.TERMS.PROBATION);
+  const notice = term(OFFER_TEXT.TERMS.NOTICE);
   return [
     {
       ...card.GROSS,
@@ -102,7 +107,10 @@ const offerCardFields = (
     { ...card.CTC, value: view.ctc.annual },
     { ...card.JOINING, value: view.joiningOn },
     { ...card.REPLY_BY, value: view.validUntil },
-    ...(location ? [{ ...card.LOCATION, value: location.value }] : []),
+    { ...card.DESIGNATION, value: view.designation },
+    ...(location ? [{ ...card.LOCATION, value: location }] : []),
+    ...(probation ? [{ ...card.PROBATION, value: probation }] : []),
+    ...(notice ? [{ ...card.NOTICE, value: notice }] : []),
   ];
 };
 
@@ -125,9 +133,11 @@ const offerCardNotes = (
               counter.message
             )
           : event.note;
+      const changes = toOfferChangeLines(event.changes);
       return text
         ? toCardNote({
             label: meta.label,
+            detail: changes.length ? changes.join(' · ') : null,
             text,
             byName: event.actorName,
             at: formatOfferDateTime(event.at),
@@ -185,6 +195,7 @@ export const toJobApplicationOfferView = (
     canRevise: offer.canRevise,
     canWithdraw: offer.canWithdraw,
     canKeep: offer.canKeep,
+    canAmend: offer.canAmend,
   };
 };
 
@@ -267,6 +278,44 @@ export const reviseOfferFormValues = (
     specialAllowance: salary.specialAllowance,
     pfApplicable: salary.pfApplicable,
     note: null,
+  };
+};
+
+/** The change-terms dialog starts from the accepted offer as it stands. */
+export const amendOfferFormValues = (
+  offer: IJobApplicationOfferDto
+): Partial<IAmendOfferForm> => ({
+  designation: offer.designationCode ?? offer.designation,
+  workLocation: offer.workLocation,
+  joiningDate: futureDay(offer.joiningDate),
+  isProbation: offer.isProbation,
+  probationMonths: offer.probationMonths ?? DEFAULTS.PROBATION_MONTHS,
+  probationNoticeDays:
+    offer.probationNoticeDays ?? DEFAULTS.PROBATION_NOTICE_DAYS,
+  noticePeriodDays: offer.noticePeriodDays,
+  reason: null,
+});
+
+/** The change-terms form as the API takes it; probation figures only when there is a probation. */
+export const toAmendOfferRequest = (
+  form: IAmendOfferForm
+): IJobApplicationAmendOfferRequestDto => {
+  const isProbation = form.isProbation === true;
+  return {
+    designation: form.designation ?? '',
+    workLocation: form.workLocation,
+    joiningDate: form.joiningDate ? transformDateFormat(form.joiningDate) : '',
+    isProbation,
+    ...(isProbation
+      ? {
+          probationMonths: Number(form.probationMonths),
+          ...(form.probationNoticeDays === null
+            ? {}
+            : { probationNoticeDays: Number(form.probationNoticeDays) }),
+        }
+      : {}),
+    noticePeriodDays: Number(form.noticePeriodDays ?? 0),
+    reason: form.reason?.trim() ?? '',
   };
 };
 

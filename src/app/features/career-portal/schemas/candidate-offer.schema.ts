@@ -2,6 +2,7 @@ import * as z from 'zod';
 import { uuidField } from '@shared/schemas';
 import {
   EOfferActorType,
+  EOfferAmendField,
   EOfferEventKind,
   EOfferStatus,
 } from '../types/candidate-offer.enum';
@@ -56,12 +57,25 @@ export const OfferTermsSchema = z.looseObject({
   sentByName: z.string(),
 });
 
+const OfferTermValueSchema = z
+  .union([z.string(), z.number(), z.boolean()])
+  .nullable();
+
+/** One term HR changed after acceptance: dates "YYYY-MM-DD", the designation by its label. */
+export const OfferTermChangeSchema = z.looseObject({
+  field: z.enum(EOfferAmendField),
+  from: OfferTermValueSchema,
+  to: OfferTermValueSchema,
+});
+
 export const OfferEventSchema = z.looseObject({
   kind: z.enum(EOfferEventKind),
   at: z.string(),
   actorType: z.enum(EOfferActorType),
   actorName: z.string(),
   note: z.string().nullable(),
+  /** Only for a change of terms. */
+  changes: z.array(OfferTermChangeSchema).default([]),
 });
 
 /** The newest offer on a My applications card. */

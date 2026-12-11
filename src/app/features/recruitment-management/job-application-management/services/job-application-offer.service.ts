@@ -11,10 +11,12 @@ import {
 import {
   JobApplicationOfferListResponseSchema,
   JobApplicationOfferMessageResponseSchema,
+  JobApplicationAmendOfferRequestSchema,
   JobApplicationOfferReasonRequestSchema,
   JobApplicationSendOfferRequestSchema,
 } from '../schemas/job-application-offer.schema';
 import {
+  IJobApplicationAmendOfferRequestDto,
   IJobApplicationOfferListResponseDto,
   IJobApplicationOfferMessageResponseDto,
   IJobApplicationOfferReasonRequestDto,
@@ -126,6 +128,30 @@ export class JobApplicationOfferService {
       )
       .pipe(
         this.logResult<IJobApplicationOfferMessageResponseDto>('Withdraw Offer')
+      );
+  }
+
+  /** Change the terms of an accepted offer, with the reason; the candidate sees both. */
+  amend(
+    applicationId: string,
+    offerId: string,
+    body: IJobApplicationAmendOfferRequestDto
+  ): Observable<IJobApplicationOfferMessageResponseDto> {
+    this.logger.logUserAction('Amend Offer Request', {
+      applicationId,
+      offerId,
+    });
+    return this.apiService
+      .patchValidated(
+        this.routes.AMEND_OFFER(applicationId, offerId),
+        {
+          request: JobApplicationAmendOfferRequestSchema,
+          response: JobApplicationOfferMessageResponseSchema,
+        },
+        body
+      )
+      .pipe(
+        this.logResult<IJobApplicationOfferMessageResponseDto>('Amend Offer')
       );
   }
 

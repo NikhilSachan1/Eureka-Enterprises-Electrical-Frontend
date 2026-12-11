@@ -1,6 +1,7 @@
 import * as z from 'zod';
 import { FilterSchema, uuidField } from '@shared/schemas';
 import { CandidateProfileResponseSchema } from '@features/career-portal/schemas/candidate-profile.schema';
+import { OfferTermChangeSchema } from '@features/career-portal/schemas/candidate-offer.schema';
 import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
 import {
   ECandidateAutoSubmitReason,
@@ -115,6 +116,8 @@ export const JobApplicationHistoryOfferSchema = z.looseObject({
   joiningDate: z.string(),
   counterGross: z.number().nullable(),
   counterJoiningDate: z.string().nullable(),
+  /** Only for a change of terms. */
+  changes: z.array(OfferTermChangeSchema).default([]),
 });
 
 export const JobApplicationEventSchema = z.looseObject({

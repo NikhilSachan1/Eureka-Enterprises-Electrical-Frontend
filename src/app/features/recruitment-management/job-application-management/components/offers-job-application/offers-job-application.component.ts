@@ -96,7 +96,7 @@ export class OffersJobApplicationComponent implements OnInit {
       this.isReadyForOffer() &&
       !hasOpenOrAcceptedOffer(this.offers())
   );
-  /** Revise, keep and withdraw, as the API allows them for the newest version. */
+  /** Revise, keep, change terms and withdraw, as the API allows them for the newest version. */
   protected readonly actions = computed<IJobApplicationOfferActionButton[]>(
     () => {
       const offer = this.current();
@@ -109,6 +109,7 @@ export class OffersJobApplicationComponent implements OnInit {
           ? [buttons[EJobApplicationOfferAction.REVISE]]
           : []),
         ...(offer.canKeep ? [buttons[EJobApplicationOfferAction.KEEP]] : []),
+        ...(offer.canAmend ? [buttons[EJobApplicationOfferAction.AMEND]] : []),
         ...(offer.canWithdraw
           ? [buttons[EJobApplicationOfferAction.WITHDRAW]]
           : []),
@@ -176,6 +177,7 @@ export class OffersJobApplicationComponent implements OnInit {
             candidateName: this.candidateName(),
             jobTitle: this.jobTitle(),
             offer,
+            offerDto: this.offers().find(item => item.id === offer.id),
           },
         ],
         offerAction: action,

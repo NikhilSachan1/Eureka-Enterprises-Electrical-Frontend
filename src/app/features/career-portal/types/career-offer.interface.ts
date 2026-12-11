@@ -30,6 +30,8 @@ export interface IOfferEventLine {
   title: string;
   note: string | null;
   byLine: string;
+  /** What HR changed, one line each: "Joining date: 18 Dec 2026 → 5 Jan 2027". */
+  changes: string[];
 }
 
 /** One offer version, ready to show. */

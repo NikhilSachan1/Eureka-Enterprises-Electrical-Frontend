@@ -128,6 +128,9 @@ export const JOB_APPLICATION_OFFER_CARD = {
   JOINING: { label: 'Joining date', icon: 'pi pi-calendar-plus' },
   REPLY_BY: { label: 'Valid till', icon: 'pi pi-hourglass' },
   LOCATION: { label: 'Work location', icon: 'pi pi-map-marker' },
+  DESIGNATION: { label: 'Designation', icon: 'pi pi-id-card' },
+  PROBATION: { label: 'Probation', icon: 'pi pi-user-edit' },
+  NOTICE: { label: 'Notice period', icon: 'pi pi-sign-out' },
   COUNTER_TEXT: (expected: string, joining: string | null, message: string) =>
     `${expected}${joining ? ` · joining ${joining}` : ''}\n${message}`,
   EXPIRED: 'Offer expired',
@@ -163,6 +166,11 @@ export const JOB_APPLICATION_OFFER_CARD = {
       icon: 'pi pi-ban',
       tone: EJobApplicationCardNoteTone.NEUTRAL,
     },
+    [EOfferEventKind.AMENDED]: {
+      label: 'Terms changed',
+      icon: 'pi pi-pencil',
+      tone: EJobApplicationCardNoteTone.WARNING,
+    },
   },
   /** The chip and colour of each step's note. */
   EVENT: {
@@ -189,6 +197,10 @@ export const JOB_APPLICATION_OFFER_CARD = {
     [EOfferEventKind.WITHDRAWN]: {
       label: 'Withdrawn',
       tone: EJobApplicationCardNoteTone.NEUTRAL,
+    },
+    [EOfferEventKind.AMENDED]: {
+      label: 'Terms changed',
+      tone: EJobApplicationCardNoteTone.WARNING,
     },
   },
 } as const;

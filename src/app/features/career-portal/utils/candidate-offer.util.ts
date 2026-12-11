@@ -1,10 +1,14 @@
 import {
   OFFER_EXPIRED_META,
   OFFER_STATUS_META,
+  OFFER_CHANGE_TEXT,
   OFFER_TEXT,
 } from '../constants/career-offer.constants';
 import { IOfferEventDto, IOfferTermsDto } from '../types/candidate-offer.dto';
-import { EOfferActorType } from '../types/candidate-offer.enum';
+import {
+  EOfferActorType,
+  EOfferAmendField,
+} from '../types/candidate-offer.enum';
 import {
   IOfferEventLine,
   IOfferSalaryLine,
@@ -57,6 +61,42 @@ const lines = (rows: [string, number][]): IOfferSalaryLine[] =>
     .filter(([, amount]) => amount > 0)
     .map(([label, amount]) => line(label, amount));
 
+/** One changed term in words: "Joining date: 18 Dec 2026 → 5 Jan 2027". */
+const changeValue = (
+  field: EOfferAmendField,
+  value: string | number | boolean | null
+): string => {
+  const words = OFFER_CHANGE_TEXT;
+  if (value === null || value === '') {
+    return words.EMPTY;
+  }
+  switch (field) {
+    case EOfferAmendField.JOINING_DATE:
+      return formatOfferDay(String(value));
+    case EOfferAmendField.IS_PROBATION:
+      return value ? words.YES : words.NO;
+    case EOfferAmendField.PROBATION_MONTHS:
+      return words.MONTHS(Number(value));
+    case EOfferAmendField.PROBATION_NOTICE_DAYS:
+    case EOfferAmendField.NOTICE_PERIOD_DAYS:
+      return words.DAYS(Number(value));
+    default:
+      return String(value);
+  }
+};
+
+/** What HR changed on an accepted offer, one line per term. */
+export const toOfferChangeLines = (
+  changes: IOfferEventDto['changes'] = []
+): string[] =>
+  changes.map(change =>
+    OFFER_CHANGE_TEXT.LINE(
+      OFFER_CHANGE_TEXT.FIELD[change.field],
+      changeValue(change.field, change.from),
+      changeValue(change.field, change.to)
+    )
+  );
+
 const toEventLine = (
   event: IOfferEventDto,
   version: number
@@ -65,6 +105,7 @@ const toEventLine = (
   return {
     title: TEXT.EVENT[event.kind](version),
     note: event.note,
+    changes: toOfferChangeLines(event.changes),
     byLine:
       event.actorType === EOfferActorType.SYSTEM
         ? TEXT.AUTO(at)

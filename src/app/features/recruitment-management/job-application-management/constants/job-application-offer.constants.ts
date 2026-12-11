@@ -62,6 +62,12 @@ export const JOB_APPLICATION_OFFER_ACTION_BUTTONS: Record<
     icon: ICONS.ACTIONS.BAN,
     severity: EButtonSeverity.DANGER,
   },
+  [EJobApplicationOfferAction.AMEND]: {
+    action: EJobApplicationOfferAction.AMEND,
+    label: 'Change Terms',
+    icon: ICONS.ACTIONS.EDIT,
+    severity: EButtonSeverity.SECONDARY,
+  },
 };
 
 /** Dialog colour and icon per action (the shared dialog reads them from the button type). */
@@ -73,6 +79,7 @@ export const JOB_APPLICATION_OFFER_DIALOG_TYPE: Record<
   [EJobApplicationOfferAction.REVISE]: EButtonActionType.EDIT,
   [EJobApplicationOfferAction.KEEP]: EButtonActionType.CHANGE_STATUS,
   [EJobApplicationOfferAction.WITHDRAW]: EButtonActionType.CANCEL,
+  [EJobApplicationOfferAction.AMEND]: EButtonActionType.EDIT,
 };
 
 /** Opens one version's full letter in a drawer. */
@@ -127,10 +134,19 @@ export const JOB_APPLICATION_OFFER_MESSAGES = {
     KEEP: 'Required. The candidate sees this reply; the offer goes back to them unchanged.',
     WITHDRAW:
       'Required. The candidate sees the reason; the application goes back to Interview.',
+    AMEND_REASON:
+      'Required. Saved in the history and shown to the candidate with the changes.',
+  },
+  /** The change-terms dialog. */
+  AMEND: {
+    SALARY_NOTE:
+      'Salary cannot be changed here. For a different salary, withdraw this offer and send a new one.',
+    PROBATION_MONTHS: 'Give the probation period in months.',
   },
   LOADING: {
     KEEP: { title: 'Replying', message: 'Sending your reply…' },
     WITHDRAW: { title: 'Withdrawing', message: 'Withdrawing the offer…' },
+    AMEND: { title: 'Saving', message: 'Saving the new terms…' },
   },
   ERROR: {
     LOAD: 'Could not load the offers.',

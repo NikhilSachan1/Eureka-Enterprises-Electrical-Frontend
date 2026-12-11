@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import {
+  JobApplicationAmendOfferRequestSchema,
   JobApplicationOfferListResponseSchema,
   JobApplicationOfferMessageResponseSchema,
   JobApplicationOfferReasonRequestSchema,
@@ -19,4 +20,7 @@ export type IJobApplicationOfferReasonRequestDto = z.infer<
 >;
 export type IJobApplicationOfferMessageResponseDto = z.infer<
   typeof JobApplicationOfferMessageResponseSchema
+>;
+export type IJobApplicationAmendOfferRequestDto = z.input<
+  typeof JobApplicationAmendOfferRequestSchema
 >;

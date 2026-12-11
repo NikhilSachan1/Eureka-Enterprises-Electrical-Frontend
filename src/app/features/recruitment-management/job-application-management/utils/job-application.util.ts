@@ -10,6 +10,7 @@ import { formatInterviewTime } from '@features/career-portal/utils/candidate-int
 import {
   formatMoney,
   formatOfferDay,
+  toOfferChangeLines,
 } from '@features/career-portal/utils/candidate-offer.util';
 import {
   formatCtc,
@@ -475,6 +476,8 @@ const offerHistoryDetail = (
               ? formatOfferDay(offer.counterJoiningDate)
               : null
           );
+    case EApplicationHistoryKind.OFFER_AMENDED:
+      return toOfferChangeLines(offer.changes).join(' · ') || null;
     default:
       return null;
   }

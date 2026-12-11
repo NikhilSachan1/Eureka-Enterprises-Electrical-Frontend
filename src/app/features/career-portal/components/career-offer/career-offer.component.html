@@ -130,6 +130,15 @@
             let-event
           >
             <p class="m-0 text-sm font-medium text-content">{{ event.title }}</p>
+            @if (event.changes.length) {
+              <ul
+                class="m-0 mt-1 flex list-none flex-col gap-0.5 rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900"
+              >
+                @for (change of event.changes; track change) {
+                  <li>{{ change }}</li>
+                }
+              </ul>
+            }
             @if (event.note) {
               <p class="m-0 whitespace-pre-line text-sm text-content-secondary">{{ event.note }}</p>
             }

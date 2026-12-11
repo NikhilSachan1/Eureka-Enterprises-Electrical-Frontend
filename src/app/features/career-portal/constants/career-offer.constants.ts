@@ -1,4 +1,8 @@
-import { EOfferEventKind, EOfferStatus } from '../types/candidate-offer.enum';
+import {
+  EOfferEventKind,
+  EOfferStatus,
+  EOfferAmendField,
+} from '../types/candidate-offer.enum';
 import { IOfferStatusMeta } from '../types/career-offer.interface';
 
 export const OFFER_STATUS_META: Record<EOfferStatus, IOfferStatusMeta> = {
@@ -75,6 +79,7 @@ export const OFFER_TEXT = {
     [EOfferEventKind.ACCEPTED]: () => 'Offer accepted',
     [EOfferEventKind.DECLINED]: () => 'Offer declined',
     [EOfferEventKind.WITHDRAWN]: () => 'Offer withdrawn',
+    [EOfferEventKind.AMENDED]: () => 'Offer terms changed',
   } as Record<EOfferEventKind, (version: number) => string>,
   COUNTER_TITLE: 'Counter-offer from the candidate',
   COUNTER_EXPECTED: 'Expected salary',
@@ -117,4 +122,24 @@ export const CAREER_OFFER_PAGE_TEXT = {
   LOAD_ERROR: 'We could not load this offer.',
   RETRY: 'Try again',
   ERROR: 'Something went wrong. Please try again.',
+} as const;
+
+/** A changed term on the offer's timeline: "Joining date: 18 Dec 2026 → 5 Jan 2027". */
+export const OFFER_CHANGE_TEXT = {
+  FIELD: {
+    [EOfferAmendField.DESIGNATION]: 'Designation',
+    [EOfferAmendField.WORK_LOCATION]: 'Work location',
+    [EOfferAmendField.JOINING_DATE]: 'Joining date',
+    [EOfferAmendField.IS_PROBATION]: 'Probation',
+    [EOfferAmendField.PROBATION_MONTHS]: 'Probation period',
+    [EOfferAmendField.PROBATION_NOTICE_DAYS]: 'Notice during probation',
+    [EOfferAmendField.NOTICE_PERIOD_DAYS]: 'Notice period',
+  } as Record<EOfferAmendField, string>,
+  YES: 'Yes',
+  NO: 'No',
+  EMPTY: 'none',
+  MONTHS: (months: number) => `${months} month${months === 1 ? '' : 's'}`,
+  DAYS: (days: number) => `${days} day${days === 1 ? '' : 's'}`,
+  LINE: (field: string, from: string, to: string) =>
+    `${field}: ${from} → ${to}`,
 } as const;

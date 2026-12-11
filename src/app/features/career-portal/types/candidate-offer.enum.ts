@@ -16,6 +16,19 @@ export enum EOfferEventKind {
   ACCEPTED = 'ACCEPTED',
   DECLINED = 'DECLINED',
   WITHDRAWN = 'WITHDRAWN',
+  /** HR changed the terms of an accepted offer. */
+  AMENDED = 'AMENDED',
+}
+
+/** A term HR can change after the offer is accepted; matches the API. */
+export enum EOfferAmendField {
+  DESIGNATION = 'DESIGNATION',
+  WORK_LOCATION = 'WORK_LOCATION',
+  JOINING_DATE = 'JOINING_DATE',
+  IS_PROBATION = 'IS_PROBATION',
+  PROBATION_MONTHS = 'PROBATION_MONTHS',
+  PROBATION_NOTICE_DAYS = 'PROBATION_NOTICE_DAYS',
+  NOTICE_PERIOD_DAYS = 'NOTICE_PERIOD_DAYS',
 }
 
 /** How the candidate answers an offer; picks the popup. */

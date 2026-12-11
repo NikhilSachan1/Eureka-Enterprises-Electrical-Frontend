@@ -227,6 +227,7 @@ export const JOB_APPLICATION_HISTORY_TEXT = {
     [EApplicationHistoryKind.OFFER_ACCEPTED]: () => 'Offer accepted',
     [EApplicationHistoryKind.OFFER_DECLINED]: () => 'Offer declined',
     [EApplicationHistoryKind.OFFER_WITHDRAWN]: () => 'Offer withdrawn',
+    [EApplicationHistoryKind.OFFER_AMENDED]: () => 'Offer terms changed',
   },
   /** "₹30,000 / month gross · ₹4,02,000 a year CTC · joining 5 Jan 2027" */
   OFFER_TERMS: (gross: string, ctc: string, joining: string) =>
@@ -277,6 +278,7 @@ export const JOB_APPLICATION_HISTORY_DOT: Record<
   [EApplicationHistoryKind.OFFER_DECLINED]: 'border-red-500 bg-red-500',
   [EApplicationHistoryKind.OFFER_WITHDRAWN]:
     'border-surface-300 bg-surface-200',
+  [EApplicationHistoryKind.OFFER_AMENDED]: 'border-amber-500 bg-amber-50',
   [EApplicationHistoryKind.TEST_SKIPPED]: 'border-violet-500 bg-bg-paper',
   [EApplicationHistoryKind.INTERVIEW_SKIPPED]: 'border-violet-500 bg-bg-paper',
 };

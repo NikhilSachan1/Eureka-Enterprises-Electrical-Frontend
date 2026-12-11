@@ -260,6 +260,8 @@ export const API_ROUTES = {
         `job-applications/${applicationId}/offers/${offerId}/keep`,
       WITHDRAW_OFFER: (applicationId: string, offerId: string) =>
         `job-applications/${applicationId}/offers/${offerId}/withdraw`,
+      AMEND_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/amend`,
     },
     MCQ_QUESTION: {
       LIST: 'mcq/questions',
