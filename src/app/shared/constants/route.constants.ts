@@ -25,8 +25,21 @@ export const ROUTE_BASE_PATHS = {
   PETRO_CARD_WALLET: 'petro-card-wallet',
   TRANSPORT: 'transport',
   ANNOUNCEMENT: 'announcement',
+  COMPANY_POLICY: 'company-policy',
   MY_FILES: 'my-files',
   COMPANY_BANK_ACCOUNT: 'company-bank-account',
+  /** Careers portal for job seekers, outside the employee app. */
+  CAREER: {
+    BASE: 'career',
+    AUTH: 'auth',
+    JOBS: 'jobs',
+  },
+  RECRUITMENT: {
+    BASE: 'recruitment',
+    JOB_OPENING: 'job-openings',
+    JOB_APPLICATION: 'applications',
+    MCQ_QUESTION: 'mcq-questions',
+  },
   LEDGER: 'ledger',
   SITE: {
     BASE: 'project',
@@ -226,8 +239,50 @@ export const ROUTES = {
     SHOW: `show`,
   },
 
+  COMPANY_POLICY: {
+    VIEW: `view`,
+    MANAGE: `manage`,
+    ADD: `add`,
+    EDIT: `edit`,
+  },
+
   MY_FILES: {
     LIST: `list`,
+  },
+
+  CAREER: {
+    AUTH: {
+      LOGIN: 'login',
+      SIGNUP: 'signup',
+      VERIFY_EMAIL: 'verify-email',
+      FORGOT_PASSWORD: 'forgot-password',
+      RESET_PASSWORD: 'reset-password',
+    },
+    APPLY: 'apply',
+    PROFILE: 'profile',
+    APPLICATIONS: 'applications',
+    TESTS: 'tests',
+    OFFERS: 'offers',
+    POLICIES: 'policies',
+  },
+
+  RECRUITMENT: {
+    JOB_OPENING: {
+      LIST: `list`,
+      ADD: `add`,
+      EDIT: `edit`,
+    },
+    JOB_APPLICATION: {
+      LIST: `list`,
+      VIEW: `view`,
+      OFFER: `offer`,
+    },
+    MCQ_QUESTION: {
+      LIST: `list`,
+      ADD: `add`,
+      EDIT: `edit`,
+      IMPORT: `import`,
+    },
   },
 
   PAYROLL: {

@@ -94,6 +94,11 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
     icon: ICONS.COMMON.REFRESH,
     severity: 'warning',
   },
+  /** Rebuild payment advice PDF. Matches action id `regenerateAdvice` → key `regenerateadvice`. */
+  regenerateadvice: {
+    icon: ICONS.MEDIA.PDF,
+    severity: 'info',
+  },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // EMPLOYEE STATUS
@@ -398,6 +403,61 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   // ═══════════════════════════════════════════════════════════════════════════
   draft: { icon: ICONS.ACTIONS.TIMES, severity: 'warning' },
   published: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'info' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // JOB OPENING STATUS (draft is shared with announcements above)
+  // ═══════════════════════════════════════════════════════════════════════════
+  open: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  closed: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // JOB APPLICATION STATUS (in review and rejected are shared above)
+  // ═══════════════════════════════════════════════════════════════════════════
+  applied: { icon: ICONS.ACTIONS.SEND, severity: 'info' },
+  shortlisted: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  interview: { icon: ICONS.COMMON.CALENDAR, severity: 'purple' },
+  offered: { icon: ICONS.COMMON.GIFT, severity: 'success' },
+  hired: { icon: ICONS.COMMON.FORCE, severity: 'success' },
+  withdrawn: { icon: ICONS.COMMON.UNDO, severity: 'warning' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // MCQ TEST STATUS (cancelled is shared above)
+  // ═══════════════════════════════════════════════════════════════════════════
+  'test sent': { icon: ICONS.ACTIONS.SEND, severity: 'info' },
+  'test in progress': { icon: ICONS.COMMON.CLOCK, severity: 'warning' },
+  'test submitted': { icon: ICONS.COMMON.INBOX, severity: 'purple' },
+  'test passed': { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  'test failed': { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+  'test cancelled': { icon: ICONS.ACTIONS.BAN, severity: 'warning' },
+  'no test': { icon: ICONS.COMMON.FILE, severity: 'secondary' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // INTERVIEW ROUND STATUS
+  // ═══════════════════════════════════════════════════════════════════════════
+  'interview scheduled': { icon: ICONS.COMMON.CALENDAR, severity: 'info' },
+  'result pending': { icon: ICONS.COMMON.CLOCK, severity: 'purple' },
+  'interview on hold': { icon: ICONS.COMMON.CLOCK, severity: 'warning' },
+  'interview passed': { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  'interview failed': { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+  'interview cancelled': { icon: ICONS.ACTIONS.BAN, severity: 'warning' },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SHORT RECRUITMENT LABELS (test, round and offer pills inside their own card)
+  // ═══════════════════════════════════════════════════════════════════════════
+  sent: { icon: ICONS.ACTIONS.SEND, severity: 'info' },
+  'in progress': { icon: ICONS.COMMON.CLOCK, severity: 'warning' },
+  submitted: { icon: ICONS.COMMON.INBOX, severity: 'purple' },
+  passed: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  failed: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+  scheduled: { icon: ICONS.COMMON.CALENDAR, severity: 'info' },
+  'awaiting reply': { icon: ICONS.COMMON.CLOCK, severity: 'info' },
+  'counter-offer': { icon: ICONS.COMMON.ARROW_RIGHT_LEFT, severity: 'warning' },
+  accepted: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  declined: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+  'replaced by a newer version': {
+    icon: ICONS.COMMON.HISTORY,
+    severity: 'purple',
+  },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // PETRO CARD STATUS

@@ -1,0 +1,92 @@
+<div class="flex flex-col gap-4">
+  <!-- Score -->
+  <div class="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface-50 p-4">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-wide text-content-secondary">Score</p>
+      <p class="text-3xl font-bold leading-tight text-content">{{ test.scoreLabel }}</p>
+    </div>
+    <div class="min-w-[10rem] flex-1">
+      <div class="h-2 overflow-hidden rounded-full bg-surface-200">
+        <div
+          class="h-full rounded-full"
+          [ngClass]="test.isAbovePassMarks ? 'bg-green-500' : 'bg-red-500'"
+          [style.width.%]="test.scorePercent ?? 0"
+        ></div>
+      </div>
+      <p class="mt-1.5 text-xs text-content-secondary">{{ test.correctLabel }} · {{ test.passMarksLabel }}</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div
+    class="flex flex-wrap gap-1.5"
+    role="tablist"
+  >
+    @for (tab of tabs; track tab.value) {
+      <button
+        type="button"
+        role="tab"
+        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition"
+        [ngClass]="
+          filter() === tab.value
+            ? 'border-primary-500 bg-primary-500 text-white'
+            : 'border-border text-content hover:bg-surface-50'
+        "
+        [attr.aria-selected]="filter() === tab.value"
+        (click)="select(tab.value)"
+      >
+        {{ tab.label }}
+        <span
+          class="rounded-full px-1.5 text-[10px]"
+          [ngClass]="filter() === tab.value ? 'bg-white/25' : 'bg-surface-100'"
+        >
+          {{ tab.count }}
+        </span>
+      </button>
+    }
+  </div>
+
+  <!-- Answer sheet -->
+  <ol class="flex flex-col divide-y divide-border rounded-xl border border-border">
+    @for (item of items(); track item.id) {
+      <li class="flex gap-3 p-4">
+        <span
+          class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+          [ngClass]="markClass(item)"
+        >
+          {{ item.number }}
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="whitespace-pre-line text-sm font-medium text-content">{{ item.question }}</p>
+          @if (item.isMultiple) {
+            <span
+              class="mt-1 inline-block rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-semibold text-primary-700"
+            >
+              {{ messages.REVIEW.MULTIPLE }}
+            </span>
+          }
+          <dl class="mt-2 grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+            <dt class="text-content-secondary">{{ messages.REVIEW.CANDIDATE_ANSWER }}</dt>
+            <dd
+              class="font-semibold"
+              [ngClass]="answerClass(item)"
+            >
+              @if (item.chosenLabel) {
+                <i [class]="item.isCorrect ? 'pi pi-check text-[10px]' : 'pi pi-times text-[10px]'"></i>
+                {{ item.chosenLabel }}
+              } @else {
+                {{ messages.REVIEW.NOT_ANSWERED }}
+              }
+            </dd>
+            @if (!item.isCorrect) {
+              <dt class="text-content-secondary">{{ messages.REVIEW.CORRECT_ANSWER }}</dt>
+              <dd class="font-semibold text-green-700">{{ item.correctLabel }}</dd>
+            }
+          </dl>
+        </div>
+      </li>
+    } @empty {
+      <li class="p-6 text-center text-sm text-content-secondary">{{ messages.ANSWERS_DRAWER.EMPTY }}</li>
+    }
+  </ol>
+</div>

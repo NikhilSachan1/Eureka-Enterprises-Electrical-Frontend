@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.policy-content {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--text-secondary-color, #475569);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+
+  ::ng-deep {
+    h1,
+    h2,
+    h3 {
+      color: var(--text-primary-color, #1e293b);
+      font-weight: 600;
+      margin: 1rem 0 0.5rem;
+      line-height: 1.35;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    h2 {
+      font-size: 1.125rem;
+    }
+
+    h3 {
+      font-size: 1rem;
+    }
+
+    p {
+      margin: 0 0 0.75rem;
+    }
+
+    ul,
+    ol {
+      margin: 0.5rem 0 0.75rem;
+      padding-left: 1.5rem;
+    }
+
+    ul li {
+      list-style-type: disc;
+    }
+
+    ol li {
+      list-style-type: decimal;
+    }
+
+    li {
+      margin-bottom: 0.35rem;
+    }
+
+    strong {
+      font-weight: 600;
+      color: var(--text-primary-color, #1e293b);
+    }
+
+    a {
+      color: var(--primary-500, #3b82f6);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    .ql-align-center {
+      text-align: center;
+    }
+
+    .ql-align-right {
+      text-align: right;
+    }
+
+    .ql-align-justify {
+      text-align: justify;
+    }
+  }
+}

@@ -146,6 +146,14 @@ const buildBankTransferTableRowActionsConfig = (
       hideWhen: () => !isPurchase,
       permission: [APP_PERMISSION.BANK_TRANSFER_DOC.SEND_EMAIL],
     },
+    {
+      id: EButtonActionType.REGENERATE_ADVICE,
+      tooltip: 'Regenerate Payment Advice',
+      // Only vendor transfers carry an advice.
+      hideWhen: (row: IBankTransferGetBaseResponseDto) =>
+        !isPurchase || !row.paymentAdvice,
+      permission: [APP_PERMISSION.BANK_TRANSFER_DOC.REGENERATE_ADVICE],
+    },
   ];
 };
 

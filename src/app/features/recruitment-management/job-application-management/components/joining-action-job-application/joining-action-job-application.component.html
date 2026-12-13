@@ -1,0 +1,42 @@
+@let record = target();
+@if (record && form) {
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-surface-50 px-4 py-3 text-sm">
+      <div class="min-w-0">
+        <p class="font-semibold break-words text-content">{{ record.candidateName }}</p>
+        <p class="text-xs break-words text-content-secondary">
+          {{ record.jobTitle }}
+          @if (joiningOn(); as day) {
+            · {{ day }}
+          }
+        </p>
+      </div>
+      @if (isMarkJoined() && record.panel.nextEmployeeId) {
+        <span class="rounded-full bg-primary-50 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-primary-700">
+          {{ messages.NEXT_CODE(record.panel.nextEmployeeId) }}
+        </span>
+      }
+    </div>
+    @if (isMarkJoined() && record.panel.nextEmployeeId) {
+      <p class="-mt-2 text-xs break-words text-content-secondary">{{ messages.NEXT_CODE_HINT }}</p>
+    }
+
+    @if (isMarkJoined() && record.panel.employeeType; as type) {
+      <div class="rounded-lg border border-border px-4 py-3">
+        <p class="text-xs text-content-secondary">{{ messages.JOINS_AS }}</p>
+        <p class="mt-0.5 text-sm font-semibold break-words text-content">{{ type.label }}</p>
+        <p class="mt-1 text-xs break-words text-content-secondary">{{ messages.JOINS_AS_HINT }}</p>
+      </div>
+    }
+
+    <form
+      [formGroup]="form.formGroup"
+      class="flex flex-col gap-4"
+    >
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.note"
+      />
+    </form>
+  </div>
+}

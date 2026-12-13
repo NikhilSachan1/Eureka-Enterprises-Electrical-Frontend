@@ -44,6 +44,21 @@ export const INVOICE_PAYMENT_STATUS_DATA: IOptionDropdown[] = [
   { label: 'Unpaid', value: 'UNPAID' },
 ];
 
+/** Job opening lifecycle (API `status`). */
+export const JOB_OPENING_STATUS_DATA: IOptionDropdown[] = [
+  { label: 'Draft', value: 'DRAFT' },
+  { label: 'Open', value: 'OPEN' },
+  { label: 'Closed', value: 'CLOSED' },
+];
+
+/** Job opening employment type (API `employmentType`). */
+export const JOB_EMPLOYMENT_TYPE_DATA: IOptionDropdown[] = [
+  { label: 'Full Time', value: 'FULL_TIME' },
+  { label: 'Contract', value: 'CONTRACT' },
+  { label: 'Internship', value: 'INTERNSHIP' },
+  { label: 'Apprenticeship', value: 'APPRENTICESHIP' },
+];
+
 /**
  * Indian FYs from the first one in use up to the current one, newest first
  * (value "2024-25", label "FY 2024-25"). Worked out once, when the app loads.

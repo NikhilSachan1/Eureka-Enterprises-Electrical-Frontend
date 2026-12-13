@@ -1,0 +1,13 @@
+@use "../../styles/career" as career;
+
+.career-hero {
+  @include career.career-hero;
+}
+
+.profile-ring {
+  @include career.profile-ring(var(--p-primary-100), var(--p-primary-500));
+}
+
+.fade-up {
+  @include career.fade-up;
+}

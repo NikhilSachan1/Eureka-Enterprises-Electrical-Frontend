@@ -52,6 +52,23 @@ export const APP_PERMISSION = {
     DELETE: 'company.delete',
     CHANGE_STATUS: 'company.change-status',
   },
+  JOB_OPENING: {
+    TABLE_VIEW: 'recruitment.jobs.view-list',
+    ADD: 'recruitment.jobs.create',
+    EDIT: 'recruitment.jobs.update',
+    DELETE: 'recruitment.jobs.delete',
+  },
+  JOB_APPLICATION: {
+    TABLE_VIEW: 'recruitment.applications.view-list',
+    CHANGE_STATUS: 'recruitment.applications.update',
+  },
+  MCQ: {
+    TABLE_VIEW: 'recruitment.mcq.view-list',
+    MANAGE: 'recruitment.mcq.manage',
+  },
+  COMPANY_POLICY: {
+    MANAGE: 'company-policy.manage',
+  },
   COMPANY_BANK_ACCOUNT: {
     TABLE_VIEW: 'financials.company-bank-accounts.view-list',
     ADD: 'financials.company-bank-accounts.create',
@@ -348,6 +365,8 @@ export const APP_PERMISSION = {
     DELETE: 'financials.bank-transfers.delete',
     LOCK: 'financials.bank-transfers.lock',
     SEND_EMAIL: 'financials.payment-advices.email',
+    /** Checked by the server on `POST bank-transfers/:id/regenerate-advice`. */
+    REGENERATE_ADVICE: 'financials.payment-advices.regenerate',
   },
   DSR: {
     VIEW_DETAIL: 'project.dsr.view-detail',

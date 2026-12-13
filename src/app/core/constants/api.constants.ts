@@ -161,6 +161,135 @@ export const API_ROUTES = {
     EDIT: (rechargeId: string) => `petro-card-wallet/recharges/${rechargeId}`,
     DELETE: (rechargeId: string) => `petro-card-wallet/recharges/${rechargeId}`,
   },
+  CAREER: {
+    AUTH: {
+      SIGNUP: 'career/auth/signup',
+      VERIFY_EMAIL: 'career/auth/verify-email',
+      RESEND_OTP: 'career/auth/resend-otp',
+      LOGIN: 'career/auth/login',
+      FORGOT_PASSWORD: 'career/auth/forgot-password',
+      RESET_PASSWORD: 'career/auth/reset-password',
+      REFRESH_TOKEN: 'career/auth/refresh-token',
+      LOGOUT: 'career/auth/logout',
+      ME: 'career/auth/me',
+    },
+    PROFILE: {
+      GET: 'career/profile',
+      OPTIONS: 'career/profile/options',
+      PERSONAL: 'career/profile/personal',
+      EDUCATION_EXPERIENCE: 'career/profile/education-experience',
+      SALARY_NOTICE: 'career/profile/salary-notice',
+      IDENTITY: 'career/profile/identity',
+      BANK: 'career/profile/bank',
+      DOCUMENTS: 'career/profile/documents',
+      DOCUMENT: (documentId: string) =>
+        `career/profile/documents/${documentId}`,
+      DOCUMENT_URL: (documentId: string) =>
+        `career/profile/documents/${documentId}/url`,
+    },
+    APPLICATIONS: {
+      LIST: 'career/applications',
+      APPLY: 'career/applications',
+      WITHDRAW: (applicationId: string) =>
+        `career/applications/${applicationId}/withdraw`,
+    },
+    TESTS: {
+      GET: (testId: string) => `career/tests/${testId}`,
+      START: (testId: string) => `career/tests/${testId}/start`,
+      ANSWERS: (testId: string) => `career/tests/${testId}/answers`,
+      SUBMIT: (testId: string) => `career/tests/${testId}/submit`,
+      AWAY: (testId: string) => `career/tests/${testId}/away`,
+    },
+    OFFERS: {
+      GET: (offerId: string) => `career/offers/${offerId}`,
+      ACCEPT: (offerId: string) => `career/offers/${offerId}/accept`,
+      LETTER: (offerId: string) => `career/offers/${offerId}/letter`,
+      DECLINE: (offerId: string) => `career/offers/${offerId}/decline`,
+      COUNTER: (offerId: string) => `career/offers/${offerId}/counter`,
+      JOINING: (offerId: string) => `career/offers/${offerId}/joining`,
+      JOINING_LETTER: (offerId: string) =>
+        `career/offers/${offerId}/joining/letter`,
+      JOINING_ACCEPT: (offerId: string) =>
+        `career/offers/${offerId}/joining/accept`,
+    },
+    POLICIES: 'career/policies',
+    PUBLIC_JOBS: 'public/careers/jobs',
+    PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
+  },
+  RECRUITMENT: {
+    JOB_OPENING: {
+      LIST: 'job-openings',
+      ADD: 'job-openings',
+      GET_BY_ID: (jobOpeningId: string) => `job-openings/${jobOpeningId}`,
+      EDIT: (jobOpeningId: string) => `job-openings/${jobOpeningId}`,
+      CHANGE_STATUS: (jobOpeningId: string) =>
+        `job-openings/${jobOpeningId}/status`,
+      DELETE: (jobOpeningId: string) => `job-openings/${jobOpeningId}`,
+    },
+    JOB_APPLICATION: {
+      LIST: 'job-applications',
+      JOB_OPTIONS: 'job-applications/job-options',
+      GET_BY_ID: (applicationId: string) => `job-applications/${applicationId}`,
+      CHANGE_STATUS: (applicationId: string) =>
+        `job-applications/${applicationId}/status`,
+      REOPEN: (applicationId: string) =>
+        `job-applications/${applicationId}/reopen`,
+      SKIP: (applicationId: string) => `job-applications/${applicationId}/skip`,
+      CHANGE_TEST_RESULT: (applicationId: string, testId: string) =>
+        `job-applications/${applicationId}/tests/${testId}/result-change`,
+      CHANGE_INTERVIEW_RESULT: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/result-change`,
+      DOCUMENT_URL: (applicationId: string, documentId: string) =>
+        `job-applications/${applicationId}/documents/${documentId}/url`,
+      TESTS: (applicationId: string) =>
+        `job-applications/${applicationId}/tests`,
+      SEND_TEST: (applicationId: string) =>
+        `job-applications/${applicationId}/tests`,
+      CANCEL_TEST: (applicationId: string, testId: string) =>
+        `job-applications/${applicationId}/tests/${testId}/cancel`,
+      DECIDE_TEST: (applicationId: string, testId: string) =>
+        `job-applications/${applicationId}/tests/${testId}/decision`,
+      INTERVIEWS: (applicationId: string) =>
+        `job-applications/${applicationId}/interviews`,
+      RESCHEDULE_INTERVIEW: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/reschedule`,
+      CANCEL_INTERVIEW: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/cancel`,
+      INTERVIEW_FEEDBACK: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/feedback`,
+      INTERVIEW_RESULT: (applicationId: string, interviewId: string) =>
+        `job-applications/${applicationId}/interviews/${interviewId}/result`,
+      OFFERS: (applicationId: string) =>
+        `job-applications/${applicationId}/offers`,
+      REVISE_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/revise`,
+      KEEP_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/keep`,
+      WITHDRAW_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/withdraw`,
+      AMEND_OFFER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/amend`,
+      OFFER_LETTER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/letter`,
+      JOINING: (applicationId: string) =>
+        `job-applications/${applicationId}/joining`,
+      JOINING_LETTER: (applicationId: string) =>
+        `job-applications/${applicationId}/joining/letter`,
+      JOINED: (applicationId: string) =>
+        `job-applications/${applicationId}/joining/joined`,
+    },
+    MCQ_QUESTION: {
+      LIST: 'mcq/questions',
+      ADD: 'mcq/questions',
+      IMPORT: 'mcq/questions/import',
+      BANK_SIZE: 'mcq/questions/bank-size',
+      GET_BY_ID: (questionId: string) => `mcq/questions/${questionId}`,
+      EDIT: (questionId: string) => `mcq/questions/${questionId}`,
+      DELETE: (questionId: string) => `mcq/questions/${questionId}`,
+      CHANGE_STATUS: (questionId: string) =>
+        `mcq/questions/${questionId}/status`,
+    },
+  },
   COMPANY_BANK_ACCOUNT: {
     LIST: 'company-bank-accounts',
     ADD: 'company-bank-accounts',
@@ -431,6 +560,8 @@ export const API_ROUTES = {
         DELETE: (id: string) => `bank-transfers/${id}`,
         LOCK: (id: string) => `bank-transfers/${id}/lock`,
         UNLOCK: (id: string) => `bank-transfers/${id}/unlock`,
+        REGENERATE_ADVICE: (id: string) =>
+          `bank-transfers/${id}/regenerate-advice`,
       },
       PAYMENT_ADVICE: {
         EMAIL: (id: string) => `payment-advices/${id}/email`,
@@ -480,6 +611,17 @@ export const API_ROUTES = {
     EDIT: (announcementId: string) => `announcement/${announcementId}`,
     DELETE: 'announcement/bulk',
     ACKNOWLEDGE: 'announcement/acknowledge',
+  },
+  COMPANY_POLICY: {
+    LIST: 'company-policies',
+    MANAGE_LIST: 'company-policies/manage',
+    ADD: 'company-policies',
+    REORDER: 'company-policies/reorder',
+    GET_BY_ID: (policyId: string) => `company-policies/${policyId}`,
+    EDIT: (policyId: string) => `company-policies/${policyId}`,
+    DELETE: (policyId: string) => `company-policies/${policyId}`,
+    CHANGE_STATUS: (policyId: string) => `company-policies/${policyId}/status`,
+    VERSIONS: (policyId: string) => `company-policies/${policyId}/versions`,
   },
   NOTIFICATION: {
     LIST: 'notifications',
@@ -556,10 +698,16 @@ export const GET_ENDPOINT_PATHS_WITHOUT_ERROR_TOAST = new Set<string>([
   API_ROUTES.NOTIFICATION.LIST,
 ]);
 
+/** Every careers-portal (candidate) endpoint starts with this. */
+export const CANDIDATE_API_PREFIX = 'career/';
+
 export const SKIP_AUTH_ENDPOINTS = [
   API_ROUTES.AUTH.LOGIN,
   API_ROUTES.AUTH.FORGOT_PASSWORD,
   API_ROUTES.AUTH.RESET_PASSWORD,
   API_ROUTES.AUTH.REFRESH_TOKEN,
   'assets/public',
+  // Careers portal: candidate calls carry the candidate token (CandidateAuthInterceptor).
+  CANDIDATE_API_PREFIX,
+  'public/careers',
 ] as const;

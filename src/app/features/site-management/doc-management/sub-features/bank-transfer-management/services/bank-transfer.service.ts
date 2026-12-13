@@ -14,6 +14,7 @@ import {
   EditBankTransferRequestSchema,
   EditBankTransferResponseSchema,
   LockBankTransferResponseSchema,
+  RegenerateAdviceBankTransferResponseSchema,
   SendEmailBankTransferRequestSchema,
   SendEmailBankTransferResponseSchema,
 } from '../schemas';
@@ -27,6 +28,7 @@ import {
   IEditBankTransferFormDto,
   IEditBankTransferResponseDto,
   ILockBankTransferResponseDto,
+  IRegenerateAdviceBankTransferResponseDto,
   ISendEmailBankTransferFormDto,
   ISendEmailBankTransferResponseDto,
 } from '../types/bank-transfer.dto';
@@ -161,6 +163,36 @@ export class BankTransferService {
       )
       .pipe(
         tap((response: ILockBankTransferResponseDto) => {
+          this.logger.logUserAction(`${label} Response`, response);
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(`${label} Error`, error);
+          } else {
+            this.logger.logUserAction(`${label} Error`, error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Rebuilds the payment advice PDF of a purchase transfer from current data (same reference number). */
+  regenerateBankTransferAdvice(
+    bankTransferId: string
+  ): Observable<IRegenerateAdviceBankTransferResponseDto> {
+    const label = 'Regenerate Payment Advice';
+    this.logger.logUserAction(`${label} Request`, { bankTransferId });
+
+    return this.apiService
+      .postValidated(
+        API_ROUTES.SITE.DOCUMENT.BANK_TRANSFER.REGENERATE_ADVICE(
+          bankTransferId
+        ),
+        { response: RegenerateAdviceBankTransferResponseSchema },
+        {}
+      )
+      .pipe(
+        tap((response: IRegenerateAdviceBankTransferResponseDto) => {
           this.logger.logUserAction(`${label} Response`, response);
         }),
         catchError(error => {

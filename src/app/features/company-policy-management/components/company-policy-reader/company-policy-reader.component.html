@@ -1,0 +1,52 @@
+@if (items().length) {
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <!-- Contents -->
+    <nav
+      class="h-fit rounded-xl border border-border bg-white p-3 lg:sticky lg:top-4"
+      [attr.aria-label]="text.CONTENTS"
+    >
+      <p class="mb-2 px-2 text-xs font-semibold uppercase tracking-wide text-content-secondary">
+        {{ text.CONTENTS }}
+      </p>
+      <ol class="flex flex-col gap-0.5">
+        @for (item of items(); track item.id) {
+          <li>
+            <button
+              type="button"
+              class="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-content hover:bg-surface-100"
+              (click)="scrollTo(item.anchorId)"
+            >
+              <span class="w-5 shrink-0 text-right text-content-secondary">{{ item.number }}.</span>
+              <span class="min-w-0 break-words">{{ item.title }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <!-- Sections -->
+    <div class="flex min-w-0 flex-col gap-4">
+      @for (item of items(); track item.id) {
+        <section
+          class="scroll-mt-4 rounded-xl border border-border bg-white p-4 sm:p-5"
+          [id]="item.anchorId"
+        >
+          <header class="mb-3 border-b border-border pb-3">
+            <h2 class="flex items-start gap-2 text-base font-semibold text-content sm:text-lg">
+              <span class="shrink-0 text-primary-500">{{ item.number }}.</span>
+              <span class="min-w-0 break-words">{{ item.title }}</span>
+            </h2>
+            <p class="mt-1 break-words text-xs text-content-secondary">
+              {{ item.metaText }}
+            </p>
+          </header>
+          <app-company-policy-content [content]="item.content" />
+        </section>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="rounded-xl border border-dashed border-border p-8 text-center text-sm text-content-secondary">
+    {{ text.EMPTY }}
+  </div>
+}

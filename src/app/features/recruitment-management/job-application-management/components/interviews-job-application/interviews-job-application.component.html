@@ -1,0 +1,96 @@
+<div class="flex flex-col gap-4">
+  @if (canSchedule() || canSkip()) {
+    <div class="flex flex-wrap justify-end gap-2">
+      @if (canSkip()) {
+        <app-button
+          [buttonConfig]="{
+            id: skipDialogType,
+            label: skipButton.label,
+            icon: skipButton.icon,
+            severity: skipButton.severity,
+          }"
+          (onButtonClick)="skip.emit()"
+        />
+      }
+      @if (canSchedule()) {
+        <app-button
+          [buttonConfig]="{
+            id: dialogType[scheduleButton.action],
+            label: scheduleButton.label,
+            icon: scheduleButton.icon,
+            severity: scheduleButton.severity,
+          }"
+          (onButtonClick)="onSchedule()"
+        />
+      }
+    </div>
+  }
+
+  @if (blockedReason(); as reason) {
+    <p
+      class="m-0 flex items-start gap-2 rounded-lg border border-border bg-surface-50 px-3 py-2 text-sm text-content-secondary"
+    >
+      <i class="pi pi-info-circle mt-0.5 text-xs"></i>
+      {{ reason }}
+    </p>
+  }
+
+  @if (isLoading() && !views().length) {
+    <app-skeleton
+      [variant]="ESkeletonVariant.BLOCK"
+      height="10rem"
+    />
+  } @else {
+    @for (entry of entries(); track entry.key) {
+      @if (entry.skip; as card) {
+        <app-detail-card-job-application
+          icon="pi pi-forward"
+          [title]="card.title"
+          [statusLabel]="card.statusLabel"
+          [statusTone]="card.statusTone"
+          [notes]="card.notes"
+          [isMuted]="!card.isActive"
+        />
+      }
+      @if (entry.item; as round) {
+        <app-detail-card-job-application
+          icon="pi pi-users"
+          [title]="round.title"
+          [statusLabel]="round.statusLabel"
+          [statusTone]="round.statusTone"
+          [steps]="round.steps"
+          [flag]="round.isUpcoming ? messages.UPCOMING : null"
+          [fields]="round.fields"
+          [notes]="round.notes"
+          [isMuted]="round.isCancelled"
+        >
+          @if (canManage()) {
+            <ng-container cardActions>
+              @for (button of round.actions; track button.action) {
+                <app-button
+                  [buttonConfig]="{
+                    id: dialogType[button.action],
+                    label: button.label,
+                    icon: button.icon,
+                    severity: button.severity,
+                  }"
+                  (onButtonClick)="onAction(button.action, round)"
+                />
+              }
+            </ng-container>
+          }
+        </app-detail-card-job-application>
+      }
+    } @empty {
+      @if (!skipCards().length) {
+        <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+          <app-empty-messages
+            icon="pi pi-calendar-plus"
+            [title]="messages.NO_ROUNDS"
+            [description]="messages.EMPTY_HINT"
+          />
+        </section>
+      }
+    }
+  }
+</div>

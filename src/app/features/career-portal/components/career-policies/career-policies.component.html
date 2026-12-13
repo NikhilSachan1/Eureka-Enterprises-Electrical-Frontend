@@ -1,0 +1,16 @@
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6">
+  <header>
+    <h1 class="text-xl font-semibold text-content sm:text-2xl">{{ text.TITLE }}</h1>
+    <p class="mt-1 text-sm text-content-secondary">{{ text.SUBTITLE }}</p>
+  </header>
+
+  @if (isLoading()) {
+    <p class="text-sm text-content-secondary">{{ text.LOADING }}</p>
+  } @else if (hasError()) {
+    <p class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      {{ text.ERROR }}
+    </p>
+  } @else {
+    <app-company-policy-reader [items]="items()" />
+  }
+</div>

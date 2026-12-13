@@ -1,0 +1,53 @@
+@if (isLoadingFiles() || !form) {
+  <div class="flex items-center justify-center gap-2 py-16 text-sm text-content-secondary">
+    <i class="pi pi-spin pi-spinner"></i>
+    Loading your documents…
+  </div>
+} @else {
+  <form
+    [formGroup]="form.formGroup"
+    (ngSubmit)="onSave()"
+    class="flex flex-col gap-5"
+  >
+    @for (section of sections(); track section.title) {
+      <section class="doc-section">
+        <header class="doc-section__head">
+          <span class="doc-section__icon"><i [class]="section.icon"></i></span>
+          <div class="min-w-0">
+            <h3 class="text-sm font-semibold text-content">{{ section.title }}</h3>
+            <p class="mt-0.5 text-xs text-content-secondary">{{ section.description }}</p>
+          </div>
+        </header>
+        <div class="field-grid grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+          @for (cell of section.cells; track $index) {
+            <div class="flex flex-col gap-4">
+              @for (field of cell; track field) {
+                <app-input-field
+                  [formGroup]="form.formGroup"
+                  [inputFieldConfig]="form.fieldConfigs[field]"
+                />
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <div class="step-actions">
+      @if (isDone()) {
+        <span class="mr-auto flex items-center gap-1.5 text-xs font-medium text-emerald-600">
+          <i class="pi pi-check-circle"></i>
+          All documents are in.
+        </span>
+      }
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="isSaving()"
+      >
+        <i [class]="isSaving() ? 'pi pi-spin pi-spinner' : 'pi pi-save'"></i>
+        {{ isSaving() ? 'Saving…' : 'Save documents' }}
+      </button>
+    </div>
+  </form>
+}

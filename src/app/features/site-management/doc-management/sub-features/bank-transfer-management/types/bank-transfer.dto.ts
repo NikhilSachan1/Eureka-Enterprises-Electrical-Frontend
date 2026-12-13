@@ -10,6 +10,7 @@ import {
   BankTransferGetResponseSchema,
   DeleteBankTransferResponseSchema,
   LockBankTransferResponseSchema,
+  RegenerateAdviceBankTransferResponseSchema,
   EditBankTransferRequestSchema,
   EditBankTransferResponseSchema,
   SendEmailBankTransferRequestSchema,
@@ -78,6 +79,10 @@ export type IDeleteBankTransferResponseDto = z.infer<
 
 export type ILockBankTransferResponseDto = z.infer<
   typeof LockBankTransferResponseSchema
+>;
+
+export type IRegenerateAdviceBankTransferResponseDto = z.infer<
+  typeof RegenerateAdviceBankTransferResponseSchema
 >;
 
 export type ISendEmailBankTransferFormDto = z.input<

@@ -28,6 +28,8 @@ export { DeleteBankTransferResponseSchema } from './delete-bank-transfer.schema'
 
 export { LockBankTransferResponseSchema } from './lock-bank-transfer.schema';
 
+export { RegenerateAdviceBankTransferResponseSchema } from './regenerate-advice-bank-transfer.schema';
+
 export {
   SendEmailBankTransferRequestSchema,
   SendEmailBankTransferResponseSchema,
