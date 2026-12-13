@@ -44,6 +44,7 @@ import {
   IVehicleGetStatsResponseDto,
 } from '../../types/vehicle.dto';
 import {
+  buildVehicleHolderSummary,
   buildVehicleRequestResponseOptions,
   createVehicleTableEnhancedConfig,
   getVehicleActionDialogConfig,
@@ -70,7 +71,6 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { APP_CONFIG } from '@core/config';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { EVehicleScope } from '../../types/vehicle.enum';
 import { FUEL_LEDGER_VEHICLE_TAB_INDEX } from '@features/transport-management/fuel-expense-management/types/fuel-expense.enum';
 
@@ -85,7 +85,6 @@ import { FUEL_LEDGER_VEHICLE_TAB_INDEX } from '@features/transport-management/fu
     DataTableComponent,
     DatePipe,
     DecimalPipe,
-    StatusTagComponent,
   ],
   templateUrl: './get-vehicle.component.html',
   styleUrl: './get-vehicle.component.scss',
@@ -103,7 +102,6 @@ export class GetVehicleComponent implements OnInit {
     ETableActionTypeValue.RETURN_CANCELLED,
   ]);
 
-  protected readonly HANDOVER_EVENT_TYPES = ETableActionTypeValue;
   protected readonly ICONS = ICONS;
   private static readonly HANDOVER_DIALOG_ACTIONS = new Set<EButtonActionType>([
     EButtonActionType.HANDOVER_INITIATE,
@@ -444,6 +442,7 @@ export class GetVehicleComponent implements OnInit {
         petroCardNumber: record.associatedCard?.cardNumber ?? null,
         petroCardName: record.associatedCard?.cardName ?? null,
         latestEvent,
+        holderSummary: buildVehicleHolderSummary(record),
         originalRawData: record,
       } satisfies IVehicle;
     });

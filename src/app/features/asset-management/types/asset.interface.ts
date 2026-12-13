@@ -33,6 +33,8 @@ export interface IAsset
   originalRawData: IAssetGetBaseResponseDto;
   assetDocuments: string[];
   calibrationDocuments: string[];
+  /** Holder, pending request and last handover, shown together in one cell. */
+  holderSummary: IAssetHolderSummary;
 }
 
 export interface IAssetDetailResolverResponse
@@ -113,3 +115,29 @@ export interface IChangeStatusAssetFormDto {
 export type IActionAssetDialogFormDto = IActionAssetUIFormDto & {
   responseAction?: EButtonActionType | null;
 };
+
+/** How the holder cell sums up an asset: who has it, what is waiting, and how the last request ended. */
+export interface IAssetHolderSummary {
+  holderName: string | null;
+  holderCode: string | null;
+  /** First letters of the holder's name for the avatar; empty when nobody holds it. */
+  holderInitials: string;
+  /** A handover or return waiting for an answer. */
+  pending: { kind: 'handover' | 'return'; text: string } | null;
+  /** The last finished handover or return. */
+  lastEvent: {
+    label: string;
+    detail: string | null;
+    tone: 'success' | 'danger' | 'muted';
+  } | null;
+}
+
+/** Text and colour for a finished handover or return in the holder cell. */
+export interface IAssetHandoverOutcomeConfig {
+  label: string;
+  tone: 'success' | 'danger' | 'muted';
+  /** Which person the detail line names. */
+  person: 'from' | 'to' | 'createdBy';
+  /** Word before that person, e.g. "by" or "from". */
+  prefix: string;
+}

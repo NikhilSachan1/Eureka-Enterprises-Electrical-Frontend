@@ -1,4 +1,5 @@
 export {
+  buildVehicleHolderSummary,
   buildVehicleRequestResponseOptions,
   createVehicleTableEnhancedConfig,
   getFirstOpenVehicleOptionValue,

@@ -1,79 +1,160 @@
-/* Minimal handover column (aligned with asset list) */
+/*
+ * Holder cell: who has the vehicle, then either the request waiting on it (amber pill)
+ * or how the last handover ended (coloured dot), then any handover files.
+ */
 
-.handover-min {
+.holder-cell {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35rem;
-  min-width: 0;
-  max-width: 100%;
+  gap: 0.4rem;
+  min-width: 11rem;
+  max-width: 16rem;
 }
 
-.handover-min__transfer {
+.holder-cell__holder {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0;
+  gap: 0.6rem;
   width: 100%;
   min-width: 0;
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: var(--text-color);
 }
 
-.handover-min__name {
+.holder-cell__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary-color, #6366f1) 14%, transparent);
+  color: var(--primary-color, #6366f1);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--empty {
+    background: color-mix(in srgb, var(--text-secondary-color, #64748b) 12%, transparent);
+    color: var(--text-secondary-color, #64748b);
+    font-size: 0.8rem;
+  }
+}
+
+.holder-cell__person {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+
+.holder-cell__name {
   overflow: hidden;
+  font-weight: 600;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.handover-min__sep {
-  flex-shrink: 0;
-  opacity: 0.45;
-  font-weight: 400;
-}
-
-.handover-min__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0;
-  width: 100%;
-  min-width: 0;
-  font-size: 0.75rem;
-  line-height: 1.35;
+.holder-cell__holder--empty .holder-cell__name {
+  font-weight: 500;
   color: var(--text-secondary-color);
 }
 
-.handover-min__meta-icon {
-  flex-shrink: 0;
-  font-size: 0.7rem;
-  opacity: 0.7;
-  color: var(--green-600, #16a34a);
+.holder-cell__code {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text-secondary-color);
 }
 
-.handover-min__meta-text {
+.holder-cell__pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.2rem 0.3rem 0.2rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--p-orange-500, #f97316) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p-orange-500, #f97316) 10%, transparent);
+  color: var(--p-orange-700, #c2410c);
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.holder-cell__pending-icon {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+}
+
+.holder-cell__pending-text {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.holder-cell__pending-badge {
+  flex-shrink: 0;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--p-orange-500, #f97316);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.holder-cell__last {
+  --holder-tone: var(--text-secondary-color, #64748b);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--text-secondary-color);
+
+  &--success {
+    --holder-tone: var(--p-green-500, #22c55e);
+  }
+
+  &--danger {
+    --holder-tone: var(--p-red-500, #ef4444);
+  }
+}
+
+.holder-cell__dot {
+  flex-shrink: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--holder-tone);
+}
+
+.holder-cell__last-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.handover-min__files {
+.holder-cell__last-detail {
+  opacity: 0.8;
+}
+
+.holder-cell__files {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  margin: 0;
   padding: 0;
   border: none;
+  border-radius: 0.25rem;
   background: none;
-  cursor: pointer;
+  color: var(--primary-color, #6366f1);
   font: inherit;
   font-size: 0.7rem;
-  color: var(--primary-color, #6366f1);
-  text-decoration: none;
-  border-radius: 0.25rem;
+  cursor: pointer;
 
   &:hover {
     text-decoration: underline;
@@ -84,9 +165,4 @@
     outline: 2px solid color-mix(in srgb, var(--primary-color, #6366f1) 45%, transparent);
     outline-offset: 2px;
   }
-}
-
-.handover-min__files-icon {
-  font-size: 0.75rem;
-  opacity: 0.85;
 }

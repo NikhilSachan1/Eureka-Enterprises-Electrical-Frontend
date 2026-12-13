@@ -31,112 +31,95 @@
   </div>
 </ng-template>
 
+<!-- One cell for who holds the asset, the request waiting on it, and how the last handover ended. -->
 <ng-template
-  #latestEventFlow
+  #holderSummary
   let-row
 >
-  @let eventType = $any(row).latestEvent?.eventType;
-  @let eventTypeCode = $any(row).latestEvent?.eventTypeCode;
-  @let fromUser = $any(row).latestEvent?.fromUserName ?? '-';
-  @let toUser = $any(row).latestEvent?.toUserName ?? '-';
-  @let createdBy = $any(row).latestEvent?.createdByName ?? '-';
+  @let summary = $any(row).holderSummary;
+  @let fileKeys = getLatestEventFileKeysForRow(row);
 
-  @if (eventType) {
-    <div class="handover-min">
-      <app-status-tag [value]="eventType" />
-
-      @if (eventTypeCode === HANDOVER_EVENT_TYPES.HANDOVER_INITIATED) {
-        <p
-          class="handover-min__transfer"
-          [title]="fromUser + ' → ' + toUser"
+  <div class="holder-cell">
+    @if (summary.holderName) {
+      <div class="holder-cell__holder">
+        <span
+          class="holder-cell__avatar"
+          aria-hidden="true"
         >
-          <span class="handover-min__name">{{ fromUser }}</span>
+          {{ summary.holderInitials }}
+        </span>
+        <div class="holder-cell__person">
           <span
-            class="handover-min__sep"
-            aria-hidden="true"
+            class="holder-cell__name"
+            [title]="summary.holderName"
           >
-            →
+            {{ summary.holderName }}
           </span>
-          <span class="handover-min__name">{{ toUser }}</span>
-        </p>
-      } @else if (eventTypeCode === HANDOVER_EVENT_TYPES.RETURN_INITIATED) {
-        <p
-          class="handover-min__transfer"
-          [title]="fromUser + ' → Office'"
+          @if (summary.holderCode) {
+            <span class="holder-cell__code">{{ summary.holderCode }}</span>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="holder-cell__holder holder-cell__holder--empty">
+        <span
+          class="holder-cell__avatar holder-cell__avatar--empty"
+          aria-hidden="true"
         >
-          <span class="handover-min__name">{{ fromUser }}</span>
-          <span
-            class="handover-min__sep"
-            aria-hidden="true"
-          >
-            →
-          </span>
-          <span class="handover-min__name">Office</span>
-        </p>
-      } @else if (eventTypeCode === HANDOVER_EVENT_TYPES.RETURN_ACCEPTED) {
-        <!-- A return has no target user: name whoever accepted it at the office. -->
-        <p
-          class="handover-min__meta"
-          [title]="createdBy"
-        >
-          <i
-            [class]="ICONS.COMMON.CHECK_TICK + ' handover-min__meta-icon'"
-            aria-hidden="true"
-          ></i>
-          <span class="handover-min__meta-text">{{ createdBy }}</span>
-        </p>
-      } @else if (
-        eventTypeCode === HANDOVER_EVENT_TYPES.RETURN_REJECTED ||
-        eventTypeCode === HANDOVER_EVENT_TYPES.RETURN_CANCELLED
-      ) {
-        <p
-          class="handover-min__meta"
-          [title]="createdBy"
-        >
-          <span class="handover-min__meta-text">{{ createdBy }}</span>
-        </p>
-      } @else if (eventTypeCode === HANDOVER_EVENT_TYPES.HANDOVER_ACCEPTED) {
-        <p
-          class="handover-min__meta"
-          [title]="toUser"
-        >
-          <i
-            [class]="ICONS.COMMON.CHECK_TICK + ' handover-min__meta-icon'"
-            aria-hidden="true"
-          ></i>
-          <span class="handover-min__meta-text">{{ toUser }}</span>
-        </p>
-      } @else if (
-        eventTypeCode === HANDOVER_EVENT_TYPES.HANDOVER_REJECTED ||
-        eventTypeCode === HANDOVER_EVENT_TYPES.HANDOVER_CANCELLED
-      ) {
-        <p
-          class="handover-min__meta"
-          [title]="toUser"
-        >
-          <span class="handover-min__meta-text">{{ toUser }}</span>
-        </p>
-      }
+          <i [class]="ICONS.SITE.BUILDING"></i>
+        </span>
+        <span class="holder-cell__name">Not assigned</span>
+      </div>
+    }
 
-      @let handoverKeys = getLatestEventFileKeysForRow(row);
-      @if (handoverKeys.length > 0) {
-        <button
-          type="button"
-          class="handover-min__files"
-          [attr.aria-label]="'View ' + handoverKeys.length + ' handover file(s)'"
-          (click)="openLatestEventAttachmentsGallery($event, row)"
-        >
-          <i
-            [class]="ICONS.COMMON.PAPERCLIP + ' handover-min__files-icon'"
-            aria-hidden="true"
-          ></i>
-          <span>{{ handoverKeys.length }} {{ handoverKeys.length === 1 ? 'file' : 'files' }}</span>
-        </button>
-      }
-    </div>
-  } @else {
-    <span class="text-content-secondary">-</span>
-  }
+    @if (summary.pending; as pending) {
+      <span
+        class="holder-cell__pending"
+        [title]="pending.text + ' (waiting for a response)'"
+      >
+        <i
+          [class]="
+            (pending.kind === 'return' ? ICONS.SITE.BUILDING : ICONS.ACTIONS.SEND) + ' holder-cell__pending-icon'
+          "
+          aria-hidden="true"
+        ></i>
+        <span class="holder-cell__pending-text">{{ pending.text }}</span>
+        <span class="holder-cell__pending-badge">Pending</span>
+      </span>
+    } @else if (summary.lastEvent) {
+      @let last = summary.lastEvent;
+      <span
+        [class]="'holder-cell__last holder-cell__last--' + last.tone"
+        [title]="last.label + (last.detail ? ' ' + last.detail : '')"
+      >
+        <span
+          class="holder-cell__dot"
+          aria-hidden="true"
+        ></span>
+        <span class="holder-cell__last-text">
+          {{ last.label }}
+          @if (last.detail) {
+            <span class="holder-cell__last-detail">{{ last.detail }}</span>
+          }
+        </span>
+      </span>
+    }
+
+    @if (fileKeys.length > 0) {
+      <button
+        type="button"
+        class="holder-cell__files"
+        [attr.aria-label]="'View ' + fileKeys.length + ' handover file(s)'"
+        (click)="openLatestEventAttachmentsGallery($event, row)"
+      >
+        <i
+          [class]="ICONS.COMMON.PAPERCLIP"
+          aria-hidden="true"
+        ></i>
+        <span>{{ fileKeys.length }} {{ fileKeys.length === 1 ? 'file' : 'files' }}</span>
+      </button>
+    }
+  </div>
 </ng-template>
 
 <app-data-table
@@ -148,7 +131,7 @@
   [bulkActionButtons]="table.bulkActions()"
   [rowActions]="table.rowActions()"
   [customBodyTemplates]="{
-    latestEventFlow: latestEventFlow,
+    holderSummary: holderSummary,
   }"
   (rowActionClick)="handleAssetTableActionClick($any($event), false)"
   (bulkActionClick)="handleAssetTableActionClick($any($event), true)"

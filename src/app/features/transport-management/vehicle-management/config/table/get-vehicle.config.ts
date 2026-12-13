@@ -11,7 +11,11 @@ import {
   ITableActionConfig,
 } from '@shared/types';
 import { IVehicleGetResponseDto } from '../../types/vehicle.dto';
-import { IVehicleRequestResponseChoiceConfig } from '../../types/vehicle.interface';
+import {
+  IVehicleHandoverOutcomeConfig,
+  IVehicleHolderSummary,
+  IVehicleRequestResponseChoiceConfig,
+} from '../../types/vehicle.interface';
 import { ICONS } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 
@@ -51,22 +55,13 @@ export const VEHICLE_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     showSort: false,
   },
   {
+    // Holder, waiting request and last handover in one cell (was "Assigned To" + "Handover Status").
     field: 'vehicleAssigneeName',
     header: 'Assigned To',
-    bodyTemplate: EDataType.TEXT_WITH_SUBTITLE,
-    subtitle: { field: 'vehicleAssigneeCode' },
-    showImage: true,
-    dummyImageField: 'vehicleAssigneeName',
-    primaryFieldHighlight: true,
+    customTemplateKey: 'holderSummary',
     serverSideFilterAndSortConfig: {
       filterField: 'vehicleAssignee',
     },
-    showSort: false,
-  },
-  {
-    field: 'latestEvent.eventType',
-    header: 'Handover Status',
-    customTemplateKey: 'latestEventFlow',
     showSort: false,
   },
   {
@@ -124,6 +119,109 @@ const TERMINAL_REQUEST_EVENT_TYPES = new Set<string>([
   ETableActionTypeValue.RETURN_REJECTED,
   ETableActionTypeValue.RETURN_CANCELLED,
 ]);
+
+/** How each finished handover or return reads under the holder. */
+const VEHICLE_HANDOVER_OUTCOMES: Partial<
+  Record<ETableActionTypeValue, IVehicleHandoverOutcomeConfig>
+> = {
+  [ETableActionTypeValue.HANDOVER_ACCEPTED]: {
+    label: 'Handover accepted',
+    tone: 'success',
+    person: 'from',
+    prefix: 'from',
+  },
+  [ETableActionTypeValue.HANDOVER_REJECTED]: {
+    label: 'Handover rejected',
+    tone: 'danger',
+    person: 'to',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.HANDOVER_CANCELLED]: {
+    label: 'Handover cancelled',
+    tone: 'muted',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.RETURN_ACCEPTED]: {
+    label: 'Returned to office',
+    tone: 'success',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.RETURN_REJECTED]: {
+    label: 'Return rejected',
+    tone: 'danger',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.RETURN_CANCELLED]: {
+    label: 'Return cancelled',
+    tone: 'muted',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+};
+
+function toFullName(
+  user:
+    | { firstName?: string | null; lastName?: string | null }
+    | null
+    | undefined
+): string | null {
+  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+  return name || null;
+}
+
+function toInitials(name: string | null): string {
+  return (name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0].toUpperCase())
+    .join('');
+}
+
+/** Who holds the vehicle, what request is waiting, and how the last one ended, for the one holder cell. */
+export function buildVehicleHolderSummary(
+  row: VehicleTableRow
+): IVehicleHolderSummary {
+  const holderName = toFullName(row.assignedToUser);
+  const event = row.latestEvent;
+  const names = {
+    from: toFullName(event?.fromUserUser),
+    to: toFullName(event?.toUserUser),
+    createdBy: toFullName(event?.createdByUser),
+  };
+
+  let pending: IVehicleHolderSummary['pending'] = null;
+  if (event?.eventType === ETableActionTypeValue.HANDOVER_INITIATED) {
+    pending = {
+      kind: 'handover',
+      text: names.to ? `Handover to ${names.to}` : 'Handover pending',
+    };
+  } else if (event?.eventType === ETableActionTypeValue.RETURN_INITIATED) {
+    pending = { kind: 'return', text: 'Return to office' };
+  }
+
+  const outcome = event
+    ? VEHICLE_HANDOVER_OUTCOMES[event.eventType as ETableActionTypeValue]
+    : undefined;
+  const person = outcome ? names[outcome.person] : null;
+
+  return {
+    holderName,
+    holderCode: row.assignedToUser?.employeeId ?? null,
+    holderInitials: toInitials(holderName),
+    pending,
+    lastEvent: outcome
+      ? {
+          label: outcome.label,
+          detail: person ? `${outcome.prefix} ${person}` : null,
+          tone: outcome.tone,
+        }
+      : null,
+  };
+}
 
 function isHandoverPending(row: VehicleTableRow): boolean {
   return (

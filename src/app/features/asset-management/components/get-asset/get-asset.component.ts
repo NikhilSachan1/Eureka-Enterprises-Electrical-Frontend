@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppPermissionService, LoggerService } from '@core/services';
 import {
   ASSET_ACTION_CONFIG_MAP,
+  buildAssetHolderSummary,
   buildAssetRequestResponseOptions,
   buildAssetStatusChangeOptions,
   createAssetTableEnhancedConfig,
@@ -64,7 +65,6 @@ import { MetricsCardComponent } from '@shared/components/metrics-card/metrics-ca
 import { NavTabsComponent } from '@shared/components/nav-tabs/nav-tabs.component';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import {
   applyGroupMetricValueLoading,
   getMappedValueFromArrayOfObjects,
@@ -84,7 +84,6 @@ import { EAssetScope } from '@features/asset-management/types/asset.enum';
     NavTabsComponent,
     SearchFilterComponent,
     DataTableComponent,
-    StatusTagComponent,
   ],
   templateUrl: './get-asset.component.html',
   styleUrl: './get-asset.component.scss',
@@ -193,7 +192,6 @@ export class GetAssetComponent implements OnInit {
   });
 
   protected table!: IEnhancedTable;
-  protected readonly HANDOVER_EVENT_TYPES = ETableActionTypeValue;
 
   private static readonly HANDOVER_DIALOG_ACTIONS = new Set<EButtonActionType>([
     EButtonActionType.HANDOVER_INITIATE,
@@ -441,6 +439,7 @@ export class GetAssetComponent implements OnInit {
         assetDocuments: record.documentKeys,
         calibrationDocuments: record.calibrationDocumentKeys,
         latestEvent,
+        holderSummary: buildAssetHolderSummary(record),
         originalRawData: record,
       };
     });

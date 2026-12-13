@@ -7,6 +7,7 @@ export { SEARCH_FILTER_ASSET_FORM_CONFIG } from './form/search-filter-asset.conf
 export { ADD_ASSET_FORM_CONFIG } from './form/add-asset.config';
 export { EDIT_ASSET_FORM_CONFIG } from './form/edit-asset.config';
 export {
+  buildAssetHolderSummary,
   buildAssetRequestResponseOptions,
   ASSET_REQUEST_RESPONSE_CHOICES,
   ASSET_STATUS_CHANGE_CHOICES,
