@@ -23,8 +23,10 @@ import { ConfirmationDialogService } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
-import { BookPaymentInvoiceSummaryComponent } from '@features/site-management/doc-management/sub-features/book-payment-management/components/book-payment-invoice-summary/book-payment-invoice-summary.component';
-import type { IDocMetricSummaryRow } from '@features/site-management/doc-management/sub-features/book-payment-management/components/book-payment-invoice-summary/book-payment-invoice-summary.component';
+import {
+  BookPaymentInvoiceSummaryComponent,
+  type IDocMetricSummaryRow,
+} from '@features/site-management/doc-management/sub-features/book-payment-management/components/book-payment-invoice-summary/book-payment-invoice-summary.component';
 import { AdvancePaymentService } from '@features/site-management/doc-management/sub-features/advance-payment-management/services/advance-payment.service';
 import {
   IAdvancePaymentDropdownGetResponseDto,
@@ -118,6 +120,11 @@ export class SettleAdvanceInvoiceComponent
         title: 'Advance',
         items: [
           { label: 'Amount', value: meta.amount ?? 0, tone: 'booked' },
+          {
+            label: 'Paid to vendor',
+            value: meta.paidAmount ?? 0,
+            tone: 'paid',
+          },
           { label: 'Settled', value: meta.settledAmount ?? 0, tone: 'paid' },
           {
             label: 'Balance',
@@ -192,7 +199,7 @@ export class SettleAdvanceInvoiceComponent
       return;
     }
 
-    const advanceNumber = tracked.getValues().advanceNumber;
+    const { advanceNumber } = tracked.getValues();
     if (typeof advanceNumber === 'string' && advanceNumber.length > 0) {
       const matched = getMappedValueFromArrayOfObjects(
         this.advanceOptions,

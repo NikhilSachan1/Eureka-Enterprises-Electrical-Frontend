@@ -17,6 +17,8 @@ const AdvancePaymentDropdownMetaSchema = z.looseObject({
   amount: z.union([z.string(), z.number()]).optional(),
   settledAmount: nullableAmountField.optional(),
   balanceAmount: nullableAmountField.optional(),
+  /** Transferred to the vendor so far — only this much of the advance can be settled. */
+  paidAmount: nullableAmountField.optional(),
   approvalStatus: z.string().optional(),
   poId: uuidField.nullable().optional(),
   poNumber: z.string().nullable().optional(),
