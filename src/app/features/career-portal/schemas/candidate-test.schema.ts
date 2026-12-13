@@ -19,6 +19,36 @@ export const CandidateTestSummarySchema = z.looseObject({
   actionNote: z
     .looseObject({ note: z.string(), byName: z.string(), at: z.string() })
     .nullable(),
+  submittedAt: z.string().nullable().optional(),
+  /** Submitted for the candidate: the time ran out, or they left the tab too often. */
+  isAutoSubmitted: z.boolean().optional(),
+  autoSubmitReason: z.enum(ECandidateAutoSubmitReason).nullable().optional(),
+  /** Times the candidate left the test tab; HR sees it too. */
+  tabSwitchCount: z.number().int().optional(),
+  tabSwitchLimit: z.number().int().optional(),
+  startedAt: z.string().nullable().optional(),
+  /** HR's first pass, fail or cancel, with its note; a correction does not relabel it. */
+  decision: z
+    .looseObject({
+      status: z.enum(ECandidateTestStatus),
+      note: z.string().nullable(),
+      byName: z.string(),
+      at: z.string(),
+    })
+    .nullable()
+    .optional(),
+  /** Result corrections after the decision, oldest first. */
+  resultChanges: z
+    .array(
+      z.looseObject({
+        from: z.enum(ECandidateTestStatus),
+        to: z.enum(ECandidateTestStatus),
+        reason: z.string(),
+        byName: z.string(),
+        at: z.string(),
+      })
+    )
+    .optional(),
 });
 
 /** GET career/tests/:id, and the start and submit responses. */

@@ -65,11 +65,14 @@ export const toHrJourneyFacts = (
   appliedOn: string,
   tests: IJobApplicationTestDto[],
   interviews: IJobApplicationInterviewDto[],
-  offers: IJobApplicationOfferDto[]
+  offers: IJobApplicationOfferDto[],
+  skips: IJobApplicationSkipDto[]
 ): IJourneyFacts => {
   const round = latestRound(interviews);
   const [offer] = offers;
   return {
+    testSkipped: !!activeTestSkip(skips, tests),
+    interviewSkipped: !!activeInterviewSkip(skips, interviews),
     status,
     appliedOn,
     testStatus: latestTest(tests)?.status ?? null,

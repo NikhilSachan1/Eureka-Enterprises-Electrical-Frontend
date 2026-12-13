@@ -52,6 +52,8 @@ export interface IJobApplicationTestTimelineItem {
 /** One test on the detail page, shaped for the template. */
 export interface IJobApplicationTestView {
   id: string;
+  /** Places the card among skips. */
+  sentAt: string;
   /** The card: score, pass marks, setup and each step. */
   fields: IJobApplicationCardField[];
   notes: IJobApplicationCardNote[];

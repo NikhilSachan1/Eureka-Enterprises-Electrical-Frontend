@@ -8,6 +8,10 @@ const dateTimeLabel = new Intl.DateTimeFormat('en-IN', {
   minute: '2-digit',
 });
 
+/** "10 Dec 2026, 12:30 pm" */
+export const formatCareerDateTime = (at: string): string =>
+  dateTimeLabel.format(new Date(at));
+
 /** "Shortlisted by Asha Verma · 10 Dec 2026, 12:30 pm" */
 export const toActionByLine = (
   action: string,

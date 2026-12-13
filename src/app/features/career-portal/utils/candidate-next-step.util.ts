@@ -12,7 +12,10 @@ import {
   ICandidateInterviewDto,
 } from '../types/candidate-application.dto';
 import { ICandidateTestSummaryDto } from '../types/candidate-test.dto';
-import { ECandidateApplicationStatus } from '../types/candidate-application.enum';
+import {
+  ECandidateApplicationStatus,
+  ECareerSkipStage,
+} from '../types/candidate-application.enum';
 import { ECandidateTestStatus } from '../types/candidate-test.enum';
 import { EInterviewStatus } from '../types/candidate-interview.enum';
 import { ENextStepTone } from '../types/application-journey.enum';
@@ -58,6 +61,13 @@ const liveTest = (
 ): ICandidateTestSummaryDto | null =>
   test && test.status !== ECandidateTestStatus.CANCELLED ? test : null;
 
+/** HR skipped this stage, and no test or round came after it. */
+export const isStageSkipped = (
+  application: ICandidateApplicationDto,
+  stage: ECareerSkipStage
+): boolean =>
+  application.skips.some(skip => skip.stage === stage && skip.isActive);
+
 /** What the journey row is drawn from, on the candidate's card. */
 export const toCandidateJourneyFacts = (
   application: ICandidateApplicationDto,
@@ -67,6 +77,8 @@ export const toCandidateJourneyFacts = (
   return {
     status: application.status,
     appliedOn,
+    testSkipped: isStageSkipped(application, ECareerSkipStage.TEST),
+    interviewSkipped: isStageSkipped(application, ECareerSkipStage.INTERVIEW),
     testStatus: liveTest(application.test)?.status ?? null,
     interview: round
       ? {
@@ -211,9 +223,13 @@ export const toCandidateNextStep = (
     case ECandidateApplicationStatus.IN_REVIEW:
       return step(ENextStepTone.WAITING, TEXT.IN_REVIEW);
     case ECandidateApplicationStatus.SHORTLISTED:
-      return testStep(liveTest(application.test));
+      return isStageSkipped(application, ECareerSkipStage.TEST)
+        ? step(ENextStepTone.WAITING, TEXT.TEST_SKIPPED)
+        : testStep(liveTest(application.test));
     case ECandidateApplicationStatus.INTERVIEW:
-      return interviewStep(application.interviews, now);
+      return isStageSkipped(application, ECareerSkipStage.INTERVIEW)
+        ? step(ENextStepTone.WAITING, TEXT.INTERVIEWS_SKIPPED)
+        : interviewStep(application.interviews, now);
     case ECandidateApplicationStatus.OFFERED:
       return offerStep(application.offer);
     case ECandidateApplicationStatus.HIRED:

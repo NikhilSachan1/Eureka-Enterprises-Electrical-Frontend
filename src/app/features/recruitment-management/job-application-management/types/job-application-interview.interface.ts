@@ -32,6 +32,8 @@ export interface IJobApplicationInterviewActionButton {
 /** One round on the detail page, shaped for the template. */
 export interface IJobApplicationInterviewView {
   id: string;
+  /** When the round was scheduled; places the card among skips. */
+  createdAt: string;
   /** The card: when, how, who and the rating. */
   fields: IJobApplicationCardField[];
   /** The card's notes: for the candidate, reschedules, hold, result, cancel, feedback. */

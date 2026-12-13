@@ -72,6 +72,8 @@ export const CAREER_TEST_KEYS = {
 };
 
 export const CAREER_TEST_MESSAGES = {
+  /** "Test 1", "Test 2 (retest)" */
+  TITLE: (n: number) => (n > 1 ? `Test ${n} (retest)` : 'Test 1'),
   CARD: {
     READY: (questions: number, minutes: number) =>
       `${questions} questions · ${minutes} minutes. The timer starts when you begin.`,
@@ -118,6 +120,19 @@ export const CAREER_TEST_MESSAGES = {
       : `Warning ${count} of ${limit}: you left the test tab. HR can see this. Leaving it ${limit} times submits your test.`,
   TAB_SWITCH_SUBMITTED:
     'You left the test tab too many times, so your saved answers were submitted.',
+  /** How the test ended, on the result page and the application card. */
+  AUTO_SUBMIT: {
+    TITLE: 'Your test was submitted automatically',
+    TIME_UP:
+      'The time ran out before you pressed Submit, so the answers you had saved were submitted for you.',
+    TAB_SWITCH: (count: number, limit: number) =>
+      `You left the test page ${count} ${count === 1 ? 'time' : 'times'} (the limit is ${limit}), so the test was submitted for you with the answers saved till then.`,
+    AT: (when: string) => `Submitted on ${when}`,
+    NOTE: 'HR can see how the test was submitted. Questions you did not answer count as wrong.',
+  },
+  /** Left the tab, but the test was not submitted for it. */
+  AWAY_NOTE: (count: number) =>
+    `You left the test page ${count} ${count === 1 ? 'time' : 'times'} during the test. HR can see this.`,
   LEAVE_CONFIRM:
     'Your test is still running and the timer will not stop. Leave this page?',
   ANSWER_SHEET: {

@@ -285,8 +285,20 @@ export interface IJobApplicationSkipTarget {
 
 /** The card shown in place of a skipped MCQ test or interviews. */
 export interface IJobApplicationSkipCard {
+  id: string;
   title: string;
   statusLabel: string;
   statusTone: EJobApplicationStageTone;
   notes: IJobApplicationCardNote[];
+  /** When HR skipped; places the card among the tests or rounds. */
+  at: string;
+  /** False once a test or round was sent after it: the card is greyed out. */
+  isActive: boolean;
+}
+
+/** One card in the Tests or Interviews tab: a test or round, or a skip, newest first. */
+export interface IJobApplicationStageEntry<T> {
+  key: string;
+  item: T | null;
+  skip: IJobApplicationSkipCard | null;
 }

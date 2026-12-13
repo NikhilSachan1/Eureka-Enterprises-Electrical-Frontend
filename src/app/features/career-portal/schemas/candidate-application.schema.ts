@@ -1,6 +1,10 @@
 import * as z from 'zod';
 import { uuidField } from '@shared/schemas';
-import { ECandidateApplicationStatus } from '../types/candidate-application.enum';
+import {
+  ECandidateApplicationStatus,
+  ECareerActorType,
+  ECareerSkipStage,
+} from '../types/candidate-application.enum';
 import { CandidateTestSummarySchema } from './candidate-test.schema';
 import { CandidateInterviewSchema } from './candidate-interview.schema';
 import { CandidateOfferSummarySchema } from './candidate-offer.schema';
@@ -25,6 +29,8 @@ export const CandidateApplicationSchema = z.looseObject({
   job: CandidateApplicationJobSchema,
   /** The latest test that was not cancelled. */
   test: CandidateTestSummarySchema.nullable(),
+  /** Every test sent, cancelled ones included, newest first. */
+  tests: z.array(CandidateTestSummarySchema).default([]),
   /** Interview rounds in order, cancelled ones included. */
   interviews: z.array(CandidateInterviewSchema),
   /** The newest offer version, if any. */
@@ -40,6 +46,30 @@ export const CandidateApplicationSchema = z.looseObject({
       at: z.string(),
     })
   ),
+  /** Every status change, oldest first; byName is empty when the system made it. */
+  timeline: z
+    .array(
+      z.looseObject({
+        fromStatus: z.enum(ECandidateApplicationStatus).nullable(),
+        status: z.enum(ECandidateApplicationStatus),
+        actorType: z.enum(ECareerActorType),
+        byName: z.string(),
+        at: z.string(),
+      })
+    )
+    .default([]),
+  /** HR skipped the MCQ test or the interviews, oldest first. isActive: the stage is skipped now. */
+  skips: z
+    .array(
+      z.looseObject({
+        stage: z.enum(ECareerSkipStage),
+        isActive: z.boolean(),
+        reason: z.string(),
+        byName: z.string(),
+        at: z.string(),
+      })
+    )
+    .default([]),
 });
 
 export const CandidateApplicationSummarySchema = z.looseObject({

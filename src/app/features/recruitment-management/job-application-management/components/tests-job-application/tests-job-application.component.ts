@@ -23,6 +23,7 @@ import {
   JOB_APPLICATION_SKIP_DIALOG_TYPE,
 } from '../../constants/job-application-skip.constants';
 import { EJobApplicationSkipStage } from '../../types/job-application.enum';
+import { mergeWithSkips } from '../../utils/job-application-skip.util';
 import { IJobApplicationSkipCard } from '../../types/job-application.interface';
 import {
   IJobApplicationTestAction,
@@ -52,8 +53,8 @@ export class TestsJobApplicationComponent {
   readonly hasPassedTest = input(false);
   /** HR can go on without a test. */
   readonly canSkip = input(false);
-  /** The test was skipped and nothing was sent since. */
-  readonly skipCard = input<IJobApplicationSkipCard | null>(null);
+  /** Every time HR skipped the test; shown among the tests by date. */
+  readonly skipCards = input<IJobApplicationSkipCard[]>([]);
   readonly send = output<void>();
   readonly skip = output<void>();
   readonly action = output<IJobApplicationTestActionEvent>();
@@ -70,6 +71,10 @@ export class TestsJobApplicationComponent {
   protected readonly skipDialogType = JOB_APPLICATION_SKIP_DIALOG_TYPE;
 
   protected readonly latest = computed(() => this.tests()[0] ?? null);
+  /** Tests and skips together, newest first. */
+  protected readonly entries = computed(() =>
+    mergeWithSkips(this.tests(), test => test.sentAt, this.skipCards())
+  );
   /** The buttons the latest test offers HR. */
   protected readonly latestActions = computed<IJobApplicationTestAction[]>(
     () => {

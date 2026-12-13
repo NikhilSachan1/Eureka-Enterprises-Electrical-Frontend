@@ -22,9 +22,13 @@ import {
   switchMap,
 } from 'rxjs';
 import { LoggerService } from '@core/services';
-import { NotificationService } from '@shared/services';
+import {
+  ConfirmationDialogService,
+  NotificationService,
+} from '@shared/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
-import { ESkeletonVariant } from '@shared/types';
+import { EButtonActionType, ESkeletonVariant } from '@shared/types';
+import { CAREER_TEST_LEAVE_DIALOG_CONFIG } from '../../config/dialog/career-confirm.config';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import {
   CAREER_TEST_AUTOSAVE_DELAY_MS,
@@ -45,6 +49,7 @@ import {
 import { CareerTestAnswersComponent } from '../career-test-answers/career-test-answers.component';
 import {
   autoSubmitMessage,
+  toAutoSubmitNotice,
   formatCountdown,
   toTestActionNote,
   toTestQuestionViews,
@@ -67,6 +72,9 @@ import {
 export class CareerTestComponent implements OnInit, ICareerLeaveCheck {
   private readonly testService = inject(CandidateTestService);
   private readonly notificationService = inject(NotificationService);
+  private readonly confirmationDialogService = inject(
+    ConfirmationDialogService
+  );
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -174,6 +182,11 @@ export class CareerTestComponent implements OnInit, ICareerLeaveCheck {
     return test ? toTestActionNote(test) : null;
   });
   /** Why the test was submitted for the candidate, under the score. */
+  /** Why and when the test was submitted for the candidate. */
+  protected readonly autoSubmitNotice = computed(() => {
+    const test = this.test();
+    return test ? toAutoSubmitNotice(test) : null;
+  });
   protected readonly autoSubmitMessage = computed(() =>
     autoSubmitMessage(this.test()?.autoSubmitReason ?? null)
   );
@@ -356,13 +369,24 @@ export class CareerTestComponent implements OnInit, ICareerLeaveCheck {
     return this.answers()[questionId]?.includes(optionIndex) ?? false;
   }
 
-  /** Links inside the portal: ask before leaving a running test. */
-  canLeave(): boolean {
+  /** Links inside the portal: ask in a popup before leaving a running test. */
+  canLeave(): boolean | Promise<boolean> {
     if (!this.isInProgress() || this.isSubmitting()) {
       return true;
     }
-    // eslint-disable-next-line no-alert -- the router needs a yes/no answer right away
-    return window.confirm(CAREER_TEST_MESSAGES.LEAVE_CONFIRM);
+    return new Promise<boolean>(resolve =>
+      this.confirmationDialogService.showConfirmationDialog(
+        EButtonActionType.CANCEL,
+        {
+          dialogConfig: CAREER_TEST_LEAVE_DIALOG_CONFIG,
+          onAccept: () => resolve(true),
+          onReject: () => resolve(false),
+        },
+        null,
+        false,
+        false
+      )
+    );
   }
 
   /**

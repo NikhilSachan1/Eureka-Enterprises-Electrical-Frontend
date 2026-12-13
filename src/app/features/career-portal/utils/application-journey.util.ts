@@ -31,12 +31,16 @@ const reachedIndex = (facts: IJourneyFacts): number => {
     case ECandidateApplicationStatus.IN_REVIEW:
       return IDX.REVIEW;
     case ECandidateApplicationStatus.SHORTLISTED:
-      if (facts.testStatus === ECandidateTestStatus.PASSED) {
+      if (
+        facts.testStatus === ECandidateTestStatus.PASSED ||
+        facts.testSkipped
+      ) {
         return IDX.INTERVIEW;
       }
       return facts.testStatus ? IDX.TEST : IDX.SHORTLIST;
     case ECandidateApplicationStatus.INTERVIEW:
-      return IDX.INTERVIEW;
+      // Interviews skipped: the offer is next.
+      return facts.interviewSkipped ? IDX.OFFER : IDX.INTERVIEW;
     case ECandidateApplicationStatus.OFFERED:
       return IDX.OFFER;
     case ECandidateApplicationStatus.HIRED:
@@ -46,7 +50,10 @@ const reachedIndex = (facts: IJourneyFacts): number => {
       if (facts.offer) {
         return IDX.OFFER;
       }
-      if (facts.interview) {
+      if (facts.interviewSkipped) {
+        return IDX.OFFER;
+      }
+      if (facts.interview || facts.testSkipped) {
         return IDX.INTERVIEW;
       }
       return facts.testStatus ? IDX.TEST : IDX.REVIEW;
@@ -105,10 +112,16 @@ const reachedState = (
   return EJourneyStepState.CURRENT;
 };
 
-/** A step the application went past: the test may have been skipped or failed. */
+/** A step the application went past: the test or the interviews may have been skipped, or the test failed. */
 const pastState = (facts: IJourneyFacts, i: number): EJourneyStepState => {
+  if (i === IDX.INTERVIEW && facts.interviewSkipped) {
+    return EJourneyStepState.SKIPPED;
+  }
   if (i !== IDX.TEST) {
     return EJourneyStepState.DONE;
+  }
+  if (facts.testSkipped) {
+    return EJourneyStepState.SKIPPED;
   }
   switch (facts.testStatus) {
     case null:
@@ -183,3 +196,7 @@ export const toApplicationJourney = (
     };
   });
 };
+
+/** The step the application is on, or the one it stopped at (index in JOURNEY_STEP_LABELS). */
+export const journeyCurrentIndex = (facts: IJourneyFacts): number =>
+  reachedIndex(facts);

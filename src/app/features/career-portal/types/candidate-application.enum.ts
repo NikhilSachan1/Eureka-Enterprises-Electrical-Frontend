@@ -16,3 +16,32 @@ export enum ECareerApplicationFilter {
   CLOSED = 'CLOSED',
   ALL = 'ALL',
 }
+
+/** Who moved an application. Matches the API. */
+export enum ECareerActorType {
+  CANDIDATE = 'CANDIDATE',
+  HR = 'HR',
+  SYSTEM = 'SYSTEM',
+}
+
+/** A stage HR can skip. Matches the API. */
+export enum ECareerSkipStage {
+  TEST = 'TEST',
+  INTERVIEW = 'INTERVIEW',
+}
+
+/** What the button on an activity row opens. */
+export enum ECareerFeedActionKind {
+  TEST = 'TEST',
+  OFFER = 'OFFER',
+  URL = 'URL',
+}
+
+/** The five stages a candidate sees: application (applied, review, shortlist), test, interview, offer, joining. */
+export enum ECareerStage {
+  APPLICATION = 'APPLICATION',
+  TEST = 'TEST',
+  INTERVIEW = 'INTERVIEW',
+  OFFER = 'OFFER',
+  JOINING = 'JOINING',
+}

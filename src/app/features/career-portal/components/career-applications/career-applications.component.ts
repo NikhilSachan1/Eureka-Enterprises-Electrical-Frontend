@@ -12,21 +12,39 @@ import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
-import { NotificationService } from '@shared/services';
-import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
-import { ESkeletonVariant } from '@shared/types';
-import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
-import { ApplicationJourneyComponent } from '../application-journey/application-journey.component';
-import { ApplicationNextStepComponent } from '../application-next-step/application-next-step.component';
 import {
+  ConfirmationDialogService,
+  NotificationService,
+} from '@shared/services';
+import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
+import { EButtonActionType, ESkeletonVariant } from '@shared/types';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
+import { DetailCardJobApplicationComponent } from '@features/recruitment-management/job-application-management/components/detail-card-job-application/detail-card-job-application.component';
+import { ApplicationNextStepComponent } from '../application-next-step/application-next-step.component';
+import { CAREER_WITHDRAW_DIALOG_CONFIG } from '../../config';
+import {
+  CAREER_APPLICATION_ACTION_TEXT,
   CAREER_APPLICATION_FILTER_TABS,
   CAREER_APPLICATION_MESSAGES,
-  CAREER_INTERVIEW_TEXT,
   CAREER_NEXT_STEP_TEXT,
 } from '../../constants';
 import { CandidateApplicationService } from '../../services/candidate-application.service';
 import { CareerSiteService } from '../../services/career-site.service';
-import { ECareerApplicationFilter } from '../../types/candidate-application.enum';
+import {
+  ECareerApplicationFilter,
+  ECareerFeedActionKind,
+  ECareerStage,
+} from '../../types/candidate-application.enum';
+import {
+  ICareerApplicationCard,
+  ICareerStage,
+} from '../../types/candidate.interface';
+import { EJourneyStepState } from '../../types/application-journey.enum';
+import { JOURNEY_STEP_STYLES } from '../../constants/application-journey.constants';
+import {
+  CAREER_STAGE_STATE,
+  CAREER_STAGE_TEXT,
+} from '../../constants/career-stage.constants';
 import {
   matchesApplicationFilter,
   toApplicationCard,
@@ -39,8 +57,8 @@ import {
     NgClass,
     RouterLink,
     SkeletonComponent,
-    ApplicationJourneyComponent,
     ApplicationNextStepComponent,
+    DetailCardJobApplicationComponent,
   ],
   templateUrl: './career-applications.component.html',
   styleUrl: './career-applications.component.scss',
@@ -50,6 +68,9 @@ export class CareerApplicationsComponent implements OnInit {
   protected readonly ESkeletonVariant = ESkeletonVariant;
   private readonly applicationService = inject(CandidateApplicationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly confirmationDialogService = inject(
+    ConfirmationDialogService
+  );
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly careersSiteUrl = inject(CareerSiteService).careersUrl;
@@ -57,16 +78,21 @@ export class CareerApplicationsComponent implements OnInit {
   protected readonly homeLink = ['/', ROUTE_BASE_PATHS.CAREER.BASE];
   protected readonly filterTabs = CAREER_APPLICATION_FILTER_TABS;
   protected readonly emptyMessages = CAREER_APPLICATION_MESSAGES.EMPTY;
-  protected readonly interviewText = CAREER_INTERVIEW_TEXT;
   protected readonly nextStepText = CAREER_NEXT_STEP_TEXT;
-  /** Cards whose interviews, test and HR notes are open. */
-  protected readonly expandedIds = signal<ReadonlySet<string>>(new Set());
+  protected readonly actionText = CAREER_APPLICATION_ACTION_TEXT;
+  protected readonly stageText = CAREER_STAGE_TEXT;
+  protected readonly EFeedAction = ECareerFeedActionKind;
+  protected readonly stageState = CAREER_STAGE_STATE;
+  protected readonly journeyStyle = JOURNEY_STEP_STYLES;
+  protected readonly EState = EJourneyStepState;
+  /** The stage each card has open, when the candidate picked one; else its current stage. */
+  private readonly pickedStages = signal<ReadonlyMap<string, ECareerStage>>(
+    new Map()
+  );
 
   protected readonly isLoading = signal(true);
   protected readonly hasLoadFailed = signal(false);
   protected readonly activeFilter = signal(ECareerApplicationFilter.ACTIVE);
-  /** The card whose "Withdraw?" question is open. */
-  protected readonly confirmingId = signal<string | null>(null);
   protected readonly withdrawingId = signal<string | null>(null);
 
   protected readonly summary = this.applicationService.summary;
@@ -113,26 +139,28 @@ export class CareerApplicationsComponent implements OnInit {
 
   protected selectFilter(filter: ECareerApplicationFilter): void {
     this.activeFilter.set(filter);
-    this.confirmingId.set(null);
   }
 
+  /** Asks in a popup first; withdrawing stops HR's review. */
   protected askWithdraw(applicationId: string): void {
-    this.confirmingId.set(applicationId);
+    this.confirmationDialogService.showConfirmationDialog(
+      EButtonActionType.REJECT,
+      {
+        dialogConfig: CAREER_WITHDRAW_DIALOG_CONFIG,
+        onAccept: () => this.withdraw(applicationId),
+      },
+      null,
+      false,
+      false
+    );
   }
 
-  protected cancelWithdraw(): void {
-    this.confirmingId.set(null);
-  }
-
-  protected confirmWithdraw(applicationId: string): void {
+  private withdraw(applicationId: string): void {
     this.withdrawingId.set(applicationId);
     this.applicationService
       .withdraw(applicationId)
       .pipe(
-        finalize(() => {
-          this.withdrawingId.set(null);
-          this.confirmingId.set(null);
-        }),
+        finalize(() => this.withdrawingId.set(null)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
@@ -150,14 +178,18 @@ export class CareerApplicationsComponent implements OnInit {
     this.ngOnInit();
   }
 
-  protected toggleUpdates(id: string): void {
-    this.expandedIds.update(ids => {
-      const next = new Set(ids);
-      if (!next.delete(id)) {
-        next.add(id);
-      }
-      return next;
-    });
+  protected selectedStage(card: ICareerApplicationCard): ICareerStage {
+    const key = this.pickedStages().get(card.id) ?? card.currentStage;
+    return card.stages.find(stage => stage.key === key) ?? card.stages[0];
+  }
+
+  protected selectStage(cardId: string, key: ECareerStage): void {
+    this.pickedStages.update(stages => new Map(stages).set(cardId, key));
+  }
+
+  /** "Stage 2 of 5": the stage the application is on, counted from 1. */
+  protected stageNumber(card: ICareerApplicationCard): number {
+    return card.stages.findIndex(stage => stage.key === card.currentStage) + 1;
   }
 
   protected offerLink(offerId: string): string[] {

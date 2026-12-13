@@ -29,6 +29,8 @@ export const InterviewDetailsSchema = z.looseObject({
 
 /** One round on the candidate's application card: no rating or feedback. */
 export const CandidateInterviewSchema = InterviewDetailsSchema.extend({
+  /** When the round was scheduled; places it among skips. */
+  createdAt: z.string().optional(),
   rescheduled: InterviewStepSchema.extend({ reason: z.string() }).nullable(),
   cancelled: z
     .looseObject({

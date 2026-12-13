@@ -10,40 +10,17 @@ import {
 } from '../types/candidate-test.dto';
 import {
   ECandidateAutoSubmitReason,
-  ECandidateTestStatus,
   ECareerTestReviewFilter,
 } from '../types/candidate-test.enum';
 import {
   ICareerActionNote,
-  ICareerApplicationTestCard,
+  ICareerAutoSubmitNotice,
   ICareerTestQuestionView,
   ICareerTestReviewItem,
 } from '../types/candidate.interface';
-import { toActionByLine } from './career-date.util';
+import { formatCareerDateTime, toActionByLine } from './career-date.util';
 
 const SECONDS_PER_MINUTE = 60;
-
-const cardDescription = (test: ICandidateTestSummaryDto): string => {
-  const score =
-    test.score === null
-      ? ''
-      : CAREER_TEST_MESSAGES.CARD.SCORE(test.score, test.totalMarks);
-  switch (test.status) {
-    case ECandidateTestStatus.SENT:
-      return CAREER_TEST_MESSAGES.CARD.READY(
-        test.questionCount,
-        test.durationMinutes
-      );
-    case ECandidateTestStatus.IN_PROGRESS:
-      return CAREER_TEST_MESSAGES.CARD.IN_PROGRESS;
-    case ECandidateTestStatus.SUBMITTED:
-      return `${score} ${CAREER_TEST_MESSAGES.CARD.SUBMITTED_NEXT}`;
-    case ECandidateTestStatus.CANCELLED:
-      return CAREER_TEST_MESSAGES.CARD.CANCELLED;
-    default:
-      return score;
-  }
-};
 
 /** The pass, fail or cancel note, with who took the action and when. */
 export const toTestActionNote = (
@@ -60,21 +37,27 @@ export const toTestActionNote = (
       }
     : null;
 
-export const toApplicationTestCard = (
-  test: ICandidateTestSummaryDto | null
-): ICareerApplicationTestCard | null => {
-  if (!test) {
+/** Why and when the test was submitted for the candidate; null when they submitted it. */
+export const toAutoSubmitNotice = (test: {
+  isAutoSubmitted?: boolean;
+  autoSubmitReason?: ECandidateAutoSubmitReason | null;
+  submittedAt?: string | null;
+  tabSwitchCount?: number;
+  tabSwitchLimit?: number;
+}): ICareerAutoSubmitNotice | null => {
+  if (!test.isAutoSubmitted) {
     return null;
   }
-  const meta = CAREER_TEST_STATUS_META[test.status];
+  const text = CAREER_TEST_MESSAGES.AUTO_SUBMIT;
+  const count = test.tabSwitchCount ?? 0;
   return {
-    id: test.id,
-    label: meta.label,
-    description: cardDescription(test),
-    icon: meta.icon,
-    tone: meta.tone,
-    actionLabel: meta.actionLabel,
-    actionNote: toTestActionNote(test),
+    title: text.TITLE,
+    reason:
+      test.autoSubmitReason === ECandidateAutoSubmitReason.TAB_SWITCH
+        ? text.TAB_SWITCH(count, test.tabSwitchLimit ?? count)
+        : text.TIME_UP,
+    at: test.submittedAt ? text.AT(formatCareerDateTime(test.submittedAt)) : '',
+    note: text.NOTE,
   };
 };
 

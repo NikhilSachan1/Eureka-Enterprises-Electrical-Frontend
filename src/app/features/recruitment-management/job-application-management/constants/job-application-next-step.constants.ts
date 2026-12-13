@@ -30,9 +30,9 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
     message: 'Decide: shortlist the candidate, or reject with a reason.',
   },
   SHORTLISTED: {
-    title: 'Shortlisted: choose the next step',
+    title: 'Shortlisted: send the MCQ test',
     message:
-      'Send an MCQ test or schedule the first interview from the cards below. You can also skip either one.',
+      'Open MCQ test below and send it, or skip it. Interviews open once the test is passed or skipped.',
   },
   TEST_SENT: (n: number, sentOn: string) => ({
     title: `Test ${n} sent, waiting for the candidate`,

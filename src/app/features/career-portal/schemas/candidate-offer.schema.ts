@@ -1,5 +1,8 @@
 import * as z from 'zod';
-import { EJoiningStatus } from '../types/candidate-joining.enum';
+import {
+  EJoiningEventKind,
+  EJoiningStatus,
+} from '../types/candidate-joining.enum';
 import { uuidField } from '@shared/schemas';
 import {
   EOfferActorType,
@@ -84,6 +87,20 @@ export const CandidateOfferSummarySchema = OfferTermsSchema.extend({
   canRespond: z.boolean(),
   /** Where the joining letter stands, once HR sends it. */
   joiningStatus: z.enum(EJoiningStatus).nullable().default(null),
+  /** This version's steps, oldest first. */
+  events: z.array(OfferEventSchema).default([]),
+  /** The live joining letter's steps, oldest first. */
+  joiningEvents: z
+    .array(
+      z.looseObject({
+        kind: z.enum(EJoiningEventKind),
+        at: z.string(),
+        actorType: z.enum(EOfferActorType),
+        actorName: z.string(),
+        note: z.string().nullable(),
+      })
+    )
+    .default([]),
 });
 
 /** GET career/offers/:id */

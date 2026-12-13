@@ -80,8 +80,9 @@ import {
   activeTestSkip,
   canSkipInterviews,
   canSkipTest,
+  isTestStageCleared,
   isTestFailureBlocking,
-  toSkipCard,
+  toSkipCards,
 } from '../../utils/job-application-skip.util';
 import {
   toHrJourneyFacts,
@@ -221,10 +222,14 @@ export class GetJobApplicationDetailComponent implements OnInit {
       canSkipTest(status, this.tests(), this.skips())
     );
   });
-  protected readonly testSkipCard = computed(() => {
-    const skip = activeTestSkip(this.skips(), this.tests());
-    return skip ? toSkipCard(skip) : null;
-  });
+  /** Every MCQ skip as a card, among the tests. */
+  protected readonly testSkipCards = computed(() =>
+    toSkipCards(
+      this.skips(),
+      EJobApplicationSkipStage.TEST,
+      activeTestSkip(this.skips(), this.tests())
+    )
+  );
 
   private readonly interviewsPanel = viewChild(
     InterviewsJobApplicationComponent
@@ -242,6 +247,10 @@ export class GetJobApplicationDetailComponent implements OnInit {
   private readonly interviewSkip = computed(() =>
     activeInterviewSkip(this.skips(), this.interviews())
   );
+  /** MCQ first: interviews open once the test is passed or skipped. */
+  protected readonly isTestCleared = computed(() =>
+    isTestStageCleared(this.tests(), this.interviews(), this.skips())
+  );
   protected readonly canSkipInterviews = computed(() => {
     const status = this.detail()?.status;
     return (
@@ -250,10 +259,14 @@ export class GetJobApplicationDetailComponent implements OnInit {
       canSkipInterviews(status, this.tests(), this.interviews(), this.skips())
     );
   });
-  protected readonly interviewSkipCard = computed(() => {
-    const skip = this.interviewSkip();
-    return skip ? toSkipCard(skip) : null;
-  });
+  /** Every interview skip as a card, among the rounds. */
+  protected readonly interviewSkipCards = computed(() =>
+    toSkipCards(
+      this.skips(),
+      EJobApplicationSkipStage.INTERVIEW,
+      this.interviewSkip()
+    )
+  );
   /** In Interview with the latest round passed, or the interviews skipped: an offer can go out. */
   protected readonly isReadyForOffer = computed(
     () =>
@@ -340,7 +353,8 @@ export class GetJobApplicationDetailComponent implements OnInit {
             view.appliedAt,
             this.tests(),
             this.interviews(),
-            this.offers()
+            this.offers(),
+            this.skips()
           ),
           JOB_APPLICATION_JOURNEY_CLOSED_TEXT
         )

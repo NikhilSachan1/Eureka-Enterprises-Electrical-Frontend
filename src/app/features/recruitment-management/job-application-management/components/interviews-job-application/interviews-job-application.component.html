@@ -26,16 +26,6 @@
     </div>
   }
 
-  @if (skipCard(); as card) {
-    <app-detail-card-job-application
-      icon="pi pi-users"
-      [title]="card.title"
-      [statusLabel]="card.statusLabel"
-      [statusTone]="card.statusTone"
-      [notes]="card.notes"
-    />
-  }
-
   @if (blockedReason(); as reason) {
     <p
       class="m-0 flex items-start gap-2 rounded-lg border border-border bg-surface-50 px-3 py-2 text-sm text-content-secondary"
@@ -51,36 +41,48 @@
       height="10rem"
     />
   } @else {
-    @for (round of views(); track round.id) {
-      <app-detail-card-job-application
-        icon="pi pi-users"
-        [title]="round.title"
-        [statusLabel]="round.statusLabel"
-        [statusTone]="round.statusTone"
-        [steps]="round.steps"
-        [flag]="round.isUpcoming ? messages.UPCOMING : null"
-        [fields]="round.fields"
-        [notes]="round.notes"
-        [isMuted]="round.isCancelled"
-      >
-        @if (canManage()) {
-          <ng-container cardActions>
-            @for (button of round.actions; track button.action) {
-              <app-button
-                [buttonConfig]="{
-                  id: dialogType[button.action],
-                  label: button.label,
-                  icon: button.icon,
-                  severity: button.severity,
-                }"
-                (onButtonClick)="onAction(button.action, round)"
-              />
-            }
-          </ng-container>
-        }
-      </app-detail-card-job-application>
+    @for (entry of entries(); track entry.key) {
+      @if (entry.skip; as card) {
+        <app-detail-card-job-application
+          icon="pi pi-forward"
+          [title]="card.title"
+          [statusLabel]="card.statusLabel"
+          [statusTone]="card.statusTone"
+          [notes]="card.notes"
+          [isMuted]="!card.isActive"
+        />
+      }
+      @if (entry.item; as round) {
+        <app-detail-card-job-application
+          icon="pi pi-users"
+          [title]="round.title"
+          [statusLabel]="round.statusLabel"
+          [statusTone]="round.statusTone"
+          [steps]="round.steps"
+          [flag]="round.isUpcoming ? messages.UPCOMING : null"
+          [fields]="round.fields"
+          [notes]="round.notes"
+          [isMuted]="round.isCancelled"
+        >
+          @if (canManage()) {
+            <ng-container cardActions>
+              @for (button of round.actions; track button.action) {
+                <app-button
+                  [buttonConfig]="{
+                    id: dialogType[button.action],
+                    label: button.label,
+                    icon: button.icon,
+                    severity: button.severity,
+                  }"
+                  (onButtonClick)="onAction(button.action, round)"
+                />
+              }
+            </ng-container>
+          }
+        </app-detail-card-job-application>
+      }
     } @empty {
-      @if (!skipCard()) {
+      @if (!skipCards().length) {
         <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
           <app-empty-messages
             icon="pi pi-calendar-plus"

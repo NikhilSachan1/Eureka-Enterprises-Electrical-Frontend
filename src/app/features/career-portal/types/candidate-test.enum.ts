@@ -1,4 +1,5 @@
 /** Where a recruitment MCQ test stands; matches the API. */
+
 export enum ECandidateTestStatus {
   SENT = 'SENT',
   IN_PROGRESS = 'IN_PROGRESS',

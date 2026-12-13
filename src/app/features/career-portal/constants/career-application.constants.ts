@@ -90,4 +90,13 @@ export const CAREER_APPLICATION_MESSAGES = {
   },
   /** HR's note when a rejection was undone. */
   REOPENED: 'Reopened',
+  /** On a rejection HR later took back. */
+  REVERSED: 'Reversed: HR reopened your application',
+} as const;
+
+/** Buttons on an application card. */
+export const CAREER_APPLICATION_ACTION_TEXT = {
+  VIEW_JOB: 'View job',
+  APPLY_AGAIN: 'Apply again',
+  WITHDRAW: 'Withdraw',
 } as const;

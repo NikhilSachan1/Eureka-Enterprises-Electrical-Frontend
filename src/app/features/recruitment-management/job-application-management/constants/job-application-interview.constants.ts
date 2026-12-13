@@ -210,6 +210,8 @@ export const JOB_APPLICATION_INTERVIEW_MESSAGES = {
   SECTION_TITLE: 'Interviews',
   NO_ROUNDS: 'No interview scheduled yet.',
   SHORTLIST_FIRST: 'Shortlist the application to schedule one.',
+  TEST_FIRST:
+    'The MCQ test comes first. Interviews open once the candidate passes it, or once you skip it from the MCQ test tab.',
   TEST_OPEN:
     'An MCQ test is not decided yet. Pass, fail or cancel it before scheduling.',
   TEST_FAILED:

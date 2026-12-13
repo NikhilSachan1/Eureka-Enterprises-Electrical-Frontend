@@ -1,5 +1,12 @@
+import { EJobApplicationStageTone } from '@features/recruitment-management/job-application-management/types/job-application.enum';
+import {
+  IJobApplicationCardField,
+  IJobApplicationCardNote,
+  IJobApplicationCardStep,
+} from '@features/recruitment-management/job-application-management/types/job-application.interface';
 import { ECareerTestReviewFilter } from './candidate-test.enum';
-import { IJourneyStep, INextStep } from './application-journey.interface';
+import { INextStep } from './application-journey.interface';
+import { EJourneyStepState } from './application-journey.enum';
 import { Signal } from '@angular/core';
 import { ECareerApplyStepState } from './candidate-auth.enum';
 import {
@@ -18,6 +25,8 @@ import {
 import {
   ECandidateApplicationStatus,
   ECareerApplicationFilter,
+  ECareerFeedActionKind,
+  ECareerStage,
 } from './candidate-application.enum';
 
 export interface ICareerApplyStep {
@@ -81,21 +90,88 @@ export interface ICareerApplicationCard {
   employmentTypeLabel: string;
   initials: string;
   isJobOpen: boolean;
-  test: ICareerApplicationTestCard | null;
-  /** Interview rounds, newest first. */
-  interviews: ICareerInterviewCard[];
   /** Notes left when the application was moved, newest first. */
   actionNotes: ICareerActionNote[];
-  journey: IJourneyStep[];
   nextStep: ICareerNextStep;
-  /** Interviews, test and HR notes: how many there are to show. */
-  updateCount: number;
+  /** Application, MCQ test, Interview, Offer, Joining: each with where it stands. */
+  stages: ICareerStage[];
+  /** The stage the application is on: it opens first and holds the "what now" box. */
+  currentStage: ECareerStage;
+}
+
+/** A stage as defined once: its journey steps (indexes in JOURNEY_STEP_LABELS). */
+export interface ICareerStageDef {
+  key: ECareerStage;
+  title: string;
+  icon: string;
+  steps: readonly number[];
+}
+
+/** One stage on an application card. */
+export interface ICareerStage {
+  key: ECareerStage;
+  title: string;
+  /** "Shortlisted · Test or interview next", "Passed", "Round 2 · 12 Dec" */
+  note: string;
+  state: EJourneyStepState;
+  /** Icon inside the stage's circle: a tick or cross once decided, else the stage icon. */
+  icon: string;
+  /** One card per thing at this stage (the application, each test, round, skip, offer, letter), newest first; the same card HR sees. */
+  cards: ICareerStageCardView[];
+  /** How many cards. */
+  count: number;
+}
+
+/** Words, icon and dot colour of a status change. */
+export interface ICareerProgressStyle {
+  label: string;
+  icon: string;
+  dot: string;
+}
+
+/** A card at one stage, in HR's card shape: header, fields, timeline in a row, notes as a discussion. */
+export interface ICareerStageCardView {
+  key: string;
+  /** For ordering, newest first. */
+  at: number;
+  icon: string;
+  title: string;
+  subtitle: string | null;
+  statusLabel: string | null;
+  statusTone: EJobApplicationStageTone;
+  /** "Latest", "Upcoming" */
+  flag: string | null;
+  fields: IJobApplicationCardField[];
+  steps: IJobApplicationCardStep[];
+  notes: IJobApplicationCardNote[];
+  isMuted: boolean;
+  action: ICareerFeedAction | null;
+}
+
+/** The button on a card: start a test, open the offer or letter, join a call. */
+export interface ICareerFeedAction {
+  kind: ECareerFeedActionKind;
+  /** The test or offer id, or the meeting URL. */
+  target: string;
+  label: string;
+  icon: string;
+}
+
+/** How a stage state looks: its words, the badge and the progress segment. */
+export interface ICareerStageStateStyle {
+  label: string;
+  badge: string;
+  bar: string;
 }
 
 /** A note left with an action, and "Shortlisted by Asha Verma · 10 Dec 2026, 12:30 pm". */
 export interface ICareerActionNote {
   note: string;
   byLine: string;
+  /** What the note was written with: "Shortlisted", "Reopened". */
+  label?: string;
+  /** "Reversed: HR reopened your application" on a rejection that was taken back. */
+  tag?: string | null;
 }
 
 /** A tab on My applications. */
@@ -184,18 +260,13 @@ export type ICareerDocumentFiles = Partial<
   Record<ECandidateDocumentField, File[]>
 >;
 
-/** The MCQ test strip on an application card. */
-export interface ICareerApplicationTestCard {
-  id: string;
-  label: string;
-  description: string;
-  icon: string;
-  /** Tailwind classes for the strip. */
-  tone: string;
-  /** Start / Continue; null when there is nothing to do. */
-  actionLabel: string | null;
-  /** The note left when it was passed, failed or cancelled. */
-  actionNote: ICareerActionNote | null;
+/** Why the test was submitted for the candidate. */
+export interface ICareerAutoSubmitNotice {
+  title: string;
+  reason: string;
+  /** "Submitted on 11 Dec 2026, 6:41 pm"; empty when the time is not known. */
+  at: string;
+  note: string;
 }
 
 /** How a test status looks to the candidate. */
@@ -249,7 +320,7 @@ export interface ICareerTestReviewTab {
 
 /** A page that may hold the user back when they try to leave it. */
 export interface ICareerLeaveCheck {
-  canLeave: () => boolean;
+  canLeave: () => boolean | Promise<boolean>;
 }
 
 /** How an interview status looks to the candidate. */
@@ -263,27 +334,6 @@ export interface ICareerInterviewStatusMeta {
 export interface ICareerInterviewModeMeta {
   label: string;
   icon: string;
-}
-
-/** One interview round on My applications. */
-export interface ICareerInterviewCard {
-  id: string;
-  /** "Round 1 · Technical interview" */
-  title: string;
-  statusMeta: ICareerInterviewStatusMeta;
-  isCancelled: boolean;
-  /** "Mon, 15 Dec 2026, 10:30 am" */
-  when: string;
-  duration: string;
-  modeLabel: string;
-  modeIcon: string;
-  interviewerName: string;
-  location: string | null;
-  meetingLink: string | null;
-  isPhone: boolean;
-  candidateNote: string | null;
-  /** The latest reschedule, the cancellation and the result, each with who and when. */
-  notes: ICareerActionNote[];
 }
 
 /** The "what now" box on an application card, with the one thing to do, if any. */

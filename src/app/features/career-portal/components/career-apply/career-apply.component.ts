@@ -13,7 +13,12 @@ import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
-import { NotificationService } from '@shared/services';
+import {
+  ConfirmationDialogService,
+  NotificationService,
+} from '@shared/services';
+import { EButtonActionType } from '@shared/types';
+import { CAREER_APPLY_DIALOG_CONFIG } from '../../config/dialog/career-confirm.config';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import {
   CAREER_APPLICATION_MESSAGES,
@@ -52,6 +57,9 @@ export class CareerApplyComponent implements OnInit {
   private readonly profileService = inject(CandidateProfileService);
   private readonly applicationService = inject(CandidateApplicationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly confirmationDialogService = inject(
+    ConfirmationDialogService
+  );
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly careersSiteUrl = inject(CareerSiteService).careersUrl;
@@ -156,7 +164,18 @@ export class CareerApplyComponent implements OnInit {
       });
   }
 
+  /** Asks in a popup first: HR gets the profile as it is now. */
   protected apply(): void {
+    this.confirmationDialogService.showConfirmationDialog(
+      EButtonActionType.APPROVE,
+      { dialogConfig: CAREER_APPLY_DIALOG_CONFIG, onAccept: () => this.send() },
+      null,
+      false,
+      false
+    );
+  }
+
+  private send(): void {
     this.isApplying.set(true);
     this.applicationService
       .apply(this.jobId())

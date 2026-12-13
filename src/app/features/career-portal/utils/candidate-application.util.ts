@@ -8,18 +8,33 @@ import { ICandidateApplicationDto } from '../types/candidate-application.dto';
 import {
   ECandidateApplicationStatus,
   ECareerApplicationFilter,
+  ECareerStage,
 } from '../types/candidate-application.enum';
-import { ICareerApplicationCard } from '../types/candidate.interface';
+import {
+  ICareerApplicationCard,
+  ICareerStage,
+  ICareerStageCardView,
+  ICareerStageDef,
+} from '../types/candidate.interface';
+import { IJourneyStep } from '../types/application-journey.interface';
+import { EJourneyStepState } from '../types/application-journey.enum';
 import { toInitials } from './career-job.util';
-import { toApplicationTestCard } from './candidate-test.util';
 import { toActionByLine } from './career-date.util';
-import { toInterviewCard } from './candidate-interview.util';
-import { toApplicationJourney } from './application-journey.util';
+import { toStageCards } from './career-cards.util';
+import {
+  journeyCurrentIndex,
+  toApplicationJourney,
+} from './application-journey.util';
+import { JOURNEY_STEP_STYLES } from '../constants/application-journey.constants';
 import {
   toCandidateJourneyFacts,
   toCandidateNextStep,
 } from './candidate-next-step.util';
 import { CAREER_JOURNEY_CLOSED_TEXT } from '../constants/career-journey.constants';
+import {
+  CAREER_STAGE_DECIDED_STATES,
+  CAREER_STAGES,
+} from '../constants/career-stage.constants';
 
 const dateLabel = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
@@ -32,8 +47,22 @@ export const toApplicationCard = (
 ): ICareerApplicationCard => {
   const { job } = application;
   const appliedOn = dateLabel.format(new Date(application.appliedAt));
-  const actionNotes = application.hrMessages.map(message => ({
+  // Newest first: a rejection is reversed when a newer note reopened the application.
+  const actionNotes = application.hrMessages.map((message, index) => ({
     note: message.note,
+    tag:
+      message.status === ECandidateApplicationStatus.REJECTED &&
+      application.hrMessages
+        .slice(0, index)
+        .some(
+          newer => newer.fromStatus === ECandidateApplicationStatus.REJECTED
+        )
+        ? CAREER_APPLICATION_MESSAGES.REVERSED
+        : null,
+    label:
+      message.fromStatus === ECandidateApplicationStatus.REJECTED
+        ? CAREER_APPLICATION_MESSAGES.REOPENED
+        : CAREER_APPLICATION_STATUS_META[message.status].label,
     byLine: toActionByLine(
       message.fromStatus === ECandidateApplicationStatus.REJECTED
         ? CAREER_APPLICATION_MESSAGES.REOPENED
@@ -44,6 +73,13 @@ export const toApplicationCard = (
   }));
   const isWithdrawn =
     application.status === ECandidateApplicationStatus.WITHDRAWN;
+  const facts = toCandidateJourneyFacts(application, appliedOn);
+  const currentIndex = journeyCurrentIndex(facts);
+  const currentStage =
+    CAREER_STAGES.find(stage => stage.steps.includes(currentIndex))?.key ??
+    ECareerStage.APPLICATION;
+  const cards = toStageCards(application, currentStage);
+  const journey = toApplicationJourney(facts, CAREER_JOURNEY_CLOSED_TEXT);
   return {
     id: application.id,
     status: application.status,
@@ -62,19 +98,44 @@ export const toApplicationCard = (
     ),
     initials: toInitials(job.title),
     isJobOpen: job.isAcceptingApplications,
-    test: toApplicationTestCard(application.test),
-    // Newest round first: the one the candidate needs is on top.
-    interviews: [...application.interviews].reverse().map(toInterviewCard),
     actionNotes,
-    journey: toApplicationJourney(
-      toCandidateJourneyFacts(application, appliedOn),
-      CAREER_JOURNEY_CLOSED_TEXT
-    ),
     nextStep: toCandidateNextStep(application, actionNotes[0] ?? null),
-    updateCount:
-      application.interviews.length +
-      (application.test ? 1 : 0) +
-      actionNotes.length,
+    currentStage,
+    stages: CAREER_STAGES.map(def =>
+      toStage(def, journey, cards[def.key] ?? [])
+    ),
+  };
+};
+
+/**
+ * One stage from its journey steps. The application stage folds applied, review and shortlist
+ * into one: it stands where the furthest of them stands, e.g. "Shortlisted · Test or interview next".
+ */
+const toStage = (
+  def: ICareerStageDef,
+  journey: IJourneyStep[],
+  cards: ICareerStageCardView[]
+): ICareerStage => {
+  const steps = def.steps.map(index => journey[index]);
+  const reached =
+    [...steps]
+      .reverse()
+      .find(step => step.state !== EJourneyStepState.UPCOMING) ?? steps[0];
+  const note =
+    steps.length === 1
+      ? reached.note
+      : reached.state === EJourneyStepState.DONE
+        ? reached.label
+        : [reached.label, reached.note].filter(Boolean).join(' · ');
+  const isDecided = CAREER_STAGE_DECIDED_STATES.includes(reached.state);
+  return {
+    key: def.key,
+    title: def.title,
+    note,
+    state: reached.state,
+    icon: isDecided ? JOURNEY_STEP_STYLES[reached.state].icon : def.icon,
+    cards,
+    count: cards.length,
   };
 };
 

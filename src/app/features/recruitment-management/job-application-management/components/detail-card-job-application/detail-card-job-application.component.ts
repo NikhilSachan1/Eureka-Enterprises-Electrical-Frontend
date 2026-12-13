@@ -35,6 +35,7 @@ import {
   ],
   templateUrl: './detail-card-job-application.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class DetailCardJobApplicationComponent {
   readonly icon = input.required<string>();

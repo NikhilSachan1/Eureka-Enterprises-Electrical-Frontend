@@ -503,8 +503,20 @@
                 {{ current.correctCount }} of {{ current.questionCount }} correct · {{ current.answeredCount }} answered
               </p>
             }
-            @if (current.isAutoSubmitted) {
-              <p class="mt-3 text-xs text-amber-700">{{ autoSubmitMessage() }}</p>
+            @if (autoSubmitNotice(); as notice) {
+              <div
+                class="mx-auto mt-4 flex max-w-xl gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left"
+              >
+                <i class="pi pi-exclamation-triangle mt-0.5 text-amber-600"></i>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-amber-900">{{ notice.title }}</p>
+                  <p class="mt-0.5 text-sm break-words text-amber-900">{{ notice.reason }}</p>
+                  @if (notice.at) {
+                    <p class="mt-1 text-xs text-amber-800">{{ notice.at }}</p>
+                  }
+                  <p class="mt-1 text-xs text-amber-800">{{ notice.note }}</p>
+                </div>
+              </div>
             }
             <p
               class="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold"

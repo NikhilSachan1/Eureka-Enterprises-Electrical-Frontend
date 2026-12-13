@@ -32,6 +32,7 @@ import {
   JOB_APPLICATION_SKIP_DIALOG_TYPE,
 } from '../../constants/job-application-skip.constants';
 import { IJobApplicationSkipCard } from '../../types/job-application.interface';
+import { mergeWithSkips } from '../../utils/job-application-skip.util';
 import {
   EJobApplicationInterviewAction,
   EJobApplicationSkipStage,
@@ -73,10 +74,13 @@ export class InterviewsJobApplicationComponent implements OnInit {
   readonly hasOpenTest = input(false);
   /** The latest MCQ test was failed. */
   readonly hasFailedTest = input(false);
+  /** The MCQ test was passed or skipped: interviews come after it. */
+  readonly isTestCleared = input(true);
   /** HR can go on to the offer without another round. */
   readonly canSkip = input(false);
   /** The interviews were skipped and no round was scheduled since. */
-  readonly skipCard = input<IJobApplicationSkipCard | null>(null);
+  /** Every time HR skipped the interviews; shown among the rounds by date. */
+  readonly skipCards = input<IJobApplicationSkipCard[]>([]);
   readonly skip = output<void>();
   /** Something changed: the page reloads the status and history. */
   readonly changed = output<void>();
@@ -101,6 +105,10 @@ export class InterviewsJobApplicationComponent implements OnInit {
       .reverse()
       .map(round => toJobApplicationInterviewView(round))
   );
+  /** Rounds and skips together, newest first. */
+  protected readonly entries = computed(() =>
+    mergeWithSkips(this.views(), round => round.createdAt, this.skipCards())
+  );
   private readonly isSchedulableStatus = computed(() =>
     JOB_APPLICATION_INTERVIEW_SCHEDULABLE_STATUSES.includes(
       this.applicationStatus()
@@ -113,6 +121,7 @@ export class InterviewsJobApplicationComponent implements OnInit {
     () =>
       this.canManage() &&
       this.isSchedulableStatus() &&
+      this.isTestCleared() &&
       !this.hasOpenTest() &&
       !this.hasFailedTest() &&
       !this.hasOpenRound()
@@ -131,6 +140,9 @@ export class InterviewsJobApplicationComponent implements OnInit {
     }
     if (this.hasOpenTest()) {
       return this.messages.TEST_OPEN;
+    }
+    if (!this.isTestCleared()) {
+      return this.messages.TEST_FIRST;
     }
     if (this.hasFailedTest()) {
       return this.messages.TEST_FAILED;

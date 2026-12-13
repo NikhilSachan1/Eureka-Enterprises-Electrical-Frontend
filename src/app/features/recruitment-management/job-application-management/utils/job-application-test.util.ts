@@ -74,8 +74,7 @@ const toTimeline = (
       : null,
     test.decidedAt
       ? {
-          label:
-            test.status === ECandidateTestStatus.PASSED ? 'Passed' : 'Failed',
+          label: resultWord(firstDecision(test)),
           value: `${at(test.decidedAt)}${byName(test.decidedByName)}`,
         }
       : null,
@@ -117,6 +116,15 @@ const toReviewItem = (
   correctLabel: optionLabel(item.options, item.correctIndexes),
 });
 
+/** Passed or failed as first decided: a later correction must not relabel the note written then. */
+const firstDecision = (test: IJobApplicationTestDto): ECandidateTestStatus =>
+  test.resultChanges[0]?.from ?? test.status;
+
+const resultWord = (status: ECandidateTestStatus): string =>
+  status === ECandidateTestStatus.PASSED
+    ? JOB_APPLICATION_TEST_CARD.RESULT_WORD.PASSED
+    : JOB_APPLICATION_TEST_CARD.RESULT_WORD.FAILED;
+
 /** Sent, started, submitted, then passed, failed or cancelled: when and by whom. */
 const testCardSteps = (
   test: IJobApplicationTestDto,
@@ -157,7 +165,8 @@ const testCardSteps = (
     );
   }
   if (test.decidedAt) {
-    const isPassed = test.status === ECandidateTestStatus.PASSED;
+    // The first decision; each correction after it is its own step.
+    const isPassed = firstDecision(test) === ECandidateTestStatus.PASSED;
     steps.push(
       toCardStep(
         isPassed ? step.PASSED : step.FAILED,
@@ -166,6 +175,16 @@ const testCardSteps = (
         isPassed ? tone.SUCCESS : tone.DANGER
       )
     );
+    for (const change of test.resultChanges) {
+      steps.push(
+        toCardStep(
+          step.CHANGED(resultWord(change.to)),
+          at(change.at),
+          change.byName,
+          change.to === ECandidateTestStatus.PASSED ? tone.SUCCESS : tone.DANGER
+        )
+      );
+    }
   }
   if (test.cancelledAt) {
     steps.push(
@@ -237,12 +256,16 @@ const testCardNotes = (
   }
   const noteAt = test.cancelledAt ?? test.decidedAt;
   if (test.note) {
-    const label =
+    const decision =
       test.status === ECandidateTestStatus.CANCELLED
+        ? test.status
+        : firstDecision(test);
+    const label =
+      decision === ECandidateTestStatus.CANCELLED
         ? card.NOTE_LABEL.CANCELLED
-        : test.status === ECandidateTestStatus.FAILED
+        : decision === ECandidateTestStatus.FAILED
           ? card.NOTE_LABEL.FAILED
-          : test.status === ECandidateTestStatus.PASSED
+          : decision === ECandidateTestStatus.PASSED
             ? card.NOTE_LABEL.PASSED
             : card.NOTE;
     notes.push(
@@ -251,17 +274,21 @@ const testCardNotes = (
         text: test.note,
         byName: test.decidedByName,
         at: noteAt ? at(noteAt) : null,
-        tone: tone.NEUTRAL,
+        tone:
+          decision === ECandidateTestStatus.PASSED
+            ? tone.SUCCESS
+            : decision === ECandidateTestStatus.FAILED
+              ? tone.DANGER
+              : tone.NEUTRAL,
       })
     );
   }
   for (const change of test.resultChanges) {
     notes.push(
       toCardNote({
-        label: card.RESULT_CHANGED,
-        detail: JOB_APPLICATION_TEST_MESSAGES.CHANGED(
-          JOB_APPLICATION_TEST_STATUS_LABELS[change.from],
-          JOB_APPLICATION_TEST_STATUS_LABELS[change.to]
+        label: card.RESULT_CHANGE_LABEL(
+          resultWord(change.from),
+          resultWord(change.to)
         ),
         text: change.reason,
         byName: change.byName,
@@ -284,6 +311,7 @@ export const toJobApplicationTestView = (
   const timeline = toTimeline(test);
   return {
     id: test.id,
+    sentAt: test.sentAt,
     fields: testCardFields(test, isScored),
     notes: testCardNotes(test),
     steps: testCardSteps(test, candidateName),

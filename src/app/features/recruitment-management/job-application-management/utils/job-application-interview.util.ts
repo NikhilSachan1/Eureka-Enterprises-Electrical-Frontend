@@ -221,6 +221,7 @@ const toInterviewViewBase = (
   const resultLabel = TEXT.RESULT[firstStatus];
   return {
     id: interview.id,
+    createdAt: interview.createdAt,
     status: interview.status,
     title: TEXT.ROUND_TITLE(
       interview.roundNumber,

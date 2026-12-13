@@ -73,12 +73,25 @@ export const JOB_APPLICATION_TEST_CARD = {
     PASSED: { label: 'Passed', icon: 'pi pi-check' },
     FAILED: { label: 'Failed', icon: 'pi pi-times' },
     CANCELLED: { label: 'Cancelled', icon: 'pi pi-ban' },
+    /** "Changed to Passed" */
+    CHANGED: (to: string) => ({
+      label: `Changed to ${to}`,
+      icon: 'pi pi-sync',
+    }),
   },
-  /** The chip on HR's note, by what it was written with. */
+  /** The chip on HR's note, by the decision it was written with (not the result now). */
   NOTE_LABEL: {
-    PASSED: 'Pass note',
-    FAILED: 'Fail note',
-    CANCELLED: 'Cancel reason',
+    PASSED: 'Reason for passing',
+    FAILED: 'Reason for failing',
+    CANCELLED: 'Reason for cancelling',
+  },
+  /** "Changed Failed → Passed" */
+  RESULT_CHANGE_LABEL: (from: string, to: string) =>
+    `Result changed: ${from} → ${to}`,
+  /** Short result words for the change chip and step. */
+  RESULT_WORD: {
+    PASSED: 'Passed',
+    FAILED: 'Failed',
   },
   NOT_SCORED: 'Not submitted yet',
   SCORE_VALUE: (score: string, percent: number) => `${score} (${percent}%)`,

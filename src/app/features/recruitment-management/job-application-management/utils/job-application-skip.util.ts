@@ -9,7 +9,10 @@ import {
 } from '../constants';
 import { EJobApplicationSkipStage } from '../types/job-application.enum';
 import { IJobApplicationSkipDto } from '../types/job-application.dto';
-import { IJobApplicationSkipCard } from '../types/job-application.interface';
+import {
+  IJobApplicationSkipCard,
+  IJobApplicationStageEntry,
+} from '../types/job-application.interface';
 import { IJobApplicationTestDto } from '../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../types/job-application-interview.dto';
 import { canScheduleNextRound } from './job-application-interview.util';
@@ -87,7 +90,20 @@ export const canSkipTest = (
   !hasPassedTest(tests) &&
   !activeTestSkip(skips, tests);
 
-/** Shortlisted or in interview, no test or round open, no failed test, and not skipped already. */
+/**
+ * MCQ first: the test was passed or skipped. Rounds already held (older applications) count too,
+ * so nothing that was in progress gets stuck.
+ */
+export const isTestStageCleared = (
+  tests: IJobApplicationTestDto[],
+  interviews: IJobApplicationInterviewDto[],
+  skips: IJobApplicationSkipDto[]
+): boolean =>
+  hasPassedTest(tests) ||
+  !!activeTestSkip(skips, tests) ||
+  interviews.length > 0;
+
+/** Shortlisted or in interview, the test cleared, no test or round open, and not skipped already. */
 export const canSkipInterviews = (
   status: ECandidateApplicationStatus,
   tests: IJobApplicationTestDto[],
@@ -95,6 +111,8 @@ export const canSkipInterviews = (
   skips: IJobApplicationSkipDto[]
 ): boolean =>
   JOB_APPLICATION_SKIPPABLE_INTERVIEW_STATUSES.includes(status) &&
+  (status !== ECandidateApplicationStatus.SHORTLISTED ||
+    isTestStageCleared(tests, interviews, skips)) &&
   !tests.some(test =>
     JOB_APPLICATION_OPEN_TEST_STATUSES.includes(test.status)
   ) &&
@@ -102,12 +120,51 @@ export const canSkipInterviews = (
   canScheduleNextRound(interviews) &&
   !activeInterviewSkip(skips, interviews);
 
-/** The card in place of a skipped stage: the reason as a note, with who and when. */
+/** Every skip of one stage as a card; only the one still in force is not greyed out. */
+export const toSkipCards = (
+  skips: IJobApplicationSkipDto[],
+  stage: EJobApplicationSkipStage,
+  active: IJobApplicationSkipDto | null
+): IJobApplicationSkipCard[] =>
+  skips
+    .filter(skip => skip.stage === stage)
+    .map(skip => toSkipCard(skip, skip === active));
+
+/** Tests or rounds and skips in one list, newest first. Items come newest first. */
+export const mergeWithSkips = <T extends { id: string }>(
+  items: T[],
+  atOf: (item: T) => string,
+  skips: IJobApplicationSkipCard[]
+): IJobApplicationStageEntry<T>[] =>
+  [
+    ...items.map(item => ({
+      key: item.id,
+      at: time(atOf(item)),
+      item,
+      skip: null,
+    })),
+    ...skips.map(skip => ({
+      key: skip.id,
+      at: time(skip.at),
+      item: null,
+      skip,
+    })),
+  ]
+    .sort((a, b) => b.at - a.at)
+    .map(({ key, item, skip }) => ({ key, item, skip }));
+
+/** The card for a skipped stage: the reason as a note, with who and when. */
 export const toSkipCard = (
-  skip: IJobApplicationSkipDto
+  skip: IJobApplicationSkipDto,
+  isActive: boolean
 ): IJobApplicationSkipCard => ({
+  id: skip.id,
+  at: skip.at,
+  isActive,
   title: JOB_APPLICATION_SKIP_CARD.TITLE[skip.stage],
-  statusLabel: JOB_APPLICATION_SKIP_CARD.STATUS,
+  statusLabel: isActive
+    ? JOB_APPLICATION_SKIP_CARD.STATUS
+    : JOB_APPLICATION_SKIP_CARD.STATUS_EARLIER,
   statusTone: JOB_APPLICATION_SKIP_CARD.TONE,
   notes: [
     toCardNote({

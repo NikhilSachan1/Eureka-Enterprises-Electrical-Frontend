@@ -36,7 +36,7 @@ export const JOURNEY_TEXT = {
   NOW: [
     'Waiting for review',
     'Being reviewed',
-    'Test or interview next',
+    'MCQ test next',
     'Not sent yet',
     'Not scheduled yet',
     'Being prepared',

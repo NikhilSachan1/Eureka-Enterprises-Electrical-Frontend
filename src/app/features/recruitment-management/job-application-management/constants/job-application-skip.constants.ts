@@ -26,12 +26,12 @@ export const JOB_APPLICATION_SKIP_BUTTON: Record<
   [EJobApplicationSkipStage.TEST]: {
     label: 'Skip MCQ Test',
     icon: ICONS.COMMON.FORWARD,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.WARNING,
   },
   [EJobApplicationSkipStage.INTERVIEW]: {
     label: 'Skip Interviews',
     icon: ICONS.COMMON.FORWARD,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.WARNING,
   },
 };
 
@@ -42,6 +42,8 @@ export const JOB_APPLICATION_SKIP_CARD = {
     [EJobApplicationSkipStage.INTERVIEW]: 'Interviews skipped',
   } as Record<EJobApplicationSkipStage, string>,
   STATUS: 'Skipped',
+  /** A test or round was sent after the skip. */
+  STATUS_EARLIER: 'Skipped earlier',
   TONE: EJobApplicationStageTone.INFO,
   NOTE_LABEL: 'Reason',
   NOTE_TONE: EJobApplicationCardNoteTone.INFO,

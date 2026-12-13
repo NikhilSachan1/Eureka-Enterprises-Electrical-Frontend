@@ -27,7 +27,17 @@ export const CAREER_NEXT_STEP_TEXT = {
   },
   SHORTLISTED: {
     title: 'You are shortlisted',
-    message: 'HR will send you an online test or schedule an interview.',
+    message: 'HR will send you an online test. Interviews come after it.',
+  },
+  TEST_SKIPPED: {
+    title: 'No test needed',
+    message:
+      'HR skipped the online test for you. Your interview comes next; you will see the date and time here.',
+  },
+  INTERVIEWS_SKIPPED: {
+    title: 'No interview needed',
+    message:
+      'HR skipped the interviews for you. Your offer is being prepared; you will see it here.',
   },
   TEST_READY: (questions: number, minutes: number) => ({
     title: 'Take your online test',
@@ -123,7 +133,4 @@ export const CAREER_NEXT_STEP_TEXT = {
     message: '',
   },
   JOIN: 'Join the meeting',
-  SHOW_DETAILS: (count: number) =>
-    count === 1 ? 'Show 1 update' : `Show all ${count} updates`,
-  HIDE_DETAILS: 'Hide updates',
 } as const;

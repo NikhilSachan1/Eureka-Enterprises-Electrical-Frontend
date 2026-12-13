@@ -21,6 +21,10 @@ export interface IJourneyFacts {
   interview: IJourneyInterviewFact | null;
   /** The newest offer version. */
   offer: IJourneyOfferFact | null;
+  /** HR skipped the MCQ test, and no test was sent after it. */
+  testSkipped?: boolean;
+  /** HR skipped the interviews, and no round was scheduled after it. */
+  interviewSkipped?: boolean;
 }
 
 export interface IJourneyOfferFact {
