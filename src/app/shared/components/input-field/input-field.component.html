@@ -877,7 +877,10 @@
                 <span></span>
               </div>
 
-              @for (row of itemsArray.controls; track $index; let i = $index) {
+              <!-- Track the row's FormGroup, not its index: with $index, removing
+                   row N reused the DOM of rows N+1.. and dropped the last one, so
+                   the cells kept showing the deleted row's values. -->
+              @for (row of itemsArray.controls; track row; let i = $index) {
                 <div
                   class="line-items__row"
                   [formGroupName]="i"
