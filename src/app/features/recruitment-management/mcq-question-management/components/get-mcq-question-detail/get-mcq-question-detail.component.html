@@ -1,0 +1,42 @@
+<ng-template
+  #questionText
+  let-entry
+>
+  <p class="whitespace-pre-line text-sm font-medium leading-relaxed text-content">{{ entry.value }}</p>
+</ng-template>
+
+<ng-template
+  #questionOptions
+  let-entry
+>
+  <ul class="flex flex-col gap-2">
+    @for (option of asOptions(entry.value); track option.letter) {
+      <li
+        class="flex items-center gap-3 rounded-lg border px-3 py-2 text-sm"
+        [ngClass]="option.isCorrect ? 'border-green-300 bg-green-50 text-green-800' : 'border-border text-content'"
+      >
+        <span
+          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+          [ngClass]="option.isCorrect ? 'bg-green-600 text-white' : 'bg-surface-100 text-content-secondary'"
+        >
+          {{ option.letter }}
+        </span>
+        <span class="min-w-0 flex-1">{{ option.text }}</span>
+        @if (option.isCorrect) {
+          <span class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold">
+            <i class="pi pi-check-circle"></i>
+            Correct
+          </span>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<app-view-detail
+  [drawerDetails]="details"
+  [customTemplates]="{
+    mcqQuestionText: questionText,
+    mcqQuestionOptions: questionOptions,
+  }"
+/>

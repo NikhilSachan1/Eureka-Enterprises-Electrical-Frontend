@@ -1,0 +1,40 @@
+<div class="mb-5 flex items-start gap-2 rounded-xl bg-surface-50 px-4 py-3 text-xs text-content-secondary">
+  <i class="pi pi-info-circle mt-0.5"></i>
+  <span>Optional. You can apply without it; we will need it to pay your salary if you join.</span>
+</div>
+
+<form
+  [formGroup]="form.formGroup"
+  (ngSubmit)="onSave()"
+  class="flex flex-col"
+>
+  <div class="field-grid grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.bankName"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.accountHolderName"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.accountNumber"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.ifscCode"
+    />
+  </div>
+
+  <div class="step-actions">
+    <button
+      type="submit"
+      class="btn-primary"
+      [disabled]="isSaving()"
+    >
+      <i [class]="isSaving() ? 'pi pi-spin pi-spinner' : 'pi pi-save'"></i>
+      Save bank details
+    </button>
+  </div>
+</form>

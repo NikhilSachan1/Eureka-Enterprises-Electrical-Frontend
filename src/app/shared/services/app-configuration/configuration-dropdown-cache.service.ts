@@ -299,6 +299,11 @@ export class ConfigurationDropdownCacheService {
     CONFIGURATION_KEYS.PURCHASE_ORDER.PO_TYPES,
     this.store.poTypesSignal
   );
+  readonly jobEmploymentTypes = this.lazyConfigSignal(
+    MODULE_NAMES.RECRUITMENT,
+    CONFIGURATION_KEYS.RECRUITMENT.JOB_EMPLOYMENT_TYPES,
+    this.store.jobEmploymentTypesSignal
+  );
   readonly units = this.lazyConfigSignal(
     MODULE_NAMES.PURCHASE_ORDER,
     CONFIGURATION_KEYS.PURCHASE_ORDER.UNITS,

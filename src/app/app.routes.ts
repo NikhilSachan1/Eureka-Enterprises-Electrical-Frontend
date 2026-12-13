@@ -18,6 +18,15 @@ export const routes: Routes = [
     },
   },
 
+  // Careers portal for job seekers: its own login, layout and guards — `/career/...`
+  {
+    path: ROUTE_BASE_PATHS.CAREER.BASE,
+    loadChildren: () =>
+      import('./features/career-portal/career.routes').then(
+        m => m.CAREER_PORTAL_ROUTES
+      ),
+  },
+
   // Public routes (no sidebar)
   {
     path: '',
@@ -135,6 +144,13 @@ export const routes: Routes = [
           ).then(m => m.COMPANY_BANK_ACCOUNT_MANAGEMENT_ROUTES),
       },
       {
+        path: ROUTE_BASE_PATHS.RECRUITMENT.BASE,
+        loadChildren: () =>
+          import('./features/recruitment-management/recruitment.routes').then(
+            m => m.RECRUITMENT_MANAGEMENT_ROUTES
+          ),
+      },
+      {
         path: ROUTE_BASE_PATHS.LEDGER,
         loadChildren: () =>
           import('./features/ledger-management/ledger.routes').then(
@@ -147,6 +163,13 @@ export const routes: Routes = [
           import('./features/announcement-management/announcement.routes').then(
             m => m.ANNOUNCEMENT_MANAGEMENT_ROUTES
           ),
+      },
+      {
+        path: ROUTE_BASE_PATHS.COMPANY_POLICY,
+        loadChildren: () =>
+          import(
+            './features/company-policy-management/company-policy.routes'
+          ).then(m => m.COMPANY_POLICY_MANAGEMENT_ROUTES),
       },
       {
         path: ROUTE_BASE_PATHS.MY_FILES,

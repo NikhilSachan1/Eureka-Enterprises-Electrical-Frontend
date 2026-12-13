@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+// Compact: no opposite column, a thin connector in the border colour, and tight spacing.
+// The marker and content come from the page's own templates.
+:host ::ng-deep .app-timeline--compact {
+  .p-timeline-event-opposite {
+    display: none;
+  }
+
+  .p-timeline-event {
+    min-height: auto;
+  }
+
+  .p-timeline-event-separator {
+    flex: 0 0 auto;
+  }
+
+  .p-timeline-event-content {
+    min-width: 0;
+  }
+
+  .p-timeline-event-connector {
+    background: var(--color-border);
+  }
+
+  &.p-timeline-vertical {
+    .p-timeline-event-content {
+      padding: 0 0 1rem 0.75rem;
+    }
+
+    .p-timeline-event:last-child .p-timeline-event-content {
+      padding-bottom: 0;
+    }
+
+    .p-timeline-event-connector {
+      width: 1px;
+    }
+  }
+
+  // Each step keeps room for its text; when they do not fit, the row scrolls sideways.
+  &.p-timeline-horizontal {
+    overflow-x: auto;
+
+    .p-timeline-event {
+      min-width: 10rem;
+    }
+
+    .p-timeline-event:last-child {
+      flex: 1;
+    }
+
+    .p-timeline-event-content {
+      padding: 0.625rem 1rem 0 0;
+    }
+
+    .p-timeline-event-connector {
+      height: 1px;
+    }
+  }
+}

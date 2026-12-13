@@ -1,0 +1,71 @@
+@use "../../styles/career" as career;
+
+.career-hero {
+  @include career.career-hero;
+}
+
+.profile-ring {
+  @include career.profile-ring;
+}
+
+.fade-up {
+  @include career.fade-up;
+}
+
+.step-link {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 0.85rem;
+  text-align: left;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--p-primary-50);
+  }
+
+  &.is-active {
+    background: var(--p-primary-50);
+    box-shadow: inset 3px 0 0 var(--p-primary-500);
+  }
+
+  &.is-locked {
+    cursor: not-allowed;
+    opacity: 0.55;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+}
+
+.step-dot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--p-text-muted-color, #64748b);
+  background: var(--p-surface-100);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &.is-done {
+    color: white;
+    background: #10b981;
+  }
+
+  &.is-active {
+    color: white;
+    background: var(--p-primary-500);
+    box-shadow: 0 0 0 4px var(--p-primary-100);
+  }
+}

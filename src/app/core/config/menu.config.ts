@@ -431,6 +431,19 @@ export const appMenu: ApplicationMenu = {
           ],
         },
         {
+          label: 'Company Policy',
+          icon: ICONS.COMMON.BOOK,
+          basePath: ROUTE_BASE_PATHS.COMPANY_POLICY,
+          children: [
+            {
+              label: 'Manage Policies',
+              icon: ICONS.SETTINGS.COG,
+              routerLink: ROUTES.COMPANY_POLICY.MANAGE,
+              permission: [APP_PERMISSION.COMPANY_POLICY.MANAGE],
+            },
+          ],
+        },
+        {
           label: 'Payment Hub',
           icon: ICONS.COMMON.CREDIT_CARD,
           basePath: ROUTE_BASE_PATHS.PAYMENT_HUB,
@@ -448,6 +461,70 @@ export const appMenu: ApplicationMenu = {
               icon: ICONS.COMMON.FILE,
               routerLink: ROUTES.CENTRALIZED_PAYMENT.PAYMENT_SHEETS,
               permission: [APP_PERMISSION.PAYMENT_SHEET.VIEW_LIST],
+            },
+          ],
+        },
+        {
+          label: 'Recruitment',
+          icon: ICONS.COMMON.BRIEFCASE,
+          basePath: ROUTE_BASE_PATHS.RECRUITMENT.BASE,
+          children: [
+            {
+              label: 'Job Openings',
+              icon: ICONS.COMMON.BRIEFCASE,
+              basePath: ROUTE_BASE_PATHS.RECRUITMENT.JOB_OPENING,
+              children: [
+                {
+                  label: 'Job Opening List',
+                  icon: ICONS.COMMON.VIEW,
+                  routerLink: ROUTES.RECRUITMENT.JOB_OPENING.LIST,
+                  permission: [APP_PERMISSION.JOB_OPENING.TABLE_VIEW],
+                },
+                {
+                  label: 'Add Job Opening',
+                  icon: ICONS.COMMON.PLUS,
+                  routerLink: ROUTES.RECRUITMENT.JOB_OPENING.ADD,
+                  permission: [APP_PERMISSION.JOB_OPENING.ADD],
+                },
+              ],
+            },
+            {
+              label: 'Applications',
+              icon: ICONS.COMMON.USERS,
+              basePath: ROUTE_BASE_PATHS.RECRUITMENT.JOB_APPLICATION,
+              children: [
+                {
+                  label: 'Application List',
+                  icon: ICONS.COMMON.VIEW,
+                  routerLink: ROUTES.RECRUITMENT.JOB_APPLICATION.LIST,
+                  permission: [APP_PERMISSION.JOB_APPLICATION.TABLE_VIEW],
+                },
+              ],
+            },
+            {
+              label: 'MCQ Question Bank',
+              icon: ICONS.COMMON.BOOK,
+              basePath: ROUTE_BASE_PATHS.RECRUITMENT.MCQ_QUESTION,
+              children: [
+                {
+                  label: 'Question List',
+                  icon: ICONS.COMMON.VIEW,
+                  routerLink: ROUTES.RECRUITMENT.MCQ_QUESTION.LIST,
+                  permission: [APP_PERMISSION.MCQ.TABLE_VIEW],
+                },
+                {
+                  label: 'Add Question',
+                  icon: ICONS.COMMON.PLUS,
+                  routerLink: ROUTES.RECRUITMENT.MCQ_QUESTION.ADD,
+                  permission: [APP_PERMISSION.MCQ.MANAGE],
+                },
+                {
+                  label: 'Import Questions',
+                  icon: ICONS.COMMON.UPLOAD,
+                  routerLink: ROUTES.RECRUITMENT.MCQ_QUESTION.IMPORT,
+                  permission: [APP_PERMISSION.MCQ.MANAGE],
+                },
+              ],
             },
           ],
         },

@@ -20,6 +20,7 @@ export const MODULE_NAMES = {
   PURCHASE_ORDER: 'purchase_order',
   PAYMENTS: 'payments',
   COMPANY_BANK_ACCOUNT: 'company_bank_account',
+  RECRUITMENT: 'recruitment',
 } as const;
 
 export const CONFIGURATION_KEYS = {
@@ -133,5 +134,8 @@ export const CONFIGURATION_KEYS = {
   },
   GEOGRAPHY: {
     LOCATION: 'location',
+  },
+  RECRUITMENT: {
+    JOB_EMPLOYMENT_TYPES: 'job_employment_types',
   },
 } as const;

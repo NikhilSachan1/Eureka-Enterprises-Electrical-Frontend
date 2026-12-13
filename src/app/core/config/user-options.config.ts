@@ -11,6 +11,12 @@ export const primaryUserOptions: UserOption[] = [
     icon: ICONS.EMPLOYEE.USER,
     path: `${ROUTE_BASE_PATHS.EMPLOYEE}/${ROUTES.EMPLOYEE.MY_PROFILE}`,
   },
+  {
+    id: 'company-policy',
+    label: 'Company Policy',
+    icon: ICONS.COMMON.BOOK,
+    path: `${ROUTE_BASE_PATHS.COMPANY_POLICY}/${ROUTES.COMPANY_POLICY.VIEW}`,
+  },
 ];
 
 /**

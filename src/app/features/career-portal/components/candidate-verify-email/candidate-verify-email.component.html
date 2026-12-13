@@ -1,0 +1,46 @@
+@if (form) {
+  <app-auth-layout
+    title="Verify your email"
+    subtitle="Enter the 6-digit code we emailed you"
+    footerText="Wrong email?"
+    [footerLinkButton]="form.buttonConfigs['backToLogin']"
+    (footerLinkAction)="onBackToLogin()"
+  >
+    <p class="text-sm text-content-secondary text-center mb-5 -mt-3">
+      Sent to
+      <span class="font-semibold text-content break-all">{{ email() }}</span>
+      . Check your spam folder too.
+    </p>
+
+    <form
+      (ngSubmit)="onSubmit()"
+      [formGroup]="form.formGroup"
+      class="form auth-form"
+    >
+      <div class="flex justify-center">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.otp"
+        />
+      </div>
+
+      <div class="auth-form-actions">
+        <app-button
+          [buttonConfig]="form.buttonConfigs['verify']"
+          [showButtonLoader]="isSubmitting()"
+        />
+      </div>
+
+      <div class="flex justify-center">
+        <button
+          type="button"
+          class="text-sm font-medium text-primary-500 disabled:text-content-secondary disabled:cursor-not-allowed hover:underline disabled:no-underline"
+          [disabled]="resendCountdown.secondsLeft() > 0 || isResending()"
+          (click)="onResend()"
+        >
+          {{ resendLabel() }}
+        </button>
+      </div>
+    </form>
+  </app-auth-layout>
+}

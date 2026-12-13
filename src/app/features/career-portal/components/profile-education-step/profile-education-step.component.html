@@ -1,0 +1,175 @@
+<!-- Fresher or experienced -->
+<section>
+  <h3 class="sub-heading">
+    <i class="pi pi-compass text-primary-500"></i>
+    Where are you in your career?
+  </h3>
+  <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <button
+      type="button"
+      class="choice-card"
+      [class.is-selected]="isFresher() === true"
+      [attr.aria-pressed]="isFresher() === true"
+      (click)="chooseFresher(true)"
+    >
+      <span class="entry-icon"><i class="pi pi-graduation-cap"></i></span>
+      <span>
+        <span class="block text-sm font-semibold text-content">Fresher</span>
+        <span class="block text-xs text-content-secondary">Studying or just graduated, no full-time job yet</span>
+      </span>
+      @if (isFresher() === true) {
+        <i class="pi pi-check-circle ml-auto text-primary-500"></i>
+      }
+    </button>
+    <button
+      type="button"
+      class="choice-card"
+      [class.is-selected]="isFresher() === false"
+      [attr.aria-pressed]="isFresher() === false"
+      (click)="chooseFresher(false)"
+    >
+      <span class="entry-icon"><i class="pi pi-briefcase"></i></span>
+      <span>
+        <span class="block text-sm font-semibold text-content">Experienced</span>
+        <span class="block text-xs text-content-secondary">I have worked, or work now, in a full-time job</span>
+      </span>
+      @if (isFresher() === false) {
+        <i class="pi pi-check-circle ml-auto text-primary-500"></i>
+      }
+    </button>
+  </div>
+</section>
+
+<!-- Most recent degree -->
+<section class="mt-7">
+  <h3 class="sub-heading">
+    <i class="pi pi-book text-primary-500"></i>
+    Your most recent degree
+  </h3>
+  <p class="mt-1 text-xs text-content-secondary">
+    Your highest or latest qualification, the one you finished last or are studying now.
+  </p>
+  <form
+    class="form step-form mt-3"
+    [formGroup]="educationForm.formGroup"
+  >
+    <div class="field-grid grid grid-cols-1 gap-x-4 md:grid-cols-2">
+      <app-input-field
+        [formGroup]="educationForm.formGroup"
+        [inputFieldConfig]="educationForm.fieldConfigs.degree"
+      />
+      <app-input-field
+        [formGroup]="educationForm.formGroup"
+        [inputFieldConfig]="educationForm.fieldConfigs.branch"
+      />
+    </div>
+    <app-input-field
+      [formGroup]="educationForm.formGroup"
+      [inputFieldConfig]="educationForm.fieldConfigs.institution"
+    />
+    <div class="field-grid grid grid-cols-1 gap-x-4 md:grid-cols-2">
+      <app-input-field
+        [formGroup]="educationForm.formGroup"
+        [inputFieldConfig]="educationForm.fieldConfigs.passingYear"
+      />
+      <app-input-field
+        [formGroup]="educationForm.formGroup"
+        [inputFieldConfig]="educationForm.fieldConfigs.scorePercent"
+      />
+    </div>
+  </form>
+</section>
+
+<!-- Most recent job and total experience -->
+@if (isFresher() === false) {
+  <section class="mt-7">
+    <h3 class="sub-heading">
+      <i class="pi pi-briefcase text-primary-500"></i>
+      Your most recent job
+    </h3>
+    <p class="mt-1 text-xs text-content-secondary">Your current job, or the last one you had.</p>
+    <form
+      class="form step-form mt-3"
+      [formGroup]="experienceForm.formGroup"
+    >
+      <div class="field-grid grid grid-cols-1 gap-x-4 md:grid-cols-2">
+        <app-input-field
+          [formGroup]="experienceForm.formGroup"
+          [inputFieldConfig]="experienceForm.fieldConfigs.company"
+        />
+        <app-input-field
+          [formGroup]="experienceForm.formGroup"
+          [inputFieldConfig]="experienceForm.fieldConfigs.designation"
+        />
+        <app-input-field
+          [formGroup]="experienceForm.formGroup"
+          [inputFieldConfig]="experienceForm.fieldConfigs.startDate"
+        />
+        @if (!isCurrentJob()) {
+          <app-input-field
+            [formGroup]="experienceForm.formGroup"
+            [inputFieldConfig]="experienceForm.fieldConfigs.endDate"
+          />
+        }
+      </div>
+      <app-input-field
+        [formGroup]="experienceForm.formGroup"
+        [inputFieldConfig]="experienceForm.fieldConfigs.isCurrent"
+      />
+      <app-input-field
+        [formGroup]="experienceForm.formGroup"
+        [inputFieldConfig]="experienceForm.fieldConfigs.responsibilities"
+      />
+
+      <h3 class="sub-heading mt-5">
+        <i class="pi pi-chart-line text-primary-500"></i>
+        Total experience
+      </h3>
+      <div class="field-grid mt-3 grid grid-cols-1 gap-x-4 md:grid-cols-2">
+        <app-input-field
+          [formGroup]="experienceForm.formGroup"
+          [inputFieldConfig]="experienceForm.fieldConfigs.totalExperienceYears"
+        />
+      </div>
+    </form>
+  </section>
+}
+
+<!-- Skills -->
+<section class="mt-7">
+  <h3 class="sub-heading">
+    <i class="pi pi-bolt text-primary-500"></i>
+    Skills
+  </h3>
+  <p class="mt-1 text-xs text-content-secondary">
+    Tools, equipment and work you know, e.g. relay testing, AutoCAD, SCADA, cable jointing.
+  </p>
+  <div class="mt-3">
+    <app-input-field
+      [formGroup]="skillsForm.formGroup"
+      [inputFieldConfig]="skillsForm.fieldConfigs.skills"
+    />
+  </div>
+</section>
+
+@if (stepError()) {
+  <p
+    class="step-error"
+    role="alert"
+  >
+    <i class="pi pi-exclamation-circle"></i>
+    {{ stepError() }}
+  </p>
+}
+
+<div class="step-actions">
+  <button
+    type="button"
+    class="btn-primary"
+    [disabled]="isSaving()"
+    (click)="onSave()"
+  >
+    <i [class]="isSaving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"></i>
+    Save and continue
+  </button>
+</div>

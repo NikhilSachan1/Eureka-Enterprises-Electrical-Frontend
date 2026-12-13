@@ -1,0 +1,443 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+
+@if (isLoading() && !view()) {
+  <div
+    class="flex flex-col gap-4"
+    aria-busy="true"
+  >
+    <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+      <div class="flex items-start gap-4">
+        <app-skeleton
+          [variant]="ESkeletonVariant.CIRCLE"
+          width="4rem"
+        />
+        <div class="flex flex-1 flex-col gap-2.5 pt-1">
+          <app-skeleton
+            width="14rem"
+            height="1.25rem"
+          />
+          <app-skeleton width="20rem" />
+          <app-skeleton width="16rem" />
+        </div>
+      </div>
+      <div class="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 md:grid-cols-4">
+        @for (tile of skeletonTiles; track tile) {
+          <app-skeleton
+            [variant]="ESkeletonVariant.BLOCK"
+            height="3.25rem"
+          />
+        }
+      </div>
+    </section>
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div class="flex flex-col gap-4 xl:col-span-2">
+        @for (card of skeletonCards; track card) {
+          <section class="flex flex-col gap-3 rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+            <app-skeleton width="9rem" />
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              @for (line of skeletonTiles; track line) {
+                <div class="flex flex-col gap-1.5">
+                  <app-skeleton
+                    width="40%"
+                    height="0.65rem"
+                  />
+                  <app-skeleton width="75%" />
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </div>
+      <div class="flex flex-col gap-4">
+        @for (card of skeletonCards; track card) {
+          <section class="flex flex-col gap-3 rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+            <app-skeleton width="7rem" />
+            <app-skeleton
+              [variant]="ESkeletonVariant.BLOCK"
+              height="2.75rem"
+            />
+            <app-skeleton
+              [variant]="ESkeletonVariant.BLOCK"
+              height="2.75rem"
+            />
+          </section>
+        }
+      </div>
+    </div>
+  </div>
+} @else if (hasLoadFailed()) {
+  <div class="rounded-xl border border-border bg-bg-paper p-10 text-center">
+    <i class="pi pi-exclamation-triangle text-3xl text-amber-500"></i>
+    <p class="mt-3 text-base font-semibold text-content">Could not load this application</p>
+    <button
+      type="button"
+      class="mt-4 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white"
+      (click)="load()"
+    >
+      Try again
+    </button>
+  </div>
+} @else {
+  @let app = view();
+  @if (app) {
+    <div class="flex flex-col gap-4">
+      <!-- Candidate -->
+      <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+        <div class="flex flex-col gap-5 md:flex-row md:items-start">
+          <div class="flex min-w-0 flex-1 items-start gap-4">
+            @if (photoUrl()) {
+              <button
+                type="button"
+                class="shrink-0 cursor-zoom-in rounded-full"
+                [title]="filesText.OPEN_PHOTO"
+                (click)="openPhoto()"
+              >
+                <img
+                  [src]="photoUrl()"
+                  [alt]="app.candidateName"
+                  class="h-16 w-16 rounded-full object-cover ring-2 ring-primary-100 transition hover:ring-primary-300"
+                />
+              </button>
+            } @else {
+              <span
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-50 text-lg font-bold text-primary-600"
+              >
+                {{ app.initials }}
+              </span>
+            }
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl font-bold text-content">{{ app.candidateName }}</h2>
+                <app-status-tag [value]="app.statusLabel" />
+              </div>
+              <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-content-secondary">
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="pi pi-envelope text-xs"></i>
+                  {{ app.email }}
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="pi pi-phone text-xs"></i>
+                  {{ app.phone }}
+                </span>
+              </p>
+              <p class="mt-2 text-sm">
+                <span class="font-semibold text-content">{{ app.jobTitle }}</span>
+                <span class="text-content-secondary">· {{ app.jobMeta }}</span>
+                @if (!app.isJobOpen) {
+                  <span class="ml-1 rounded bg-surface-100 px-1.5 py-0.5 text-[11px] text-content-secondary">
+                    Job closed
+                  </span>
+                }
+              </p>
+              <p class="mt-1 text-xs text-content-secondary">Applied on {{ app.appliedAt }}</p>
+            </div>
+          </div>
+
+          @if (canChangeStatus() && app.moves.length) {
+            <div class="flex flex-wrap gap-2 md:justify-end">
+              @for (move of app.moves; track move.status) {
+                <app-button
+                  [buttonConfig]="{ id: move.actionType, label: move.label, icon: move.icon, severity: move.severity }"
+                  (onButtonClick)="onMove(move)"
+                />
+              }
+            </div>
+          }
+        </div>
+
+        @if (app.closure; as closure) {
+          <div
+            class="mt-4 flex gap-3 rounded-lg border px-4 py-3"
+            [ngClass]="closure.isRejected ? 'border-red-200 bg-red-50' : 'border-surface-200 bg-surface-50'"
+          >
+            <i
+              class="pi mt-0.5"
+              [ngClass]="closure.isRejected ? 'pi-times-circle text-red-600' : 'pi-undo text-content-secondary'"
+            ></i>
+            <div class="min-w-0 flex-1">
+              <p
+                class="text-sm font-semibold"
+                [ngClass]="closure.isRejected ? 'text-red-700' : 'text-content'"
+              >
+                {{ closure.title }}
+              </p>
+              <p class="mt-1 whitespace-pre-line text-sm text-content">
+                <span class="font-medium text-content-secondary">{{ closureText.REASON }}:</span>
+                {{ closure.reason }}
+              </p>
+              @if (closure.byLine) {
+                <p class="mt-1 text-xs text-content-secondary">{{ closure.byLine }} · {{ closure.at }}</p>
+              }
+              @if (canChangeStatus() && app.reopenTo) {
+                <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-red-200 pt-3">
+                  <p class="text-xs text-content-secondary">
+                    {{ closureText.REOPEN_HINT }}
+                    <span class="font-semibold text-content">{{ statusLabels[app.reopenTo] }}</span>
+                    .
+                  </p>
+                  <app-button
+                    [buttonConfig]="{
+                      id: reopenAction.actionType,
+                      label: reopenAction.label,
+                      icon: reopenAction.icon,
+                      severity: reopenAction.severity,
+                    }"
+                    (onButtonClick)="onReopen()"
+                  />
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="mt-5 border-t border-border pt-5">
+          <app-application-journey [steps]="journey()" />
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
+        <div class="flex min-w-0 flex-col gap-4 xl:col-span-2">
+          @if (nowView(); as now) {
+            <app-now-job-application
+              [view]="now"
+              [activeStage]="activeTab()"
+              (go)="goToStage($event)"
+            />
+          }
+
+          <app-stage-tiles-job-application
+            [tiles]="stageTiles()"
+            [active]="activeTab()"
+            (selected)="onStageSelected($event)"
+          />
+
+          <div
+            #stagePanel
+            class="flex min-w-0 scroll-mt-4 flex-col gap-4"
+          >
+            <!-- Every stage stays in the page when hidden, so the panels keep their state and feed "right now" -->
+            <!-- Profile & files -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.PROFILE"
+              role="tabpanel"
+            >
+              <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                  <i class="pi pi-bolt text-primary-500"></i>
+                  At a glance
+                </h3>
+                <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+                  @for (item of app.headline; track item.label) {
+                    <div class="rounded-lg bg-surface-50 px-3 py-2.5">
+                      <p class="text-[11px] uppercase tracking-wide text-content-secondary">{{ item.label }}</p>
+                      <p class="mt-0.5 text-sm font-semibold text-content">{{ item.value }}</p>
+                    </div>
+                  }
+                </div>
+              </section>
+
+              @for (section of app.sections; track section.title) {
+                <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                  <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                    <i [class]="section.icon + ' text-primary-500'"></i>
+                    {{ section.title }}
+                  </h3>
+                  @if (section.items.length) {
+                    <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+                      @for (item of section.items; track item.label) {
+                        <div [ngClass]="{ 'sm:col-span-2': item.isWide }">
+                          <dt class="text-xs text-content-secondary">{{ item.label }}</dt>
+                          <dd class="mt-0.5 whitespace-pre-line break-words text-sm text-content">{{ item.value }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  } @else {
+                    <p class="mt-2 text-sm text-content-secondary">Not given.</p>
+                  }
+                </section>
+              }
+
+              @if (app.skills.length) {
+                <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                  <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                    <i class="pi pi-star text-primary-500"></i>
+                    Skills
+                  </h3>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    @for (skill of app.skills; track skill) {
+                      <span class="rounded-md border border-border px-2.5 py-1 text-xs text-content">{{ skill }}</span>
+                    }
+                  </div>
+                </section>
+              }
+              <section class="rounded-xl border border-border bg-bg-paper p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="flex items-center gap-2 text-sm font-semibold text-content">
+                    <i class="pi pi-paperclip text-primary-500"></i>
+                    Files sent
+                  </h3>
+                  @if (app.documents.length > 1) {
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-primary-600 transition hover:bg-primary-50"
+                      (click)="openDocument(app.documents[0].id)"
+                    >
+                      <i class="pi pi-images text-xs"></i>
+                      {{ filesText.VIEW_ALL }} ({{ app.documents.length }})
+                    </button>
+                  }
+                </div>
+                <ul class="mt-3 flex flex-col gap-2">
+                  @for (document of app.documents; track document.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-left transition hover:bg-surface-50"
+                        (click)="openDocument(document.id)"
+                      >
+                        <i [class]="document.icon + ' text-lg text-primary-500'"></i>
+                        <span class="min-w-0 flex-1">
+                          <span class="block text-sm font-medium text-content">{{ document.typeLabel }}</span>
+                          <span class="block break-words text-xs text-content-secondary">
+                            {{ document.fileName }} · {{ document.sizeLabel }}
+                          </span>
+                        </span>
+                        <i class="pi pi-external-link text-xs text-content-secondary"></i>
+                      </button>
+                    </li>
+                  } @empty {
+                    <li class="text-sm text-content-secondary">No files.</li>
+                  }
+                </ul>
+              </section>
+            </div>
+
+            <!-- MCQ test -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.TEST"
+              role="tabpanel"
+            >
+              <app-tests-job-application
+                [tests]="testViews()"
+                [isLoading]="isLoadingTests()"
+                [canManage]="canChangeStatus()"
+                [canSend]="canSendTest()"
+                [isBeforeShortlist]="isBeforeShortlist()"
+                [hasPassedTest]="hasPassedTest()"
+                [canSkip]="canSkipTest()"
+                [skipCards]="testSkipCards()"
+                (send)="onSendTest()"
+                (skip)="onSkip(EJobApplicationSkipStage.TEST)"
+                (action)="onTestAction($event.action, $event.test)"
+                (answers)="openAnswers($event)"
+              />
+            </div>
+
+            <!-- Interviews -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.INTERVIEWS"
+              role="tabpanel"
+            >
+              <app-interviews-job-application
+                [applicationId]="app.id"
+                [candidateName]="app.candidateName"
+                [jobTitle]="app.jobTitle"
+                [applicationStatus]="app.status"
+                [canManage]="canChangeStatus()"
+                [hasOpenTest]="hasOpenTest()"
+                [hasFailedTest]="hasFailedTest()"
+                [isTestCleared]="isTestCleared()"
+                [canSkip]="canSkipInterviews()"
+                [skipCards]="interviewSkipCards()"
+                (skip)="onSkip(EJobApplicationSkipStage.INTERVIEW)"
+                (changed)="onInterviewsChanged()"
+                (interviewsLoaded)="onInterviewsLoaded($event)"
+              />
+            </div>
+
+            <!-- Offer -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.OFFER"
+              role="tabpanel"
+            >
+              <app-offers-job-application
+                [applicationId]="app.id"
+                [candidateName]="app.candidateName"
+                [jobTitle]="app.jobTitle"
+                [canManage]="canChangeStatus()"
+                [isReadyForOffer]="isReadyForOffer()"
+                (changed)="onInterviewsChanged()"
+                (offersLoaded)="onOffersLoaded($event)"
+              />
+            </div>
+
+            <!-- Joining -->
+            <div
+              class="flex min-w-0 flex-col gap-4"
+              [class.hidden]="activeTab() !== EJobApplicationDetailTab.JOINING"
+              role="tabpanel"
+            >
+              <app-joining-job-application
+                [applicationId]="app.id"
+                [candidateName]="app.candidateName"
+                [jobTitle]="app.jobTitle"
+                [canManage]="canChangeStatus()"
+                (changed)="onInterviewsChanged()"
+                (joiningLoaded)="onJoiningLoaded($event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- History: always on the right -->
+        <aside class="min-w-0 xl:sticky xl:top-4">
+          <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+            <header class="flex items-center gap-3 px-5 py-4">
+              <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50">
+                <i class="pi pi-history text-primary-600"></i>
+              </span>
+              <h3 class="m-0 text-base font-semibold text-content">History</h3>
+              <span class="rounded-full bg-surface-100 px-2 py-0.5 text-[11px] font-semibold text-content-secondary">
+                {{ app.history.length }}
+              </span>
+            </header>
+            <div class="overflow-y-auto border-t border-border px-5 py-4 xl:max-h-[calc(100vh-9rem)]">
+              <app-timeline [config]="historyTimeline()">
+                <ng-template
+                  #marker
+                  let-event
+                >
+                  <span
+                    class="mt-1 block h-[15px] w-[15px] shrink-0 rounded-full border-2"
+                    [ngClass]="event.dotClass"
+                  ></span>
+                </ng-template>
+                <ng-template
+                  #content
+                  let-event
+                >
+                  <p class="m-0 text-sm font-semibold text-content">{{ event.title }}</p>
+                  @if (event.detail) {
+                    <p class="m-0 text-xs text-content">{{ event.detail }}</p>
+                  }
+                  <p class="m-0 text-xs text-content-secondary">{{ event.at }} · {{ event.byLine }}</p>
+                  @if (event.note) {
+                    <p
+                      class="m-0 mt-1.5 whitespace-pre-line rounded-md bg-surface-50 px-2.5 py-1.5 text-xs text-content"
+                    >
+                      {{ event.note }}
+                    </p>
+                  }
+                </ng-template>
+              </app-timeline>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  }
+}

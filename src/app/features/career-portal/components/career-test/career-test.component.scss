@@ -1,0 +1,9 @@
+@use "../../styles/career" as career;
+
+.career-hero {
+  @include career.career-hero;
+}
+
+.fade-up {
+  @include career.fade-up;
+}

@@ -1,0 +1,24 @@
+<div
+  class="skill-suggestions"
+  role="group"
+  aria-label="Suggested skills"
+>
+  <span class="skill-suggestions__label">Quick add:</span>
+  @for (skill of suggestions; track skill) {
+    @let added = isAdded(skill);
+    <button
+      type="button"
+      class="skill-suggestions__chip"
+      [class.skill-suggestions__chip--added]="added"
+      [disabled]="added"
+      [attr.aria-pressed]="added"
+      (click)="addSkill(skill)"
+    >
+      <i
+        [class]="added ? 'pi pi-check' : 'pi pi-plus'"
+        aria-hidden="true"
+      ></i>
+      {{ skill }}
+    </button>
+  }
+</div>

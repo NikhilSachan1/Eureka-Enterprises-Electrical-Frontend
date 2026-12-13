@@ -1,0 +1,53 @@
+<form
+  [formGroup]="form.formGroup"
+  (ngSubmit)="onSave()"
+  class="form"
+>
+  <div class="field-grid grid grid-cols-1 gap-x-4 md:grid-cols-2">
+    @if (!isFresher()) {
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.currentCtc"
+      />
+    }
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.expectedCtc"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.noticePeriodDays"
+    />
+  </div>
+
+  @if (!isFresher()) {
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.isServingNotice"
+    />
+    @if (isServingNotice()) {
+      <div class="field-grid grid grid-cols-1 gap-x-4 md:grid-cols-2">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.lastWorkingDay"
+        />
+      </div>
+    }
+  }
+
+  <p class="mt-2 flex items-start gap-2 rounded-xl bg-surface-50 px-4 py-3 text-xs text-content-secondary">
+    <i class="pi pi-lock mt-0.5"></i>
+    Only the HR team sees your salary details. They are never shown to other candidates.
+  </p>
+
+  <div class="step-actions">
+    <button
+      type="submit"
+      class="btn-primary"
+      [disabled]="isSaving()"
+    >
+      <i [class]="isSaving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"></i>
+      Save and continue
+    </button>
+  </div>
+</form>

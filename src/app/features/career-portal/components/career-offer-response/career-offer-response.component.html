@@ -1,0 +1,83 @@
+@switch (response()) {
+  @case (EResponse.ACCEPT) {
+    <p class="rounded-lg bg-green-50 px-4 py-3 text-sm text-content">{{ text.ACCEPT_BODY(joiningOn()) }}</p>
+    <label
+      class="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg border border-border px-4 py-3 text-sm text-content"
+    >
+      <input
+        type="checkbox"
+        class="mt-0.5 h-4 w-4 shrink-0 accent-green-600"
+        [checked]="policyAccepted()"
+        (change)="policyAccepted.set($any($event.target).checked)"
+      />
+      <span class="min-w-0 break-words">{{ text.POLICY_CHECK }}</span>
+    </label>
+    <a
+      class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-500 hover:underline"
+      target="_blank"
+      rel="noopener"
+      [routerLink]="policiesLink"
+    >
+      <i class="pi pi-book text-[10px]"></i>
+      {{ text.POLICY_LINK }}
+      <i class="pi pi-arrow-up-right text-[9px]"></i>
+    </a>
+  }
+  @case (EResponse.ACCEPT_JOINING) {
+    <p class="rounded-lg bg-green-50 px-4 py-3 text-sm text-content">{{ text.ACCEPT_JOINING_BODY(joiningOn()) }}</p>
+    <label
+      class="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg border border-border px-4 py-3 text-sm text-content"
+    >
+      <input
+        type="checkbox"
+        class="mt-0.5 h-4 w-4 shrink-0 accent-green-600"
+        [checked]="policyAccepted()"
+        (change)="policyAccepted.set($any($event.target).checked)"
+      />
+      <span class="min-w-0 break-words">{{ text.POLICY_CHECK }}</span>
+    </label>
+    <a
+      class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-500 hover:underline"
+      target="_blank"
+      rel="noopener"
+      [routerLink]="policiesLink"
+    >
+      <i class="pi pi-book text-[10px]"></i>
+      {{ text.POLICY_LINK }}
+      <i class="pi pi-arrow-up-right text-[9px]"></i>
+    </a>
+  }
+  @case (EResponse.COUNTER) {
+    <form
+      class="flex flex-col"
+      [formGroup]="counterForm.formGroup"
+    >
+      <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+        <app-input-field
+          [formGroup]="counterForm.formGroup"
+          [inputFieldConfig]="counterForm.fieldConfigs.expectedGross"
+        />
+        <app-input-field
+          [formGroup]="counterForm.formGroup"
+          [inputFieldConfig]="counterForm.fieldConfigs.joiningDate"
+        />
+        <app-input-field
+          [formGroup]="counterForm.formGroup"
+          [inputFieldConfig]="counterForm.fieldConfigs.noticePeriodDays"
+        />
+      </div>
+      <app-input-field
+        [formGroup]="counterForm.formGroup"
+        [inputFieldConfig]="counterForm.fieldConfigs.message"
+      />
+    </form>
+  }
+  @default {
+    <form [formGroup]="declineForm.formGroup">
+      <app-input-field
+        [formGroup]="declineForm.formGroup"
+        [inputFieldConfig]="declineForm.fieldConfigs.reason"
+      />
+    </form>
+  }
+}

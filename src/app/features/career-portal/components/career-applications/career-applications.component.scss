@@ -1,0 +1,50 @@
+@use "../../styles/career" as career;
+
+.career-hero {
+  @include career.career-hero;
+}
+
+.fade-up {
+  @include career.fade-up;
+}
+
+.application-card {
+  @include career.lift-card;
+}
+
+.filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--p-text-muted-color, #64748b);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: var(--p-surface-50);
+  }
+
+  &.is-active {
+    color: white;
+    background: var(--p-primary-500);
+  }
+}
+
+.filter-count {
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  line-height: 1.35rem;
+  text-align: center;
+  background: rgb(0 0 0 / 6%);
+
+  .is-active & {
+    background: rgb(255 255 255 / 25%);
+  }
+}

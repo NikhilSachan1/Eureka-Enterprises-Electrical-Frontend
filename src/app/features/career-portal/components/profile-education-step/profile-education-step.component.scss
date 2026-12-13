@@ -1,0 +1,32 @@
+@use "../../styles/career-profile" as profile;
+
+@include profile.step-styles;
+
+.choice-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1.5px solid var(--p-surface-200);
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--p-primary-300);
+  }
+
+  &.is-selected {
+    border-color: var(--p-primary-500);
+    background: var(--p-primary-50);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-primary-200) 60%, transparent);
+  }
+}
+
+// Line the forms up with the section headings and the skills field.
+.step-form {
+  padding: 0;
+}

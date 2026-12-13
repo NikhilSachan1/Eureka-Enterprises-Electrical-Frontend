@@ -1,0 +1,38 @@
+@if (form) {
+  <app-auth-layout
+    title="Sign in to Careers"
+    subtitle="Track your applications at Eureka Enterprises"
+    footerText="New here?"
+    [footerLinkButton]="form.buttonConfigs['signUp']"
+    (footerLinkAction)="onSignUp()"
+  >
+    <form
+      (ngSubmit)="onSubmit()"
+      [formGroup]="form.formGroup"
+      class="form auth-form"
+    >
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.email"
+      />
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.password"
+      />
+
+      <div class="flex justify-end -mt-1">
+        <app-button
+          [buttonConfig]="form.buttonConfigs['forgotPassword']"
+          (onButtonClick)="onForgotPassword()"
+        />
+      </div>
+
+      <div class="auth-form-actions">
+        <app-button
+          [buttonConfig]="form.buttonConfigs['signIn']"
+          [showButtonLoader]="isSubmitting()"
+        />
+      </div>
+    </form>
+  </app-auth-layout>
+}

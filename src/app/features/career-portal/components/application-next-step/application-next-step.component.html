@@ -1,0 +1,26 @@
+@let current = step();
+@let style = styles[current.tone];
+<div
+  class="flex gap-3 rounded-xl border px-4 py-3"
+  [ngClass]="style.box"
+>
+  <span
+    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+    [ngClass]="style.iconBox"
+  >
+    <i [class]="style.icon"></i>
+  </span>
+  <div class="min-w-0 flex-1">
+    <span
+      class="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+      [ngClass]="style.badge"
+    >
+      {{ current.badge }}
+    </span>
+    <p class="mt-1 text-sm font-semibold text-content">{{ current.title }}</p>
+    @if (current.message) {
+      <p class="mt-0.5 text-sm text-content-secondary">{{ current.message }}</p>
+    }
+    <ng-content />
+  </div>
+</div>

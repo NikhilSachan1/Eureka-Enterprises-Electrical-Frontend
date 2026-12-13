@@ -1,0 +1,74 @@
+<app-page-header
+  [pageHeaderConfig]="pageHeaderConfig"
+  (headerButtonClick)="onHeaderButtonClick($event)"
+/>
+
+@if (isLoaded()) {
+  @if (rows().length) {
+    <div class="flex flex-col gap-3">
+      @for (row of rows(); track row.policy.id) {
+        <article
+          class="flex flex-col gap-3 rounded-xl border border-border bg-white p-4 md:flex-row md:items-start"
+          [class.opacity-70]="!row.policy.isActive"
+        >
+          <!-- Order -->
+          <div class="flex shrink-0 items-center gap-1 md:flex-col">
+            <app-button
+              [buttonConfig]="buttons.MOVE_UP"
+              [showDisabledButton]="!row.canMoveUp"
+              (onButtonClick)="onMove(row, move.UP)"
+            />
+            <span class="w-8 text-center text-sm font-semibold text-content">
+              {{ row.number }}
+            </span>
+            <app-button
+              [buttonConfig]="buttons.MOVE_DOWN"
+              [showDisabledButton]="!row.canMoveDown"
+              (onButtonClick)="onMove(row, move.DOWN)"
+            />
+          </div>
+
+          <!-- Details -->
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="min-w-0 break-words text-base font-semibold text-content">
+                {{ row.policy.title }}
+              </h2>
+              <app-status-tag [value]="row.statusLabel" />
+            </div>
+            <p class="break-words text-xs text-content-secondary">
+              {{ row.metaText }}
+            </p>
+            <p class="break-words text-xs text-content-secondary">
+              {{ row.addedText }}
+            </p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex shrink-0 flex-wrap gap-2">
+            <app-button
+              [buttonConfig]="buttons.HISTORY"
+              (onButtonClick)="onHistory(row)"
+            />
+            <app-button
+              [buttonConfig]="buttons.EDIT"
+              (onButtonClick)="onEdit(row)"
+            />
+            <app-button
+              [buttonConfig]="row.policy.isActive ? buttons.HIDE : buttons.SHOW"
+              (onButtonClick)="onToggle(row)"
+            />
+            <app-button
+              [buttonConfig]="buttons.DELETE"
+              (onButtonClick)="onDelete(row)"
+            />
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="rounded-xl border border-dashed border-border p-8 text-center text-sm text-content-secondary">
+      {{ text.EMPTY }}
+    </div>
+  }
+}

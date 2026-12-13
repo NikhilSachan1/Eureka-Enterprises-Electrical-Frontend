@@ -1,0 +1,44 @@
+<app-page-header
+  [pageHeaderConfig]="pageHeaderConfig"
+  (headerButtonClick)="onHeaderButtonClick($event)"
+/>
+
+<div class="search-filter-wrapper">
+  <app-search-filter
+    [tableRef]="dataTable.dt()"
+    [searchFilterConfig]="searchFilterConfig"
+  />
+</div>
+
+<ng-template
+  #correctAnswer
+  let-row
+>
+  @let question = asRow(row);
+  <span class="flex max-w-full flex-col gap-1">
+    @for (answer of question.answers; track answer.letter) {
+      <span class="inline-flex max-w-full items-center gap-2">
+        <span
+          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-green-50 text-xs font-bold text-green-700 ring-1 ring-green-200"
+        >
+          {{ answer.letter }}
+        </span>
+        <span class="min-w-0 truncate text-sm text-content">{{ answer.text }}</span>
+      </span>
+    }
+  </span>
+</ng-template>
+
+<app-data-table
+  #dataTable
+  [customBodyTemplates]="{ mcqCorrectAnswer: correctAnswer }"
+  [tableConfig]="table.tableConfig()"
+  [tableHeader]="table.headers()"
+  [tableData]="table.data()"
+  [loading]="table.loading()"
+  [bulkActionButtons]="table.bulkActions()"
+  [rowActions]="table.rowActions()"
+  (rowActionClick)="handleTableActionClick($any($event), false)"
+  (bulkActionClick)="handleTableActionClick($any($event), true)"
+  (filterData)="onTableStateChange($event)"
+/>

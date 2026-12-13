@@ -1,0 +1,8 @@
+<div class="flex flex-col items-center gap-3 py-3">
+  <div class="flex items-center justify-center gap-3">
+    <app-status-tag [value]="currentLabel()" />
+    <i [class]="`${ICONS.COMMON.ARROW_RIGHT} text-content-secondary text-lg`"></i>
+    <app-status-tag [value]="newLabel()" />
+  </div>
+  <p class="text-center text-xs text-content-secondary">{{ hint() }}</p>
+</div>

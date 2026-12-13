@@ -1,0 +1,25 @@
+<ng-template
+  #longText
+  let-entry
+>
+  <p class="whitespace-pre-line text-sm leading-relaxed text-content">{{ entry.value }}</p>
+</ng-template>
+
+<ng-template
+  #chips
+  let-entry
+>
+  <div class="flex flex-wrap gap-2">
+    @for (item of asList(entry.value); track item) {
+      <span class="rounded-md border border-border bg-surface-50 px-2.5 py-1 text-xs text-content">{{ item }}</span>
+    }
+  </div>
+</ng-template>
+
+<app-view-detail
+  [drawerDetails]="details()"
+  [customTemplates]="{
+    jobOpeningText: longText,
+    jobOpeningChips: chips,
+  }"
+/>

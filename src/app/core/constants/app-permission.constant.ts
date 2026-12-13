@@ -52,6 +52,23 @@ export const APP_PERMISSION = {
     DELETE: 'company.delete',
     CHANGE_STATUS: 'company.change-status',
   },
+  JOB_OPENING: {
+    TABLE_VIEW: 'recruitment.jobs.view-list',
+    ADD: 'recruitment.jobs.create',
+    EDIT: 'recruitment.jobs.update',
+    DELETE: 'recruitment.jobs.delete',
+  },
+  JOB_APPLICATION: {
+    TABLE_VIEW: 'recruitment.applications.view-list',
+    CHANGE_STATUS: 'recruitment.applications.update',
+  },
+  MCQ: {
+    TABLE_VIEW: 'recruitment.mcq.view-list',
+    MANAGE: 'recruitment.mcq.manage',
+  },
+  COMPANY_POLICY: {
+    MANAGE: 'company-policy.manage',
+  },
   COMPANY_BANK_ACCOUNT: {
     TABLE_VIEW: 'financials.company-bank-accounts.view-list',
     ADD: 'financials.company-bank-accounts.create',

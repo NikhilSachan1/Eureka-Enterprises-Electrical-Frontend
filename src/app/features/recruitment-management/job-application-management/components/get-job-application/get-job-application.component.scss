@@ -1,0 +1,113 @@
+// Vertical pipeline in the Progress column (same look as the payment sheet workflow cell).
+$dot: 0.72rem;
+$gap: 0.3rem;
+
+.ja-flow {
+  display: flex;
+  flex-direction: column;
+  min-width: 10.5rem;
+  max-width: 13rem;
+}
+
+.ja-flow__step {
+  --ja-step-color: var(--surface-border, #e2e8f0);
+  --ja-line-color: color-mix(in srgb, var(--surface-border, #e2e8f0) 90%, transparent);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: $dot minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: start;
+  padding-bottom: $gap;
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: $dot;
+    left: calc(#{$dot} / 2 - 1px);
+    width: 2px;
+    height: calc(100% - #{$dot} + #{$gap});
+    background: var(--ja-line-color);
+    pointer-events: none;
+  }
+}
+
+.ja-flow__dot {
+  z-index: 1;
+  width: $dot;
+  height: $dot;
+  margin-top: 0.08rem;
+  border: 2px solid var(--ja-step-color);
+  border-radius: 50%;
+  background: var(--background-paper-color, #fff);
+}
+
+.ja-flow__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3rem;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.ja-flow__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ja-step-color);
+}
+
+.ja-flow__note {
+  font-size: 0.64rem;
+  color: var(--text-secondary-color);
+}
+
+.ja-flow__step--done {
+  --ja-step-color: #16a34a;
+  --ja-line-color: color-mix(in srgb, #22c55e 70%, transparent);
+
+  .ja-flow__dot {
+    background: var(--ja-step-color);
+  }
+}
+
+@mixin live-step($color, $ring) {
+  --ja-step-color: #{$color};
+
+  .ja-flow__dot {
+    background: color-mix(in srgb, #{$color} 25%, var(--background-paper-color, #fff));
+    box-shadow: 0 0 0 3px #{$ring};
+  }
+
+  .ja-flow__note {
+    font-weight: 600;
+    color: #{$color};
+  }
+}
+
+.ja-flow__step--current {
+  @include live-step(#d97706, #fef3c7);
+}
+
+.ja-flow__step--waiting {
+  @include live-step(#7c3aed, #ede9fe);
+}
+
+.ja-flow__step--failed {
+  @include live-step(#dc2626, #fee2e2);
+
+  .ja-flow__dot {
+    background: #dc2626;
+  }
+}
+
+.ja-flow__step--stopped {
+  @include live-step(#64748b, #e2e8f0);
+}
+
+.ja-flow__step--upcoming {
+  .ja-flow__label {
+    font-weight: 600;
+    color: color-mix(in srgb, var(--text-secondary-color) 70%, transparent);
+  }
+}
