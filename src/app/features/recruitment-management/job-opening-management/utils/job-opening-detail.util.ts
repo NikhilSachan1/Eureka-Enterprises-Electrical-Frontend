@@ -13,7 +13,7 @@ import { IJobOpeningDetailLabels } from '../types/job-opening.interface';
 import {
   formatExperienceRange,
   formatSalaryRange,
-} from './job-opening-format.util';
+} from '@features/recruitment-shared/utils/job-opening-format.util';
 
 const dateEntry = (
   label: string,

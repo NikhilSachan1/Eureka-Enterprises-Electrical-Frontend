@@ -1,7 +1,7 @@
 import {
   ECandidateTestStatus,
   ECandidateAutoSubmitReason,
-} from '@features/career-portal/types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 import { EJobApplicationAnswerFilter } from '../types/job-application.enum';
 import { ICONS } from '@shared/constants';
 import { EButtonActionType, EButtonSeverity } from '@shared/types';

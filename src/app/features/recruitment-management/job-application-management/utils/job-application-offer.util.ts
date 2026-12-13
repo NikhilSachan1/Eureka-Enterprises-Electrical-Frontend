@@ -1,39 +1,26 @@
 import { transformDateFormat } from '@shared/utility';
 import {
   formatMoney,
-  formatOfferDateTime,
   formatOfferDay,
-  toOfferChangeLines,
   toOfferView,
-} from '@features/career-portal/utils/candidate-offer.util';
+} from '@features/recruitment-shared/utils/candidate-offer.util';
+import { EOfferStatus } from '@features/recruitment-shared/types/candidate-offer.enum';
+import { toOfferCardBody } from '@features/recruitment-shared/utils/offer-card.util';
 import {
-  EOfferEventKind,
-  EOfferStatus,
-} from '@features/career-portal/types/candidate-offer.enum';
+  ERecruitmentViewer,
+  EJobApplicationStageTone,
+} from '@features/recruitment-shared/types/recruitment-card.enum';
+import { IRecruitmentCardContext } from '@features/recruitment-shared/types/recruitment-card.interface';
 import {
   JOB_APPLICATION_OFFER_STAGE_TONE,
   JOB_APPLICATION_OFFER_STATUS_LABEL,
 } from '../constants/job-application-stage.constants';
-import { toCardNote, toCardStep } from './job-application-card.util';
 import { deriveGrossFromEarnings } from '@features/payroll-management/shared/utils/salary-calculation.util';
 import {
   JOB_APPLICATION_OFFER_DEFAULTS,
-  JOB_APPLICATION_OFFER_MESSAGES,
   JOB_APPLICATION_OFFER_PAGE_TEXT,
 } from '../constants/job-application-offer.constants';
-import {
-  JOB_APPLICATION_CARD_VALUE_CLASS,
-  JOB_APPLICATION_OFFER_CARD,
-} from '../constants/job-application-card.constants';
-import {
-  OFFER_EXPIRED_META,
-  OFFER_TEXT,
-} from '@features/career-portal/constants/career-offer.constants';
-import { IOfferView } from '@features/career-portal/types/career-offer.interface';
-import {
-  EJobApplicationCardNoteTone,
-  EJobApplicationStageTone,
-} from '../types/job-application.enum';
+import { OFFER_EXPIRED_META } from '@features/recruitment-shared/constants/offer.constants';
 import {
   IJobApplicationAmendOfferRequestDto,
   IJobApplicationOfferDto,
@@ -45,13 +32,14 @@ import {
   IJobApplicationOfferView,
   ISendOfferForm,
 } from '../types/job-application-offer.interface';
-import {
-  IJobApplicationCardField,
-  IJobApplicationCardNote,
-  IJobApplicationCardStep,
-} from '../types/job-application.interface';
 
 const DEFAULTS = JOB_APPLICATION_OFFER_DEFAULTS;
+
+/** HR reads offer cards; the events already carry the candidate's name. */
+const HR_CARD: IRecruitmentCardContext = {
+  viewer: ERecruitmentViewer.HR,
+  candidateName: '',
+};
 
 /** Still waiting on someone: the candidate (sent) or HR (counter-offer). */
 const OPEN_STATUSES: EOfferStatus[] = [
@@ -59,137 +47,15 @@ const OPEN_STATUSES: EOfferStatus[] = [
   EOfferStatus.COUNTERED,
 ];
 
-/** "+₹2,000" or "−₹1,500" against the version before; null when equal or first. */
-const grossChange = (
-  offer: IJobApplicationOfferDto,
-  previous: IJobApplicationOfferDto | null
-): { text: string; isUp: boolean } | null => {
-  if (!previous) {
-    return null;
-  }
-  const diff = offer.salary.grossSalary - previous.salary.grossSalary;
-  if (!diff) {
-    return null;
-  }
-  return {
-    text: JOB_APPLICATION_OFFER_MESSAGES.GROSS_CHANGE(
-      `${diff > 0 ? '+' : '−'}${formatMoney(Math.abs(diff))}`,
-      previous.version
-    ),
-    isUp: diff > 0,
-  };
-};
-
-/** Monthly gross (with the change from the version before), take-home, CTC, dates, role, place, probation and notice. */
-const offerCardFields = (
-  view: IOfferView,
-  change: { text: string; isUp: boolean } | null
-): IJobApplicationCardField[] => {
-  const card = JOB_APPLICATION_OFFER_CARD;
-  const term = (label: string): string | null =>
-    view.terms.find(item => item.label === label)?.value ?? null;
-  const location = term(OFFER_TEXT.TERMS.LOCATION);
-  const probation = term(OFFER_TEXT.TERMS.PROBATION);
-  const notice = term(OFFER_TEXT.TERMS.NOTICE);
-  return [
-    {
-      ...card.GROSS,
-      value: change
-        ? `${view.gross.monthly} (${change.text})`
-        : view.gross.monthly,
-      valueClass: change
-        ? change.isUp
-          ? JOB_APPLICATION_CARD_VALUE_CLASS.GOOD
-          : JOB_APPLICATION_CARD_VALUE_CLASS.BAD
-        : undefined,
-    },
-    { ...card.TAKE_HOME, value: view.takeHome.monthly },
-    { ...card.CTC, value: view.ctc.annual },
-    { ...card.JOINING, value: view.joiningOn },
-    { ...card.REPLY_BY, value: view.validUntil },
-    { ...card.DESIGNATION, value: view.designation },
-    ...(location ? [{ ...card.LOCATION, value: location }] : []),
-    ...(probation ? [{ ...card.PROBATION, value: probation }] : []),
-    ...(notice ? [{ ...card.NOTICE, value: notice }] : []),
-    ...(view.otherTerms
-      ? [
-          {
-            ...card.OTHER_TERMS,
-            value: view.otherTerms,
-            valueClass: 'whitespace-pre-line',
-          },
-        ]
-      : []),
-  ];
-};
-
-/** Everything said on this version, oldest first: HR's note, the candidate's ask, replies. */
-const offerCardNotes = (
-  offer: IJobApplicationOfferDto,
-  view: IOfferView
-): IJobApplicationCardNote[] => {
-  const card = JOB_APPLICATION_OFFER_CARD;
-  const { counter } = view;
-  const notes = [...offer.events]
-    .sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime())
-    .map(event => {
-      const meta = card.EVENT[event.kind];
-      const text =
-        event.kind === EOfferEventKind.COUNTERED && counter
-          ? card.COUNTER_TEXT(counter.asks, counter.message)
-          : event.note;
-      const changes = toOfferChangeLines(event.changes);
-      return text
-        ? toCardNote({
-            label: meta.label,
-            detail: changes.length ? changes.join(' · ') : null,
-            text,
-            byName: event.actorName,
-            at: formatOfferDateTime(event.at),
-            tone: meta.tone,
-          })
-        : null;
-    })
-    .filter((note): note is IJobApplicationCardNote => note !== null);
-  return view.isExpired
-    ? [
-        ...notes,
-        toCardNote({
-          label: card.EXPIRED,
-          text: JOB_APPLICATION_OFFER_MESSAGES.EXPIRED_HINT,
-          tone: EJobApplicationCardNoteTone.NEUTRAL,
-        }),
-      ]
-    : notes;
-};
-
-/** Each step of this version, oldest first: when and by whom. */
-const offerCardSteps = (
-  offer: IJobApplicationOfferDto
-): IJobApplicationCardStep[] =>
-  [...offer.events]
-    .sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime())
-    .map(event => {
-      const { tone, ...step } = JOB_APPLICATION_OFFER_CARD.STEP[event.kind];
-      return toCardStep(
-        step,
-        formatOfferDateTime(event.at),
-        event.actorName,
-        tone
-      );
-    });
-
 /** One version for HR; the version before it shows how the gross moved. */
 export const toJobApplicationOfferView = (
   offer: IJobApplicationOfferDto,
   previous: IJobApplicationOfferDto | null = null
 ): IJobApplicationOfferView => {
-  const view = toOfferView(offer, offer.events);
+  const view = toOfferView(offer);
   return {
     ...view,
-    fields: offerCardFields(view, grossChange(offer, previous)),
-    notes: offerCardNotes(offer, view),
-    steps: offerCardSteps(offer),
+    ...toOfferCardBody(offer, offer.events, HR_CARD, previous),
     statusLabel: offer.isExpired
       ? OFFER_EXPIRED_META.label
       : JOB_APPLICATION_OFFER_STATUS_LABEL[offer.status],

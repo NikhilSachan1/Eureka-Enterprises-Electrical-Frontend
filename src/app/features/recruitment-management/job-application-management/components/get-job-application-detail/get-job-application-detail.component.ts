@@ -29,7 +29,7 @@ import {
   ESkeletonVariant,
   IPageHeaderConfig,
 } from '@shared/types';
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { TimelineComponent } from '@shared/components/timeline/timeline.component';
 import { buildCompactTimelineConfig } from '@shared/config';
@@ -41,10 +41,10 @@ import { TestsJobApplicationComponent } from '../tests-job-application/tests-job
 import { InterviewsJobApplicationComponent } from '../interviews-job-application/interviews-job-application.component';
 import { OffersJobApplicationComponent } from '../offers-job-application/offers-job-application.component';
 import { JoiningJobApplicationComponent } from '../joining-job-application/joining-job-application.component';
-import { ApplicationJourneyComponent } from '@features/career-portal/components/application-journey/application-journey.component';
+import { ApplicationJourneyComponent } from '@features/recruitment-shared/components/application-journey/application-journey.component';
 import { NowJobApplicationComponent } from '../now-job-application/now-job-application.component';
 import { StageTilesJobApplicationComponent } from '../stage-tiles-job-application/stage-tiles-job-application.component';
-import { toApplicationJourney } from '@features/career-portal/utils/application-journey.util';
+import { toApplicationJourney } from '@features/recruitment-shared/utils/application-journey.util';
 import { JobApplicationService } from '../../services/job-application.service';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
 import {
@@ -69,7 +69,7 @@ import { IJobApplicationTestDto } from '../../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../../types/job-application-interview.dto';
 import { IJobApplicationOfferDto } from '../../types/job-application-offer.dto';
 import { IJobApplicationJoiningPanelDto } from '../../types/job-application-joining.dto';
-import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
+import { EOfferStatus } from '@features/recruitment-shared/types/candidate-offer.enum';
 import { isLatestRoundPassed } from '../../utils/job-application-interview.util';
 import {
   EJobApplicationDetailTab,

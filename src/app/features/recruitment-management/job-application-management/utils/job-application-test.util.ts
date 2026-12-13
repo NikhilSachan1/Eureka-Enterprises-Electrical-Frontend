@@ -1,8 +1,8 @@
-import { toActionByLine } from '@features/career-portal/utils/career-date.util';
+import { toActionByLine } from '@features/recruitment-shared/utils/recruitment-format.util';
 import {
   ECandidateAutoSubmitReason,
   ECandidateTestStatus,
-} from '@features/career-portal/types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   JOB_APPLICATION_CANCELLABLE_TEST_STATUSES,
   JOB_APPLICATION_OPEN_TEST_STATUSES,
@@ -19,22 +19,15 @@ import {
   IJobApplicationTestDto,
   IJobApplicationTestReviewDto,
 } from '../types/job-application-test.dto';
+import { EJobApplicationAnswerFilter } from '../types/job-application.enum';
 import {
-  EJobApplicationAnswerFilter,
-  EJobApplicationCardNoteTone,
   EJobApplicationStageTone,
-} from '../types/job-application.enum';
-import {
-  JOB_APPLICATION_CARD_VALUE_CLASS,
-  JOB_APPLICATION_TEST_CARD,
-} from '../constants/job-application-card.constants';
-import {
-  IJobApplicationCardField,
-  IJobApplicationCardNote,
-  IJobApplicationCardStep,
-} from '../types/job-application.interface';
+  ERecruitmentViewer,
+} from '@features/recruitment-shared/types/recruitment-card.enum';
+import { RECRUITMENT_CARD_VIEWER_TEXT } from '@features/recruitment-shared/constants/recruitment-card.constants';
 import { JOB_APPLICATION_TEST_STAGE } from '../constants/job-application-stage.constants';
-import { toCardNote, toCardStep } from './job-application-card.util';
+import { toTestCardBody } from '@features/recruitment-shared/utils/test-card.util';
+import { IRecruitmentTestFacts } from '@features/recruitment-shared/types/recruitment-card.interface';
 import {
   IJobApplicationSendTestSummary,
   IJobApplicationTestReviewItem,
@@ -122,183 +115,44 @@ const firstDecision = (test: IJobApplicationTestDto): ECandidateTestStatus =>
 
 const resultWord = (status: ECandidateTestStatus): string =>
   status === ECandidateTestStatus.PASSED
-    ? JOB_APPLICATION_TEST_CARD.RESULT_WORD.PASSED
-    : JOB_APPLICATION_TEST_CARD.RESULT_WORD.FAILED;
+    ? RECRUITMENT_CARD_VIEWER_TEXT[ERecruitmentViewer.HR].passedWord
+    : RECRUITMENT_CARD_VIEWER_TEXT[ERecruitmentViewer.HR].failedWord;
 
-/** Sent, started, submitted, then passed, failed or cancelled: when and by whom. */
-const testCardSteps = (
-  test: IJobApplicationTestDto,
-  candidateName: string
-): IJobApplicationCardStep[] => {
-  const step = JOB_APPLICATION_TEST_CARD.STEP;
-  const tone = EJobApplicationCardNoteTone;
-  const steps: IJobApplicationCardStep[] = [
-    toCardStep(step.SENT, at(test.sentAt), test.sentByName, tone.INFO),
-  ];
-  if (test.startedAt) {
-    steps.push(
-      toCardStep(step.STARTED, at(test.startedAt), candidateName, tone.INFO)
-    );
-  }
-  if (test.submittedAt) {
-    steps.push(
-      test.isAutoSubmitted
-        ? toCardStep(
-            {
-              ...step.AUTO_SUBMITTED,
-              label: `${step.AUTO_SUBMITTED.label}${
-                JOB_APPLICATION_TEST_MESSAGES.AUTO_SUBMIT_SUFFIX[
-                  test.autoSubmitReason ?? ECandidateAutoSubmitReason.TIME_UP
-                ]
-              }`,
-            },
-            at(test.submittedAt),
-            null,
-            tone.WARNING
-          )
-        : toCardStep(
-            step.SUBMITTED,
-            at(test.submittedAt),
-            candidateName,
-            tone.INFO
-          )
-    );
-  }
-  if (test.decidedAt) {
-    // The first decision; each correction after it is its own step.
-    const isPassed = firstDecision(test) === ECandidateTestStatus.PASSED;
-    steps.push(
-      toCardStep(
-        isPassed ? step.PASSED : step.FAILED,
-        at(test.decidedAt),
-        test.decidedByName,
-        isPassed ? tone.SUCCESS : tone.DANGER
-      )
-    );
-    for (const change of test.resultChanges) {
-      steps.push(
-        toCardStep(
-          step.CHANGED(resultWord(change.to)),
-          at(change.at),
-          change.byName,
-          change.to === ECandidateTestStatus.PASSED ? tone.SUCCESS : tone.DANGER
-        )
-      );
-    }
-  }
-  if (test.cancelledAt) {
-    steps.push(
-      toCardStep(
-        step.CANCELLED,
-        at(test.cancelledAt),
-        test.decidedByName,
-        tone.NEUTRAL
-      )
-    );
-  }
-  return steps;
-};
-
-/** Score, pass marks and setup, as labelled values. */
-const testCardFields = (
-  test: IJobApplicationTestDto,
-  isScored: boolean
-): IJobApplicationCardField[] => {
-  const card = JOB_APPLICATION_TEST_CARD;
-  const score = test.score ?? 0;
-  const percent = test.totalMarks
-    ? Math.round((score / test.totalMarks) * 100)
-    : 0;
-  return [
-    {
-      ...card.SCORE,
-      value: isScored
-        ? card.SCORE_VALUE(`${score} / ${test.totalMarks}`, percent)
-        : card.NOT_SCORED,
-      valueClass: isScored
-        ? score >= test.passMarks
-          ? JOB_APPLICATION_CARD_VALUE_CLASS.GOOD
-          : JOB_APPLICATION_CARD_VALUE_CLASS.BAD
-        : undefined,
-    },
-    { ...card.PASS_MARKS, value: `${test.passMarks} / ${test.totalMarks}` },
-    ...(isScored
-      ? [
-          {
-            ...card.CORRECT,
-            value: `${test.correctCount ?? 0} correct · ${test.answeredCount} answered`,
-          },
-        ]
-      : []),
-    {
-      ...card.QUESTIONS,
-      value: card.QUESTIONS_VALUE(test.questionCount, test.marksPerQuestion),
-    },
-    { ...card.TIME, value: card.MINUTES(test.durationMinutes) },
-  ];
-};
-
-/** Tab switching, HR's note on the decision or the cancel, and every correction. */
-const testCardNotes = (
-  test: IJobApplicationTestDto
-): IJobApplicationCardNote[] => {
-  const card = JOB_APPLICATION_TEST_CARD;
-  const tone = EJobApplicationCardNoteTone;
-  const notes: IJobApplicationCardNote[] = [];
-  if (test.tabSwitchCount) {
-    notes.push(
-      toCardNote({
-        label: card.TAB_SWITCH,
-        text: JOB_APPLICATION_TEST_MESSAGES.TAB_SWITCHES(test.tabSwitchCount),
-        tone: tone.WARNING,
-      })
-    );
-  }
-  const noteAt = test.cancelledAt ?? test.decidedAt;
-  if (test.note) {
-    const decision =
-      test.status === ECandidateTestStatus.CANCELLED
-        ? test.status
-        : firstDecision(test);
-    const label =
-      decision === ECandidateTestStatus.CANCELLED
-        ? card.NOTE_LABEL.CANCELLED
-        : decision === ECandidateTestStatus.FAILED
-          ? card.NOTE_LABEL.FAILED
-          : decision === ECandidateTestStatus.PASSED
-            ? card.NOTE_LABEL.PASSED
-            : card.NOTE;
-    notes.push(
-      toCardNote({
-        label,
-        text: test.note,
+/** HR's test, as the shared card reads it. */
+const toTestFacts = (test: IJobApplicationTestDto): IRecruitmentTestFacts => ({
+  status: test.status,
+  questionCount: test.questionCount,
+  marksPerQuestion: test.marksPerQuestion,
+  totalMarks: test.totalMarks,
+  passMarks: test.passMarks,
+  durationMinutes: test.durationMinutes,
+  score: test.score,
+  correctCount: test.correctCount,
+  answeredCount: test.answeredCount,
+  sent: { at: test.sentAt, byName: test.sentByName },
+  startedAt: test.startedAt,
+  submittedAt: test.submittedAt,
+  isAutoSubmitted: test.isAutoSubmitted,
+  autoSubmitReason: test.autoSubmitReason,
+  tabSwitchCount: test.tabSwitchCount,
+  tabSwitchLimit: null,
+  decision: test.cancelledAt
+    ? {
+        status: ECandidateTestStatus.CANCELLED,
+        at: test.cancelledAt,
         byName: test.decidedByName,
-        at: noteAt ? at(noteAt) : null,
-        tone:
-          decision === ECandidateTestStatus.PASSED
-            ? tone.SUCCESS
-            : decision === ECandidateTestStatus.FAILED
-              ? tone.DANGER
-              : tone.NEUTRAL,
-      })
-    );
-  }
-  for (const change of test.resultChanges) {
-    notes.push(
-      toCardNote({
-        label: card.RESULT_CHANGE_LABEL(
-          resultWord(change.from),
-          resultWord(change.to)
-        ),
-        text: change.reason,
-        byName: change.byName,
-        at: at(change.at),
-        tone: tone.WARNING,
-      })
-    );
-  }
-  return notes;
-};
+        note: test.note,
+      }
+    : test.decidedAt
+      ? {
+          status: firstDecision(test),
+          at: test.decidedAt,
+          byName: test.decidedByName,
+          note: test.note,
+        }
+      : null,
+  resultChanges: test.resultChanges,
+});
 
 export const toJobApplicationTestView = (
   test: IJobApplicationTestDto,
@@ -312,9 +166,10 @@ export const toJobApplicationTestView = (
   return {
     id: test.id,
     sentAt: test.sentAt,
-    fields: testCardFields(test, isScored),
-    notes: testCardNotes(test),
-    steps: testCardSteps(test, candidateName),
+    ...toTestCardBody(toTestFacts(test), {
+      viewer: ERecruitmentViewer.HR,
+      candidateName,
+    }),
     status: test.status,
     statusLabel: JOB_APPLICATION_TEST_STAGE[test.status].label,
     statusTone: JOB_APPLICATION_TEST_STAGE[test.status].tone,

@@ -6,7 +6,7 @@ import { CAREER_TEST_STATUS_META } from '../constants/career-test.constants';
 import {
   INTERVIEW_MODE_META,
   INTERVIEW_ROUND_LABELS,
-} from '../constants/career-interview.constants';
+} from '@features/recruitment-shared/constants/interview.constants';
 import {
   ICandidateApplicationDto,
   ICandidateInterviewDto,
@@ -15,23 +15,26 @@ import { ICandidateTestSummaryDto } from '../types/candidate-test.dto';
 import {
   ECandidateApplicationStatus,
   ECareerSkipStage,
-} from '../types/candidate-application.enum';
-import { ECandidateTestStatus } from '../types/candidate-test.enum';
-import { EInterviewStatus } from '../types/candidate-interview.enum';
-import { ENextStepTone } from '../types/application-journey.enum';
-import { IJourneyFacts } from '../types/application-journey.interface';
+} from '@features/recruitment-shared/types/candidate-application.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
+import { ENextStepTone } from '@features/recruitment-shared/types/application-journey.enum';
+import { IJourneyFacts } from '@features/recruitment-shared/types/application-journey.interface';
 import {
   ICareerActionNote,
   ICareerNextStep,
 } from '../types/candidate.interface';
-import { formatInterviewTime } from './candidate-interview.util';
-import { formatMoney, formatOfferDay } from './candidate-offer.util';
-import { ICandidateOfferSummaryDto } from '../types/candidate-offer.dto';
+import { formatInterviewTime } from '@features/recruitment-shared/utils/candidate-interview.util';
+import {
+  formatMoney,
+  formatOfferDay,
+} from '@features/recruitment-shared/utils/candidate-offer.util';
+import { ICandidateOfferSummaryDto } from '@features/recruitment-shared/types/candidate-offer.dto';
 import {
   ECareerOfferResponse,
   EOfferStatus,
-} from '../types/candidate-offer.enum';
-import { EJoiningStatus } from '../types/candidate-joining.enum';
+} from '@features/recruitment-shared/types/candidate-offer.enum';
+import { EJoiningStatus } from '@features/recruitment-shared/types/candidate-joining.enum';
 
 const TEXT = CAREER_NEXT_STEP_TEXT;
 

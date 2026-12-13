@@ -35,7 +35,7 @@ import { CareerJobService } from '../../services/career-job.service';
 import { CareerSiteService } from '../../services/career-site.service';
 import { ICareerJobDetail } from '../../types/candidate.interface';
 import { ECareerApplyStepState } from '../../types/candidate-auth.enum';
-import { ECandidateApplicationStatus } from '../../types/candidate-application.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
 import { toApplicationCard } from '../../utils/candidate-application.util';
 import { toCareerJobDetail } from '../../utils/career-job.util';
 import {

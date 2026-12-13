@@ -5,7 +5,7 @@ import { CAREER_OFFER_LIMITS } from '../../constants/career-offer.constants';
 import {
   ICareerOfferCounterForm,
   ICareerOfferDeclineForm,
-} from '../../types/career-offer.interface';
+} from '@features/recruitment-shared/types/career-offer.interface';
 
 /**
  * Ask HR for changes: a different salary, joining date or notice period, each optional, and

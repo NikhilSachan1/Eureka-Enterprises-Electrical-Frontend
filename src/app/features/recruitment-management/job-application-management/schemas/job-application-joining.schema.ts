@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { uuidField } from '@shared/schemas';
-import { JoiningViewSchema } from '@features/career-portal/schemas/candidate-joining.schema';
+import { JoiningViewSchema } from '@features/recruitment-shared/schemas/candidate-joining.schema';
 
 /** GET job-applications/:id/joining: the letter, if sent, and what HR can do now. */
 export const JobApplicationJoiningPanelSchema = z.looseObject({

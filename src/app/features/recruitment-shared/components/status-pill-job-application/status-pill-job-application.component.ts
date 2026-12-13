@@ -5,8 +5,8 @@ import {
   input,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { JOB_APPLICATION_STAGE_TONE_STYLE } from '../../constants/job-application-stage.constants';
-import { EJobApplicationStageTone } from '../../types/job-application.enum';
+import { JOB_APPLICATION_STAGE_TONE_STYLE } from '../../constants/recruitment-card.constants';
+import { EJobApplicationStageTone } from '../../types/recruitment-card.enum';
 
 /** A coloured status pill with a dot; every tone has a colour, so no status shows grey by mistake. */
 @Component({

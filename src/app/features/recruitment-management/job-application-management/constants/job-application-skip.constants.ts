@@ -1,12 +1,14 @@
 import { ICONS } from '@shared/constants';
 import { EButtonActionType, EButtonSeverity } from '@shared/types';
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
 import {
   EApplicationHistoryKind,
-  EJobApplicationCardNoteTone,
   EJobApplicationSkipStage,
-  EJobApplicationStageTone,
 } from '../types/job-application.enum';
+import {
+  EJobApplicationCardNoteTone,
+  EJobApplicationStageTone,
+} from '@features/recruitment-shared/types/recruitment-card.enum';
 
 /** Interviews can be skipped from these statuses; same as the API. */
 export const JOB_APPLICATION_SKIPPABLE_INTERVIEW_STATUSES: ECandidateApplicationStatus[] =

@@ -1,4 +1,5 @@
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+import { IJobApplicationCardNote } from '@features/recruitment-shared/types/recruitment-card.interface';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
 import {
   EButtonActionType,
   EButtonSeverity,
@@ -8,17 +9,14 @@ import {
   IJobApplicationGetBaseResponseDto,
   IJobApplicationSkipDto,
 } from './job-application.dto';
-import {
-  EJobApplicationCardNoteTone,
-  EJobApplicationDetailTab,
-  EJobApplicationStageTone,
-} from './job-application.enum';
+import { EJobApplicationDetailTab } from './job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 import { IJobApplicationTestDto } from './job-application-test.dto';
 import { IJobApplicationTestView } from './job-application-test.interface';
 import { IJobApplicationInterviewDto } from './job-application-interview.dto';
 import { IJobApplicationOfferDto } from './job-application-offer.dto';
 import { IJobApplicationJoiningPanelDto } from './job-application-joining.dto';
-import { INextStep } from '@features/career-portal/types/application-journey.interface';
+import { INextStep } from '@features/recruitment-shared/types/application-journey.interface';
 
 /** A row in HR's applications table. */
 export interface IJobApplication {
@@ -167,53 +165,6 @@ export interface IJobApplicationDetailTab {
   icon: string;
 }
 
-/** One labelled value on a test, interview or offer card. */
-export interface IJobApplicationCardField {
-  icon: string;
-  label: string;
-  value: string;
-  /** Opens in a new tab (meeting link). */
-  href?: string | null;
-  /** Colour of the value, e.g. a passing score. */
-  valueClass?: string;
-}
-
-/** A note under a card's fields: what was said, and by whom. */
-export interface IJobApplicationCardNote {
-  /** The chip: "Feedback", "Rescheduled". */
-  label: string;
-  /** A line under the name, e.g. "From 12 Dec, 11:00 am to 15 Dec, 3:00 pm". */
-  detail?: string | null;
-  text: string;
-  /** Who said it; with no name the tone icon shows instead of initials. */
-  byName?: string | null;
-  byInitials?: string | null;
-  /** "10 Dec 2026, 4:15 pm" */
-  at?: string | null;
-  tone: EJobApplicationCardNoteTone;
-}
-
-/** One step on a card's timeline: what happened, when, and who did it. */
-export interface IJobApplicationCardStep {
-  label: string;
-  icon: string;
-  at: string;
-  byName: string | null;
-  byInitials: string | null;
-  tone: EJobApplicationCardNoteTone;
-}
-
-/** Colours of a note or a timeline step by its tone. */
-export interface IJobApplicationCardNoteToneStyle {
-  /** The text bubble. */
-  box: string;
-  /** The chip with the label. */
-  chip: string;
-  icon: string;
-  /** The round icon when no person said it, and the timeline dot. */
-  iconBox: string;
-}
-
 /** A stage card on HR's application page: where that stage stands, at a glance. */
 export interface IJobApplicationStageTile {
   id: EJobApplicationDetailTab;
@@ -228,13 +179,6 @@ export interface IJobApplicationStageTile {
   tone: EJobApplicationStageTone;
   /** Not reached yet: shown faded and cannot be opened. */
   isReached: boolean;
-}
-
-/** Classes of a stage card by its tone. */
-export interface IJobApplicationStageToneStyle {
-  pill: string;
-  icon: string;
-  dot: string;
 }
 
 /** One figure on the "right now" card. */

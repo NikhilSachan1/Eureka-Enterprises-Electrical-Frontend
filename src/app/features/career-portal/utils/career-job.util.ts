@@ -1,6 +1,7 @@
+import { toInitials } from '@features/recruitment-shared/utils/recruitment-format.util';
 import { JOB_EMPLOYMENT_TYPE_DATA } from '@shared/config';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
-import { formatExperienceRange } from '@features/recruitment-management/job-opening-management/utils/job-opening-format.util';
+import { formatExperienceRange } from '@features/recruitment-shared/utils/job-opening-format.util';
 import { CAREER_CLOSING_SOON_DAYS } from '../constants/career.constants';
 import { ICareerJobResponseDto } from '../types/candidate-auth.dto';
 import {
@@ -29,15 +30,6 @@ export const toCareerJobSummary = (
   ),
   applicationDeadline: job.applicationDeadline,
 });
-
-/** "Senior Testing Engineer" → "ST". */
-export const toInitials = (title: string): string =>
-  title
-    .split(/[\s–-]+/)
-    .filter(word => /^[a-z]/i.test(word))
-    .slice(0, 2)
-    .map(word => word[0].toUpperCase())
-    .join('');
 
 const isClosingSoon = (deadline: string | null): boolean => {
   if (!deadline) {

@@ -13,7 +13,7 @@ import { FormBase } from '@shared/base/form.base';
 import { ConfirmationDialogService } from '@shared/services';
 import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
+import { StatusPillJobApplicationComponent } from '@features/recruitment-shared/components/status-pill-job-application/status-pill-job-application.component';
 import { JobApplicationInterviewService } from '../../services/job-application-interview.service';
 import { buildInterviewActionJobApplicationFormConfig } from '../../config/form/interview-action-job-application.config';
 import { isResultCorrection } from '../../utils/job-application-interview.util';
@@ -22,7 +22,7 @@ import {
   JOB_APPLICATION_INTERVIEW_MESSAGES,
 } from '../../constants/job-application-interview.constants';
 import { EJobApplicationInterviewAction } from '../../types/job-application.enum';
-import { EInterviewResult } from '@features/career-portal/types/candidate-interview.enum';
+import { EInterviewResult } from '@features/recruitment-shared/types/candidate-interview.enum';
 import {
   IJobApplicationInterviewActionFormDto,
   IJobApplicationInterviewMessageResponseDto,

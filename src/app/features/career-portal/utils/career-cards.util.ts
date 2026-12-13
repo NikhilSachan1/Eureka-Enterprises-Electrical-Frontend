@@ -1,17 +1,18 @@
 import {
   EJobApplicationCardNoteTone,
   EJobApplicationStageTone,
-} from '@features/recruitment-management/job-application-management/types/job-application.enum';
+  ERecruitmentViewer,
+} from '@features/recruitment-shared/types/recruitment-card.enum';
 import {
   IJobApplicationCardField,
-  IJobApplicationCardNote,
-  IJobApplicationCardStep,
-} from '@features/recruitment-management/job-application-management/types/job-application.interface';
+  IRecruitmentCardContext,
+  IRecruitmentInterviewFacts,
+  IRecruitmentTestFacts,
+} from '@features/recruitment-shared/types/recruitment-card.interface';
 import {
   toCardNote,
   toCardStep,
-} from '@features/recruitment-management/job-application-management/utils/job-application-card.util';
-import { JOB_APPLICATION_CARD_VALUE_CLASS } from '@features/recruitment-management/job-application-management/constants/job-application-card.constants';
+} from '@features/recruitment-shared/utils/job-application-card.util';
 import {
   CAREER_APPLICATION_MESSAGES,
   CAREER_APPLICATION_STATUS_META,
@@ -19,15 +20,13 @@ import {
 import {
   CAREER_INTERVIEW_STATUS_META,
   CAREER_INTERVIEW_TEXT,
-  INTERVIEW_MODE_META,
-  INTERVIEW_ROUND_LABELS,
 } from '../constants/career-interview.constants';
+import { INTERVIEW_ROUND_LABELS } from '@features/recruitment-shared/constants/interview.constants';
 import { CAREER_JOINING_TEXT } from '../constants/career-joining.constants';
 import {
   OFFER_EXPIRED_META,
   OFFER_STATUS_META,
-  OFFER_TEXT,
-} from '../constants/career-offer.constants';
+} from '@features/recruitment-shared/constants/offer.constants';
 import {
   CAREER_CARD_TEXT,
   CAREER_CLOSING_STATUSES,
@@ -45,33 +44,22 @@ import {
   ECareerFeedActionKind,
   ECareerSkipStage,
   ECareerStage,
-} from '../types/candidate-application.enum';
-import { EInterviewStatus } from '../types/candidate-interview.enum';
-import {
-  ECandidateAutoSubmitReason,
-  ECandidateTestStatus,
-} from '../types/candidate-test.enum';
-import {
-  EOfferActorType,
-  EOfferEventKind,
-  EOfferStatus,
-} from '../types/candidate-offer.enum';
-import {
-  EJoiningEventKind,
-  EJoiningStatus,
-} from '../types/candidate-joining.enum';
+} from '@features/recruitment-shared/types/candidate-application.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
+import { EOfferStatus } from '@features/recruitment-shared/types/candidate-offer.enum';
+import { EJoiningStatus } from '@features/recruitment-shared/types/candidate-joining.enum';
 import {
   ICareerFeedAction,
   ICareerStageCardView,
 } from '../types/candidate.interface';
-import { formatCareerDateTime } from './career-date.util';
-import { formatInterviewTime } from './candidate-interview.util';
-import {
-  formatMoney,
-  formatOfferDay,
-  toCounterAsks,
-  toOfferChangeLines,
-} from './candidate-offer.util';
+import { formatCareerDateTime } from '@features/recruitment-shared/utils/recruitment-format.util';
+import { formatInterviewTime } from '@features/recruitment-shared/utils/candidate-interview.util';
+import { toTestCardBody } from '@features/recruitment-shared/utils/test-card.util';
+import { toInterviewCardBody } from '@features/recruitment-shared/utils/interview-card.util';
+import { toOfferCardBody } from '@features/recruitment-shared/utils/offer-card.util';
+import { toJoiningCardBody } from '@features/recruitment-shared/utils/joining-card.util';
+import { formatOfferDay } from '@features/recruitment-shared/utils/candidate-offer.util';
 
 const TEXT = CAREER_CARD_TEXT;
 const NOTE = EJobApplicationCardNoteTone;
@@ -118,12 +106,6 @@ const field = (
   value: string,
   extra: Partial<IJobApplicationCardField> = {}
 ): IJobApplicationCardField => ({ ...meta, value, ...extra });
-
-/** Steps in time order, oldest first, as HR's timeline reads. */
-const inOrder = (
-  dated: { at: string; step: IJobApplicationCardStep }[]
-): IJobApplicationCardStep[] =>
-  [...dated].sort((a, b) => time(a.at) - time(b.at)).map(item => item.step);
 
 // ==================== Status changes ====================
 
@@ -279,142 +261,40 @@ const TEST_TONE: Record<ECandidateTestStatus, EJobApplicationStageTone> = {
   [ECandidateTestStatus.CANCELLED]: STAGE.CANCELLED,
 };
 
-const resultWord = (status: ECandidateTestStatus): string =>
-  status === ECandidateTestStatus.PASSED
-    ? TEXT.TEST.WORD_PASSED
-    : TEXT.TEST.WORD_FAILED;
+/** The candidate reads every card as "You". */
+const CANDIDATE_CARD: IRecruitmentCardContext = {
+  viewer: ERecruitmentViewer.CANDIDATE,
+  candidateName: '',
+};
 
-const resultTone = (
-  status: ECandidateTestStatus
-): EJobApplicationCardNoteTone =>
-  status === ECandidateTestStatus.PASSED
-    ? NOTE.SUCCESS
-    : status === ECandidateTestStatus.FAILED
-      ? NOTE.DANGER
-      : NOTE.NEUTRAL;
+type TTest = TApplication['tests'][number];
 
-/** One test as HR sees it: score, setup, what happened and HR's reasons. Tests come newest first. */
+/** The candidate's test, as the shared card reads it (no pass marks or answer counts). */
+const toTestFacts = (test: TTest): IRecruitmentTestFacts => ({
+  status: test.status,
+  questionCount: test.questionCount,
+  marksPerQuestion: null,
+  totalMarks: test.totalMarks,
+  passMarks: null,
+  durationMinutes: test.durationMinutes,
+  score: test.score,
+  correctCount: null,
+  answeredCount: null,
+  sent: { at: test.sentAt, byName: null },
+  startedAt: test.startedAt ?? null,
+  submittedAt: test.submittedAt ?? null,
+  isAutoSubmitted: test.isAutoSubmitted ?? false,
+  autoSubmitReason: test.autoSubmitReason ?? null,
+  tabSwitchCount: test.tabSwitchCount ?? 0,
+  tabSwitchLimit: test.tabSwitchLimit ?? null,
+  decision: test.decision ?? null,
+  resultChanges: test.resultChanges ?? [],
+});
+
+/** One test card per test, newest first: the same body HR sees, told to the candidate. */
 const testCards = (application: TApplication): ICareerStageCardView[] =>
   application.tests.map((test, i) => {
-    const t = TEXT.TEST;
     const meta = CAREER_TEST_STATUS_META[test.status];
-    const isScored = test.score !== null;
-    const steps: { at: string; step: IJobApplicationCardStep }[] = [
-      {
-        at: test.sentAt,
-        step: toCardStep(t.STEP.SENT, when(test.sentAt), null, NOTE.INFO),
-      },
-    ];
-    const notes: IJobApplicationCardNote[] = [];
-    if (test.startedAt) {
-      steps.push({
-        at: test.startedAt,
-        step: toCardStep(
-          t.STEP.STARTED,
-          when(test.startedAt),
-          TEXT.YOU,
-          NOTE.INFO
-        ),
-      });
-    }
-    if (test.submittedAt) {
-      steps.push({
-        at: test.submittedAt,
-        step: test.isAutoSubmitted
-          ? toCardStep(
-              t.STEP.AUTO_SUBMITTED,
-              when(test.submittedAt),
-              null,
-              NOTE.WARNING
-            )
-          : toCardStep(
-              t.STEP.SUBMITTED,
-              when(test.submittedAt),
-              TEXT.YOU,
-              NOTE.INFO
-            ),
-      });
-    }
-    const count = test.tabSwitchCount ?? 0;
-    if (test.isAutoSubmitted) {
-      const auto = CAREER_TEST_MESSAGES.AUTO_SUBMIT;
-      notes.push(
-        toCardNote({
-          label: t.NOTE.AUTO_SUBMITTED,
-          text:
-            test.autoSubmitReason === ECandidateAutoSubmitReason.TAB_SWITCH
-              ? auto.TAB_SWITCH(count, test.tabSwitchLimit ?? count)
-              : auto.TIME_UP,
-          at: test.submittedAt ? when(test.submittedAt) : null,
-          tone: NOTE.WARNING,
-        })
-      );
-    } else if (count) {
-      notes.push(
-        toCardNote({
-          label: t.NOTE.AWAY,
-          text: CAREER_TEST_MESSAGES.AWAY_NOTE(count),
-          tone: NOTE.WARNING,
-        })
-      );
-    }
-    const { decision } = test;
-    if (decision) {
-      const isCancelled = decision.status === ECandidateTestStatus.CANCELLED;
-      const isPassed = decision.status === ECandidateTestStatus.PASSED;
-      steps.push({
-        at: decision.at,
-        step: toCardStep(
-          isCancelled
-            ? t.STEP.CANCELLED
-            : isPassed
-              ? t.STEP.PASSED
-              : t.STEP.FAILED,
-          when(decision.at),
-          decision.byName,
-          resultTone(decision.status)
-        ),
-      });
-      if (decision.note) {
-        notes.push(
-          toCardNote({
-            label: isCancelled
-              ? t.NOTE.CANCELLED
-              : isPassed
-                ? t.NOTE.PASSED
-                : t.NOTE.FAILED,
-            text: decision.note,
-            byName: decision.byName,
-            at: when(decision.at),
-            tone: resultTone(decision.status),
-          })
-        );
-      }
-    }
-    (test.resultChanges ?? []).forEach(change => {
-      steps.push({
-        at: change.at,
-        step: toCardStep(
-          t.STEP.CHANGED(resultWord(change.to)),
-          when(change.at),
-          change.byName,
-          resultTone(change.to)
-        ),
-      });
-      notes.push(
-        toCardNote({
-          label: t.NOTE.CHANGED,
-          detail: t.NOTE.CHANGED_DETAIL(
-            resultWord(change.from),
-            resultWord(change.to)
-          ),
-          text: change.reason,
-          byName: change.byName,
-          at: when(change.at),
-          tone: NOTE.WARNING,
-        })
-      );
-    });
     const { actionLabel } = meta;
     return card(
       test.id,
@@ -422,29 +302,12 @@ const testCards = (application: TApplication): ICareerStageCardView[] =>
       'pi pi-list-check',
       CAREER_TEST_MESSAGES.TITLE(application.tests.length - i),
       {
-        subtitle: t.SUBTITLE(when(test.sentAt)),
+        subtitle: TEXT.TEST.SUBTITLE(when(test.sentAt)),
         statusLabel: meta.label,
         statusTone: TEST_TONE[test.status],
         flag: i === 0 && application.tests.length > 1 ? TEXT.LATEST : null,
         isMuted: test.status === ECandidateTestStatus.CANCELLED,
-        fields: [
-          field(
-            t.FIELD.SCORE,
-            isScored ? t.SCORE(test.score ?? 0, test.totalMarks) : t.NOT_SCORED,
-            {
-              valueClass:
-                test.status === ECandidateTestStatus.PASSED
-                  ? JOB_APPLICATION_CARD_VALUE_CLASS.GOOD
-                  : test.status === ECandidateTestStatus.FAILED
-                    ? JOB_APPLICATION_CARD_VALUE_CLASS.BAD
-                    : undefined,
-            }
-          ),
-          field(t.FIELD.QUESTIONS, `${test.questionCount}`),
-          field(t.FIELD.TIME, t.MINUTES(test.durationMinutes)),
-        ],
-        steps: inOrder(steps),
-        notes,
+        ...toTestCardBody(toTestFacts(test), CANDIDATE_CARD),
         actions: actionLabel
           ? [
               action(
@@ -505,129 +368,41 @@ const ROUND_TONE: Record<EInterviewStatus, EJobApplicationStageTone> = {
   [EInterviewStatus.CANCELLED]: STAGE.CANCELLED,
 };
 
-const ROUND_NOTE_TONE: Record<EInterviewStatus, EJobApplicationCardNoteTone> = {
-  [EInterviewStatus.SCHEDULED]: NOTE.INFO,
-  [EInterviewStatus.COMPLETED]: NOTE.INFO,
-  [EInterviewStatus.ON_HOLD]: NOTE.WARNING,
-  [EInterviewStatus.PASSED]: NOTE.SUCCESS,
-  [EInterviewStatus.FAILED]: NOTE.DANGER,
-  [EInterviewStatus.CANCELLED]: NOTE.NEUTRAL,
-};
+type TRound = TApplication['interviews'][number];
 
-/** One round as HR sees it, without the internal feedback. */
+/** The candidate's round, as the shared card reads it (no feedback, holds or corrections). */
+const toInterviewFacts = (round: TRound): IRecruitmentInterviewFacts => ({
+  status: round.status,
+  roundNumber: round.roundNumber,
+  roundType: round.roundType,
+  scheduledAt: round.scheduledAt,
+  durationMinutes: round.durationMinutes,
+  mode: round.mode,
+  interviewerName: round.interviewerName,
+  location: round.location,
+  meetingLink: round.meetingLink,
+  candidateNote: round.candidateNote,
+  scheduled: round.createdAt ? { at: round.createdAt, byName: null } : null,
+  completedAt: null,
+  reschedules: round.rescheduled
+    ? [{ ...round.rescheduled, scheduledAt: round.scheduledAt }]
+    : [],
+  hold: null,
+  result: round.result ? { ...round.result, status: round.status } : null,
+  resultChanges: [],
+  cancel: round.cancelled,
+  rating: null,
+  feedback: null,
+});
+
+/** One round per card: the same body HR sees, without the internal feedback. */
 const roundCards = (
   application: TApplication,
   now: number
 ): ICareerStageCardView[] =>
   application.interviews.map(round => {
-    const r = TEXT.ROUND;
     const meta = CAREER_INTERVIEW_STATUS_META[round.status];
-    const mode = INTERVIEW_MODE_META[round.mode];
-    const at = formatInterviewTime(round.scheduledAt);
-    const { rescheduled, cancelled, result } = round;
     const isOpen = round.status === EInterviewStatus.SCHEDULED;
-    const isCancelled = round.status === EInterviewStatus.CANCELLED;
-    const steps: { at: string; step: IJobApplicationCardStep }[] = [];
-    const notes: IJobApplicationCardNote[] = [];
-    if (round.createdAt) {
-      steps.push({
-        at: round.createdAt,
-        step: toCardStep(
-          r.STEP.SCHEDULED,
-          when(round.createdAt),
-          null,
-          NOTE.INFO
-        ),
-      });
-    }
-    if (round.candidateNote) {
-      notes.push(
-        toCardNote({
-          label: TEXT.NOTE_FROM_HR,
-          text: round.candidateNote,
-          tone: NOTE.INFO,
-        })
-      );
-    }
-    if (rescheduled) {
-      steps.push({
-        at: rescheduled.at,
-        step: toCardStep(
-          r.STEP.RESCHEDULED,
-          when(rescheduled.at),
-          rescheduled.byName,
-          NOTE.WARNING
-        ),
-      });
-      notes.push(
-        toCardNote({
-          label: r.NOTE.RESCHEDULED,
-          detail: r.NOTE.RESCHEDULED_DETAIL(at),
-          text: rescheduled.reason,
-          byName: rescheduled.byName,
-          at: when(rescheduled.at),
-          tone: NOTE.WARNING,
-        })
-      );
-    }
-    if (result) {
-      steps.push({
-        at: result.at,
-        step: toCardStep(
-          { label: meta.label, icon: meta.icon },
-          when(result.at),
-          result.byName,
-          ROUND_NOTE_TONE[round.status]
-        ),
-      });
-      if (result.note) {
-        notes.push(
-          toCardNote({
-            label: r.NOTE.RESULT(meta.label),
-            text: result.note,
-            byName: result.byName,
-            at: when(result.at),
-            tone: ROUND_NOTE_TONE[round.status],
-          })
-        );
-      }
-    }
-    if (cancelled) {
-      steps.push({
-        at: cancelled.at,
-        step: toCardStep(
-          r.STEP.CANCELLED,
-          when(cancelled.at),
-          cancelled.byName,
-          NOTE.NEUTRAL
-        ),
-      });
-      notes.push(
-        toCardNote({
-          label: r.NOTE.CANCELLED,
-          text:
-            cancelled.reason ?? CAREER_INTERVIEW_TEXT.CANCELLED_AUTOMATICALLY,
-          byName: cancelled.byName,
-          at: when(cancelled.at),
-          tone: NOTE.NEUTRAL,
-        })
-      );
-    }
-    const fields = [
-      field(r.FIELD.WHEN, at),
-      field(
-        r.FIELD.DURATION,
-        CAREER_INTERVIEW_TEXT.DURATION(round.durationMinutes)
-      ),
-      field(r.FIELD.MODE, mode.label, { icon: mode.icon }),
-      field(r.FIELD.INTERVIEWER, round.interviewerName),
-      ...(round.location && !isCancelled
-        ? [field(r.FIELD.ADDRESS, round.location)]
-        : []),
-      ...(round.meetingLink && !isCancelled
-        ? [field(r.FIELD.LINK, round.meetingLink, { href: round.meetingLink })]
-        : []),
-    ];
     return card(
       round.id,
       round.createdAt ?? round.scheduledAt,
@@ -637,21 +412,19 @@ const roundCards = (
         INTERVIEW_ROUND_LABELS[round.roundType]
       ),
       {
-        subtitle: at,
+        subtitle: formatInterviewTime(round.scheduledAt),
         statusLabel: meta.label,
         statusTone: ROUND_TONE[round.status],
         flag: isOpen && time(round.scheduledAt) > now ? TEXT.UPCOMING : null,
-        isMuted: isCancelled,
-        fields,
-        steps: inOrder(steps),
-        notes,
+        isMuted: round.status === EInterviewStatus.CANCELLED,
+        ...toInterviewCardBody(toInterviewFacts(round), CANDIDATE_CARD),
         actions:
           isOpen && round.meetingLink
             ? [
                 action(
                   ECareerFeedActionKind.URL,
                   round.meetingLink,
-                  r.JOIN,
+                  TEXT.ROUND.JOIN,
                   'pi pi-video'
                 ),
               ]
@@ -671,45 +444,7 @@ const OFFER_STAGE_TONE: Record<EOfferStatus, EJobApplicationStageTone> = {
   [EOfferStatus.WITHDRAWN]: STAGE.CANCELLED,
 };
 
-const OFFER_NOTE_TONE: Record<EOfferEventKind, EJobApplicationCardNoteTone> = {
-  [EOfferEventKind.SENT]: NOTE.INFO,
-  [EOfferEventKind.COUNTERED]: NOTE.WARNING,
-  [EOfferEventKind.KEPT]: NOTE.INFO,
-  [EOfferEventKind.ACCEPTED]: NOTE.SUCCESS,
-  [EOfferEventKind.DECLINED]: NOTE.DANGER,
-  [EOfferEventKind.WITHDRAWN]: NOTE.NEUTRAL,
-  [EOfferEventKind.AMENDED]: NOTE.WARNING,
-};
-
-const OFFER_ICON: Record<EOfferEventKind, string> = {
-  [EOfferEventKind.SENT]: 'pi pi-send',
-  [EOfferEventKind.COUNTERED]: 'pi pi-comments',
-  [EOfferEventKind.KEPT]: 'pi pi-lock',
-  [EOfferEventKind.ACCEPTED]: 'pi pi-check',
-  [EOfferEventKind.DECLINED]: 'pi pi-times',
-  [EOfferEventKind.WITHDRAWN]: 'pi pi-ban',
-  [EOfferEventKind.AMENDED]: 'pi pi-pencil',
-};
-
-/** Still waiting on the candidate: the reply-by date matters. */
-const OPEN_OFFER_STATUSES: readonly EOfferStatus[] = [
-  EOfferStatus.SENT,
-  EOfferStatus.COUNTERED,
-];
-
-/** An offer step's note on the card: what the candidate asked for, or which terms HR changed, then the message. */
-const offerNoteText = (
-  offer: NonNullable<TApplication['offer']>,
-  event: NonNullable<TApplication['offer']>['events'][number]
-): string | null => {
-  const lines =
-    event.kind === EOfferEventKind.COUNTERED && offer.counter
-      ? toCounterAsks(offer.counter)
-      : toOfferChangeLines(event.changes);
-  return [...lines, event.note ?? ''].filter(Boolean).join('\n') || null;
-};
-
-/** The newest offer: key terms, its steps, and what each side wrote. */
+/** The newest offer: the same body HR sees, with the letter and the salary breakup. */
 const offerCard = (application: TApplication): ICareerStageCardView | null => {
   const { offer } = application;
   if (!offer) {
@@ -719,13 +454,6 @@ const offerCard = (application: TApplication): ICareerStageCardView | null => {
   const meta = offer.isExpired
     ? OFFER_EXPIRED_META
     : OFFER_STATUS_META[offer.status];
-  const events = offer.events ?? [];
-  const byOf = (actorType: EOfferActorType, name: string): string | null =>
-    actorType === EOfferActorType.CANDIDATE
-      ? TEXT.YOU
-      : actorType === EOfferActorType.SYSTEM
-        ? null
-        : name;
   return card(offer.id, offer.sentAt, 'pi pi-file', o.TITLE(offer.version), {
     subtitle: o.SUBTITLE(when(offer.sentAt), offer.sentByName),
     statusLabel: meta.label,
@@ -735,61 +463,7 @@ const offerCard = (application: TApplication): ICareerStageCardView | null => {
     isMuted:
       offer.status === EOfferStatus.REVISED ||
       offer.status === EOfferStatus.WITHDRAWN,
-    fields: [
-      field(o.FIELD.DESIGNATION, offer.designation),
-      field(o.FIELD.GROSS, formatMoney(offer.salary.grossSalary)),
-      field(o.FIELD.TAKE_HOME, formatMoney(offer.salary.netSalary)),
-      field(o.FIELD.CTC, formatMoney(offer.salary.annualCtc)),
-      field(o.FIELD.JOINING, formatOfferDay(offer.joiningDate)),
-      ...(OPEN_OFFER_STATUSES.includes(offer.status) && !offer.isExpired
-        ? [field(o.FIELD.REPLY_BY, formatOfferDay(offer.validUntil))]
-        : []),
-      ...(offer.workLocation
-        ? [field(o.FIELD.LOCATION, offer.workLocation)]
-        : []),
-      field(
-        o.FIELD.PROBATION,
-        offer.isProbation && offer.probationMonths
-          ? OFFER_TEXT.PROBATION(
-              offer.probationMonths,
-              offer.probationNoticeDays
-            )
-          : OFFER_TEXT.NO_PROBATION
-      ),
-      field(o.FIELD.NOTICE, OFFER_TEXT.NOTICE(offer.noticePeriodDays)),
-      ...(offer.terms
-        ? [
-            field(o.FIELD.OTHER_TERMS, offer.terms, {
-              valueClass: 'whitespace-pre-line',
-            }),
-          ]
-        : []),
-    ],
-    steps: events.map(event =>
-      toCardStep(
-        {
-          label: OFFER_TEXT.EVENT[event.kind](offer.version),
-          icon: OFFER_ICON[event.kind],
-        },
-        when(event.at),
-        byOf(event.actorType, event.actorName),
-        OFFER_NOTE_TONE[event.kind]
-      )
-    ),
-    notes: events.flatMap(event => {
-      const text = offerNoteText(offer, event);
-      return text
-        ? [
-            toCardNote({
-              label: OFFER_TEXT.EVENT[event.kind](offer.version),
-              text,
-              byName: byOf(event.actorType, event.actorName),
-              at: when(event.at),
-              tone: OFFER_NOTE_TONE[event.kind],
-            }),
-          ]
-        : [];
-    }),
+    ...toOfferCardBody(offer, offer.events ?? [], CANDIDATE_CARD),
     actions: [
       action(
         ECareerFeedActionKind.OFFER_LETTER,
@@ -814,26 +488,7 @@ const JOINING_STAGE_TONE: Record<EJoiningStatus, EJobApplicationStageTone> = {
   [EJoiningStatus.CANCELLED]: STAGE.CANCELLED,
 };
 
-const JOINING_NOTE_TONE: Record<
-  EJoiningEventKind,
-  EJobApplicationCardNoteTone
-> = {
-  [EJoiningEventKind.SENT]: NOTE.INFO,
-  [EJoiningEventKind.ACCEPTED]: NOTE.SUCCESS,
-  [EJoiningEventKind.REISSUED]: NOTE.WARNING,
-  [EJoiningEventKind.JOINED]: NOTE.SUCCESS,
-  [EJoiningEventKind.CANCELLED]: NOTE.NEUTRAL,
-};
-
-const JOINING_ICON: Record<EJoiningEventKind, string> = {
-  [EJoiningEventKind.SENT]: 'pi pi-send',
-  [EJoiningEventKind.ACCEPTED]: 'pi pi-check',
-  [EJoiningEventKind.REISSUED]: 'pi pi-refresh',
-  [EJoiningEventKind.JOINED]: 'pi pi-user-plus',
-  [EJoiningEventKind.CANCELLED]: 'pi pi-ban',
-};
-
-/** The joining letter, once HR sent it. */
+/** The appointment letter, once HR released it: the same body HR sees. */
 const joiningCard = (
   application: TApplication
 ): ICareerStageCardView | null => {
@@ -842,54 +497,30 @@ const joiningCard = (
     return null;
   }
   const j = TEXT.JOINING;
-  const status = CAREER_JOINING_TEXT.STATUS[offer.joiningStatus];
   const events = offer.joiningEvents ?? [];
-  const joiningOn = formatOfferDay(offer.joiningDate);
-  const byOf = (actorType: EOfferActorType, name: string): string | null =>
-    actorType === EOfferActorType.CANDIDATE
-      ? TEXT.YOU
-      : actorType === EOfferActorType.SYSTEM
-        ? null
-        : name;
   return card(
     `joining-${offer.id}`,
     events[0]?.at ?? offer.sentAt,
     'pi pi-id-card',
     j.TITLE,
     {
-      subtitle: j.SUBTITLE(joiningOn),
-      statusLabel: status.label,
+      subtitle: j.SUBTITLE(formatOfferDay(offer.joiningDate)),
+      statusLabel: CAREER_JOINING_TEXT.STATUS[offer.joiningStatus].label,
       statusTone: JOINING_STAGE_TONE[offer.joiningStatus],
-      fields: [
-        field(TEXT.OFFER.FIELD.JOINING, joiningOn),
-        field(TEXT.OFFER.FIELD.DESIGNATION, offer.designation),
-        ...(offer.workLocation
-          ? [field(TEXT.OFFER.FIELD.LOCATION, offer.workLocation)]
-          : []),
-      ],
-      steps: events.map(event =>
-        toCardStep(
-          {
-            label: CAREER_JOINING_TEXT.EVENT[event.kind],
-            icon: JOINING_ICON[event.kind],
-          },
-          when(event.at),
-          byOf(event.actorType, event.actorName),
-          JOINING_NOTE_TONE[event.kind]
-        )
-      ),
-      notes: events.flatMap(event =>
-        event.note
-          ? [
-              toCardNote({
-                label: CAREER_JOINING_TEXT.EVENT[event.kind],
-                text: event.note,
-                byName: byOf(event.actorType, event.actorName),
-                at: when(event.at),
-                tone: JOINING_NOTE_TONE[event.kind],
-              }),
-            ]
-          : []
+      ...toJoiningCardBody(
+        {
+          joiningDate: offer.joiningDate,
+          refNumber: null,
+          issuedAt: null,
+          acceptedAt: null,
+          joinedAt: null,
+          employeeId: null,
+          nextEmployeeId: null,
+          designation: offer.designation,
+          workLocation: offer.workLocation,
+          events,
+        },
+        CANDIDATE_CARD
       ),
       actions: [
         action(

@@ -1,14 +1,8 @@
 import { ICONS } from '@shared/constants';
 import { EButtonActionType, EButtonSeverity } from '@shared/types';
-import {
-  EJoiningEventKind,
-  EJoiningStatus,
-} from '@features/career-portal/types/candidate-joining.enum';
-import {
-  EJobApplicationCardNoteTone,
-  EJobApplicationJoiningAction,
-  EJobApplicationStageTone,
-} from '../types/job-application.enum';
+import { EJoiningStatus } from '@features/recruitment-shared/types/candidate-joining.enum';
+import { EJobApplicationJoiningAction } from '../types/job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 import { IJobApplicationJoiningActionButton } from '../types/job-application-joining.interface';
 
 /** Same limits as the API. */
@@ -79,66 +73,6 @@ export const JOB_APPLICATION_JOINING_STATUS: Record<
     tone: EJobApplicationStageTone.CANCELLED,
   },
 };
-
-/** The joining letter card: its fields, timeline steps and note chips. */
-export const JOB_APPLICATION_JOINING_CARD = {
-  REF: { label: 'Reference', icon: 'pi pi-hashtag' },
-  JOINING: { label: 'Joining date', icon: 'pi pi-calendar-plus' },
-  ISSUED: { label: 'Issued on', icon: 'pi pi-send' },
-  ACCEPTED: { label: 'Accepted on', icon: 'pi pi-check-circle' },
-  JOINED: { label: 'Joined on', icon: 'pi pi-user-plus' },
-  EMPLOYEE: { label: 'Employee code', icon: 'pi pi-id-card' },
-  NEXT_EMPLOYEE: { label: 'Employee code (on joining)', icon: 'pi pi-id-card' },
-  STEP: {
-    [EJoiningEventKind.SENT]: {
-      label: 'Sent',
-      icon: 'pi pi-send',
-      tone: EJobApplicationCardNoteTone.INFO,
-    },
-    [EJoiningEventKind.ACCEPTED]: {
-      label: 'Accepted',
-      icon: 'pi pi-check',
-      tone: EJobApplicationCardNoteTone.SUCCESS,
-    },
-    [EJoiningEventKind.REISSUED]: {
-      label: 'Issued again',
-      icon: 'pi pi-refresh',
-      tone: EJobApplicationCardNoteTone.WARNING,
-    },
-    [EJoiningEventKind.JOINED]: {
-      label: 'Joined',
-      icon: 'pi pi-user-plus',
-      tone: EJobApplicationCardNoteTone.SUCCESS,
-    },
-    [EJoiningEventKind.CANCELLED]: {
-      label: 'Cancelled',
-      icon: 'pi pi-ban',
-      tone: EJobApplicationCardNoteTone.NEUTRAL,
-    },
-  },
-  EVENT: {
-    [EJoiningEventKind.SENT]: {
-      label: 'Note with the letter',
-      tone: EJobApplicationCardNoteTone.INFO,
-    },
-    [EJoiningEventKind.ACCEPTED]: {
-      label: 'Accepted',
-      tone: EJobApplicationCardNoteTone.SUCCESS,
-    },
-    [EJoiningEventKind.REISSUED]: {
-      label: 'Terms changed',
-      tone: EJobApplicationCardNoteTone.WARNING,
-    },
-    [EJoiningEventKind.JOINED]: {
-      label: 'Joining note',
-      tone: EJobApplicationCardNoteTone.SUCCESS,
-    },
-    [EJoiningEventKind.CANCELLED]: {
-      label: 'Cancelled',
-      tone: EJobApplicationCardNoteTone.NEUTRAL,
-    },
-  },
-} as const;
 
 /** The joining panel on the application page. */
 export const JOB_APPLICATION_JOINING_MESSAGES = {

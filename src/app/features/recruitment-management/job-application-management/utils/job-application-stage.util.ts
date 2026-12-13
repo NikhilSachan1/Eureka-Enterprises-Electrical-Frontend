@@ -1,15 +1,15 @@
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
-import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
-import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
-import { INextStep } from '@features/career-portal/types/application-journey.interface';
-import { INTERVIEW_ROUND_LABELS } from '@features/career-portal/constants/career-interview.constants';
-import { OFFER_EXPIRED_META } from '@features/career-portal/constants/career-offer.constants';
-import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
+import { EOfferStatus } from '@features/recruitment-shared/types/candidate-offer.enum';
+import { INextStep } from '@features/recruitment-shared/types/application-journey.interface';
+import { INTERVIEW_ROUND_LABELS } from '@features/recruitment-shared/constants/interview.constants';
+import { OFFER_EXPIRED_META } from '@features/recruitment-shared/constants/offer.constants';
+import { formatInterviewTime } from '@features/recruitment-shared/utils/candidate-interview.util';
 import {
   formatMoney,
   formatOfferDay,
-} from '@features/career-portal/utils/candidate-offer.util';
+} from '@features/recruitment-shared/utils/candidate-offer.util';
 import {
   JOB_APPLICATION_DEFAULT_TAB,
   JOB_APPLICATION_DETAIL_TABS,
@@ -23,10 +23,8 @@ import {
   JOB_APPLICATION_STAGE_TEXT,
   JOB_APPLICATION_TEST_STAGE,
 } from '../constants/job-application-stage.constants';
-import {
-  EJobApplicationDetailTab,
-  EJobApplicationStageTone,
-} from '../types/job-application.enum';
+import { EJobApplicationDetailTab } from '../types/job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 import {
   IJobApplicationDetailView,
   IJobApplicationNowFact,

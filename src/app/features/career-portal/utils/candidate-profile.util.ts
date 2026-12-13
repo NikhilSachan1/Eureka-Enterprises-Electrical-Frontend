@@ -1,3 +1,4 @@
+import { noticePeriodLabel } from '@features/recruitment-shared/utils/recruitment-format.util';
 import { IOptionDropdown } from '@shared/types';
 import { ECareerApplyStepState } from '../types/candidate-auth.enum';
 import { CAREER_MIME_EXTENSIONS } from '../constants/career-profile.constants';
@@ -24,12 +25,6 @@ import {
 } from '../types/candidate.interface';
 
 const MONTHS_PER_YEAR = 12;
-const rupees = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
-});
-
 /** The profile parts with whether each is filled in; only Account before the profile loads. */
 export const toProfileSectionViews = (
   sections: ICareerProfileSection[],
@@ -43,12 +38,6 @@ export const toProfileSectionViews = (
       completion?.sections.find(item => item.section === section.section)
         ?.isDone ?? index === 0,
   }));
-
-export const formatCtc = (amount: number | null): string =>
-  amount === null ? '—' : `${rupees.format(amount)} / year`;
-
-export const noticePeriodLabel = (days: number): string =>
-  days === 0 ? 'Immediately' : `${days} days`;
 
 export const toNoticeOptions = (days: number[]): IOptionDropdown[] =>
   days.map(day => ({ label: noticePeriodLabel(day), value: String(day) }));

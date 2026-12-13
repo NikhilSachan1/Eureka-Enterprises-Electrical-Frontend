@@ -1,9 +1,9 @@
-import { JOURNEY_STEP_INDEX } from './application-journey.constants';
-import { EJourneyStepState } from '../types/application-journey.enum';
+import { JOURNEY_STEP_INDEX } from '@features/recruitment-shared/constants/application-journey.constants';
+import { EJourneyStepState } from '@features/recruitment-shared/types/application-journey.enum';
 import {
   ECandidateApplicationStatus,
   ECareerStage,
-} from '../types/candidate-application.enum';
+} from '@features/recruitment-shared/types/candidate-application.enum';
 import {
   ICareerProgressStyle,
   ICareerStageDef,
@@ -168,8 +168,6 @@ export const CAREER_PROGRESS_STYLE: Record<
 export const CAREER_CARD_TEXT = {
   YOU: 'You',
   REASON: 'Reason',
-  NOTE_FROM_HR: 'Note from HR',
-  YOUR_MESSAGE: 'Your message',
   LATEST: 'Latest',
   UPCOMING: 'Upcoming',
   APPLICATION: {
@@ -186,41 +184,6 @@ export const CAREER_CARD_TEXT = {
   },
   TEST: {
     SUBTITLE: (at: string) => `Sent on ${at}`,
-    FIELD: {
-      SCORE: { label: 'Your score', icon: 'pi pi-chart-pie' },
-      QUESTIONS: { label: 'Questions', icon: 'pi pi-list' },
-      TIME: { label: 'Time limit', icon: 'pi pi-stopwatch' },
-    },
-    NOT_SCORED: 'Not marked yet',
-    SCORE: (score: number, total: number) => `${score} / ${total}`,
-    MINUTES: (minutes: number) => `${minutes} min`,
-    STEP: {
-      SENT: { label: 'Sent to you', icon: 'pi pi-send' },
-      STARTED: { label: 'You started', icon: 'pi pi-play' },
-      SUBMITTED: { label: 'You submitted', icon: 'pi pi-inbox' },
-      AUTO_SUBMITTED: {
-        label: 'Submitted automatically',
-        icon: 'pi pi-stopwatch',
-      },
-      PASSED: { label: 'Passed', icon: 'pi pi-check' },
-      FAILED: { label: 'Not cleared', icon: 'pi pi-times' },
-      CANCELLED: { label: 'Cancelled', icon: 'pi pi-ban' },
-      CHANGED: (to: string) => ({
-        label: `Changed to ${to}`,
-        icon: 'pi pi-sync',
-      }),
-    },
-    NOTE: {
-      AUTO_SUBMITTED: 'Submitted for you',
-      AWAY: 'During the test',
-      PASSED: 'Reason for passing',
-      FAILED: 'Reason for not clearing',
-      CANCELLED: 'Reason for cancelling',
-      CHANGED: 'Result changed',
-      CHANGED_DETAIL: (from: string, to: string) => `From ${from} to ${to}`,
-    },
-    WORD_PASSED: 'Passed',
-    WORD_FAILED: 'Not cleared',
   },
   SKIP: {
     TITLE: {
@@ -238,43 +201,12 @@ export const CAREER_CARD_TEXT = {
     },
   },
   ROUND: {
-    FIELD: {
-      WHEN: { label: 'Date & time', icon: 'pi pi-calendar' },
-      DURATION: { label: 'Duration', icon: 'pi pi-clock' },
-      MODE: { label: 'Mode', icon: 'pi pi-desktop' },
-      INTERVIEWER: { label: 'Interviewer', icon: 'pi pi-user' },
-      ADDRESS: { label: 'Address', icon: 'pi pi-map-marker' },
-      LINK: { label: 'Meeting link', icon: 'pi pi-link' },
-    },
-    STEP: {
-      SCHEDULED: { label: 'Scheduled', icon: 'pi pi-calendar-plus' },
-      RESCHEDULED: { label: 'Rescheduled', icon: 'pi pi-calendar' },
-      CANCELLED: { label: 'Cancelled', icon: 'pi pi-ban' },
-    },
-    NOTE: {
-      RESCHEDULED: 'Rescheduled',
-      RESCHEDULED_DETAIL: (when: string) => `New time: ${when}`,
-      CANCELLED: 'Cancelled',
-      RESULT: (result: string) => `Result: ${result}`,
-    },
     JOIN: 'Join meeting',
   },
   OFFER: {
     TITLE: (version: number) =>
       version > 1 ? `Job offer · version ${version}` : 'Job offer',
     SUBTITLE: (at: string, by: string) => `Sent on ${at} by ${by}`,
-    FIELD: {
-      DESIGNATION: { label: 'Designation', icon: 'pi pi-id-card' },
-      GROSS: { label: 'Monthly gross', icon: 'pi pi-wallet' },
-      TAKE_HOME: { label: 'Monthly take-home', icon: 'pi pi-money-bill' },
-      CTC: { label: 'Yearly CTC', icon: 'pi pi-chart-line' },
-      JOINING: { label: 'Joining date', icon: 'pi pi-calendar' },
-      REPLY_BY: { label: 'Reply by', icon: 'pi pi-hourglass' },
-      LOCATION: { label: 'Work location', icon: 'pi pi-map-marker' },
-      PROBATION: { label: 'Probation', icon: 'pi pi-clock' },
-      NOTICE: { label: 'Notice period', icon: 'pi pi-sign-out' },
-      OTHER_TERMS: { label: 'Other terms', icon: 'pi pi-align-left' },
-    },
     LETTER: 'Offer letter',
     BREAKUP: 'Salary breakup',
   },

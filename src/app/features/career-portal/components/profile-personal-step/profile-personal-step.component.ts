@@ -26,7 +26,7 @@ import {
   ICandidateProfileDto,
   ICandidateProfileOptionsDto,
 } from '../../types/candidate-profile.dto';
-import { ECandidateDocumentType } from '../../types/candidate-profile.enum';
+import { ECandidateDocumentType } from '@features/recruitment-shared/types/candidate-profile.enum';
 import {
   fileProblem,
   toCityOptions,

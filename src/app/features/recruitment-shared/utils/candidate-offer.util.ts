@@ -1,19 +1,7 @@
-import {
-  OFFER_EXPIRED_META,
-  OFFER_STATUS_META,
-  OFFER_CHANGE_TEXT,
-  OFFER_TEXT,
-} from '../constants/career-offer.constants';
+import { OFFER_CHANGE_TEXT, OFFER_TEXT } from '../constants/offer.constants';
 import { IOfferEventDto, IOfferTermsDto } from '../types/candidate-offer.dto';
-import {
-  EOfferActorType,
-  EOfferAmendField,
-} from '../types/candidate-offer.enum';
-import {
-  IOfferEventLine,
-  IOfferSalaryLine,
-  IOfferView,
-} from '../types/career-offer.interface';
+import { EOfferAmendField } from '../types/candidate-offer.enum';
+import { IOfferSalaryLine, IOfferView } from '../types/career-offer.interface';
 
 const MONTHS_PER_YEAR = 12;
 const TEXT = OFFER_TEXT;
@@ -117,58 +105,13 @@ export const toOfferChangeLines = (
     )
   );
 
-const toEventLine = (
-  event: IOfferEventDto,
-  version: number
-): IOfferEventLine => {
-  const at = formatOfferDateTime(event.at);
-  return {
-    title: TEXT.EVENT[event.kind](version),
-    note: event.note,
-    changes: toOfferChangeLines(event.changes),
-    byLine:
-      event.actorType === EOfferActorType.SYSTEM
-        ? TEXT.AUTO(at)
-        : TEXT.BY(event.actorName, at),
-  };
-};
-
-/** One offer version laid out like the offer letter: terms, salary, other terms. */
-export const toOfferView = (
-  offer: IOfferTermsDto,
-  events: IOfferEventDto[] = []
-): IOfferView => {
+/** One offer version for the salary drawer and HR's dialogs: salary rows and the candidate's ask. */
+export const toOfferView = (offer: IOfferTermsDto): IOfferView => {
   const { salary } = offer;
-  const joiningOn = formatOfferDay(offer.joiningDate);
-  const validUntil = formatOfferDay(offer.validUntil);
   return {
     id: offer.id,
     version: offer.version,
-    status: offer.status,
-    statusMeta: offer.isExpired
-      ? OFFER_EXPIRED_META
-      : OFFER_STATUS_META[offer.status],
-    isExpired: offer.isExpired,
     designation: offer.designation,
-    terms: [
-      { label: TEXT.TERMS.DESIGNATION, value: offer.designation },
-      ...(offer.workLocation
-        ? [{ label: TEXT.TERMS.LOCATION, value: offer.workLocation }]
-        : []),
-      { label: TEXT.TERMS.JOINING, value: joiningOn },
-      { label: TEXT.TERMS.VALID_UNTIL, value: validUntil },
-      {
-        label: TEXT.TERMS.PROBATION,
-        value:
-          offer.isProbation && offer.probationMonths
-            ? TEXT.PROBATION(offer.probationMonths, offer.probationNoticeDays)
-            : TEXT.NO_PROBATION,
-      },
-      {
-        label: TEXT.TERMS.NOTICE,
-        value: TEXT.NOTICE(offer.noticePeriodDays),
-      },
-    ],
     earnings: lines([
       [TEXT.SALARY.BASIC, salary.basicSalary],
       [TEXT.SALARY.HRA, salary.hra],
@@ -188,7 +131,6 @@ export const toOfferView = (
     ]),
     ctc: line(TEXT.SALARY.CTC, salary.ctc),
     ctcHeadline: TEXT.CTC_HEADLINE(formatMoney(salary.annualCtc)),
-    otherTerms: offer.terms,
     counter: offer.counter
       ? {
           asks: toCounterAsks(offer.counter),
@@ -196,9 +138,5 @@ export const toOfferView = (
           at: formatOfferDateTime(offer.counter.at),
         }
       : null,
-    sentLine: TEXT.SENT_BY(offer.sentByName, formatOfferDateTime(offer.sentAt)),
-    joiningOn,
-    validUntil,
-    events: events.map(event => toEventLine(event, offer.version)),
   };
 };

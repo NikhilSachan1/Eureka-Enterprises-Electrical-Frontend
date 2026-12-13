@@ -18,7 +18,7 @@ import {
   CandidateProfileResponseSchema,
   CandidateSalaryNoticeRequestSchema,
   CandidateSkillsFormSchema,
-} from '../schemas/candidate-profile.schema';
+} from '@features/recruitment-shared/schemas/candidate-profile.schema';
 
 // Form values. Required<> so every field has a config; empty fields hold null.
 export type ICandidatePersonalFormDto = Required<

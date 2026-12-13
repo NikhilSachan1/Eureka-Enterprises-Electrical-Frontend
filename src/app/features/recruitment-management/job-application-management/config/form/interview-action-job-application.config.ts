@@ -1,6 +1,6 @@
 import { Validators } from '@angular/forms';
 import { EDataType, IFormConfig, IFormInputFieldsConfig } from '@shared/types';
-import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
 import {
   JOB_APPLICATION_INTERVIEW_CHANGE_OPTIONS,
   JOB_APPLICATION_INTERVIEW_LIMITS,

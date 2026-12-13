@@ -19,11 +19,11 @@ import {
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { EButtonActionType, ESkeletonVariant } from '@shared/types';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
-import { DetailCardJobApplicationComponent } from '@features/recruitment-management/job-application-management/components/detail-card-job-application/detail-card-job-application.component';
+import { DetailCardJobApplicationComponent } from '@features/recruitment-shared/components/detail-card-job-application/detail-card-job-application.component';
 import { ApplicationNextStepComponent } from '../application-next-step/application-next-step.component';
 import { CareerOfferActionService } from '../../services/career-offer-action.service';
 import { CAREER_OFFER_RESPONSE_BUTTONS } from '../../constants/career-offer.constants';
-import { ECareerOfferResponse } from '../../types/candidate-offer.enum';
+import { ECareerOfferResponse } from '@features/recruitment-shared/types/candidate-offer.enum';
 import { CAREER_WITHDRAW_DIALOG_CONFIG } from '../../config';
 import {
   CAREER_APPLICATION_ACTION_TEXT,
@@ -37,15 +37,15 @@ import {
   ECareerApplicationFilter,
   ECareerFeedActionKind,
   ECareerStage,
-} from '../../types/candidate-application.enum';
+} from '@features/recruitment-shared/types/candidate-application.enum';
 import {
   ICareerApplicationCard,
   ICareerFeedAction,
   ICareerOfferResponseAction,
   ICareerStage,
 } from '../../types/candidate.interface';
-import { EJourneyStepState } from '../../types/application-journey.enum';
-import { JOURNEY_STEP_STYLES } from '../../constants/application-journey.constants';
+import { EJourneyStepState } from '@features/recruitment-shared/types/application-journey.enum';
+import { JOURNEY_STEP_STYLES } from '@features/recruitment-shared/constants/application-journey.constants';
 import {
   CAREER_STAGE_STATE,
   CAREER_STAGE_TEXT,

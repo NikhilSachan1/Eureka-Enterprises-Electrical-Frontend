@@ -25,7 +25,7 @@ import { CandidateProfileService } from '../../services/candidate-profile.servic
 import { CandidateSessionService } from '../../services/candidate-session.service';
 import { CareerSiteService } from '../../services/career-site.service';
 import { ICandidateProfileOptionsDto } from '../../types/candidate-profile.dto';
-import { ECandidateProfileSection } from '../../types/candidate-profile.enum';
+import { ECandidateProfileSection } from '@features/recruitment-shared/types/candidate-profile.enum';
 import {
   toProfileSectionViews,
   toRequiredSections,

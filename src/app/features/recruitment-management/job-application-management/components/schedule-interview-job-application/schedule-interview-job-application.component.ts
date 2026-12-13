@@ -14,7 +14,7 @@ import { FormBase } from '@shared/base/form.base';
 import { ConfirmationDialogService } from '@shared/services';
 import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { EInterviewMode } from '@features/career-portal/types/candidate-interview.enum';
+import { EInterviewMode } from '@features/recruitment-shared/types/candidate-interview.enum';
 import { JobApplicationInterviewService } from '../../services/job-application-interview.service';
 import { buildScheduleInterviewJobApplicationFormConfig } from '../../config/form/schedule-interview-job-application.config';
 import { JOB_APPLICATION_INTERVIEW_MESSAGES } from '../../constants/job-application-interview.constants';

@@ -1,7 +1,7 @@
 import {
   ECandidateApplicationStatus,
   ECareerApplicationFilter,
-} from '../types/candidate-application.enum';
+} from '@features/recruitment-shared/types/candidate-application.enum';
 import {
   ICareerApplicationFilterTab,
   ICareerApplicationStatusMeta,

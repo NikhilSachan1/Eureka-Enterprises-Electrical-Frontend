@@ -1,12 +1,12 @@
 import {
   INTERVIEW_MODE_META,
   INTERVIEW_ROUND_LABELS,
-} from '@features/career-portal/constants/career-interview.constants';
+} from '@features/recruitment-shared/constants/interview.constants';
 import {
   EInterviewMode,
   EInterviewStatus,
-} from '@features/career-portal/types/candidate-interview.enum';
-import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
+} from '@features/recruitment-shared/types/candidate-interview.enum';
+import { formatInterviewTime } from '@features/recruitment-shared/utils/candidate-interview.util';
 import {
   JOB_APPLICATION_INTERVIEW_ACTION_BUTTONS,
   JOB_APPLICATION_INTERVIEW_ACTIONS_BY_STATUS,
@@ -16,18 +16,12 @@ import {
   JOB_APPLICATION_INTERVIEW_STATUS_LABELS,
   JOB_APPLICATION_OPEN_INTERVIEW_STATUSES,
 } from '../constants';
-import {
-  EJobApplicationCardNoteTone,
-  EJobApplicationInterviewAction,
-} from '../types/job-application.enum';
-import { JOB_APPLICATION_INTERVIEW_CARD } from '../constants/job-application-card.constants';
-import {
-  IJobApplicationCardField,
-  IJobApplicationCardNote,
-  IJobApplicationCardStep,
-} from '../types/job-application.interface';
+import { EJobApplicationInterviewAction } from '../types/job-application.enum';
+import { RECRUITMENT_INTERVIEW_CARD } from '@features/recruitment-shared/constants/recruitment-card.constants';
 import { JOB_APPLICATION_ROUND_STAGE } from '../constants/job-application-stage.constants';
-import { toCardNote, toCardStep } from './job-application-card.util';
+import { toInterviewCardBody } from '@features/recruitment-shared/utils/interview-card.util';
+import { ERecruitmentViewer } from '@features/recruitment-shared/types/recruitment-card.enum';
+import { IRecruitmentInterviewFacts } from '@features/recruitment-shared/types/recruitment-card.interface';
 import {
   IJobApplicationInterviewDetailsRequestDto,
   IJobApplicationInterviewDto,
@@ -88,115 +82,49 @@ type TInterviewViewBase = Omit<
   'fields' | 'notes' | 'steps'
 >;
 
-/** When, how long, how, who, where and the rating, as labelled values. */
-const interviewCardFields = (
-  view: TInterviewViewBase
-): IJobApplicationCardField[] => {
-  const card = JOB_APPLICATION_INTERVIEW_CARD;
-  return [
-    { ...card.WHEN, value: view.when },
-    { ...card.DURATION, value: view.duration },
-    { ...card.MODE, icon: view.modeIcon, value: view.modeLabel },
-    { ...card.INTERVIEWER, value: view.interviewerName },
-    ...(view.meetingLink
-      ? [{ ...card.LINK, value: view.meetingLink, href: view.meetingLink }]
-      : []),
-    ...(view.location ? [{ ...card.LOCATION, value: view.location }] : []),
-    ...(view.rating === null
-      ? []
-      : [{ ...card.RATING, value: card.RATING_VALUE(view.rating) }]),
-  ];
-};
-
-/** A note on the card; the action shows under the name when it says more than the label. */
-const note = (
-  label: string,
-  item: IJobApplicationInterviewNote,
-  tone: EJobApplicationCardNoteTone
-): IJobApplicationCardNote =>
-  toCardNote({
-    label,
-    detail: item.action === label ? null : item.action,
-    text: item.note ?? '',
-    byName: item.byName,
-    at: item.at,
-    tone,
-  });
-
-/** Scheduled, held, feedback, result or hold, cancelled: in order. */
-const interviewCardSteps = (
-  view: TInterviewViewBase
-): IJobApplicationCardStep[] => {
-  const step = JOB_APPLICATION_INTERVIEW_CARD.STEP;
-  const tone = EJobApplicationCardNoteTone;
-  const of = (
-    base: { label: string; icon: string },
-    item: IJobApplicationInterviewNote,
-    stepTone: EJobApplicationCardNoteTone
-  ): IJobApplicationCardStep =>
-    toCardStep(base, item.at, item.byName, stepTone);
-  return [
-    of(step.SCHEDULED, view.scheduled, tone.INFO),
-    ...(view.completed ? [of(step.HELD, view.completed, tone.INFO)] : []),
-    ...(view.feedbackBy
-      ? [of(step.FEEDBACK, view.feedbackBy, tone.INTERNAL)]
-      : []),
-    ...(view.hold ? [of(step.ON_HOLD, view.hold, tone.WARNING)] : []),
-    ...(view.result
-      ? [
-          of(
-            view.result.isPassed ? step.PASSED : step.FAILED,
-            view.result,
-            view.result.isPassed ? tone.SUCCESS : tone.DANGER
-          ),
-        ]
-      : []),
-    ...(view.cancel ? [of(step.CANCELLED, view.cancel, tone.NEUTRAL)] : []),
-  ];
-};
-
-/** What was said on the round, oldest first; the feedback last. */
-const interviewCardNotes = (
-  view: TInterviewViewBase
-): IJobApplicationCardNote[] => {
-  const card = JOB_APPLICATION_INTERVIEW_CARD;
-  const tone = EJobApplicationCardNoteTone;
-  return [
-    ...(view.candidateNote
-      ? [
-          note(
-            card.NOTE_FOR_CANDIDATE,
-            { ...view.scheduled, note: view.candidateNote },
-            tone.INFO
-          ),
-        ]
-      : []),
-    ...view.reschedules.map(item => note(card.RESCHEDULED, item, tone.NEUTRAL)),
-    ...(view.hold ? [note(card.ON_HOLD, view.hold, tone.WARNING)] : []),
-    ...(view.result
-      ? [
-          note(
-            card.RESULT,
-            view.result,
-            view.result.isPassed ? tone.SUCCESS : tone.DANGER
-          ),
-        ]
-      : []),
-    ...view.resultChanges.map(item =>
-      note(card.RESULT_CHANGED, item, tone.WARNING)
-    ),
-    ...(view.cancel ? [note(card.CANCELLED, view.cancel, tone.NEUTRAL)] : []),
-    ...(view.feedback && view.feedbackBy
-      ? [
-          note(
-            card.FEEDBACK,
-            { ...view.feedbackBy, note: view.feedback },
-            tone.INTERNAL
-          ),
-        ]
-      : []),
-  ].filter(item => item.text);
-};
+/** HR's round, as the shared card reads it. */
+const toInterviewFacts = (
+  interview: IJobApplicationInterviewDto
+): IRecruitmentInterviewFacts => ({
+  status: interview.status,
+  roundNumber: interview.roundNumber,
+  roundType: interview.roundType,
+  scheduledAt: interview.scheduledAt,
+  durationMinutes: interview.durationMinutes,
+  mode: interview.mode,
+  interviewerName: interview.interviewerName,
+  location: interview.location,
+  meetingLink: interview.meetingLink,
+  candidateNote: interview.candidateNote,
+  scheduled: { at: interview.createdAt, byName: interview.scheduledByName },
+  completedAt: interview.completedAt,
+  reschedules: interview.reschedules,
+  hold: interview.hold,
+  result: interview.result
+    ? {
+        ...interview.result,
+        // The first decision: a later correction must not relabel it.
+        status: interview.resultChanges[0]?.from ?? interview.status,
+      }
+    : null,
+  resultChanges: interview.resultChanges,
+  cancel: interview.cancelledAt
+    ? {
+        at: interview.cancelledAt,
+        byName: interview.cancelledByName,
+        reason: interview.cancelReason,
+      }
+    : null,
+  rating: interview.rating,
+  feedback:
+    interview.feedbackAt && interview.feedback
+      ? {
+          at: interview.feedbackAt,
+          byName: interview.feedbackByName,
+          text: interview.feedback,
+        }
+      : null,
+});
 
 export const toJobApplicationInterviewView = (
   interview: IJobApplicationInterviewDto,
@@ -205,9 +133,10 @@ export const toJobApplicationInterviewView = (
   const base = toInterviewViewBase(interview, now);
   return {
     ...base,
-    fields: interviewCardFields(base),
-    notes: interviewCardNotes(base),
-    steps: interviewCardSteps(base),
+    ...toInterviewCardBody(toInterviewFacts(interview), {
+      viewer: ERecruitmentViewer.HR,
+      candidateName: '',
+    }),
   };
 };
 
@@ -248,7 +177,7 @@ const toInterviewViewBase = (
     ),
     completed: interview.completedAt
       ? entry(
-          JOB_APPLICATION_INTERVIEW_CARD.STEP.HELD.label,
+          RECRUITMENT_INTERVIEW_CARD.STEP.HELD.label,
           null,
           interview.completedAt
         )

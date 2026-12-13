@@ -1,7 +1,7 @@
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
-import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
-import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
+import { formatInterviewTime } from '@features/recruitment-shared/utils/candidate-interview.util';
 import {
   JOB_APPLICATION_OPEN_TEST_STATUSES,
   JOB_APPLICATION_SKIP_CARD,
@@ -17,7 +17,7 @@ import { IJobApplicationTestDto } from '../types/job-application-test.dto';
 import { IJobApplicationInterviewDto } from '../types/job-application-interview.dto';
 import { canScheduleNextRound } from './job-application-interview.util';
 import { hasPassedTest } from './job-application-test.util';
-import { toCardNote } from './job-application-card.util';
+import { toCardNote } from '@features/recruitment-shared/utils/job-application-card.util';
 
 const time = (value: string): number => new Date(value).getTime();
 

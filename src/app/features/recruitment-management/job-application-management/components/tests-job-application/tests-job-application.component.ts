@@ -1,4 +1,4 @@
-import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { ESkeletonVariant } from '@shared/types';
 import { EmptyMessagesComponent } from '@shared/components/empty-messages/empty-messages.component';
-import { DetailCardJobApplicationComponent } from '../detail-card-job-application/detail-card-job-application.component';
+import { DetailCardJobApplicationComponent } from '@features/recruitment-shared/components/detail-card-job-application/detail-card-job-application.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import {

@@ -3,7 +3,7 @@ import { uuidField } from '@shared/schemas';
 import {
   ECandidateTestStatus,
   ECandidateAutoSubmitReason,
-} from '../types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 
 /** The test on an application card. */
 export const CandidateTestSummarySchema = z.looseObject({

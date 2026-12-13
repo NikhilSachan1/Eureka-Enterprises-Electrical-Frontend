@@ -9,24 +9,26 @@ import {
   ECandidateApplicationStatus,
   ECareerApplicationFilter,
   ECareerStage,
-} from '../types/candidate-application.enum';
+} from '@features/recruitment-shared/types/candidate-application.enum';
 import {
   ICareerApplicationCard,
   ICareerStage,
   ICareerStageCardView,
   ICareerStageDef,
 } from '../types/candidate.interface';
-import { IJourneyStep } from '../types/application-journey.interface';
-import { EJourneyStepState } from '../types/application-journey.enum';
-import { EOfferStatus } from '../types/candidate-offer.enum';
-import { toInitials } from './career-job.util';
-import { toActionByLine } from './career-date.util';
+import { IJourneyStep } from '@features/recruitment-shared/types/application-journey.interface';
+import { EJourneyStepState } from '@features/recruitment-shared/types/application-journey.enum';
+import { EOfferStatus } from '@features/recruitment-shared/types/candidate-offer.enum';
+import {
+  toInitials,
+  toActionByLine,
+} from '@features/recruitment-shared/utils/recruitment-format.util';
 import { toStageCards } from './career-cards.util';
 import {
   journeyCurrentIndex,
   toApplicationJourney,
-} from './application-journey.util';
-import { JOURNEY_STEP_STYLES } from '../constants/application-journey.constants';
+} from '@features/recruitment-shared/utils/application-journey.util';
+import { JOURNEY_STEP_STYLES } from '@features/recruitment-shared/constants/application-journey.constants';
 import {
   toCandidateJourneyFacts,
   toCandidateNextStep,

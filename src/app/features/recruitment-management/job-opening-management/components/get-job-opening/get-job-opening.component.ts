@@ -52,7 +52,7 @@ import { JOB_OPENING_STATUS_LABELS } from '../../constants';
 import {
   formatExperienceRange,
   formatSalaryRange,
-} from '../../utils/job-opening-format.util';
+} from '@features/recruitment-shared/utils/job-opening-format.util';
 
 @Component({
   selector: 'app-get-job-opening',

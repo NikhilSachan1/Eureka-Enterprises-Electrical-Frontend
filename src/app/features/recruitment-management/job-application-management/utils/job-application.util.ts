@@ -1,23 +1,23 @@
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { ECandidateDocumentType } from '@features/career-portal/types/candidate-profile.enum';
-import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
-import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
+import { ECandidateDocumentType } from '@features/recruitment-shared/types/candidate-profile.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
 import {
   INTERVIEW_MODE_META,
   INTERVIEW_ROUND_LABELS,
-} from '@features/career-portal/constants/career-interview.constants';
-import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
+} from '@features/recruitment-shared/constants/interview.constants';
+import { formatInterviewTime } from '@features/recruitment-shared/utils/candidate-interview.util';
 import {
   formatMoney,
   toCounterAsks,
   formatOfferDay,
   toOfferChangeLines,
-} from '@features/career-portal/utils/candidate-offer.util';
+} from '@features/recruitment-shared/utils/candidate-offer.util';
 import {
   formatCtc,
   noticePeriodLabel,
-} from '@features/career-portal/utils/candidate-profile.util';
-import { toInitials } from '@features/career-portal/utils/career-job.util';
+  toInitials,
+} from '@features/recruitment-shared/utils/recruitment-format.util';
 import { JOB_EMPLOYMENT_TYPE_DATA } from '@shared/config';
 import { ICONS } from '@shared/constants';
 import { IOptionDropdown } from '@shared/types';

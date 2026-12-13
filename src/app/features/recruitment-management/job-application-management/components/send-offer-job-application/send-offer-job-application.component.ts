@@ -23,7 +23,6 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { StepperComponent } from '@shared/components/stepper/stepper.component';
 import { SalaryStructureEditorComponent } from '@features/payroll-management/shared/components/salary-structure-editor/salary-structure-editor.component';
-import { OFFER_TEXT } from '@features/career-portal/constants/career-offer.constants';
 import { JobApplicationService } from '../../services/job-application.service';
 import { JobApplicationOfferService } from '../../services/job-application-offer.service';
 import {
@@ -79,7 +78,6 @@ export class SendOfferJobApplicationComponent
   readonly revise = input<string>();
 
   protected readonly text = JOB_APPLICATION_OFFER_PAGE_TEXT;
-  protected readonly offerText = OFFER_TEXT;
   protected readonly STEP = JOB_APPLICATION_OFFER_STEP;
   protected readonly ESkeletonVariant = ESkeletonVariant;
   protected readonly isLoading = signal(true);

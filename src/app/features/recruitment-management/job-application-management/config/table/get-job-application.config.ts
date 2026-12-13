@@ -9,7 +9,7 @@ import {
 } from '@shared/types';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { ICONS } from '@shared/constants';
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
 import { IJobApplication } from '../../types/job-application.interface';
 import { canMove } from '../../utils/job-application.util';
 

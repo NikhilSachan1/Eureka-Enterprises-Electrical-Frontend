@@ -6,7 +6,7 @@ import {
 } from '@shared/config';
 import { ICONS } from '@shared/constants';
 import { CareerOfferResponseComponent } from '../../components/career-offer-response/career-offer-response.component';
-import { ECareerOfferResponse } from '../../types/candidate-offer.enum';
+import { ECareerOfferResponse } from '@features/recruitment-shared/types/candidate-offer.enum';
 
 /** Dialog colour and icon per answer (the shared dialog reads them from the button type). */
 export const CAREER_OFFER_RESPONSE_DIALOG_TYPE: Record<

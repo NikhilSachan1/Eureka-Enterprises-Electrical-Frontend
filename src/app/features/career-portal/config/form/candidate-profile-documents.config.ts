@@ -5,7 +5,7 @@ import {
   ICandidateDocumentRuleDto,
   ICandidateDocumentsFormDto,
 } from '../../types/candidate-profile.dto';
-import { ECandidateProfileSection } from '../../types/candidate-profile.enum';
+import { ECandidateProfileSection } from '@features/recruitment-shared/types/candidate-profile.enum';
 import { toFileExtensions } from '../../utils/candidate-profile.util';
 import { CANDIDATE_IDENTITY_FORM_FIELDS } from './candidate-profile-identity.config';
 

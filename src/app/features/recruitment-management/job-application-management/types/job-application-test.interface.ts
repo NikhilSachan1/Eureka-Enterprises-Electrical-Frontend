@@ -2,13 +2,11 @@ import {
   IJobApplicationCardField,
   IJobApplicationCardNote,
   IJobApplicationCardStep,
-} from './job-application.interface';
-import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
+} from '@features/recruitment-shared/types/recruitment-card.interface';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
 import { EButtonActionType, EButtonSeverity } from '@shared/types';
-import {
-  EJobApplicationAnswerFilter,
-  EJobApplicationStageTone,
-} from './job-application.enum';
+import { EJobApplicationAnswerFilter } from './job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 
 export interface IJobApplicationTestReviewOption {
   letter: string;

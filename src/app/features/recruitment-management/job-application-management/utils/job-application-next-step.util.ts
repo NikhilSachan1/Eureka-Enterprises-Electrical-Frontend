@@ -1,13 +1,13 @@
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { ECandidateTestStatus } from '@features/career-portal/types/candidate-test.enum';
-import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
-import { ENextStepTone } from '@features/career-portal/types/application-journey.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
+import { ENextStepTone } from '@features/recruitment-shared/types/application-journey.enum';
 import {
   IJourneyFacts,
   INextStep,
-} from '@features/career-portal/types/application-journey.interface';
-import { INTERVIEW_ROUND_LABELS } from '@features/career-portal/constants/career-interview.constants';
-import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
+} from '@features/recruitment-shared/types/application-journey.interface';
+import { INTERVIEW_ROUND_LABELS } from '@features/recruitment-shared/constants/interview.constants';
+import { formatInterviewTime } from '@features/recruitment-shared/utils/candidate-interview.util';
 import {
   JOB_APPLICATION_NEXT_STEP_BADGES,
   JOB_APPLICATION_NEXT_STEP_TEXT,
@@ -17,16 +17,16 @@ import { IJobApplicationInterviewDto } from '../types/job-application-interview.
 import { IJobApplicationOfferDto } from '../types/job-application-offer.dto';
 import { IJobApplicationSkipDto } from '../types/job-application.dto';
 import { IJobApplicationJoiningPanelDto } from '../types/job-application-joining.dto';
-import { EJoiningStatus } from '@features/career-portal/types/candidate-joining.enum';
+import { EJoiningStatus } from '@features/recruitment-shared/types/candidate-joining.enum';
 import {
   activeInterviewSkip,
   activeTestSkip,
 } from './job-application-skip.util';
-import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
+import { EOfferStatus } from '@features/recruitment-shared/types/candidate-offer.enum';
 import {
   toCounterAsks,
   formatOfferDay,
-} from '@features/career-portal/utils/candidate-offer.util';
+} from '@features/recruitment-shared/utils/candidate-offer.util';
 
 const TEXT = JOB_APPLICATION_NEXT_STEP_TEXT;
 

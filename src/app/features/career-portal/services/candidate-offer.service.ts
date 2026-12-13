@@ -8,14 +8,14 @@ import {
   CandidateOfferCounterRequestSchema,
   CandidateOfferDeclineRequestSchema,
   CandidateOfferMessageResponseSchema,
-} from '../schemas';
+} from '@features/recruitment-shared/schemas/candidate-offer.schema';
 import {
   IAcceptLetterRequestDto,
   IOfferLetterLinkDto,
   ICandidateOfferCounterRequestDto,
   ICandidateOfferDeclineRequestDto,
   ICandidateOfferMessageResponseDto,
-} from '../types/candidate-offer.dto';
+} from '@features/recruitment-shared/types/candidate-offer.dto';
 
 /** The candidate's job offer: read it and its letter, accept, decline or ask for changes. */
 @Injectable({ providedIn: 'root' })

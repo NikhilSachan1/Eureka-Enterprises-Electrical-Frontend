@@ -32,7 +32,7 @@ import {
   toProfileSectionViews,
   toRequiredSections,
 } from '../../utils/candidate-profile.util';
-import { ECandidateProfileSection } from '../../types/candidate-profile.enum';
+import { ECandidateProfileSection } from '@features/recruitment-shared/types/candidate-profile.enum';
 import { toApplicationCard } from '../../utils/candidate-application.util';
 
 /** Careers home: welcome, profile strength, application counts and the newest open roles. */

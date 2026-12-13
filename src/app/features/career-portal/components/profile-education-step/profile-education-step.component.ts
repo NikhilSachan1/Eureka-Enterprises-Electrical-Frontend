@@ -27,7 +27,7 @@ import {
 import {
   CandidateEducationEntryFormSchema,
   CandidateExperienceEntryFormSchema,
-} from '../../schemas';
+} from '@features/recruitment-shared/schemas/candidate-profile.schema';
 import { CandidateProfileService } from '../../services/candidate-profile.service';
 import {
   ICandidateEducationEntryFormDto,

@@ -13,7 +13,7 @@ import { finalize } from 'rxjs';
 import { FormBase } from '@shared/base/form.base';
 import { ConfirmationDialogService } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
+import { StatusPillJobApplicationComponent } from '@features/recruitment-shared/components/status-pill-job-application/status-pill-job-application.component';
 import { JobApplicationOfferService } from '../../services/job-application-offer.service';
 import { buildAmendOfferJobApplicationFormConfig } from '../../config/form/amend-offer-job-application.config';
 import { JOB_APPLICATION_OFFER_MESSAGES } from '../../constants/job-application-offer.constants';

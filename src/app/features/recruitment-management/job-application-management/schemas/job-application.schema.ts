@@ -1,17 +1,17 @@
 import * as z from 'zod';
 import { FilterSchema, uuidField } from '@shared/schemas';
-import { CandidateProfileResponseSchema } from '@features/career-portal/schemas/candidate-profile.schema';
-import { OfferTermChangeSchema } from '@features/career-portal/schemas/candidate-offer.schema';
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+import { CandidateProfileResponseSchema } from '@features/recruitment-shared/schemas/candidate-profile.schema';
+import { OfferTermChangeSchema } from '@features/recruitment-shared/schemas/candidate-offer.schema';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
 import {
   ECandidateAutoSubmitReason,
   ECandidateTestStatus,
-} from '@features/career-portal/types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   EInterviewMode,
   EInterviewRoundType,
   EInterviewStatus,
-} from '@features/career-portal/types/candidate-interview.enum';
+} from '@features/recruitment-shared/types/candidate-interview.enum';
 import {
   EApplicationActorType,
   EApplicationHistoryKind,

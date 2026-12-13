@@ -41,7 +41,7 @@ import {
 } from '../../constants';
 import { CandidateTestService } from '../../services/candidate-test.service';
 import { ICandidateTestViewDto } from '../../types/candidate-test.dto';
-import { ECandidateTestStatus } from '../../types/candidate-test.enum';
+import { ECandidateTestStatus } from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   ICareerLeaveCheck,
   ICareerTestQuestionView,

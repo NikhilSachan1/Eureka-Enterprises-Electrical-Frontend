@@ -2,13 +2,11 @@ import {
   IJobApplicationCardField,
   IJobApplicationCardNote,
   IJobApplicationCardStep,
-} from './job-application.interface';
-import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
+} from '@features/recruitment-shared/types/recruitment-card.interface';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
 import { EButtonSeverity } from '@shared/types';
-import {
-  EJobApplicationInterviewAction,
-  EJobApplicationStageTone,
-} from './job-application.enum';
+import { EJobApplicationInterviewAction } from './job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 import { IJobApplicationInterviewDto } from './job-application-interview.dto';
 
 /** A note on a round, with what was done, who did it and when. */

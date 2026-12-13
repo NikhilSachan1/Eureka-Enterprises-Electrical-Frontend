@@ -144,7 +144,7 @@
       @let openStyle = stageState[open.state];
       @let isCurrent = open.key === card.currentStage;
       <li
-        class="application-card fade-up overflow-hidden rounded-2xl border border-border bg-bg-paper shadow-sm"
+        class="application-card fade-up overflow-clip rounded-2xl border border-border bg-bg-paper shadow-sm"
         [style.animation-delay.ms]="i * 50"
       >
         <!-- Job, status and actions -->
@@ -257,46 +257,49 @@
         <div class="@container border-t border-border">
           <div class="grid grid-cols-1 @3xl:grid-cols-[16rem_minmax(0,1fr)]">
             <nav
-              class="flex gap-2 overflow-x-auto border-b border-border bg-surface-50/70 p-3 @3xl:flex-col @3xl:overflow-visible @3xl:border-r @3xl:border-b-0"
+              class="overflow-x-auto border-b border-border bg-surface-50/70 p-3 @3xl:overflow-visible @3xl:border-r @3xl:border-b-0"
               [attr.aria-label]="stageText.STAGES_LABEL"
             >
-              @for (stage of card.stages; track stage.key) {
-                @let isOpen = stage.key === open.key;
-                <button
-                  type="button"
-                  class="flex min-w-max items-center gap-3 rounded-xl px-3 py-2.5 text-left transition @3xl:min-w-0"
-                  [ngClass]="isOpen ? 'bg-bg-paper shadow-sm ring-1 ring-primary-200' : 'hover:bg-bg-paper/70'"
-                  [attr.aria-pressed]="isOpen"
-                  (click)="selectStage(card.id, stage.key)"
-                >
-                  <span
-                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs"
-                    [ngClass]="journeyStyle[stage.state].circle"
+              <!-- Stays in view while the open stage scrolls -->
+              <div class="flex gap-2 @3xl:sticky @3xl:top-24 @3xl:flex-col">
+                @for (stage of card.stages; track stage.key) {
+                  @let isOpen = stage.key === open.key;
+                  <button
+                    type="button"
+                    class="flex min-w-max items-center gap-3 rounded-xl px-3 py-2.5 text-left transition @3xl:min-w-0"
+                    [ngClass]="isOpen ? 'bg-bg-paper shadow-sm ring-1 ring-primary-200' : 'hover:bg-bg-paper/70'"
+                    [attr.aria-pressed]="isOpen"
+                    (click)="selectStage(card.id, stage.key)"
                   >
-                    <i [class]="stage.icon + ' text-[11px]'"></i>
-                  </span>
-                  <span class="min-w-0 flex-1">
                     <span
-                      class="block text-sm font-semibold"
-                      [ngClass]="journeyStyle[stage.state].label"
+                      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs"
+                      [ngClass]="journeyStyle[stage.state].circle"
                     >
-                      {{ stage.title }}
+                      <i [class]="stage.icon + ' text-[11px]'"></i>
                     </span>
-                    @if (stage.note) {
-                      <span class="block text-[11px] leading-snug break-words text-content-secondary">
-                        {{ stage.note }}
+                    <span class="min-w-0 flex-1">
+                      <span
+                        class="block text-sm font-semibold"
+                        [ngClass]="journeyStyle[stage.state].label"
+                      >
+                        {{ stage.title }}
+                      </span>
+                      @if (stage.note) {
+                        <span class="block text-[11px] leading-snug break-words text-content-secondary">
+                          {{ stage.note }}
+                        </span>
+                      }
+                    </span>
+                    @if (stage.count) {
+                      <span
+                        class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary-600 px-1.5 text-[10px] font-bold text-white"
+                      >
+                        {{ stage.count }}
                       </span>
                     }
-                  </span>
-                  @if (stage.count) {
-                    <span
-                      class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary-600 px-1.5 text-[10px] font-bold text-white"
-                    >
-                      {{ stage.count }}
-                    </span>
-                  }
-                </button>
-              }
+                  </button>
+                }
+              </div>
             </nav>
 
             <section

@@ -11,7 +11,7 @@ import {
   CAREER_TEST_REVIEW_FILTER_LABELS,
 } from '../../constants/career-test.constants';
 import { ICandidateTestReviewDto } from '../../types/candidate-test.dto';
-import { ECareerTestReviewFilter } from '../../types/candidate-test.enum';
+import { ECareerTestReviewFilter } from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   ICareerTestReviewItem,
   ICareerTestReviewOption,

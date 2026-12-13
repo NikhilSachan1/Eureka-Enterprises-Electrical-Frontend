@@ -22,7 +22,7 @@ import { ESkeletonVariant } from '@shared/types';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { EmptyMessagesComponent } from '@shared/components/empty-messages/empty-messages.component';
-import { DetailCardJobApplicationComponent } from '../detail-card-job-application/detail-card-job-application.component';
+import { DetailCardJobApplicationComponent } from '@features/recruitment-shared/components/detail-card-job-application/detail-card-job-application.component';
 import { JobApplicationJoiningService } from '../../services/job-application-joining.service';
 import { JOB_APPLICATION_JOINING_ACTION_CONFIG_MAP } from '../../config/dialog/job-application-joining-action.config';
 import {

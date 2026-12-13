@@ -4,10 +4,10 @@ import {
   ECandidateApplicationStatus,
   ECareerActorType,
   ECareerSkipStage,
-} from '../types/candidate-application.enum';
+} from '@features/recruitment-shared/types/candidate-application.enum';
 import { CandidateTestSummarySchema } from './candidate-test.schema';
-import { CandidateInterviewSchema } from './candidate-interview.schema';
-import { CandidateOfferSummarySchema } from './candidate-offer.schema';
+import { CandidateInterviewSchema } from '@features/recruitment-shared/schemas/candidate-interview.schema';
+import { CandidateOfferSummarySchema } from '@features/recruitment-shared/schemas/candidate-offer.schema';
 
 /** The job an application is for; still sent after the job closes. */
 export const CandidateApplicationJobSchema = z.looseObject({

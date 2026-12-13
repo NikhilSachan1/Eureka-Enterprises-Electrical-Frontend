@@ -1,13 +1,11 @@
 import { EButtonSeverity } from '@shared/types';
-import {
-  EJobApplicationJoiningAction,
-  EJobApplicationStageTone,
-} from './job-application.enum';
+import { EJobApplicationJoiningAction } from './job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 import {
   IJobApplicationCardField,
   IJobApplicationCardNote,
   IJobApplicationCardStep,
-} from './job-application.interface';
+} from '@features/recruitment-shared/types/recruitment-card.interface';
 import { IJobApplicationJoiningPanelDto } from './job-application-joining.dto';
 
 /** The joining letter card on HR's page. */

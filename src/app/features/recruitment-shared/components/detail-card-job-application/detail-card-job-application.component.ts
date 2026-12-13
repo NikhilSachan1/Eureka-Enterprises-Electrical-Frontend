@@ -13,12 +13,12 @@ import {
   JOB_APPLICATION_CARD_TEXT,
 } from '../../constants/job-application-card.constants';
 import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
-import { EJobApplicationStageTone } from '../../types/job-application.enum';
+import { EJobApplicationStageTone } from '../../types/recruitment-card.enum';
 import {
   IJobApplicationCardField,
   IJobApplicationCardNote,
   IJobApplicationCardStep,
-} from '../../types/job-application.interface';
+} from '../../types/recruitment-card.interface';
 
 /**
  * One test, interview round or offer: a header with the status and buttons, the labelled

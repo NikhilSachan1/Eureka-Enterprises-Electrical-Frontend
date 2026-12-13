@@ -6,7 +6,7 @@ import {
   ICareerProfileSection,
   ICareerStatTile,
 } from '../types/candidate.interface';
-import { ECandidateProfileSection } from '../types/candidate-profile.enum';
+import { ECandidateProfileSection } from '@features/recruitment-shared/types/candidate-profile.enum';
 
 /** The candidate session (tokens + candidate), apart from the employee session. */
 export const CAREER_SESSION_STORAGE_KEY = 'career_session';
@@ -200,10 +200,3 @@ export const CAREER_MESSAGES = {
     JOB_NOT_FOUND: 'This job is no longer open.',
   },
 } as const;
-
-/** Who took an action on the candidate's application or test, and when. */
-export const CAREER_ACTION_BY = (
-  action: string,
-  byName: string,
-  at: string
-): string => `${action} by ${byName} · ${at}`;

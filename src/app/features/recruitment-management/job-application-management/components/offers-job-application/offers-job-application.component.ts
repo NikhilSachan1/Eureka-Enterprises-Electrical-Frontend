@@ -25,9 +25,10 @@ import { EDrawerSize, ESkeletonVariant } from '@shared/types';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { EmptyMessagesComponent } from '@shared/components/empty-messages/empty-messages.component';
-import { DetailCardJobApplicationComponent } from '../detail-card-job-application/detail-card-job-application.component';
+import { DetailCardJobApplicationComponent } from '@features/recruitment-shared/components/detail-card-job-application/detail-card-job-application.component';
 import { JobApplicationOfferService } from '../../services/job-application-offer.service';
-import { OfferDetailJobApplicationComponent } from '../offer-detail-job-application/offer-detail-job-application.component';
+import { OfferSalaryBreakupComponent } from '@features/recruitment-shared/components/offer-salary-breakup/offer-salary-breakup.component';
+import { IOfferSalaryDrawerData } from '@features/recruitment-shared/types/offer-salary.interface';
 import { JOB_APPLICATION_OFFER_ACTION_CONFIG_MAP } from '../../config/dialog/job-application-offer-action.config';
 import {
   JOB_APPLICATION_OFFER_ACTION_BUTTONS,
@@ -149,13 +150,14 @@ export class OffersJobApplicationComponent implements OnInit {
       });
   }
 
-  /** One version's structure (terms and the salary breakup) opens in a side drawer. */
+  /** One version's salary breakup opens in the shared drawer. */
   protected openOffer(offer: IJobApplicationOfferView): void {
-    this.drawerService.showDrawer(OfferDetailJobApplicationComponent, {
+    const data: IOfferSalaryDrawerData = { offer };
+    this.drawerService.showDrawer(OfferSalaryBreakupComponent, {
       header: this.messages.DRAWER_HEADER(offer.version),
       subtitle: this.messages.DRAWER_SUBTITLE(this.candidateName()),
       size: EDrawerSize.LARGE,
-      componentData: { offer },
+      componentData: data,
     });
   }
 

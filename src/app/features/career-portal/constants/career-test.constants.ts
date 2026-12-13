@@ -1,7 +1,7 @@
 import {
   ECandidateTestStatus,
   ECareerTestReviewFilter,
-} from '../types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 import { ICareerTestStatusMeta } from '../types/candidate.interface';
 
 export const CAREER_TEST_STATUS_META: Record<

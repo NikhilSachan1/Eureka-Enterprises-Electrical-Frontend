@@ -1,15 +1,13 @@
 import { EButtonSeverity } from '@shared/types';
 import { IJobApplicationOfferDto } from './job-application-offer.dto';
-import { IOfferView } from '@features/career-portal/types/career-offer.interface';
-import {
-  EJobApplicationOfferAction,
-  EJobApplicationStageTone,
-} from './job-application.enum';
+import { IOfferView } from '@features/recruitment-shared/types/career-offer.interface';
+import { EJobApplicationOfferAction } from './job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 import {
   IJobApplicationCardField,
   IJobApplicationCardNote,
   IJobApplicationCardStep,
-} from './job-application.interface';
+} from '@features/recruitment-shared/types/recruitment-card.interface';
 
 /** One offer version on HR's page. */
 export interface IJobApplicationOfferView extends IOfferView {
@@ -99,9 +97,4 @@ export interface IJobApplicationOfferActionButton {
   label: string;
   icon: string;
   severity: EButtonSeverity;
-}
-
-/** What the offer drawer shows: one version. */
-export interface IJobApplicationOfferDrawerData {
-  offer: IJobApplicationOfferView;
 }

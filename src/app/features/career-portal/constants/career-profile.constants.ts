@@ -1,7 +1,7 @@
 import {
   ECandidateDocumentField,
   ECandidateDocumentType,
-} from '../types/candidate-profile.enum';
+} from '@features/recruitment-shared/types/candidate-profile.enum';
 import { ICareerDocumentSection } from '../types/candidate.interface';
 
 /** `?step=` on the profile page picks the part to open. */

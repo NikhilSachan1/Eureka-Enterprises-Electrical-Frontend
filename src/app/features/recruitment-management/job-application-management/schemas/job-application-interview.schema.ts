@@ -1,12 +1,12 @@
 import * as z from 'zod';
 import { uuidField } from '@shared/schemas';
-import { InterviewDetailsSchema } from '@features/career-portal/schemas/candidate-interview.schema';
+import { InterviewDetailsSchema } from '@features/recruitment-shared/schemas/candidate-interview.schema';
 import {
   EInterviewMode,
   EInterviewResult,
   EInterviewRoundType,
   EInterviewStatus,
-} from '@features/career-portal/types/candidate-interview.enum';
+} from '@features/recruitment-shared/types/candidate-interview.enum';
 
 const optionalText = z
   .string()

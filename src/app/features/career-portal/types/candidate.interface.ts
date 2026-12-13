@@ -1,20 +1,20 @@
-import { EJobApplicationStageTone } from '@features/recruitment-management/job-application-management/types/job-application.enum';
+import { EJobApplicationStageTone } from '@features/recruitment-shared/types/recruitment-card.enum';
 import {
   IJobApplicationCardField,
   IJobApplicationCardNote,
   IJobApplicationCardStep,
-} from '@features/recruitment-management/job-application-management/types/job-application.interface';
-import { ECareerTestReviewFilter } from './candidate-test.enum';
-import { INextStep } from './application-journey.interface';
-import { EJourneyStepState } from './application-journey.enum';
+} from '@features/recruitment-shared/types/recruitment-card.interface';
+import { ECareerTestReviewFilter } from '@features/recruitment-shared/types/candidate-test.enum';
+import { INextStep } from '@features/recruitment-shared/types/application-journey.interface';
+import { EJourneyStepState } from '@features/recruitment-shared/types/application-journey.enum';
 import { Signal } from '@angular/core';
 import { ECareerApplyStepState } from './candidate-auth.enum';
-import { ECareerOfferResponse } from './candidate-offer.enum';
+import { ECareerOfferResponse } from '@features/recruitment-shared/types/candidate-offer.enum';
 import {
   ECandidateDocumentField,
   ECandidateDocumentType,
   ECandidateProfileSection,
-} from './candidate-profile.enum';
+} from '@features/recruitment-shared/types/candidate-profile.enum';
 import {
   ICandidateDocumentsFormDto,
   ICandidateProfileDto,
@@ -28,7 +28,7 @@ import {
   ECareerApplicationFilter,
   ECareerFeedActionKind,
   ECareerStage,
-} from './candidate-application.enum';
+} from '@features/recruitment-shared/types/candidate-application.enum';
 
 export interface ICareerApplyStep {
   title: string;
@@ -330,11 +330,6 @@ export interface ICareerInterviewStatusMeta {
   icon: string;
   /** Tailwind classes for the status pill. */
   tone: string;
-}
-
-export interface ICareerInterviewModeMeta {
-  label: string;
-  icon: string;
 }
 
 /** The "what now" box on an application card, with the one thing to do, if any. */

@@ -1,4 +1,4 @@
-import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
+import { StatusPillJobApplicationComponent } from '@features/recruitment-shared/components/status-pill-job-application/status-pill-job-application.component';
 import {
   ChangeDetectionStrategy,
   Component,

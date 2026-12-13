@@ -2,16 +2,16 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '@core/services';
 import { API_ROUTES } from '@core/constants';
+import { AcceptLetterRequestSchema } from '@features/recruitment-shared/schemas/candidate-offer.schema';
 import {
-  AcceptLetterRequestSchema,
   JoiningLetterLinkSchema,
   JoiningMessageResponseSchema,
-} from '../schemas';
+} from '@features/recruitment-shared/schemas/candidate-joining.schema';
 import {
   IJoiningLetterLinkDto,
   IJoiningMessageResponseDto,
-} from '../types/candidate-joining.dto';
-import { IAcceptLetterRequestDto } from '../types/candidate-offer.dto';
+} from '@features/recruitment-shared/types/candidate-joining.dto';
+import { IAcceptLetterRequestDto } from '@features/recruitment-shared/types/candidate-offer.dto';
 
 /** The candidate's appointment letter: read it and accept it. */
 @Injectable({ providedIn: 'root' })

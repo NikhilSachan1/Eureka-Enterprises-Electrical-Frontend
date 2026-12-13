@@ -8,8 +8,8 @@ import {
 } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
 import { ApiService, LoggerService } from '@core/services';
-import { JoiningLetterLinkSchema } from '@features/career-portal/schemas/candidate-joining.schema';
-import { IJoiningLetterLinkDto } from '@features/career-portal/types/candidate-joining.dto';
+import { JoiningLetterLinkSchema } from '@features/recruitment-shared/schemas/candidate-joining.schema';
+import { IJoiningLetterLinkDto } from '@features/recruitment-shared/types/candidate-joining.dto';
 import {
   JobApplicationJoiningMessageResponseSchema,
   JobApplicationJoiningPanelSchema,

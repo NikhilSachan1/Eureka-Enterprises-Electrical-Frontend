@@ -1,14 +1,14 @@
 import {
   INTERVIEW_MODE_META,
   INTERVIEW_ROUND_LABELS,
-} from '@features/career-portal/constants/career-interview.constants';
+} from '@features/recruitment-shared/constants/interview.constants';
 import {
   EInterviewMode,
   EInterviewResult,
   EInterviewRoundType,
   EInterviewStatus,
-} from '@features/career-portal/types/candidate-interview.enum';
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
+} from '@features/recruitment-shared/types/candidate-interview.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
 import { ICONS } from '@shared/constants';
 import {
   EButtonActionType,

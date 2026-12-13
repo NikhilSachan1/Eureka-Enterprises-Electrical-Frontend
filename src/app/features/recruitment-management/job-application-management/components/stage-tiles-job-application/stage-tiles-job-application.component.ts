@@ -5,10 +5,8 @@ import {
   output,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
-import {
-  JOB_APPLICATION_STAGE_TEXT,
-  JOB_APPLICATION_STAGE_TONE_STYLE,
-} from '../../constants';
+import { JOB_APPLICATION_STAGE_TEXT } from '../../constants';
+import { JOB_APPLICATION_STAGE_TONE_STYLE } from '@features/recruitment-shared/constants/recruitment-card.constants';
 import { EJobApplicationDetailTab } from '../../types/job-application.enum';
 import { IJobApplicationStageTile } from '../../types/job-application.interface';
 

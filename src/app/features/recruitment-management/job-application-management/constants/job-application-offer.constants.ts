@@ -123,15 +123,6 @@ export const JOB_APPLICATION_OFFER_MESSAGES = {
   DRAWER_HEADER: (version: number) => `Offer v${version} · salary breakup`,
   DRAWER_SUBTITLE: (candidate: string) =>
     `${candidate}: monthly and yearly, as Annexure A of the letter shows it.`,
-  /** Headings inside the structure drawer. */
-  DRAWER: {
-    EARNINGS: 'Earnings',
-    DEDUCTIONS: 'Deductions',
-    EMPLOYER: 'Paid by the company on top',
-    COMPONENT: 'Component',
-    MONTHLY: 'Monthly',
-    ANNUAL: 'Yearly',
-  },
   CANDIDATE_ASKS: 'Candidate asks for',
   EXPIRED_HINT:
     'The offer has expired without a reply. Send a revised offer with a new date, or withdraw it.',

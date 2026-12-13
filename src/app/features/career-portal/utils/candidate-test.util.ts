@@ -11,14 +11,17 @@ import {
 import {
   ECandidateAutoSubmitReason,
   ECareerTestReviewFilter,
-} from '../types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   ICareerActionNote,
   ICareerAutoSubmitNotice,
   ICareerTestQuestionView,
   ICareerTestReviewItem,
 } from '../types/candidate.interface';
-import { formatCareerDateTime, toActionByLine } from './career-date.util';
+import {
+  toActionByLine,
+  formatCareerDateTime,
+} from '@features/recruitment-shared/utils/recruitment-format.util';
 
 const SECONDS_PER_MINUTE = 60;
 

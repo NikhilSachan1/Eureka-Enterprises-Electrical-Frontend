@@ -1,5 +1,5 @@
-import { ENextStepTone } from '../types/application-journey.enum';
-import { IJourneyClosedText } from '../types/application-journey.interface';
+import { ENextStepTone } from '@features/recruitment-shared/types/application-journey.enum';
+import { IJourneyClosedText } from '@features/recruitment-shared/types/application-journey.interface';
 
 /** What the step a closed application stopped at says to the candidate. */
 export const CAREER_JOURNEY_CLOSED_TEXT: IJourneyClosedText = {

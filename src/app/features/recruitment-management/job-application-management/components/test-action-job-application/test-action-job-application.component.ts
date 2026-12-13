@@ -17,9 +17,9 @@ import { EButtonActionType } from '@shared/types';
 import {
   ECandidateTestStatus,
   ETestDecision,
-} from '@features/career-portal/types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
+import { StatusPillJobApplicationComponent } from '@features/recruitment-shared/components/status-pill-job-application/status-pill-job-application.component';
 import { JobApplicationTestService } from '../../services/job-application-test.service';
 import {
   TEST_ACTION_JOB_APPLICATION_FORM_CONFIG,

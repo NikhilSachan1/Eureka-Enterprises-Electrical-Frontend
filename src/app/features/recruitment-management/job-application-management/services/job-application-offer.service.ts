@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { API_ROUTES } from '@core/constants';
-import { OfferLetterLinkSchema } from '@features/career-portal/schemas/candidate-offer.schema';
-import { IOfferLetterLinkDto } from '@features/career-portal/types/candidate-offer.dto';
+import { OfferLetterLinkSchema } from '@features/recruitment-shared/schemas/candidate-offer.schema';
+import { IOfferLetterLinkDto } from '@features/recruitment-shared/types/candidate-offer.dto';
 import { ApiService, LoggerService } from '@core/services';
 import {
   catchError,

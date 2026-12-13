@@ -2,7 +2,7 @@ import * as z from 'zod';
 import {
   OfferEventSchema,
   OfferTermsSchema,
-} from '@features/career-portal/schemas/candidate-offer.schema';
+} from '@features/recruitment-shared/schemas/candidate-offer.schema';
 
 /** GET job-applications/:id/offers — one version with its steps and what HR can do. */
 export const JobApplicationOfferSchema = OfferTermsSchema.extend({

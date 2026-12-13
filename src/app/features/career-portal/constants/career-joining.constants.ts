@@ -1,7 +1,4 @@
-import {
-  EJoiningEventKind,
-  EJoiningStatus,
-} from '../types/candidate-joining.enum';
+import { EJoiningStatus } from '@features/recruitment-shared/types/candidate-joining.enum';
 
 /** The appointment letter on My applications: its status, steps and PDF. */
 export const CAREER_JOINING_TEXT = {
@@ -23,13 +20,6 @@ export const CAREER_JOINING_TEXT = {
       tone: 'border-border bg-surface-50 text-content-secondary',
     },
   } as Record<EJoiningStatus, { label: string; tone: string }>,
-  EVENT: {
-    [EJoiningEventKind.SENT]: 'Appointment letter released',
-    [EJoiningEventKind.ACCEPTED]: 'Appointment letter accepted',
-    [EJoiningEventKind.REISSUED]: 'Appointment letter issued again',
-    [EJoiningEventKind.JOINED]: 'Joined',
-    [EJoiningEventKind.CANCELLED]: 'Appointment letter cancelled',
-  } as Record<EJoiningEventKind, string>,
   LOADING_LETTER: {
     title: 'Opening',
     message: 'Preparing your appointment letter…',

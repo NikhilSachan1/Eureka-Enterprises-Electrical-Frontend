@@ -1,6 +1,6 @@
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { ENextStepTone } from '@features/career-portal/types/application-journey.enum';
-import { IJourneyClosedText } from '@features/career-portal/types/application-journey.interface';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
+import { ENextStepTone } from '@features/recruitment-shared/types/application-journey.enum';
+import { IJourneyClosedText } from '@features/recruitment-shared/types/application-journey.interface';
 import { EJobApplicationDetailTab } from '../types/job-application.enum';
 import { IJobApplicationDetailTab } from '../types/job-application.interface';
 

@@ -21,7 +21,7 @@ import {
   CandidateProfileOptionsResponseSchema,
   CandidateProfileResponseSchema,
   CandidateSalaryNoticeRequestSchema,
-} from '../schemas';
+} from '@features/recruitment-shared/schemas/candidate-profile.schema';
 import {
   ICandidateBankFormDto,
   ICandidateDocumentDto,
@@ -33,7 +33,7 @@ import {
   ICandidateProfileOptionsDto,
   ICandidateSalaryNoticeFormDto,
 } from '../types/candidate-profile.dto';
-import { ECandidateDocumentType } from '../types/candidate-profile.enum';
+import { ECandidateDocumentType } from '@features/recruitment-shared/types/candidate-profile.enum';
 import { ICandidateProfileState } from '../types/candidate.interface';
 import { CandidateSessionService } from './candidate-session.service';
 

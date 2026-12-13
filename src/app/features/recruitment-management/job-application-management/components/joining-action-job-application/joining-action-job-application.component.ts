@@ -12,7 +12,7 @@ import { finalize, map, Observable } from 'rxjs';
 import { FormBase } from '@shared/base/form.base';
 import { ConfirmationDialogService } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { formatOfferDay } from '@features/career-portal/utils/candidate-offer.util';
+import { formatOfferDay } from '@features/recruitment-shared/utils/candidate-offer.util';
 import { JobApplicationJoiningService } from '../../services/job-application-joining.service';
 import { buildJoiningActionJobApplicationFormConfig } from '../../config/form/joining-action-job-application.config';
 import { JOB_APPLICATION_JOINING_MESSAGES } from '../../constants/job-application-joining.constants';

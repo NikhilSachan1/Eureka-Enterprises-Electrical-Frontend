@@ -1,14 +1,14 @@
 import {
   ECandidateAutoSubmitReason,
   ECandidateTestStatus,
-} from '@features/career-portal/types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   EApplicationHistoryKind,
   EJobApplicationStepState,
 } from '../types/job-application.enum';
-import { ECandidateApplicationStatus } from '@features/career-portal/types/candidate-application.enum';
-import { EInterviewStatus } from '@features/career-portal/types/candidate-interview.enum';
-import { ECandidateDocumentType } from '@features/career-portal/types/candidate-profile.enum';
+import { ECandidateApplicationStatus } from '@features/recruitment-shared/types/candidate-application.enum';
+import { EInterviewStatus } from '@features/recruitment-shared/types/candidate-interview.enum';
+import { ECandidateDocumentType } from '@features/recruitment-shared/types/candidate-profile.enum';
 import { ICONS } from '@shared/constants';
 import { EButtonActionType, EButtonSeverity } from '@shared/types';
 import {

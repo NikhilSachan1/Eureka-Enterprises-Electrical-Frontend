@@ -4,7 +4,7 @@ import {
   ECandidateTestStatus,
   ETestDecision,
   ECandidateAutoSubmitReason,
-} from '@features/career-portal/types/candidate-test.enum';
+} from '@features/recruitment-shared/types/candidate-test.enum';
 
 const optionalNote = z
   .string()

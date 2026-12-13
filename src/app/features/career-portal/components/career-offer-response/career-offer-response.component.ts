@@ -28,12 +28,12 @@ import {
 import { CAREER_OFFER_PAGE_TEXT } from '../../constants/career-offer.constants';
 import { CandidateOfferService } from '../../services/candidate-offer.service';
 import { CandidateJoiningService } from '../../services/candidate-joining.service';
-import { ICandidateOfferMessageResponseDto } from '../../types/candidate-offer.dto';
-import { ECareerOfferResponse } from '../../types/candidate-offer.enum';
+import { ICandidateOfferMessageResponseDto } from '@features/recruitment-shared/types/candidate-offer.dto';
+import { ECareerOfferResponse } from '@features/recruitment-shared/types/candidate-offer.enum';
 import {
   ICareerOfferCounterForm,
   ICareerOfferDeclineForm,
-} from '../../types/career-offer.interface';
+} from '@features/recruitment-shared/types/career-offer.interface';
 
 /**
  * Popup body for accepting, declining or asking for changes to an offer letter, or accepting the

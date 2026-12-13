@@ -1,9 +1,9 @@
-import { toInitials } from '@features/career-portal/utils/career-job.util';
-import { EJobApplicationCardNoteTone } from '../types/job-application.enum';
+import { toInitials } from '@features/recruitment-shared/utils/recruitment-format.util';
+import { EJobApplicationCardNoteTone } from '../types/recruitment-card.enum';
 import {
   IJobApplicationCardNote,
   IJobApplicationCardStep,
-} from '../types/job-application.interface';
+} from '../types/recruitment-card.interface';
 
 const initialsOf = (name: string | null | undefined): string | null =>
   name?.trim() ? toInitials(name) : null;

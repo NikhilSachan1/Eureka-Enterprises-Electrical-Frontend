@@ -45,7 +45,7 @@ import {
 import {
   ECandidateDocumentType,
   ECandidateProfileSection,
-} from '../../types/candidate-profile.enum';
+} from '@features/recruitment-shared/types/candidate-profile.enum';
 import {
   toDocumentsFormValues,
   toIdentityRequest,

@@ -18,14 +18,14 @@ import {
   CAREER_OFFER_BREAKUP_TEXT,
   CAREER_OFFER_PAGE_TEXT,
 } from '../constants';
-import { CareerOfferBreakupComponent } from '../components/career-offer-breakup/career-offer-breakup.component';
+import { OfferSalaryBreakupComponent } from '@features/recruitment-shared/components/offer-salary-breakup/offer-salary-breakup.component';
+import { IOfferSalaryDrawerData } from '@features/recruitment-shared/types/offer-salary.interface';
 import { CandidateOfferService } from './candidate-offer.service';
 import { CandidateJoiningService } from './candidate-joining.service';
-import { ICandidateOfferSummaryDto } from '../types/candidate-offer.dto';
-import { ECareerOfferResponse } from '../types/candidate-offer.enum';
-import { ICareerOfferBreakupDrawerData } from '../types/career-offer.interface';
+import { ICandidateOfferSummaryDto } from '@features/recruitment-shared/types/candidate-offer.dto';
+import { ECareerOfferResponse } from '@features/recruitment-shared/types/candidate-offer.enum';
 import { ICareerOfferResponseAction } from '../types/candidate.interface';
-import { toOfferView } from '../utils/candidate-offer.util';
+import { toOfferView } from '@features/recruitment-shared/utils/candidate-offer.util';
 
 /** What the candidate does with an offer on My applications: read its letters and breakup, and answer it. */
 @Injectable({ providedIn: 'root' })
@@ -43,10 +43,10 @@ export class CareerOfferActionService {
 
   /** The full terms and salary table, in a drawer. */
   openBreakup(offer: ICandidateOfferSummaryDto): void {
-    const data: ICareerOfferBreakupDrawerData = {
-      offer: toOfferView(offer, offer.events),
+    const data: IOfferSalaryDrawerData = {
+      offer: toOfferView(offer),
     };
-    this.drawerService.showDrawer(CareerOfferBreakupComponent, {
+    this.drawerService.showDrawer(OfferSalaryBreakupComponent, {
       header: CAREER_OFFER_BREAKUP_TEXT.HEADER,
       subtitle: CAREER_OFFER_BREAKUP_TEXT.SUBTITLE(
         offer.designation,
