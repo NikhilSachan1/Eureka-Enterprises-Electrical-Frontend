@@ -431,6 +431,24 @@ export const appMenu: ApplicationMenu = {
           ],
         },
         {
+          label: 'Company Policy',
+          icon: ICONS.COMMON.BOOK,
+          basePath: ROUTE_BASE_PATHS.COMPANY_POLICY,
+          children: [
+            {
+              label: 'Our Policies',
+              icon: ICONS.COMMON.BOOK,
+              routerLink: ROUTES.COMPANY_POLICY.VIEW,
+            },
+            {
+              label: 'Manage Policies',
+              icon: ICONS.SETTINGS.COG,
+              routerLink: ROUTES.COMPANY_POLICY.MANAGE,
+              permission: [APP_PERMISSION.COMPANY_POLICY.MANAGE],
+            },
+          ],
+        },
+        {
           label: 'Payment Hub',
           icon: ICONS.COMMON.CREDIT_CARD,
           basePath: ROUTE_BASE_PATHS.PAYMENT_HUB,

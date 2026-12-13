@@ -45,6 +45,11 @@ export class CareerLayoutComponent implements OnInit {
     ROUTE_BASE_PATHS.CAREER.BASE,
     ROUTES.CAREER.APPLICATIONS,
   ];
+  protected readonly policiesLink = [
+    '/',
+    ROUTE_BASE_PATHS.CAREER.BASE,
+    ROUTES.CAREER.POLICIES,
+  ];
   protected readonly careersSiteUrl = inject(CareerSiteService).careersUrl;
   protected readonly isMenuOpen = signal(false);
   private readonly accountMenu =

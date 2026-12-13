@@ -165,6 +165,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: ROUTE_BASE_PATHS.COMPANY_POLICY,
+        loadChildren: () =>
+          import(
+            './features/company-policy-management/company-policy.routes'
+          ).then(m => m.COMPANY_POLICY_MANAGEMENT_ROUTES),
+      },
+      {
         path: ROUTE_BASE_PATHS.MY_FILES,
         loadChildren: () =>
           import('./features/my-files-management/my-files.routes').then(

@@ -96,6 +96,13 @@ export const CAREER_PORTAL_ROUTES: Routes = [
           ),
       },
       {
+        path: ROUTES.CAREER.POLICIES,
+        loadComponent: () =>
+          import('./components/career-policies/career-policies.component').then(
+            m => m.CareerPoliciesComponent
+          ),
+      },
+      {
         // The portfolio's Apply Now lands here.
         path: `${ROUTE_BASE_PATHS.CAREER.JOBS}/:jobId/${ROUTES.CAREER.APPLY}`,
         loadComponent: () =>

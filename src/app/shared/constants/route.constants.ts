@@ -25,6 +25,7 @@ export const ROUTE_BASE_PATHS = {
   PETRO_CARD_WALLET: 'petro-card-wallet',
   TRANSPORT: 'transport',
   ANNOUNCEMENT: 'announcement',
+  COMPANY_POLICY: 'company-policy',
   MY_FILES: 'my-files',
   COMPANY_BANK_ACCOUNT: 'company-bank-account',
   /** Careers portal for job seekers, outside the employee app. */
@@ -238,6 +239,13 @@ export const ROUTES = {
     SHOW: `show`,
   },
 
+  COMPANY_POLICY: {
+    VIEW: `view`,
+    MANAGE: `manage`,
+    ADD: `add`,
+    EDIT: `edit`,
+  },
+
   MY_FILES: {
     LIST: `list`,
   },
@@ -255,6 +263,7 @@ export const ROUTES = {
     APPLICATIONS: 'applications',
     TESTS: 'tests',
     OFFERS: 'offers',
+    POLICIES: 'policies',
   },
 
   RECRUITMENT: {

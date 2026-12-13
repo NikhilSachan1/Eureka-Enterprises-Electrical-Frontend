@@ -49,6 +49,14 @@
           My applications
         </a>
         <a
+          [routerLink]="policiesLink"
+          routerLinkActive="nav-link--active"
+          class="nav-link"
+        >
+          <i class="pi pi-book text-xs"></i>
+          Company policy
+        </a>
+        <a
           [href]="careersSiteUrl()"
           class="nav-link"
         >
@@ -147,6 +155,15 @@
               >
                 <i class="pi pi-send"></i>
                 My applications
+              </a>
+              <a
+                [routerLink]="policiesLink"
+                class="menu-item"
+                role="menuitem"
+                (click)="closeMenu()"
+              >
+                <i class="pi pi-book"></i>
+                Company policy
               </a>
             </div>
 

@@ -211,6 +211,7 @@ export const API_ROUTES = {
       JOINING_ACCEPT: (offerId: string) =>
         `career/offers/${offerId}/joining/accept`,
     },
+    POLICIES: 'career/policies',
     PUBLIC_JOBS: 'public/careers/jobs',
     PUBLIC_JOB: (jobId: string) => `public/careers/jobs/${jobId}`,
   },
@@ -605,6 +606,17 @@ export const API_ROUTES = {
     EDIT: (announcementId: string) => `announcement/${announcementId}`,
     DELETE: 'announcement/bulk',
     ACKNOWLEDGE: 'announcement/acknowledge',
+  },
+  COMPANY_POLICY: {
+    LIST: 'company-policies',
+    MANAGE_LIST: 'company-policies/manage',
+    ADD: 'company-policies',
+    REORDER: 'company-policies/reorder',
+    GET_BY_ID: (policyId: string) => `company-policies/${policyId}`,
+    EDIT: (policyId: string) => `company-policies/${policyId}`,
+    DELETE: (policyId: string) => `company-policies/${policyId}`,
+    CHANGE_STATUS: (policyId: string) => `company-policies/${policyId}/status`,
+    VERSIONS: (policyId: string) => `company-policies/${policyId}/versions`,
   },
   NOTIFICATION: {
     LIST: 'notifications',
