@@ -14,7 +14,11 @@ export const PoBaseSchema = z.looseObject({
   poNumber: z.string(),
   poDate: onlyDateStringField,
   taxableAmount: z.string(),
-  gstPercentage: z.string(),
+  // Older rows can hold NULL; read it as 0% so one row cannot break the list.
+  gstPercentage: z
+    .string()
+    .nullable()
+    .transform(value => value ?? '0'),
   gstAmount: z.string(),
   totalAmount: z.string(),
   fileKey: z.string().nullable(),
