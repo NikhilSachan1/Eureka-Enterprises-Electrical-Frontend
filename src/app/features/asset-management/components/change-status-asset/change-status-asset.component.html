@@ -1,0 +1,35 @@
+<!-- One .form around the dropdown and the status's own form, so both get the same field gap. -->
+<div
+  class="form"
+  [formGroup]="form.formGroup"
+>
+  <app-input-field
+    [formGroup]="form.formGroup"
+    [inputFieldConfig]="form.fieldConfigs.status"
+  />
+
+  @switch (selectedStatus()) {
+    @case (EButtonActionTypeEnum.MARK_LOST) {
+      <app-mark-lost-asset
+        #statusForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+      />
+    }
+    @case (EButtonActionTypeEnum.MARK_RECOVERED) {
+      <app-mark-recovered-asset
+        #statusForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+      />
+    }
+    @case (EButtonActionTypeEnum.RETIRED) {
+      <app-action-asset
+        #statusForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+        [dialogActionType]="EButtonActionTypeEnum.RETIRED"
+      />
+    }
+  }
+</div>

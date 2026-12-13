@@ -6,8 +6,10 @@ import {
   EDataType,
   IFormConfig,
   IFormInputFieldsConfig,
+  IOptionDropdown,
 } from '@shared/types';
 import { IvehicleActionUIFormDto } from '../../types/vehicle.dto';
+import { IVehicleActionDialogFormDto } from '../../types/vehicle.interface';
 
 const ACTION_VEHICLE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IvehicleActionUIFormDto> =
   {
@@ -82,3 +84,25 @@ export const ACTION_VEHICLE_FORM_CONFIG: IFormConfig<IvehicleActionUIFormDto> =
   {
     fields: ACTION_VEHICLE_FORM_FIELDS_CONFIG,
   };
+
+/**
+ * The action form for "Respond to Request": a Response dropdown (accept / reject / cancel, the ones
+ * this user cannot take disabled with the reason) above the usual fields.
+ */
+export function buildRespondVehicleFormConfig(
+  responseOptions: IOptionDropdown[]
+): IFormConfig<IVehicleActionDialogFormDto> {
+  return {
+    fields: {
+      responseAction: {
+        fieldType: EDataType.SELECT,
+        id: 'responseAction',
+        fieldName: 'responseAction',
+        label: 'Response',
+        selectConfig: { optionsDropdown: responseOptions },
+        validators: [Validators.required],
+      },
+      ...ACTION_VEHICLE_FORM_FIELDS_CONFIG,
+    },
+  };
+}

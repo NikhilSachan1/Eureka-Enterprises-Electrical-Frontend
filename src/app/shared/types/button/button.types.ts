@@ -79,6 +79,8 @@ export enum EButtonActionType {
   HANDOVER_ACCEPTED = 'handoverAccepted',
   HANDOVER_REJECTED = 'handoverRejected',
   HANDOVER_CANCELLED = 'handoverCancelled',
+  /** One row action for a pending handover or return: the dialog then offers accept, reject or cancel. */
+  HANDOVER_RESPOND = 'handoverRespond',
   RETURN_TO_OFFICE = 'returnToOffice',
   DEALLOCATE = 'deallocate',
   EVENT_HISTORY = 'eventHistory',

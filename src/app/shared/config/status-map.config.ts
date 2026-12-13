@@ -254,6 +254,7 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   handoveraccepted: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
   handoverrejected: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
   handovercancelled: { icon: ICONS.ACTIONS.TIMES, severity: 'warning' },
+  handoverrespond: { icon: ICONS.COMMON.INBOX, severity: 'warning' },
   returntooffice: { icon: ICONS.SITE.BUILDING, severity: 'info' },
 
   // ═══════════════════════════════════════════════════════════════════════════

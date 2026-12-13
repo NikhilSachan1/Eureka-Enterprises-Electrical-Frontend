@@ -36,9 +36,8 @@ export class MarkRecoveredAssetComponent
     ConfirmationDialogService
   );
 
-  protected readonly selectedRecord =
-    input.required<IAssetGetBaseResponseDto[]>();
-  protected readonly onSuccess = input.required<() => void>();
+  readonly selectedRecord = input.required<IAssetGetBaseResponseDto[]>();
+  readonly onSuccess = input.required<() => void>();
 
   ngOnInit(): void {
     const [record] = this.selectedRecord() ?? [];

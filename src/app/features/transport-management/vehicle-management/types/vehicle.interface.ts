@@ -1,4 +1,6 @@
+import { EButtonActionType, EButtonSeverity } from '@shared/types';
 import {
+  IvehicleActionUIFormDto,
   IVehicleDetailGetResponseDto,
   IVehicleEventHistoryGetBaseResponseDto,
   IVehicleGetBaseResponseDto,
@@ -51,3 +53,19 @@ export interface IVehicleEventHistory
   createdByName: string;
   createdByCode: string;
 }
+
+/** Accept / reject / cancel of a pending handover or return, as offered by "Respond to Request". */
+export interface IVehicleRequestResponseChoiceConfig {
+  action: EButtonActionType;
+  handoverLabel: string;
+  returnLabel: string;
+  handoverHint: string;
+  returnHint: string;
+  icon: string;
+  severity: EButtonSeverity;
+}
+
+/** The handover/return action form; `responseAction` is only used by "Respond to Request" and is not sent. */
+export type IVehicleActionDialogFormDto = IvehicleActionUIFormDto & {
+  responseAction?: EButtonActionType | null;
+};

@@ -1,15 +1,21 @@
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { IAssetGetResponseDto } from '@features/asset-management/types/asset.dto';
 import { EAssetStatus } from '@features/asset-management/types/asset.enum';
+import {
+  IAssetRequestResponseChoiceConfig,
+  IAssetStatusChangeChoiceConfig,
+} from '@features/asset-management/types/asset.interface';
 import { COMMON_BULK_ACTIONS, COMMON_ROW_ACTIONS } from '@shared/config';
 import { ICONS } from '@shared/constants';
 import {
   EButtonActionType,
+  EButtonSeverity,
   EDataType,
   ETableActionTypeValue,
   IDataTableConfig,
   IDataTableHeaderConfig,
   IEnhancedTableConfig,
+  IOptionDropdown,
   ITableActionConfig,
 } from '@shared/types';
 
@@ -307,6 +313,215 @@ function getRetireDisableReason(row: AssetTableRow): string | undefined {
   return undefined;
 }
 
+/** A dropdown option the user may not pick, keeping the reason visible under it. */
+function toChoiceOption(
+  label: string,
+  value: EButtonActionType,
+  hint: string,
+  disabledReason: string | undefined
+): IOptionDropdown {
+  return {
+    label,
+    value,
+    disabled: !!disabledReason,
+    disabledReason: disabledReason ?? hint,
+  };
+}
+
+/** Undefined while one option is open; otherwise the shared reason, or `fallback` when they differ. */
+function getAllOptionsBlockedReason(
+  options: IOptionDropdown[],
+  fallback: string
+): string | undefined {
+  if (options.some(option => !option.disabled)) {
+    return undefined;
+  }
+  const reasons = new Set(options.map(option => option.disabledReason));
+  return reasons.size === 1 ? options[0].disabledReason : fallback;
+}
+
+/** The option a dropdown starts on: the first one the user may pick. */
+export function getFirstOpenOptionValue(
+  options: IOptionDropdown[]
+): EButtonActionType | null {
+  return (
+    (options.find(option => !option.disabled)?.value as EButtonActionType) ??
+    null
+  );
+}
+
+/** Anyone who may accept, reject or cancel a handover or a return sees "Respond to Request". */
+const ASSET_REQUEST_RESPONSE_PERMISSIONS = [
+  APP_PERMISSION.ASSET.HANDOVER_ACCEPTED,
+  APP_PERMISSION.ASSET.HANDOVER_REJECTED,
+  APP_PERMISSION.ASSET.HANDOVER_CANCELLED,
+  APP_PERMISSION.ASSET.RETURN_ACCEPTED,
+  APP_PERMISSION.ASSET.RETURN_REJECTED,
+  APP_PERMISSION.ASSET.RETURN_CANCELLED,
+] as const;
+
+/** The answers "Respond to Request" offers; texts differ for a handover and a return to office. */
+export const ASSET_REQUEST_RESPONSE_CHOICES: IAssetRequestResponseChoiceConfig[] =
+  [
+    {
+      action: EButtonActionType.HANDOVER_ACCEPTED,
+      handoverLabel: 'Accept handover',
+      returnLabel: 'Accept return',
+      handoverHint: 'You take responsibility for this asset.',
+      returnHint:
+        'Confirm the asset is back at the office. It becomes available again.',
+      icon: ICONS.ACTIONS.CHECK_CIRCLE,
+      severity: EButtonSeverity.SUCCESS,
+    },
+    {
+      action: EButtonActionType.HANDOVER_REJECTED,
+      handoverLabel: 'Reject handover',
+      returnLabel: 'Reject return',
+      handoverHint: 'The asset stays with the current holder.',
+      returnHint: 'The asset stays with the current holder.',
+      icon: ICONS.ACTIONS.TIMES,
+      severity: EButtonSeverity.DANGER,
+    },
+    {
+      action: EButtonActionType.HANDOVER_CANCELLED,
+      handoverLabel: 'Cancel handover',
+      returnLabel: 'Cancel return',
+      handoverHint:
+        'Withdraw your handover. The asset stays with the current holder.',
+      returnHint: 'Withdraw your return request. The asset stays with you.',
+      icon: ICONS.ACTIONS.BAN,
+      severity: EButtonSeverity.WARNING,
+    },
+  ];
+
+/** Accept, reject and cancel for the asset's pending request, each blocked one with its reason. */
+export function buildAssetRequestResponseOptions(
+  row: AssetTableRow,
+  loggedInUserId: string | null | undefined,
+  can: AssetPermissionChecker
+): IOptionDropdown[] {
+  const forReturn = isReturnPending(row);
+  const reasons: Partial<Record<EButtonActionType, string | undefined>> = {
+    [EButtonActionType.HANDOVER_ACCEPTED]: getRequestResponseDisableReason(
+      row,
+      loggedInUserId,
+      can,
+      {
+        handover: APP_PERMISSION.ASSET.HANDOVER_ACCEPTED,
+        return: APP_PERMISSION.ASSET.RETURN_ACCEPTED,
+      }
+    ),
+    [EButtonActionType.HANDOVER_REJECTED]: getRequestResponseDisableReason(
+      row,
+      loggedInUserId,
+      can,
+      {
+        handover: APP_PERMISSION.ASSET.HANDOVER_REJECTED,
+        return: APP_PERMISSION.ASSET.RETURN_REJECTED,
+      }
+    ),
+    [EButtonActionType.HANDOVER_CANCELLED]: getRequestCancelDisableReason(
+      row,
+      loggedInUserId,
+      can
+    ),
+  };
+  return ASSET_REQUEST_RESPONSE_CHOICES.map(choice =>
+    toChoiceOption(
+      forReturn ? choice.returnLabel : choice.handoverLabel,
+      choice.action,
+      forReturn ? choice.returnHint : choice.handoverHint,
+      reasons[choice.action]
+    )
+  );
+}
+
+/** Open while a request is pending and this user may take at least one of accept, reject or cancel. */
+function getRequestRespondDisableReason(
+  row: AssetTableRow,
+  loggedInUserId: string | null | undefined,
+  can: AssetPermissionChecker
+): string | undefined {
+  if (!hasPendingRequest(row) || getClosedAssetReason(row)) {
+    // Says whether nothing is pending, the last request already finished, or the asset is closed.
+    return getRequestCancelDisableReason(row, loggedInUserId, can);
+  }
+  return getAllOptionsBlockedReason(
+    buildAssetRequestResponseOptions(row, loggedInUserId, can),
+    'Only the receiver can accept or reject this request, and only the person who started it can cancel it.'
+  );
+}
+
+/**
+ * Statuses offered by "Change Status". A new one (sent for service, given to a third party, ...)
+ * is one more entry here plus its form in the change-status dialog: no new row action.
+ */
+export const ASSET_STATUS_CHANGE_CHOICES: IAssetStatusChangeChoiceConfig[] = [
+  {
+    action: EButtonActionType.MARK_LOST,
+    label: 'Mark as lost',
+    hint: 'Taken off its assignee and marked lost. Record what happened.',
+    icon: ICONS.COMMON.EXCLAMATION_TRIANGLE,
+    severity: EButtonSeverity.DANGER,
+    permission: APP_PERMISSION.ASSET.MARK_LOST,
+    disableReason: getMarkLostDisableReason,
+  },
+  {
+    action: EButtonActionType.MARK_RECOVERED,
+    label: 'Mark as recovered',
+    hint: 'The asset is found and becomes available again.',
+    icon: ICONS.ACTIONS.CHECK_CIRCLE,
+    severity: EButtonSeverity.SUCCESS,
+    permission: APP_PERMISSION.ASSET.MARK_RECOVERED,
+    disableReason: row =>
+      row.status !== EAssetStatus.LOST
+        ? 'Only an asset marked as lost can be recovered.'
+        : undefined,
+  },
+  {
+    action: EButtonActionType.RETIRED,
+    label: 'Retire asset',
+    hint: 'Permanently taken out of service. This cannot be undone.',
+    icon: ICONS.ACTIONS.TIMES,
+    severity: EButtonSeverity.DANGER,
+    permission: APP_PERMISSION.ASSET.RETIRE,
+    disableReason: getRetireDisableReason,
+  },
+];
+
+/** The statuses this user may set, each blocked one with its reason. */
+export function buildAssetStatusChangeOptions(
+  row: AssetTableRow,
+  can: AssetPermissionChecker
+): IOptionDropdown[] {
+  return ASSET_STATUS_CHANGE_CHOICES.filter(({ permission }) =>
+    can(permission)
+  ).map(choice =>
+    toChoiceOption(
+      choice.label,
+      choice.action,
+      choice.hint,
+      choice.disableReason(row)
+    )
+  );
+}
+
+/** Open while this user may set at least one status on the asset. */
+function getStatusChangeDisableReason(
+  row: AssetTableRow,
+  can: AssetPermissionChecker
+): string | undefined {
+  if (row.status === EAssetStatus.RETIRED) {
+    return getClosedAssetReason(row);
+  }
+  return getAllOptionsBlockedReason(
+    buildAssetStatusChangeOptions(row, can),
+    hasPendingRequest(row)
+      ? 'Cancel or complete the pending handover or return first.'
+      : 'No status change is possible for this asset right now.'
+  );
+}
+
 export function buildAssetTableRowActionsConfig(
   loggedInUserId: string | undefined | null,
   can: AssetPermissionChecker
@@ -350,52 +565,13 @@ export function buildAssetTableRowActionsConfig(
       disableReason: row => getReturnToOfficeDisableReason(row, loggedInUserId),
     },
     {
-      id: EButtonActionType.HANDOVER_ACCEPTED,
-      tooltip: 'Accept Request',
-      permission: [
-        APP_PERMISSION.ASSET.HANDOVER_ACCEPTED,
-        APP_PERMISSION.ASSET.RETURN_ACCEPTED,
-      ],
+      id: EButtonActionType.HANDOVER_RESPOND,
+      tooltip: 'Respond to Request',
+      permission: [...ASSET_REQUEST_RESPONSE_PERMISSIONS],
       disableWhen: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.ASSET.HANDOVER_ACCEPTED,
-          return: APP_PERMISSION.ASSET.RETURN_ACCEPTED,
-        }) !== undefined,
+        getRequestRespondDisableReason(row, loggedInUserId, can) !== undefined,
       disableReason: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.ASSET.HANDOVER_ACCEPTED,
-          return: APP_PERMISSION.ASSET.RETURN_ACCEPTED,
-        }),
-    },
-    {
-      id: EButtonActionType.HANDOVER_REJECTED,
-      tooltip: 'Reject Request',
-      permission: [
-        APP_PERMISSION.ASSET.HANDOVER_REJECTED,
-        APP_PERMISSION.ASSET.RETURN_REJECTED,
-      ],
-      disableWhen: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.ASSET.HANDOVER_REJECTED,
-          return: APP_PERMISSION.ASSET.RETURN_REJECTED,
-        }) !== undefined,
-      disableReason: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.ASSET.HANDOVER_REJECTED,
-          return: APP_PERMISSION.ASSET.RETURN_REJECTED,
-        }),
-    },
-    {
-      id: EButtonActionType.HANDOVER_CANCELLED,
-      tooltip: 'Cancel Request',
-      permission: [
-        APP_PERMISSION.ASSET.HANDOVER_CANCELLED,
-        APP_PERMISSION.ASSET.RETURN_CANCELLED,
-      ],
-      disableWhen: row =>
-        getRequestCancelDisableReason(row, loggedInUserId, can) !== undefined,
-      disableReason: row =>
-        getRequestCancelDisableReason(row, loggedInUserId, can),
+        getRequestRespondDisableReason(row, loggedInUserId, can),
     },
     {
       id: EButtonActionType.DEALLOCATE,
@@ -405,28 +581,13 @@ export function buildAssetTableRowActionsConfig(
       disableReason: row => getDeallocateDisableReason(row),
     },
     {
-      id: EButtonActionType.MARK_LOST,
-      tooltip: 'Mark as Lost',
-      permission: [APP_PERMISSION.ASSET.MARK_LOST],
-      disableWhen: row => getMarkLostDisableReason(row) !== undefined,
-      disableReason: row => getMarkLostDisableReason(row),
-    },
-    {
-      id: EButtonActionType.MARK_RECOVERED,
-      tooltip: 'Mark as Recovered',
-      permission: [APP_PERMISSION.ASSET.MARK_RECOVERED],
-      disableWhen: row => row.status !== EAssetStatus.LOST,
-      disableReason: row =>
-        row.status !== EAssetStatus.LOST
-          ? 'Only an asset marked as lost can be recovered.'
-          : undefined,
-    },
-    {
-      id: EButtonActionType.RETIRED,
-      tooltip: 'Retire Asset',
-      permission: [APP_PERMISSION.ASSET.RETIRE],
-      disableWhen: row => getRetireDisableReason(row) !== undefined,
-      disableReason: row => getRetireDisableReason(row),
+      id: EButtonActionType.CHANGE_STATUS,
+      tooltip: 'Change Status',
+      permission: ASSET_STATUS_CHANGE_CHOICES.map(
+        ({ permission }) => permission
+      ),
+      disableWhen: row => getStatusChangeDisableReason(row, can) !== undefined,
+      disableReason: row => getStatusChangeDisableReason(row, can),
     },
     {
       ...COMMON_ROW_ACTIONS.EDIT,

@@ -13,6 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppPermissionService, LoggerService } from '@core/services';
 import {
   ASSET_ACTION_CONFIG_MAP,
+  buildAssetRequestResponseOptions,
+  buildAssetStatusChangeOptions,
   createAssetTableEnhancedConfig,
   getAssetActionDialogConfig,
   getAssetQrDialogActionConfig,
@@ -196,9 +198,7 @@ export class GetAssetComponent implements OnInit {
   private static readonly HANDOVER_DIALOG_ACTIONS = new Set<EButtonActionType>([
     EButtonActionType.HANDOVER_INITIATE,
     EButtonActionType.RETURN_TO_OFFICE,
-    EButtonActionType.HANDOVER_ACCEPTED,
-    EButtonActionType.HANDOVER_REJECTED,
-    EButtonActionType.HANDOVER_CANCELLED,
+    EButtonActionType.HANDOVER_RESPOND,
     EButtonActionType.DEALLOCATE,
   ]);
   protected tableFilterData!: TableLazyLoadEvent;
@@ -590,11 +590,23 @@ export class GetAssetComponent implements OnInit {
       },
     };
 
-    if (
-      GetAssetComponent.HANDOVER_DIALOG_ACTIONS.has(actionType) ||
-      actionType === EButtonActionType.RETIRED
-    ) {
+    if (GetAssetComponent.HANDOVER_DIALOG_ACTIONS.has(actionType)) {
       dynamicComponentInputs.dialogActionType = actionType;
+    }
+
+    if (actionType === EButtonActionType.CHANGE_STATUS) {
+      dynamicComponentInputs.statusOptions = buildAssetStatusChangeOptions(
+        selectedFirstRow,
+        permission => this.appPermissionService.hasPermission(permission)
+      );
+    }
+
+    if (actionType === EButtonActionType.HANDOVER_RESPOND) {
+      dynamicComponentInputs.responseOptions = buildAssetRequestResponseOptions(
+        selectedFirstRow,
+        this.authService.getCurrentUser()?.userId,
+        permission => this.appPermissionService.hasPermission(permission)
+      );
     }
 
     const recordDetail = this.prepareAssetRecordDetail(

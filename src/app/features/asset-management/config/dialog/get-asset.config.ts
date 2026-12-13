@@ -11,10 +11,9 @@ import {
 import { ICONS } from '@shared/constants';
 import { DeleteAssetComponent } from '@features/asset-management/components/delete-asset/delete-asset.component';
 import { ActionAssetComponent } from '@features/asset-management/components/action-asset/action-asset.component';
+import { ChangeStatusAssetComponent } from '@features/asset-management/components/change-status-asset/change-status-asset.component';
 import { QrCodeAssetComponent } from '@features/asset-management/components/qr-code-asset/qr-code-asset.component';
 import { ExportAssetComponent } from '@features/asset-management/components/export-asset/export-asset.component';
-import { MarkLostAssetComponent } from '@features/asset-management/components/mark-lost-asset/mark-lost-asset.component';
-import { MarkRecoveredAssetComponent } from '@features/asset-management/components/mark-recovered-asset/mark-recovered-asset.component';
 import { IAssetGetBaseResponseDto } from '@features/asset-management/types/asset.dto';
 import { isReturnPending } from '../table/get-asset.config';
 
@@ -51,26 +50,12 @@ export const ASSET_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
         'Begin the handover process for this asset? Add any notes below.',
     },
   },
-  [EButtonActionType.HANDOVER_ACCEPTED]: {
+  [EButtonActionType.HANDOVER_RESPOND]: {
     dynamicComponent: ActionAssetComponent,
     dialogConfig: {
-      header: 'Accept handover',
-      message: 'Accept this handover and take responsibility for this asset?',
-    },
-  },
-  [EButtonActionType.HANDOVER_REJECTED]: {
-    dynamicComponent: ActionAssetComponent,
-    dialogConfig: {
-      header: 'Reject handover',
-      message: 'Reject this handover request?',
-    },
-  },
-  [EButtonActionType.HANDOVER_CANCELLED]: {
-    dynamicComponent: ActionAssetComponent,
-    dialogConfig: {
-      header: 'Cancel handover',
+      header: 'Respond to handover',
       message:
-        'Cancel this handover? The asset will stay with the current holder.',
+        'Choose how to respond to this handover. Options you cannot take show the reason.',
     },
   },
   [EButtonActionType.RETURN_TO_OFFICE]: {
@@ -89,45 +74,12 @@ export const ASSET_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
       message: 'Remove this asset from the current assignee and free it up?',
     },
   },
-  [EButtonActionType.MARK_LOST]: {
-    dynamicComponent: MarkLostAssetComponent,
+  [EButtonActionType.CHANGE_STATUS]: {
+    dynamicComponent: ChangeStatusAssetComponent,
     dialogConfig: {
-      header: 'Mark asset as lost',
+      header: 'Change asset status',
       message:
-        'The asset is taken off its assignee and marked lost. Record what happened below.',
-      icon: ICONS.COMMON.EXCLAMATION_TRIANGLE,
-      acceptButtonProps: {
-        label: 'Mark as lost',
-        icon: ICONS.COMMON.EXCLAMATION_TRIANGLE,
-        severity: EButtonSeverity.DANGER,
-      },
-    },
-  },
-  [EButtonActionType.MARK_RECOVERED]: {
-    dynamicComponent: MarkRecoveredAssetComponent,
-    dialogConfig: {
-      header: 'Mark asset as recovered',
-      message: 'The asset becomes available again. Add how it was found.',
-      icon: ICONS.ACTIONS.CHECK_CIRCLE,
-      acceptButtonProps: {
-        label: 'Mark as recovered',
-        icon: ICONS.ACTIONS.CHECK_CIRCLE,
-        severity: EButtonSeverity.SUCCESS,
-      },
-    },
-  },
-  [EButtonActionType.RETIRED]: {
-    dynamicComponent: ActionAssetComponent,
-    dialogConfig: {
-      header: 'Retire asset',
-      message:
-        'The asset is permanently taken out of service. This cannot be undone.',
-      icon: ICONS.COMMON.EXCLAMATION_TRIANGLE,
-      acceptButtonProps: {
-        label: 'Retire asset',
-        icon: ICONS.ACTIONS.TIMES,
-        severity: EButtonSeverity.DANGER,
-      },
+        'Pick the new status and fill in its details. Statuses you cannot set show the reason.',
     },
   },
   [EButtonActionType.QR_CODE]: {
@@ -151,31 +103,17 @@ export const ASSET_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
   },
 };
 
-/** Accept, reject and cancel are shared with handover; these texts are used when the pending request is a return. */
+/** "Respond to Request" is shared with handover; these texts are used when the pending request is a return. */
 const ASSET_RETURN_ACTION_CONFIG_MAP: Partial<
   Record<EButtonActionType, IDialogActionConfig>
 > = {
-  [EButtonActionType.HANDOVER_ACCEPTED]: {
+  [EButtonActionType.HANDOVER_RESPOND]: {
     dynamicComponent: ActionAssetComponent,
     dialogConfig: {
-      header: 'Accept return',
+      header: 'Respond to return',
       message:
-        'Confirm the asset has been received at the office? It will become available again.',
-    },
-  },
-  [EButtonActionType.HANDOVER_REJECTED]: {
-    dynamicComponent: ActionAssetComponent,
-    dialogConfig: {
-      header: 'Reject return',
-      message:
-        'Reject this return request? The asset stays with the current holder.',
-    },
-  },
-  [EButtonActionType.HANDOVER_CANCELLED]: {
-    dynamicComponent: ActionAssetComponent,
-    dialogConfig: {
-      header: 'Cancel return',
-      message: 'Cancel this return request? The asset will stay with you.',
+        'Choose how to respond to this return to office. Options you cannot take show the reason.',
+      icon: ICONS.SITE.BUILDING,
     },
   },
 };

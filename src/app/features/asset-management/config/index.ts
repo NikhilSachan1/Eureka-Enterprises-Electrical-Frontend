@@ -7,10 +7,19 @@ export { SEARCH_FILTER_ASSET_FORM_CONFIG } from './form/search-filter-asset.conf
 export { ADD_ASSET_FORM_CONFIG } from './form/add-asset.config';
 export { EDIT_ASSET_FORM_CONFIG } from './form/edit-asset.config';
 export {
+  buildAssetRequestResponseOptions,
+  ASSET_REQUEST_RESPONSE_CHOICES,
+  ASSET_STATUS_CHANGE_CHOICES,
+  buildAssetStatusChangeOptions,
   createAssetTableEnhancedConfig,
+  getFirstOpenOptionValue,
   isReturnPending,
 } from './table/get-asset.config';
-export { ACTION_ASSET_FORM_CONFIG } from './form/action-asset.config';
+export {
+  ACTION_ASSET_FORM_CONFIG,
+  buildRespondAssetFormConfig,
+} from './form/action-asset.config';
+export { buildChangeStatusAssetFormConfig } from './form/change-status-asset.config';
 export { ASSET_EVENT_HISTORY_TABLE_ENHANCED_CONFIG } from './table/get-asset-event-history.config';
 export { SEARCH_FILTER_ASSET_EVENT_HISTORY_FORM_CONFIG } from './form/search-filter-asset-event-history.config';
 export {

@@ -44,6 +44,7 @@ import {
   IVehicleGetStatsResponseDto,
 } from '../../types/vehicle.dto';
 import {
+  buildVehicleRequestResponseOptions,
   createVehicleTableEnhancedConfig,
   getVehicleActionDialogConfig,
   isVehicleReturnPending,
@@ -107,9 +108,7 @@ export class GetVehicleComponent implements OnInit {
   private static readonly HANDOVER_DIALOG_ACTIONS = new Set<EButtonActionType>([
     EButtonActionType.HANDOVER_INITIATE,
     EButtonActionType.RETURN_TO_OFFICE,
-    EButtonActionType.HANDOVER_ACCEPTED,
-    EButtonActionType.HANDOVER_REJECTED,
-    EButtonActionType.HANDOVER_CANCELLED,
+    EButtonActionType.HANDOVER_RESPOND,
     EButtonActionType.DEALLOCATE,
   ]);
 
@@ -591,6 +590,15 @@ export class GetVehicleComponent implements OnInit {
       actionType === EButtonActionType.UNLINK
     ) {
       dynamicComponentInputs.sourceComponent = 'vehicle';
+    }
+
+    if (actionType === EButtonActionType.HANDOVER_RESPOND) {
+      dynamicComponentInputs.responseOptions =
+        buildVehicleRequestResponseOptions(
+          selectedFirstRow,
+          this.authService.getCurrentUser()?.userId,
+          permission => this.appPermissionService.hasPermission(permission)
+        );
     }
 
     const recordDetail = this.prepareVehicleRecordDetail(
