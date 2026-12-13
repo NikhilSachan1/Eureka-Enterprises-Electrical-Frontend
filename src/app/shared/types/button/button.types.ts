@@ -102,6 +102,8 @@ export enum EButtonActionType {
   SETTLE_ADVANCE = 'settleAdvance',
   UNSETTLE_ADVANCE = 'unsettleAdvance',
   SEND_EMAIL = 'sendEmail',
+  /** Rebuild a bank transfer's payment advice PDF from current data. */
+  REGENERATE_ADVICE = 'regenerateAdvice',
   UPLOAD = 'upload',
   CREATE_FOLDER = 'createFolder',
   MOVE = 'move',

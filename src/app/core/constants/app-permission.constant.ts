@@ -365,6 +365,8 @@ export const APP_PERMISSION = {
     DELETE: 'financials.bank-transfers.delete',
     LOCK: 'financials.bank-transfers.lock',
     SEND_EMAIL: 'financials.payment-advices.email',
+    /** Checked by the server on `POST bank-transfers/:id/regenerate-advice`. */
+    REGENERATE_ADVICE: 'financials.payment-advices.regenerate',
   },
   DSR: {
     VIEW_DETAIL: 'project.dsr.view-detail',

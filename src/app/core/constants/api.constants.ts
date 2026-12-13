@@ -560,6 +560,8 @@ export const API_ROUTES = {
         DELETE: (id: string) => `bank-transfers/${id}`,
         LOCK: (id: string) => `bank-transfers/${id}/lock`,
         UNLOCK: (id: string) => `bank-transfers/${id}/unlock`,
+        REGENERATE_ADVICE: (id: string) =>
+          `bank-transfers/${id}/regenerate-advice`,
       },
       PAYMENT_ADVICE: {
         EMAIL: (id: string) => `payment-advices/${id}/email`,

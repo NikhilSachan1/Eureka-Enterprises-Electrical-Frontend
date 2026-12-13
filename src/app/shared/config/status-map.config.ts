@@ -94,6 +94,11 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
     icon: ICONS.COMMON.REFRESH,
     severity: 'warning',
   },
+  /** Rebuild payment advice PDF. Matches action id `regenerateAdvice` → key `regenerateadvice`. */
+  regenerateadvice: {
+    icon: ICONS.MEDIA.PDF,
+    severity: 'info',
+  },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // EMPLOYEE STATUS

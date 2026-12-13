@@ -6,6 +6,7 @@ import { EditBankTransferComponent } from '../../components/edit-bank-transfer/e
 import { DeleteBankTransferComponent } from '../../components/delete-bank-transfer/delete-bank-transfer.component';
 import { LockBankTransferComponent } from '../../components/lock-bank-transfer/lock-bank-transfer.component';
 import { SendEmailPaymentAdviceComponent } from '../../components/send-email-payment-advice/send-email-payment-advice.component';
+import { RegenerateAdviceBankTransferComponent } from '../../components/regenerate-advice-bank-transfer/regenerate-advice-bank-transfer.component';
 
 export function getBankTransferActionConfigMap(
   docContext: EDocContext
@@ -62,6 +63,15 @@ export function getBankTransferActionConfigMap(
         message: 'Send payment advice email.',
       },
       dynamicComponent: SendEmailPaymentAdviceComponent,
+    },
+
+    [EButtonActionType.REGENERATE_ADVICE]: {
+      dialogConfig: {
+        header: 'Regenerate Payment Advice',
+        message:
+          'Rebuild this payment advice PDF with the latest details (payment history and balance)? The reference number stays the same and the old PDF is replaced.',
+      },
+      dynamicComponent: RegenerateAdviceBankTransferComponent,
     },
   };
 }
