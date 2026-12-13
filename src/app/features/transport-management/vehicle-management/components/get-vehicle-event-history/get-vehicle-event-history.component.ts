@@ -34,8 +34,10 @@ import {
   IVehicleEventHistoryGetStatsResponseDto,
 } from '../../types/vehicle.dto';
 import {
+  getVehicleEventLabel,
   SEARCH_FILTER_VEHICLE_EVENT_HISTORY_FORM_CONFIG,
   VEHICLE_EVENT_HISTORY_TABLE_ENHANCED_CONFIG,
+  VEHICLE_RETURN_EVENT_LABELS,
 } from '../../config';
 import { finalize } from 'rxjs';
 import { IVehicleEventHistory } from '../../types/vehicle.interface';
@@ -176,9 +178,12 @@ export class GetVehicleEventHistoryComponent implements OnInit {
 
       return {
         eventDate: record.createdAt,
-        eventType: getMappedValueFromArrayOfObjects(
-          this.appConfigurationService.vehicleEventStatuses(),
-          record.eventType
+        eventType: getVehicleEventLabel(
+          record.eventType,
+          getMappedValueFromArrayOfObjects(
+            this.appConfigurationService.vehicleEventStatuses(),
+            record.eventType
+          )
         ),
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- blank text shows as "-" too
         remarks: record.metadata?.reason?.trim() || '-',
@@ -300,26 +305,38 @@ export class GetVehicleEventHistoryComponent implements OnInit {
       },
       {
         id: 'return-to-office',
-        title: 'Return to Office Events',
+        title: 'Office Return Events',
         icon: ICONS.SITE.BUILDING,
         metrics: [
           {
-            label: 'Return Initiated',
+            label:
+              VEHICLE_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_INITIATED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_INITIATED ?? 0,
             filter: { vehicleEventTypes: 'RETURN_INITIATED' },
           },
           {
-            label: 'Return Accepted',
+            label:
+              VEHICLE_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_ACCEPTED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_ACCEPTED ?? 0,
             filter: { vehicleEventTypes: 'RETURN_ACCEPTED' },
           },
           {
-            label: 'Return Rejected',
+            label:
+              VEHICLE_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_REJECTED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_REJECTED ?? 0,
             filter: { vehicleEventTypes: 'RETURN_REJECTED' },
           },
           {
-            label: 'Return Cancelled',
+            label:
+              VEHICLE_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_CANCELLED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_CANCELLED ?? 0,
             filter: { vehicleEventTypes: 'RETURN_CANCELLED' },
           },

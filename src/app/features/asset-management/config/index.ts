@@ -13,6 +13,7 @@ export {
   ASSET_STATUS_CHANGE_CHOICES,
   buildAssetStatusChangeOptions,
   createAssetTableEnhancedConfig,
+  getAssetStatusLabel,
   getFirstOpenOptionValue,
   isReturnPending,
 } from './table/get-asset.config';
@@ -21,7 +22,11 @@ export {
   buildRespondAssetFormConfig,
 } from './form/action-asset.config';
 export { buildChangeStatusAssetFormConfig } from './form/change-status-asset.config';
-export { ASSET_EVENT_HISTORY_TABLE_ENHANCED_CONFIG } from './table/get-asset-event-history.config';
+export {
+  ASSET_EVENT_HISTORY_TABLE_ENHANCED_CONFIG,
+  ASSET_RETURN_EVENT_LABELS,
+  getAssetEventLabel,
+} from './table/get-asset-event-history.config';
 export { SEARCH_FILTER_ASSET_EVENT_HISTORY_FORM_CONFIG } from './form/search-filter-asset-event-history.config';
 export {
   MARK_LOST_ASSET_FORM_CONFIG,

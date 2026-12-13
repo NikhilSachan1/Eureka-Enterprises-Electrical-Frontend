@@ -1,6 +1,7 @@
 import { APP_CONFIG } from '@core/config';
 import {
   EDataType,
+  ETableActionTypeValue,
   IDataTableConfig,
   IDataTableHeaderConfig,
   IEnhancedTableConfig,
@@ -81,3 +82,19 @@ export const VEHICLE_EVENT_HISTORY_TABLE_ENHANCED_CONFIG: IEnhancedTableConfig<
   tableConfig: VEHICLE_EVENT_HISTORY_TABLE_CONFIG,
   headers: VEHICLE_EVENT_HISTORY_TABLE_HEADER_CONFIG,
 };
+
+/** Return events read as office returns, so they are not mistaken for a handover back. */
+export const VEHICLE_RETURN_EVENT_LABELS: Partial<Record<string, string>> = {
+  [ETableActionTypeValue.RETURN_INITIATED]: 'Office Return Initiated',
+  [ETableActionTypeValue.RETURN_ACCEPTED]: 'Office Return Accepted',
+  [ETableActionTypeValue.RETURN_REJECTED]: 'Office Return Rejected',
+  [ETableActionTypeValue.RETURN_CANCELLED]: 'Office Return Cancelled',
+};
+
+/** Event label for the history: office-return wording for return events, the configured label otherwise. */
+export function getVehicleEventLabel(
+  eventType: string,
+  configuredLabel: string
+): string {
+  return VEHICLE_RETURN_EVENT_LABELS[eventType] ?? configuredLabel;
+}

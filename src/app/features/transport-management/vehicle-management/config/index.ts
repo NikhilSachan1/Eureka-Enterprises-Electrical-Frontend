@@ -3,10 +3,15 @@ export {
   buildVehicleRequestResponseOptions,
   createVehicleTableEnhancedConfig,
   getFirstOpenVehicleOptionValue,
+  getVehicleStatusLabel,
   VEHICLE_REQUEST_RESPONSE_CHOICES,
   isVehicleReturnPending,
 } from './table/get-vehicle.config';
-export { VEHICLE_EVENT_HISTORY_TABLE_ENHANCED_CONFIG } from './table/get-vehicle-event-history.config';
+export {
+  getVehicleEventLabel,
+  VEHICLE_EVENT_HISTORY_TABLE_ENHANCED_CONFIG,
+  VEHICLE_RETURN_EVENT_LABELS,
+} from './table/get-vehicle-event-history.config';
 export {
   VEHICLE_ACTION_CONFIG_MAP,
   getVehicleActionDialogConfig,

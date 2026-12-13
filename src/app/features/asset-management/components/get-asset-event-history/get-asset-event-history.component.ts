@@ -15,6 +15,8 @@ import { APP_CONFIG } from '@core/config';
 import { LoggerService } from '@core/services';
 import {
   ASSET_EVENT_HISTORY_TABLE_ENHANCED_CONFIG,
+  ASSET_RETURN_EVENT_LABELS,
+  getAssetEventLabel,
   SEARCH_FILTER_ASSET_EVENT_HISTORY_FORM_CONFIG,
 } from '@features/asset-management/config';
 import { AssetService } from '@features/asset-management/services/asset.service';
@@ -186,9 +188,12 @@ export class GetAssetEventHistoryComponent implements OnInit {
 
       return {
         eventDate: record.createdAt,
-        eventType: getMappedValueFromArrayOfObjects(
-          this.appConfigurationService.assetEventStatuses(),
-          record.eventType
+        eventType: getAssetEventLabel(
+          record.eventType,
+          getMappedValueFromArrayOfObjects(
+            this.appConfigurationService.assetEventStatuses(),
+            record.eventType
+          )
         ),
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- blank text shows as "-" too
         remarks: record.metadata?.reason?.trim() || '-',
@@ -343,26 +348,38 @@ export class GetAssetEventHistoryComponent implements OnInit {
       },
       {
         id: 'return-to-office',
-        title: 'Return to Office Events',
+        title: 'Office Return Events',
         icon: ICONS.SITE.BUILDING,
         metrics: [
           {
-            label: 'Return Initiated',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_INITIATED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_INITIATED ?? 0,
             filter: { assetEventTypes: 'RETURN_INITIATED' },
           },
           {
-            label: 'Return Accepted',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_ACCEPTED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_ACCEPTED ?? 0,
             filter: { assetEventTypes: 'RETURN_ACCEPTED' },
           },
           {
-            label: 'Return Rejected',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_REJECTED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_REJECTED ?? 0,
             filter: { assetEventTypes: 'RETURN_REJECTED' },
           },
           {
-            label: 'Return Cancelled',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_CANCELLED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_CANCELLED ?? 0,
             filter: { assetEventTypes: 'RETURN_CANCELLED' },
           },

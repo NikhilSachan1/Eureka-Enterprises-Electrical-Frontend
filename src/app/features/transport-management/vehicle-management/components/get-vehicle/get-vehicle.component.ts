@@ -48,6 +48,7 @@ import {
   buildVehicleRequestResponseOptions,
   createVehicleTableEnhancedConfig,
   getVehicleActionDialogConfig,
+  getVehicleStatusLabel,
   isVehicleReturnPending,
   SEARCH_FILTER_VEHICLE_FORM_CONFIG,
 } from '../../config';
@@ -418,9 +419,12 @@ export class GetVehicleComponent implements OnInit {
         id: record.id,
         vehicleNumber: record.registrationNo,
         vehicleName: `${record.brand} ${record.model}`,
-        status: getMappedValueFromArrayOfObjects(
-          this.appConfigurationService.vehicleStatuses(),
-          record.status
+        status: getVehicleStatusLabel(
+          record,
+          getMappedValueFromArrayOfObjects(
+            this.appConfigurationService.vehicleStatuses(),
+            record.status
+          )
         ),
         vehicleAssigneeName: record.assignedToUser
           ? `${record.assignedToUser.firstName} ${record.assignedToUser.lastName}`

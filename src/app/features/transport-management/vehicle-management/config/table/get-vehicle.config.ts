@@ -181,6 +181,21 @@ function toInitials(name: string | null): string {
     .join('');
 }
 
+/**
+ * Status text for the vehicle list. An AVAILABLE vehicle whose last event is an accepted return to
+ * office reads "At Office" (purple tag). Any other AVAILABLE vehicle (new, deallocated) stays
+ * "Available". The backend status stays AVAILABLE either way.
+ */
+export function getVehicleStatusLabel(
+  row: VehicleTableRow,
+  configuredLabel: string
+): string {
+  const returnedToOffice =
+    row.status === 'AVAILABLE' &&
+    row.latestEvent?.eventType === ETableActionTypeValue.RETURN_ACCEPTED;
+  return returnedToOffice ? 'At Office' : configuredLabel;
+}
+
 /** Who holds the vehicle, what request is waiting, and how the last one ended, for the one holder cell. */
 export function buildVehicleHolderSummary(
   row: VehicleTableRow

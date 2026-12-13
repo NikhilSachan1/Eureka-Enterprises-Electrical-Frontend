@@ -181,6 +181,21 @@ function toInitials(name: string | null): string {
     .join('');
 }
 
+/**
+ * Status text for the asset list. An AVAILABLE asset whose last event is an accepted return to
+ * office reads "At Office" (purple tag). Any other AVAILABLE asset (new, deallocated, recovered)
+ * stays "Available". The backend status stays AVAILABLE either way.
+ */
+export function getAssetStatusLabel(
+  row: AssetTableRow,
+  configuredLabel: string
+): string {
+  const returnedToOffice =
+    row.status === EAssetStatus.AVAILABLE &&
+    row.latestEvent?.eventType === ETableActionTypeValue.RETURN_ACCEPTED;
+  return returnedToOffice ? 'At Office' : configuredLabel;
+}
+
 /** Who holds the asset, what request is waiting, and how the last one ended, for the one holder cell. */
 export function buildAssetHolderSummary(
   row: AssetTableRow

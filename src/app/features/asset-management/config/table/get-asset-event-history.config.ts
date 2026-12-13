@@ -2,6 +2,7 @@ import { APP_CONFIG } from '@core/config';
 import { IAssetGetResponseDto } from '@features/asset-management/types/asset.dto';
 import {
   EDataType,
+  ETableActionTypeValue,
   IDataTableConfig,
   IDataTableHeaderConfig,
   IEnhancedTableConfig,
@@ -83,3 +84,19 @@ export const ASSET_EVENT_HISTORY_TABLE_ENHANCED_CONFIG: IEnhancedTableConfig<
   tableConfig: ASSET_EVENT_HISTORY_TABLE_CONFIG,
   headers: ASSET_EVENT_HISTORY_TABLE_HEADER_CONFIG,
 };
+
+/** Return events read as office returns, so they are not mistaken for a handover back. */
+export const ASSET_RETURN_EVENT_LABELS: Partial<Record<string, string>> = {
+  [ETableActionTypeValue.RETURN_INITIATED]: 'Office Return Initiated',
+  [ETableActionTypeValue.RETURN_ACCEPTED]: 'Office Return Accepted',
+  [ETableActionTypeValue.RETURN_REJECTED]: 'Office Return Rejected',
+  [ETableActionTypeValue.RETURN_CANCELLED]: 'Office Return Cancelled',
+};
+
+/** Event label for the history: office-return wording for return events, the configured label otherwise. */
+export function getAssetEventLabel(
+  eventType: string,
+  configuredLabel: string
+): string {
+  return ASSET_RETURN_EVENT_LABELS[eventType] ?? configuredLabel;
+}

@@ -18,6 +18,7 @@ import {
   buildAssetStatusChangeOptions,
   createAssetTableEnhancedConfig,
   getAssetActionDialogConfig,
+  getAssetStatusLabel,
   getAssetQrDialogActionConfig,
   isReturnPending,
   SEARCH_FILTER_ASSET_FORM_CONFIG,
@@ -432,9 +433,12 @@ export class GetAssetComponent implements OnInit {
           this.appConfigurationService.assetWarrantyStatuses(),
           record.warrantyStatus
         ),
-        status: getMappedValueFromArrayOfObjects(
-          this.appConfigurationService.assetStatuses(),
-          record.status
+        status: getAssetStatusLabel(
+          record,
+          getMappedValueFromArrayOfObjects(
+            this.appConfigurationService.assetStatuses(),
+            record.status
+          )
         ),
         assetDocuments: record.documentKeys,
         calibrationDocuments: record.calibrationDocumentKeys,
