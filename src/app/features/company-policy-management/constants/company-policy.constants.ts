@@ -19,10 +19,11 @@ export const COMPANY_POLICY_TEXT = {
       'The rules every employee works by: leave, attendance, notice period, conduct and more',
     CONTENTS: 'Contents',
     EMPTY: 'No policy has been published yet.',
-    VERSION_META: (version: number, name: string, at: string): string =>
-      `Version ${version} · Updated by ${name} on ${at}`,
+    UPDATED_META: (at: string): string => `Last updated on ${at}`,
   },
   MANAGE: {
+    VERSION_META: (version: number, name: string, at: string): string =>
+      `Version ${version} · Updated by ${name} on ${at}`,
     TITLE: 'Manage Company Policies',
     SUBTITLE:
       'Edit the policy sections employees and candidates read. Offer and appointment letters print the active ones.',

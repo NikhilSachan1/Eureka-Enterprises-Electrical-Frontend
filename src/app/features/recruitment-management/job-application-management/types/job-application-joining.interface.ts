@@ -25,6 +25,9 @@ export interface IJobApplicationJoiningCard {
 /** The joining panel: the letter, if any, and what HR can do. */
 export interface IJobApplicationJoiningView {
   card: IJobApplicationJoiningCard | null;
+  /** The offer is accepted and no letter went out yet: HR can preview the draft. */
+  canPreview: boolean;
+  /** Also needs the joining day to have come. */
   canSend: boolean;
   canMarkJoined: boolean;
   /** The letter is accepted but the joining date has not come: why Mark as joined is off. */

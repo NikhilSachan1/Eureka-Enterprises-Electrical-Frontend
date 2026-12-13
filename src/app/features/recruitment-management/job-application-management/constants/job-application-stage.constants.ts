@@ -129,7 +129,7 @@ export const JOB_APPLICATION_OFFER_STAGE_TONE: Record<
 export const JOB_APPLICATION_OFFER_STATUS_LABEL: Record<EOfferStatus, string> =
   {
     [EOfferStatus.SENT]: 'Awaiting reply',
-    [EOfferStatus.COUNTERED]: 'Counter-offer',
+    [EOfferStatus.COUNTERED]: 'Changes asked',
     [EOfferStatus.ACCEPTED]: 'Accepted',
     [EOfferStatus.DECLINED]: 'Declined',
     [EOfferStatus.REVISED]: 'Revised',
@@ -206,7 +206,7 @@ export const JOB_APPLICATION_NOW_FACT_LABELS = {
   SKIPPED_BY: 'Skipped by',
   SKIPPED_ON: 'Skipped on',
   REASON: 'Reason',
-  LETTER: 'Joining letter',
+  LETTER: 'Appointment letter',
   REFERENCE: 'Reference',
   EMPLOYEE_CODE: 'Employee code',
 } as const;

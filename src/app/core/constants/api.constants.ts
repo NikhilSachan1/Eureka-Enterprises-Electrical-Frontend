@@ -203,6 +203,7 @@ export const API_ROUTES = {
     OFFERS: {
       GET: (offerId: string) => `career/offers/${offerId}`,
       ACCEPT: (offerId: string) => `career/offers/${offerId}/accept`,
+      LETTER: (offerId: string) => `career/offers/${offerId}/letter`,
       DECLINE: (offerId: string) => `career/offers/${offerId}/decline`,
       COUNTER: (offerId: string) => `career/offers/${offerId}/counter`,
       JOINING: (offerId: string) => `career/offers/${offerId}/joining`,
@@ -268,6 +269,8 @@ export const API_ROUTES = {
         `job-applications/${applicationId}/offers/${offerId}/withdraw`,
       AMEND_OFFER: (applicationId: string, offerId: string) =>
         `job-applications/${applicationId}/offers/${offerId}/amend`,
+      OFFER_LETTER: (applicationId: string, offerId: string) =>
+        `job-applications/${applicationId}/offers/${offerId}/letter`,
       JOINING: (applicationId: string) =>
         `job-applications/${applicationId}/joining`,
       JOINING_LETTER: (applicationId: string) =>

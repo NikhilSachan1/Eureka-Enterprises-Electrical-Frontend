@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { LoggerService } from '@core/services';
 import {
@@ -17,6 +18,7 @@ import {
   NotificationService,
 } from '@shared/services';
 import { IDialogActionHandler, IEnhancedForm } from '@shared/types';
+import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { transformDateFormat } from '@shared/utility';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import {
@@ -33,10 +35,13 @@ import {
   ICareerOfferDeclineForm,
 } from '../../types/career-offer.interface';
 
-/** Popup body for accepting, declining or asking for changes to an offer, or accepting its joining letter. */
+/**
+ * Popup body for accepting, declining or asking for changes to an offer letter, or accepting the
+ * appointment letter. Accepting a letter needs the "I have read the company policies" tick.
+ */
 @Component({
   selector: 'app-career-offer-response',
-  imports: [ReactiveFormsModule, InputFieldComponent],
+  imports: [ReactiveFormsModule, InputFieldComponent, RouterLink],
   templateUrl: './career-offer-response.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -61,6 +66,13 @@ export class CareerOfferResponseComponent implements IDialogActionHandler {
   protected readonly text = CAREER_OFFER_PAGE_TEXT;
   protected readonly EResponse = ECareerOfferResponse;
   private readonly isSending = signal(false);
+  /** "I have read the company policies". */
+  protected readonly policyAccepted = signal(false);
+  protected readonly policiesLink = [
+    '/',
+    ROUTE_BASE_PATHS.CAREER.BASE,
+    ROUTES.CAREER.POLICIES,
+  ];
 
   protected readonly counterForm: IEnhancedForm<ICareerOfferCounterForm> =
     this.formService.createForm(CAREER_OFFER_COUNTER_FORM_CONFIG, {
@@ -102,22 +114,33 @@ export class CareerOfferResponseComponent implements IDialogActionHandler {
   /** Null while a form is not filled in properly. */
   private request(): Observable<ICandidateOfferMessageResponseDto> | null {
     const offerId = this.offerId();
-    switch (this.response()) {
+    const response = this.response();
+    const isAccept =
+      response === ECareerOfferResponse.ACCEPT ||
+      response === ECareerOfferResponse.ACCEPT_JOINING;
+    if (isAccept && !this.policyAccepted()) {
+      this.notificationService.error(this.text.POLICY_REQUIRED);
+      return null;
+    }
+    switch (response) {
       case ECareerOfferResponse.ACCEPT:
-        return this.offerService.accept(offerId);
+        return this.offerService.accept(offerId, { policyAccepted: true });
       case ECareerOfferResponse.ACCEPT_JOINING:
-        return this.joiningService.accept(offerId);
+        return this.joiningService.accept(offerId, { policyAccepted: true });
       case ECareerOfferResponse.COUNTER: {
         if (!this.counterForm.validateAndMarkTouched()) {
           return null;
         }
-        const { expectedGross, joiningDate, message } =
+        const { expectedGross, joiningDate, noticePeriodDays, message } =
           this.counterForm.getData();
         return this.offerService.counter(offerId, {
-          expectedGross: Number(expectedGross),
+          ...(expectedGross ? { expectedGross: Number(expectedGross) } : {}),
           ...(joiningDate
             ? { joiningDate: transformDateFormat(joiningDate) }
             : {}),
+          ...(noticePeriodDays === null || noticePeriodDays === undefined
+            ? {}
+            : { noticePeriodDays: Number(noticePeriodDays) }),
           message: message ?? '',
         });
       }

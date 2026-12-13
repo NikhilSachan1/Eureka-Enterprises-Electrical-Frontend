@@ -19,8 +19,8 @@ export interface IOfferSalaryLine {
 
 /** What the candidate asked for. */
 export interface IOfferCounterView {
-  expected: string;
-  joiningOn: string | null;
+  /** "Salary: ₹45,000 / month", "Joining date: 5 Jan 2027", "Notice period: 60 days" */
+  asks: string[];
   message: string;
   at: string;
 }
@@ -60,16 +60,22 @@ export interface IOfferView {
   events: IOfferEventLine[];
 }
 
-/** The "ask for changes" form on the candidate's offer page. */
+/** The "ask for changes" popup on My applications. */
 export interface ICareerOfferCounterForm {
   expectedGross: number | null;
   joiningDate: Date | null;
+  noticePeriodDays: number | null;
   message: string | null;
   [key: string]: unknown;
 }
 
-/** The "decline" form on the candidate's offer page. */
+/** The "decline" popup on My applications. */
 export interface ICareerOfferDeclineForm {
   reason: string | null;
   [key: string]: unknown;
+}
+
+/** What the salary breakup drawer shows. */
+export interface ICareerOfferBreakupDrawerData {
+  offer: IOfferView;
 }

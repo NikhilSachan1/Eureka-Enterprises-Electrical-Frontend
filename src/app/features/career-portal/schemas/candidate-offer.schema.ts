@@ -31,8 +31,10 @@ export const OfferSalarySchema = z.looseObject({
 });
 
 export const OfferCounterSchema = z.looseObject({
-  expectedGross: z.number(),
+  /** Null when the candidate did not ask for a different salary. */
+  expectedGross: z.number().nullable(),
   joiningDate: z.string().nullable(),
+  noticePeriodDays: z.number().int().nullable().optional(),
   message: z.string(),
   at: z.string(),
 });
@@ -115,11 +117,23 @@ export const CandidateOfferDeclineRequestSchema = z
 
 export const CandidateOfferCounterRequestSchema = z
   .object({
-    expectedGross: z.number().positive(),
+    expectedGross: z.number().positive().optional(),
     joiningDate: z.string().optional(),
+    noticePeriodDays: z.number().int().nonnegative().optional(),
     message: z.string().trim().min(1),
   })
   .strict();
+
+/** Accepting an offer or appointment letter: "I have read the company policies". */
+export const AcceptLetterRequestSchema = z
+  .object({ policyAccepted: z.literal(true) })
+  .strict();
+
+/** A link to a letter PDF. */
+export const OfferLetterLinkSchema = z.looseObject({
+  url: z.string().min(1),
+  key: z.string().min(1),
+});
 
 export const CandidateOfferMessageResponseSchema = z.looseObject({
   message: z.string(),

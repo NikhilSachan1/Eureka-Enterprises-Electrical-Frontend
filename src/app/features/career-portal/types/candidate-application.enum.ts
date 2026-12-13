@@ -33,7 +33,12 @@ export enum ECareerSkipStage {
 /** What the button on an activity row opens. */
 export enum ECareerFeedActionKind {
   TEST = 'TEST',
-  OFFER = 'OFFER',
+  /** The offer letter PDF. */
+  OFFER_LETTER = 'OFFER_LETTER',
+  /** The full salary structure, in a drawer. */
+  SALARY_BREAKUP = 'SALARY_BREAKUP',
+  /** The appointment letter PDF. */
+  APPOINTMENT_LETTER = 'APPOINTMENT_LETTER',
   URL = 'URL',
 }
 

@@ -10,6 +10,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import { NotificationService } from '@shared/services';
+import { ESkeletonVariant } from '@shared/types';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { CompanyPolicyService } from '../../services/company-policy.service';
 import {
   COMPANY_POLICY_MESSAGES,
@@ -25,7 +27,7 @@ import { CompanyPolicyContentComponent } from '../company-policy-content/company
 /** Every saved version of one policy, newest first, with who saved it and when. */
 @Component({
   selector: 'app-company-policy-history',
-  imports: [CompanyPolicyContentComponent],
+  imports: [CompanyPolicyContentComponent, SkeletonComponent],
   templateUrl: './company-policy-history.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -40,6 +42,7 @@ export class CompanyPolicyHistoryComponent implements OnInit {
   protected readonly items = signal<ICompanyPolicyVersionItem[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly text = COMPANY_POLICY_TEXT.HISTORY;
+  protected readonly ESkeletonVariant = ESkeletonVariant;
 
   ngOnInit(): void {
     this.companyPolicyService

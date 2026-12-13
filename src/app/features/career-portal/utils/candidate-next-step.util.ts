@@ -27,10 +27,20 @@ import {
 import { formatInterviewTime } from './candidate-interview.util';
 import { formatMoney, formatOfferDay } from './candidate-offer.util';
 import { ICandidateOfferSummaryDto } from '../types/candidate-offer.dto';
-import { EOfferStatus } from '../types/candidate-offer.enum';
+import {
+  ECareerOfferResponse,
+  EOfferStatus,
+} from '../types/candidate-offer.enum';
 import { EJoiningStatus } from '../types/candidate-joining.enum';
 
 const TEXT = CAREER_NEXT_STEP_TEXT;
+
+/** What a candidate can answer to an open offer. */
+const OFFER_ANSWERS: ECareerOfferResponse[] = [
+  ECareerOfferResponse.ACCEPT,
+  ECareerOfferResponse.COUNTER,
+  ECareerOfferResponse.DECLINE,
+];
 
 const step = (
   tone: ENextStepTone,
@@ -41,7 +51,7 @@ const step = (
   badge: CAREER_NEXT_STEP_BADGES[tone],
   ...text,
   testAction: null,
-  offerAction: null,
+  offerResponse: null,
   joinUrl: null,
   detail: null,
   note: null,
@@ -102,8 +112,12 @@ const offerStep = (
   if (!offer) {
     return step(ENextStepTone.WAITING, TEXT.OFFERED);
   }
-  const offerAction = { label: TEXT.VIEW_OFFER, offerId: offer.id };
   const joiningOn = formatOfferDay(offer.joiningDate);
+  const answers = (
+    responses: ECareerOfferResponse[]
+  ): Partial<ICareerNextStep> => ({
+    offerResponse: { offerId: offer.id, joiningOn, responses },
+  });
   if (offer.canRespond) {
     return step(
       ENextStepTone.ACTION,
@@ -113,34 +127,31 @@ const offerStep = (
         joiningOn,
         formatOfferDay(offer.validUntil)
       ),
-      { offerAction }
+      answers(OFFER_ANSWERS)
     );
   }
   if (offer.isExpired) {
-    return step(ENextStepTone.WAITING, TEXT.OFFER_EXPIRED, { offerAction });
+    return step(ENextStepTone.WAITING, TEXT.OFFER_EXPIRED);
   }
   switch (offer.status) {
     case EOfferStatus.COUNTERED:
-      return step(ENextStepTone.WAITING, TEXT.OFFER_COUNTERED, {
-        offerAction,
-      });
+      return step(ENextStepTone.WAITING, TEXT.OFFER_COUNTERED);
     case EOfferStatus.ACCEPTED:
       if (offer.joiningStatus === EJoiningStatus.SENT) {
         return step(
           ENextStepTone.ACTION,
           TEXT.JOINING_LETTER_READY(joiningOn),
-          { offerAction }
+          answers([ECareerOfferResponse.ACCEPT_JOINING])
         );
       }
       return step(
         ENextStepTone.GOOD,
         offer.joiningStatus === EJoiningStatus.ACCEPTED
           ? TEXT.JOINING_LETTER_ACCEPTED(joiningOn)
-          : TEXT.OFFER_ACCEPTED(joiningOn),
-        { offerAction }
+          : TEXT.OFFER_ACCEPTED(joiningOn)
       );
     default:
-      return step(ENextStepTone.WAITING, TEXT.OFFERED, { offerAction });
+      return step(ENextStepTone.WAITING, TEXT.OFFERED);
   }
 };
 

@@ -3,27 +3,20 @@ import { Observable } from 'rxjs';
 import { ApiService } from '@core/services';
 import { API_ROUTES } from '@core/constants';
 import {
-  CandidateJoiningResponseSchema,
+  AcceptLetterRequestSchema,
   JoiningLetterLinkSchema,
   JoiningMessageResponseSchema,
 } from '../schemas';
 import {
-  ICandidateJoiningResponseDto,
   IJoiningLetterLinkDto,
   IJoiningMessageResponseDto,
 } from '../types/candidate-joining.dto';
+import { IAcceptLetterRequestDto } from '../types/candidate-offer.dto';
 
-/** The candidate's joining letter: read it and accept it. */
+/** The candidate's appointment letter: read it and accept it. */
 @Injectable({ providedIn: 'root' })
 export class CandidateJoiningService {
   private readonly apiService = inject(ApiService);
-
-  get(offerId: string): Observable<ICandidateJoiningResponseDto> {
-    return this.apiService.getValidated(
-      API_ROUTES.CAREER.OFFERS.JOINING(offerId),
-      { response: CandidateJoiningResponseSchema }
-    );
-  }
 
   getLetter(offerId: string): Observable<IJoiningLetterLinkDto> {
     return this.apiService.getValidated(
@@ -32,11 +25,17 @@ export class CandidateJoiningService {
     );
   }
 
-  accept(offerId: string): Observable<IJoiningMessageResponseDto> {
+  accept(
+    offerId: string,
+    body: IAcceptLetterRequestDto
+  ): Observable<IJoiningMessageResponseDto> {
     return this.apiService.postValidated(
       API_ROUTES.CAREER.OFFERS.JOINING_ACCEPT(offerId),
-      { response: JoiningMessageResponseSchema },
-      {}
+      {
+        request: AcceptLetterRequestSchema,
+        response: JoiningMessageResponseSchema,
+      },
+      body
     );
   }
 }

@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import { JOB_APPLICATION_OFFER_MESSAGES } from '../../constants/job-application-offer.constants';
-import { StatusPillJobApplicationComponent } from '../status-pill-job-application/status-pill-job-application.component';
 import { IJobApplicationOfferDrawerData } from '../../types/job-application-offer.interface';
 
-/** One offer version's structure in a side drawer: the headline money, key terms and the breakup. */
+/** One offer version's salary breakup in a side drawer; the card already shows the terms. */
 @Component({
   selector: 'app-offer-detail-job-application',
-  imports: [StatusPillJobApplicationComponent],
   templateUrl: './offer-detail-job-application.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

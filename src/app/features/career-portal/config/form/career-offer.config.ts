@@ -7,7 +7,10 @@ import {
   ICareerOfferDeclineForm,
 } from '../../types/career-offer.interface';
 
-/** Ask HR for a different monthly salary and, if needed, another joining date. */
+/**
+ * Ask HR for changes: a different salary, joining date or notice period, each optional, and
+ * anything else in the message.
+ */
 export const CAREER_OFFER_COUNTER_FORM_CONFIG: IFormConfig<ICareerOfferCounterForm> =
   {
     fields: {
@@ -15,7 +18,7 @@ export const CAREER_OFFER_COUNTER_FORM_CONFIG: IFormConfig<ICareerOfferCounterFo
         fieldType: EDataType.NUMBER,
         id: 'career-offer-expected',
         fieldName: 'expectedGross',
-        label: 'Monthly gross salary you expect',
+        label: 'Monthly gross salary you expect (optional)',
         hint: 'Before PF and other deductions, per month.',
         numberConfig: {
           mode: EInputNumberMode.Currency,
@@ -24,7 +27,23 @@ export const CAREER_OFFER_COUNTER_FORM_CONFIG: IFormConfig<ICareerOfferCounterFo
           maximumBoundaryValue: CAREER_OFFER_LIMITS.MAX_MONTHLY,
           maximumFractionDigits: 0,
         },
-        validators: [Validators.required, Validators.min(1)],
+        validators: [Validators.min(1)],
+      },
+      noticePeriodDays: {
+        fieldType: EDataType.NUMBER,
+        id: 'career-offer-notice',
+        fieldName: 'noticePeriodDays',
+        label: 'Notice period you want, in days (optional)',
+        hint: 'After confirmation. Leave empty to keep the offered notice period.',
+        numberConfig: {
+          minimumBoundaryValue: 0,
+          maximumBoundaryValue: CAREER_OFFER_LIMITS.MAX_NOTICE_DAYS,
+          maximumFractionDigits: 0,
+        },
+        validators: [
+          Validators.min(0),
+          Validators.max(CAREER_OFFER_LIMITS.MAX_NOTICE_DAYS),
+        ],
       },
       joiningDate: {
         fieldType: EDataType.DATE,
@@ -37,8 +56,8 @@ export const CAREER_OFFER_COUNTER_FORM_CONFIG: IFormConfig<ICareerOfferCounterFo
         fieldType: EDataType.TEXT_AREA,
         id: 'career-offer-message',
         fieldName: 'message',
-        label: 'Message for HR',
-        hint: 'Say what you would like changed and why.',
+        label: 'What would you like to change, and why?',
+        hint: 'Anything else too: location, probation, benefits, documents…',
         validators: [
           Validators.required,
           Validators.maxLength(CAREER_OFFER_LIMITS.NOTE_MAX),

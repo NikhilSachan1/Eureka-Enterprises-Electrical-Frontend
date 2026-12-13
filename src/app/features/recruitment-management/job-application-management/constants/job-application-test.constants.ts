@@ -78,13 +78,13 @@ export const JOB_APPLICATION_TEST_ACTIONS = {
     actionType: EButtonActionType.CANCEL,
     label: 'Cancel Test',
     icon: ICONS.ACTIONS.BAN,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.DANGER,
   },
   CHANGE_RESULT: {
     actionType: EButtonActionType.EDIT,
     label: 'Change Result',
     icon: ICONS.ACTIONS.EDIT,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.WARNING,
   },
 } as const satisfies Record<string, IJobApplicationTestAction>;
 
@@ -203,5 +203,5 @@ export const JOB_APPLICATION_VIEW_ANSWERS_ACTION: IJobApplicationTestAction = {
   actionType: EButtonActionType.VIEW,
   label: 'View Answers',
   icon: ICONS.ACTIONS.EYE,
-  severity: EButtonSeverity.SECONDARY,
+  severity: EButtonSeverity.INFO,
 };

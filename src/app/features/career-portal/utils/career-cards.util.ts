@@ -66,7 +66,12 @@ import {
 } from '../types/candidate.interface';
 import { formatCareerDateTime } from './career-date.util';
 import { formatInterviewTime } from './candidate-interview.util';
-import { formatMoney, formatOfferDay } from './candidate-offer.util';
+import {
+  formatMoney,
+  formatOfferDay,
+  toCounterAsks,
+  toOfferChangeLines,
+} from './candidate-offer.util';
 
 const TEXT = CAREER_CARD_TEXT;
 const NOTE = EJobApplicationCardNoteTone;
@@ -97,7 +102,7 @@ const card = (
   steps: [],
   notes: [],
   isMuted: false,
-  action: null,
+  actions: [],
   ...extra,
 });
 
@@ -440,14 +445,16 @@ const testCards = (application: TApplication): ICareerStageCardView[] =>
         ],
         steps: inOrder(steps),
         notes,
-        action: actionLabel
-          ? action(
-              ECareerFeedActionKind.TEST,
-              test.id,
-              actionLabel,
-              'pi pi-play'
-            )
-          : null,
+        actions: actionLabel
+          ? [
+              action(
+                ECareerFeedActionKind.TEST,
+                test.id,
+                actionLabel,
+                'pi pi-play'
+              ),
+            ]
+          : [],
       }
     );
   });
@@ -638,15 +645,17 @@ const roundCards = (
         fields,
         steps: inOrder(steps),
         notes,
-        action:
+        actions:
           isOpen && round.meetingLink
-            ? action(
-                ECareerFeedActionKind.URL,
-                round.meetingLink,
-                r.JOIN,
-                'pi pi-video'
-              )
-            : null,
+            ? [
+                action(
+                  ECareerFeedActionKind.URL,
+                  round.meetingLink,
+                  r.JOIN,
+                  'pi pi-video'
+                ),
+              ]
+            : [],
       }
     );
   });
@@ -688,6 +697,18 @@ const OPEN_OFFER_STATUSES: readonly EOfferStatus[] = [
   EOfferStatus.COUNTERED,
 ];
 
+/** An offer step's note on the card: what the candidate asked for, or which terms HR changed, then the message. */
+const offerNoteText = (
+  offer: NonNullable<TApplication['offer']>,
+  event: NonNullable<TApplication['offer']>['events'][number]
+): string | null => {
+  const lines =
+    event.kind === EOfferEventKind.COUNTERED && offer.counter
+      ? toCounterAsks(offer.counter)
+      : toOfferChangeLines(event.changes);
+  return [...lines, event.note ?? ''].filter(Boolean).join('\n') || null;
+};
+
 /** The newest offer: key terms, its steps, and what each side wrote. */
 const offerCard = (application: TApplication): ICareerStageCardView | null => {
   const { offer } = application;
@@ -717,6 +738,7 @@ const offerCard = (application: TApplication): ICareerStageCardView | null => {
     fields: [
       field(o.FIELD.DESIGNATION, offer.designation),
       field(o.FIELD.GROSS, formatMoney(offer.salary.grossSalary)),
+      field(o.FIELD.TAKE_HOME, formatMoney(offer.salary.netSalary)),
       field(o.FIELD.CTC, formatMoney(offer.salary.annualCtc)),
       field(o.FIELD.JOINING, formatOfferDay(offer.joiningDate)),
       ...(OPEN_OFFER_STATUSES.includes(offer.status) && !offer.isExpired
@@ -724,6 +746,23 @@ const offerCard = (application: TApplication): ICareerStageCardView | null => {
         : []),
       ...(offer.workLocation
         ? [field(o.FIELD.LOCATION, offer.workLocation)]
+        : []),
+      field(
+        o.FIELD.PROBATION,
+        offer.isProbation && offer.probationMonths
+          ? OFFER_TEXT.PROBATION(
+              offer.probationMonths,
+              offer.probationNoticeDays
+            )
+          : OFFER_TEXT.NO_PROBATION
+      ),
+      field(o.FIELD.NOTICE, OFFER_TEXT.NOTICE(offer.noticePeriodDays)),
+      ...(offer.terms
+        ? [
+            field(o.FIELD.OTHER_TERMS, offer.terms, {
+              valueClass: 'whitespace-pre-line',
+            }),
+          ]
         : []),
     ],
     steps: events.map(event =>
@@ -737,20 +776,34 @@ const offerCard = (application: TApplication): ICareerStageCardView | null => {
         OFFER_NOTE_TONE[event.kind]
       )
     ),
-    notes: events.flatMap(event =>
-      event.note
+    notes: events.flatMap(event => {
+      const text = offerNoteText(offer, event);
+      return text
         ? [
             toCardNote({
               label: OFFER_TEXT.EVENT[event.kind](offer.version),
-              text: event.note,
+              text,
               byName: byOf(event.actorType, event.actorName),
               at: when(event.at),
               tone: OFFER_NOTE_TONE[event.kind],
             }),
           ]
-        : []
-    ),
-    action: action(ECareerFeedActionKind.OFFER, offer.id, o.VIEW, 'pi pi-eye'),
+        : [];
+    }),
+    actions: [
+      action(
+        ECareerFeedActionKind.OFFER_LETTER,
+        offer.id,
+        o.LETTER,
+        'pi pi-file-pdf'
+      ),
+      action(
+        ECareerFeedActionKind.SALARY_BREAKUP,
+        offer.id,
+        o.BREAKUP,
+        'pi pi-table'
+      ),
+    ],
   });
 };
 
@@ -838,12 +891,14 @@ const joiningCard = (
             ]
           : []
       ),
-      action: action(
-        ECareerFeedActionKind.OFFER,
-        offer.id,
-        j.VIEW,
-        'pi pi-eye'
-      ),
+      actions: [
+        action(
+          ECareerFeedActionKind.APPOINTMENT_LETTER,
+          offer.id,
+          j.VIEW,
+          'pi pi-file-pdf'
+        ),
+      ],
     }
   );
 };

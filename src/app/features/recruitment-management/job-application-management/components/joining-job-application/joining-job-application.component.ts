@@ -76,17 +76,21 @@ export class JoiningJobApplicationComponent implements OnInit {
     const panel = this.panel();
     return panel ? toJobApplicationJoiningView(panel) : null;
   });
-  /** Before the letter goes out: preview the draft, then send it. */
+  /** Before the letter goes out: preview the draft any time, send it from the joining day. */
   protected readonly sendActions = computed<
     IJobApplicationJoiningActionButton[]
   >(() => {
     const buttons = JOB_APPLICATION_JOINING_ACTION_BUTTONS;
-    return this.canManage() && this.view()?.canSend
-      ? [
-          buttons[EJobApplicationJoiningAction.PREVIEW],
-          buttons[EJobApplicationJoiningAction.SEND],
-        ]
-      : [];
+    const view = this.view();
+    if (!this.canManage() || !view) {
+      return [];
+    }
+    return [
+      ...(view.canPreview
+        ? [buttons[EJobApplicationJoiningAction.PREVIEW]]
+        : []),
+      ...(view.canSend ? [buttons[EJobApplicationJoiningAction.SEND]] : []),
+    ];
   });
   /** On the letter card: open it, and mark the joining once it is due. */
   protected readonly cardActions = computed<
@@ -128,7 +132,7 @@ export class JoiningJobApplicationComponent implements OnInit {
         },
         error: error => {
           this.notificationService.error(this.messages.ERROR.LOAD);
-          this.logger.error('Could not load the joining letter', error);
+          this.logger.error('Could not load the appointment letter', error);
         },
       });
   }
@@ -160,7 +164,7 @@ export class JoiningJobApplicationComponent implements OnInit {
           },
           error: error => {
             this.notificationService.error(this.messages.ERROR.LOAD);
-            this.logger.error('Could not load the joining letter', error);
+            this.logger.error('Could not load the appointment letter', error);
           },
         });
       return;
@@ -225,7 +229,7 @@ export class JoiningJobApplicationComponent implements OnInit {
           ]),
         error: error => {
           this.notificationService.error(this.messages.ERROR.LETTER);
-          this.logger.error('Could not open the joining letter', error);
+          this.logger.error('Could not open the appointment letter', error);
         },
       });
   }

@@ -46,7 +46,7 @@ export const JOURNEY_TEXT = {
   OFFER_EXPIRED: 'Expired',
   OFFER: {
     [EOfferStatus.SENT]: 'Waiting for reply',
-    [EOfferStatus.COUNTERED]: 'Counter-offer',
+    [EOfferStatus.COUNTERED]: 'Changes asked',
     [EOfferStatus.ACCEPTED]: 'Accepted',
     [EOfferStatus.DECLINED]: 'Declined',
     [EOfferStatus.REVISED]: 'Revised',

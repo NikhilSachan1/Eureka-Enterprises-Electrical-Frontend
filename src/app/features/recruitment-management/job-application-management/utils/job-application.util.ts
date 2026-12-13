@@ -9,6 +9,7 @@ import {
 import { formatInterviewTime } from '@features/career-portal/utils/candidate-interview.util';
 import {
   formatMoney,
+  toCounterAsks,
   formatOfferDay,
   toOfferChangeLines,
 } from '@features/career-portal/utils/candidate-offer.util';
@@ -468,14 +469,15 @@ const offerHistoryDetail = (
         formatOfferDay(offer.joiningDate)
       );
     case EApplicationHistoryKind.OFFER_COUNTERED:
-      return offer.counterGross === null
-        ? null
-        : text.OFFER_COUNTER(
-            formatMoney(offer.counterGross),
-            offer.counterJoiningDate
-              ? formatOfferDay(offer.counterJoiningDate)
-              : null
-          );
+      return (
+        toCounterAsks({
+          expectedGross: offer.counterGross,
+          joiningDate: offer.counterJoiningDate,
+          noticePeriodDays: offer.counterNoticePeriodDays ?? null,
+          message: '',
+          at: '',
+        }).join(' · ') || null
+      );
     case EApplicationHistoryKind.OFFER_AMENDED:
       return toOfferChangeLines(offer.changes).join(' · ') || null;
     default:

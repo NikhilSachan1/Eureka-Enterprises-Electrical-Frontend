@@ -266,23 +266,30 @@ export const CAREER_CARD_TEXT = {
     FIELD: {
       DESIGNATION: { label: 'Designation', icon: 'pi pi-id-card' },
       GROSS: { label: 'Monthly gross', icon: 'pi pi-wallet' },
+      TAKE_HOME: { label: 'Monthly take-home', icon: 'pi pi-money-bill' },
       CTC: { label: 'Yearly CTC', icon: 'pi pi-chart-line' },
       JOINING: { label: 'Joining date', icon: 'pi pi-calendar' },
       REPLY_BY: { label: 'Reply by', icon: 'pi pi-hourglass' },
       LOCATION: { label: 'Work location', icon: 'pi pi-map-marker' },
+      PROBATION: { label: 'Probation', icon: 'pi pi-clock' },
+      NOTICE: { label: 'Notice period', icon: 'pi pi-sign-out' },
+      OTHER_TERMS: { label: 'Other terms', icon: 'pi pi-align-left' },
     },
-    VIEW: 'View offer',
+    LETTER: 'Offer letter',
+    BREAKUP: 'Salary breakup',
   },
   JOINING: {
-    TITLE: 'Joining letter',
+    TITLE: 'Appointment letter',
     SUBTITLE: (day: string) => `Report on ${day}`,
-    VIEW: 'View letter',
+    VIEW: 'Appointment letter',
   },
 } as const;
 
 export const CAREER_STAGE_TEXT = {
   STAGE_OF: (stage: number, total: number) => `Stage ${stage} of ${total}`,
   CURRENT: 'You are here',
+  /** The joining stage before HR releases the appointment letter. */
+  LETTER_DUE: 'Appointment letter on your joining day',
   UPDATES: 'Updates',
   EMPTY_DONE: 'Nothing from HR at this stage.',
   EMPTY_UPCOMING:

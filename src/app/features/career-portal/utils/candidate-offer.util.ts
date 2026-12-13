@@ -49,6 +49,26 @@ export const formatOfferDay = (day: string): string => {
 export const formatOfferDateTime = (at: string): string =>
   dateTimeLabel.format(new Date(at));
 
+/** What the candidate asked to change, one line each; empty when only the message says it. */
+export const toCounterAsks = (
+  counter: NonNullable<IOfferTermsDto['counter']>
+): string[] => [
+  ...(counter.expectedGross === null
+    ? []
+    : [
+        TEXT.COUNTER_ASK.SALARY(
+          TEXT.PER_MONTH(formatMoney(counter.expectedGross))
+        ),
+      ]),
+  ...(counter.joiningDate
+    ? [TEXT.COUNTER_ASK.JOINING(formatOfferDay(counter.joiningDate))]
+    : []),
+  ...(counter.noticePeriodDays === null ||
+  counter.noticePeriodDays === undefined
+    ? []
+    : [TEXT.COUNTER_ASK.NOTICE(counter.noticePeriodDays)]),
+];
+
 const line = (label: string, monthly: number): IOfferSalaryLine => ({
   label,
   monthly: formatMoney(monthly),
@@ -171,10 +191,7 @@ export const toOfferView = (
     otherTerms: offer.terms,
     counter: offer.counter
       ? {
-          expected: TEXT.PER_MONTH(formatMoney(offer.counter.expectedGross)),
-          joiningOn: offer.counter.joiningDate
-            ? formatOfferDay(offer.counter.joiningDate)
-            : null,
+          asks: toCounterAsks(offer.counter),
           message: offer.counter.message,
           at: formatOfferDateTime(offer.counter.at),
         }

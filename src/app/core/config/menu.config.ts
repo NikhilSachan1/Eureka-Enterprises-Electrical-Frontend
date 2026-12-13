@@ -436,11 +436,6 @@ export const appMenu: ApplicationMenu = {
           basePath: ROUTE_BASE_PATHS.COMPANY_POLICY,
           children: [
             {
-              label: 'Our Policies',
-              icon: ICONS.COMMON.BOOK,
-              routerLink: ROUTES.COMPANY_POLICY.VIEW,
-            },
-            {
               label: 'Manage Policies',
               icon: ICONS.SETTINGS.COG,
               routerLink: ROUTES.COMPANY_POLICY.MANAGE,

@@ -7,6 +7,8 @@ import {
   CandidateOfferViewSchema,
   OfferEventSchema,
   OfferTermsSchema,
+  AcceptLetterRequestSchema,
+  OfferLetterLinkSchema,
 } from '../schemas/candidate-offer.schema';
 
 export type IOfferTermsDto = z.infer<typeof OfferTermsSchema>;
@@ -24,3 +26,6 @@ export type ICandidateOfferCounterRequestDto = z.infer<
 export type ICandidateOfferMessageResponseDto = z.infer<
   typeof CandidateOfferMessageResponseSchema
 >;
+
+export type IAcceptLetterRequestDto = z.input<typeof AcceptLetterRequestSchema>;
+export type IOfferLetterLinkDto = z.infer<typeof OfferLetterLinkSchema>;

@@ -111,6 +111,15 @@ const offerCardFields = (
     ...(location ? [{ ...card.LOCATION, value: location }] : []),
     ...(probation ? [{ ...card.PROBATION, value: probation }] : []),
     ...(notice ? [{ ...card.NOTICE, value: notice }] : []),
+    ...(view.otherTerms
+      ? [
+          {
+            ...card.OTHER_TERMS,
+            value: view.otherTerms,
+            valueClass: 'whitespace-pre-line',
+          },
+        ]
+      : []),
   ];
 };
 
@@ -127,11 +136,7 @@ const offerCardNotes = (
       const meta = card.EVENT[event.kind];
       const text =
         event.kind === EOfferEventKind.COUNTERED && counter
-          ? card.COUNTER_TEXT(
-              counter.expected,
-              counter.joiningOn,
-              counter.message
-            )
+          ? card.COUNTER_TEXT(counter.asks, counter.message)
           : event.note;
       const changes = toOfferChangeLines(event.changes);
       return text

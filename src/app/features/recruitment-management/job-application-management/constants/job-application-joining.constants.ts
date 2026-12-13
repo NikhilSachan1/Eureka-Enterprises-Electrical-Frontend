@@ -24,11 +24,11 @@ export const JOB_APPLICATION_JOINING_ACTION_BUTTONS: Record<
     action: EJobApplicationJoiningAction.PREVIEW,
     label: 'Preview Letter',
     icon: ICONS.ACTIONS.EYE,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.INFO,
   },
   [EJobApplicationJoiningAction.SEND]: {
     action: EJobApplicationJoiningAction.SEND,
-    label: 'Send Joining Letter',
+    label: 'Release Appointment Letter',
     icon: ICONS.ACTIONS.SEND,
     severity: EButtonSeverity.PRIMARY,
   },
@@ -36,7 +36,7 @@ export const JOB_APPLICATION_JOINING_ACTION_BUTTONS: Record<
     action: EJobApplicationJoiningAction.VIEW,
     label: 'View Letter',
     icon: ICONS.ACTIONS.EYE,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.INFO,
   },
   [EJobApplicationJoiningAction.MARK_JOINED]: {
     action: EJobApplicationJoiningAction.MARK_JOINED,
@@ -142,19 +142,21 @@ export const JOB_APPLICATION_JOINING_CARD = {
 
 /** The joining panel on the application page. */
 export const JOB_APPLICATION_JOINING_MESSAGES = {
-  CARD_TITLE: 'Joining Letter',
-  /** "EE/JL/2026/3F2A91C0 · Issue 2" */
+  CARD_TITLE: 'Appointment Letter',
+  /** "EE/AL/2026/3F2A91C0 · Issue 2" */
   SUBTITLE: (ref: string, issue: number) =>
     issue > 1 ? `${ref} · Issue ${issue}` : ref,
-  NO_LETTER: 'No joining letter yet',
+  NO_LETTER: 'No appointment letter yet',
   NOT_READY:
-    'The joining letter can be sent once the candidate accepts the offer.',
+    'The appointment letter can be released once the candidate accepts the offer, on the joining day.',
   READY: (joiningOn: string) =>
-    `The candidate accepted the offer and joins on ${joiningOn}. Preview the joining letter, then send it.`,
+    `The candidate accepted the offer and joins on ${joiningOn}. Preview the appointment letter, then release it.`,
+  SEND_LOCKED: (joiningOn: string) =>
+    `The candidate accepted the offer. The appointment letter can be released on the joining day, ${joiningOn}. You can preview it now.`,
   MARK_JOINED_LOCKED: (joiningOn: string) =>
     `Available from ${joiningOn}, the joining date.`,
-  LETTER_FILE: (ref: string) => `Joining letter ${ref}.pdf`,
-  DRAFT_FILE: 'Joining letter (draft).pdf',
+  LETTER_FILE: (ref: string) => `Appointment letter ${ref}.pdf`,
+  DRAFT_FILE: 'Appointment letter (draft).pdf',
   HINT: {
     SEND_NOTE:
       'Optional. Shown to the candidate with the letter, e.g. what to bring on the first day.',
@@ -167,16 +169,16 @@ export const JOB_APPLICATION_JOINING_MESSAGES = {
   JOINS_AS_HINT:
     "From the job's employment type and the offer's probation. Saved on the employee record.",
   LOADING: {
-    SEND: { title: 'Sending', message: 'Sending the joining letter…' },
+    SEND: { title: 'Releasing', message: 'Releasing the appointment letter…' },
     JOINED: {
       title: 'Creating employee',
       message: 'Marking the joining and creating the employee…',
     },
-    LETTER: { title: 'Opening', message: 'Preparing the joining letter…' },
+    LETTER: { title: 'Opening', message: 'Preparing the appointment letter…' },
     PANEL: { title: 'Checking', message: 'Getting the next employee code…' },
   },
   ERROR: {
-    LOAD: 'Could not load the joining letter.',
-    LETTER: 'Could not open the joining letter.',
+    LOAD: 'Could not load the appointment letter.',
+    LETTER: 'Could not open the appointment letter.',
   },
 } as const;

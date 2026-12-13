@@ -106,9 +106,9 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
         : 'Offer sent, waiting for the candidate',
     message: `They can accept, decline or ask for changes until ${replyBy}.`,
   }),
-  OFFER_COUNTERED: (expected: string, offered: string) => ({
+  OFFER_COUNTERED: (asks: string | null) => ({
     title: 'The candidate asked for changes',
-    message: `They expect ${expected} a month against ${offered} offered. Send a revised offer, keep it as it is with a reply, or withdraw it.`,
+    message: `${asks ? `They asked for: ${asks}. ` : 'Read their message. '}Send a revised offer letter, keep it as it is with a reply, or withdraw it.`,
   }),
   OFFER_EXPIRED: (replyBy: string) => ({
     title: 'The offer expired without a reply',
@@ -123,16 +123,20 @@ export const JOB_APPLICATION_NEXT_STEP_TEXT = {
     message: 'The candidate has joined. Nothing more to do here.',
   },
   JOINING_SEND: (joiningOn: string) => ({
-    title: 'Offer accepted: send the joining letter',
-    message: `The candidate joins on ${joiningOn}. Open Joining below, preview the letter and send it.`,
+    title: 'Joining day: release the appointment letter',
+    message: `The candidate joins on ${joiningOn}. Open Joining below, preview the appointment letter and release it.`,
+  }),
+  JOINING_WAIT_DAY: (joiningOn: string) => ({
+    title: 'Offer accepted: appointment letter on the joining day',
+    message: `The candidate joins on ${joiningOn}. Release the appointment letter that day; you can preview it now.`,
   }),
   JOINING_SENT: (joiningOn: string) => ({
-    title: 'Joining letter sent, waiting for the candidate',
+    title: 'Appointment letter released, waiting for the candidate',
     message: `They read and accept it on their careers page. Joining on ${joiningOn}.`,
   }),
   JOINING_ACCEPTED: (joiningOn: string) => ({
-    title: 'Joining letter accepted',
-    message: `The candidate joins on ${joiningOn}. Mark the joining on that day, once they report.`,
+    title: 'Appointment letter accepted',
+    message: `The candidate joins on ${joiningOn}. Mark the joining once they report.`,
   }),
   JOINING_DUE: (joiningOn: string) => ({
     title: 'Joining day: mark the joining',

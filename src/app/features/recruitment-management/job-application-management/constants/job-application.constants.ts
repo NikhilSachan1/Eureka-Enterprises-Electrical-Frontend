@@ -231,21 +231,20 @@ export const JOB_APPLICATION_HISTORY_TEXT = {
   },
   /** Joining letter steps. */
   JOINING_TITLE: {
-    [EApplicationHistoryKind.JOINING_LETTER_SENT]: 'Joining letter sent',
+    [EApplicationHistoryKind.JOINING_LETTER_SENT]:
+      'Appointment letter released',
     [EApplicationHistoryKind.JOINING_LETTER_ACCEPTED]:
-      'Joining letter accepted',
+      'Appointment letter accepted',
     [EApplicationHistoryKind.JOINING_LETTER_REISSUED]:
-      'Joining letter re-issued after the offer changed',
+      'Appointment letter re-issued after the offer changed',
     [EApplicationHistoryKind.JOINED]: 'Joined: employee created',
-    [EApplicationHistoryKind.JOINING_CANCELLED]: 'Joining letter cancelled',
+    [EApplicationHistoryKind.JOINING_CANCELLED]: 'Appointment letter cancelled',
   },
   JOINING_REF: (ref: string) => `Ref ${ref}`,
   JOINING_EMPLOYEE: (code: string) => `Employee code ${code}`,
   /** "₹30,000 / month gross · ₹4,02,000 a year CTC · joining 5 Jan 2027" */
   OFFER_TERMS: (gross: string, ctc: string, joining: string) =>
     `${gross} / month gross · ${ctc} a year CTC · joining ${joining}`,
-  OFFER_COUNTER: (expected: string, joining: string | null) =>
-    `Expects ${expected} / month${joining ? ` · joining ${joining}` : ''}`,
   /** Raw test or interview result statuses, as shown in a correction. */
   RESULT_NAMES: {
     PASSED: 'Passed',

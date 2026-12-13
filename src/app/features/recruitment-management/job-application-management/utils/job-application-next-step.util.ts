@@ -24,7 +24,7 @@ import {
 } from './job-application-skip.util';
 import { EOfferStatus } from '@features/career-portal/types/candidate-offer.enum';
 import {
-  formatMoney,
+  toCounterAsks,
   formatOfferDay,
 } from '@features/career-portal/utils/candidate-offer.util';
 
@@ -177,7 +177,9 @@ const joiningStep = (
     return step(ENextStepTone.GOOD, TEXT.OFFER_ACCEPTED(joiningOn));
   }
   if (!letter) {
-    return step(ENextStepTone.ACTION, TEXT.JOINING_SEND(joiningOn));
+    return joining.canSend
+      ? step(ENextStepTone.ACTION, TEXT.JOINING_SEND(joiningOn))
+      : step(ENextStepTone.WAITING, TEXT.JOINING_WAIT_DAY(joiningOn));
   }
   if (letter.status === EJoiningStatus.SENT) {
     return step(ENextStepTone.WAITING, TEXT.JOINING_SENT(joiningOn));
@@ -201,8 +203,7 @@ const offerStep = (
     return step(
       ENextStepTone.ACTION,
       TEXT.OFFER_COUNTERED(
-        formatMoney(offer.counter?.expectedGross ?? 0),
-        formatMoney(offer.salary.grossSalary)
+        offer.counter ? toCounterAsks(offer.counter).join(', ') || null : null
       )
     );
   }

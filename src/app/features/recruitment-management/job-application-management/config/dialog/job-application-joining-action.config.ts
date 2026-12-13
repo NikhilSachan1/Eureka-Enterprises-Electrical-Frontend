@@ -7,19 +7,19 @@ import { ICONS } from '@shared/constants';
 import { JoiningActionJobApplicationComponent } from '../../components/joining-action-job-application/joining-action-job-application.component';
 import { EJobApplicationJoiningAction } from '../../types/job-application.enum';
 
-/** Send the joining letter and mark the joining; preview and view open the gallery instead. */
+/** Release the appointment letter and mark the joining; preview and view open the gallery instead. */
 export const JOB_APPLICATION_JOINING_ACTION_CONFIG_MAP: Partial<
   Record<EJobApplicationJoiningAction, IDialogActionConfig>
 > = {
   [EJobApplicationJoiningAction.SEND]: {
     dialogConfig: {
       ...CONFIRMATION_DIALOG_CONFIG,
-      header: 'Send the joining letter?',
+      header: 'Release the appointment letter?',
       message:
-        'The candidate sees the letter and its salary annexure on their careers page and accepts it there.',
+        'The candidate sees the letter, its salary annexure and the company policies on their careers page, and accepts it there.',
       acceptButtonProps: {
         ...CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
-        label: 'Send Letter',
+        label: 'Release Letter',
         icon: ICONS.ACTIONS.SEND,
       },
     },

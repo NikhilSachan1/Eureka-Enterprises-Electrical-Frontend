@@ -3,34 +3,43 @@ import { Observable } from 'rxjs';
 import { ApiService } from '@core/services';
 import { API_ROUTES } from '@core/constants';
 import {
+  AcceptLetterRequestSchema,
+  OfferLetterLinkSchema,
   CandidateOfferCounterRequestSchema,
   CandidateOfferDeclineRequestSchema,
   CandidateOfferMessageResponseSchema,
-  CandidateOfferViewSchema,
 } from '../schemas';
 import {
+  IAcceptLetterRequestDto,
+  IOfferLetterLinkDto,
   ICandidateOfferCounterRequestDto,
   ICandidateOfferDeclineRequestDto,
   ICandidateOfferMessageResponseDto,
-  ICandidateOfferViewDto,
 } from '../types/candidate-offer.dto';
 
-/** The candidate's job offer: read it, accept, decline or ask for changes. */
+/** The candidate's job offer: read it and its letter, accept, decline or ask for changes. */
 @Injectable({ providedIn: 'root' })
 export class CandidateOfferService {
   private readonly apiService = inject(ApiService);
 
-  get(offerId: string): Observable<ICandidateOfferViewDto> {
-    return this.apiService.getValidated(API_ROUTES.CAREER.OFFERS.GET(offerId), {
-      response: CandidateOfferViewSchema,
-    });
+  getLetter(offerId: string): Observable<IOfferLetterLinkDto> {
+    return this.apiService.getValidated(
+      API_ROUTES.CAREER.OFFERS.LETTER(offerId),
+      { response: OfferLetterLinkSchema }
+    );
   }
 
-  accept(offerId: string): Observable<ICandidateOfferMessageResponseDto> {
+  accept(
+    offerId: string,
+    body: IAcceptLetterRequestDto
+  ): Observable<ICandidateOfferMessageResponseDto> {
     return this.apiService.postValidated(
       API_ROUTES.CAREER.OFFERS.ACCEPT(offerId),
-      { response: CandidateOfferMessageResponseSchema },
-      {}
+      {
+        request: AcceptLetterRequestSchema,
+        response: CandidateOfferMessageResponseSchema,
+      },
+      body
     );
   }
 

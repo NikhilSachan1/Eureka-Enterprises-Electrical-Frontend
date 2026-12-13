@@ -13,7 +13,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
-import { ConfirmationDialogService, DrawerService } from '@shared/services';
+import {
+  ConfirmationDialogService,
+  DrawerService,
+  GalleryService,
+  LoadingService,
+  NotificationService,
+} from '@shared/services';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { EDrawerSize, ESkeletonVariant } from '@shared/types';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -26,6 +32,7 @@ import { JOB_APPLICATION_OFFER_ACTION_CONFIG_MAP } from '../../config/dialog/job
 import {
   JOB_APPLICATION_OFFER_ACTION_BUTTONS,
   JOB_APPLICATION_OFFER_DIALOG_TYPE,
+  JOB_APPLICATION_OFFER_LETTER_BUTTON,
   JOB_APPLICATION_OFFER_MESSAGES,
   JOB_APPLICATION_OFFER_REVISE_PARAM,
   JOB_APPLICATION_OFFER_VIEW_BUTTON,
@@ -59,6 +66,9 @@ export class OffersJobApplicationComponent implements OnInit {
     ConfirmationDialogService
   );
   private readonly drawerService = inject(DrawerService);
+  private readonly galleryService = inject(GalleryService);
+  private readonly loadingService = inject(LoadingService);
+  private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
@@ -78,6 +88,7 @@ export class OffersJobApplicationComponent implements OnInit {
   protected readonly messages = JOB_APPLICATION_OFFER_MESSAGES;
   protected readonly dialogType = JOB_APPLICATION_OFFER_DIALOG_TYPE;
   protected readonly viewButton = JOB_APPLICATION_OFFER_VIEW_BUTTON;
+  protected readonly letterButton = JOB_APPLICATION_OFFER_LETTER_BUTTON;
   protected readonly sendButton =
     JOB_APPLICATION_OFFER_ACTION_BUTTONS[EJobApplicationOfferAction.SEND];
   protected readonly isLoading = signal(true);
@@ -146,6 +157,30 @@ export class OffersJobApplicationComponent implements OnInit {
       size: EDrawerSize.LARGE,
       componentData: { offer },
     });
+  }
+
+  /** The offer letter PDF of a version opens in the shared gallery. */
+  protected openLetter(offer: IJobApplicationOfferView): void {
+    this.loadingService.show(this.messages.LETTER_LOADING);
+    this.offerService
+      .getLetter(this.applicationId(), offer.id)
+      .pipe(
+        finalize(() => this.loadingService.hide()),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: ({ url }) =>
+          this.galleryService.show([
+            {
+              mediaKey: this.messages.LETTER_FILE(offer.version),
+              actualMediaUrl: url,
+            },
+          ]),
+        error: error => {
+          this.notificationService.error(this.messages.LETTER_ERROR);
+          this.logger.error('Could not open the offer letter', error);
+        },
+      });
   }
 
   protected onSend(): void {

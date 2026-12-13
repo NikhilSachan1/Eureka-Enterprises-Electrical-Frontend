@@ -89,11 +89,9 @@ export const CAREER_PORTAL_ROUTES: Routes = [
         canDeactivate: [careerTestLeaveGuard],
       },
       {
+        // Offers open in a drawer on My applications; old offer links land there.
         path: `${ROUTES.CAREER.OFFERS}/:offerId`,
-        loadComponent: () =>
-          import('./components/career-offer/career-offer.component').then(
-            m => m.CareerOfferComponent
-          ),
+        redirectTo: ROUTES.CAREER.APPLICATIONS,
       },
       {
         path: ROUTES.CAREER.POLICIES,

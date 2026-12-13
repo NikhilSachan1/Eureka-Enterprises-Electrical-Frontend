@@ -9,7 +9,7 @@ export interface ICompanyPolicyReaderItem {
   number: number;
   title: string;
   content: string;
-  /** "Version 2 · Updated by Asha Verma on Dec 13, 2026 10:42 AM" */
+  /** "Last updated on Dec 13, 2026 10:42 AM" */
   metaText: string;
 }
 

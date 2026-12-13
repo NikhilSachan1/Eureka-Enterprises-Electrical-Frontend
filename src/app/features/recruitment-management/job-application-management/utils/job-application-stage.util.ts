@@ -369,10 +369,15 @@ const offerFacts = (
       value: TEXT.PER_MONTH(formatMoney(offer.salary.grossSalary)),
     },
   ];
-  if (offer.status === EOfferStatus.COUNTERED && offer.counter) {
+  const askedGross = offer.counter?.expectedGross;
+  if (
+    offer.status === EOfferStatus.COUNTERED &&
+    askedGross !== null &&
+    askedGross !== undefined
+  ) {
     facts.push({
       label: FACT.ASKED,
-      value: TEXT.PER_MONTH(formatMoney(offer.counter.expectedGross)),
+      value: TEXT.PER_MONTH(formatMoney(askedGross)),
     });
   }
   facts.push({ label: FACT.JOINING, value: formatOfferDay(offer.joiningDate) });

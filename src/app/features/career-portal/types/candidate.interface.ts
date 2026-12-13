@@ -9,6 +9,7 @@ import { INextStep } from './application-journey.interface';
 import { EJourneyStepState } from './application-journey.enum';
 import { Signal } from '@angular/core';
 import { ECareerApplyStepState } from './candidate-auth.enum';
+import { ECareerOfferResponse } from './candidate-offer.enum';
 import {
   ECandidateDocumentField,
   ECandidateDocumentType,
@@ -145,10 +146,10 @@ export interface ICareerStageCardView {
   steps: IJobApplicationCardStep[];
   notes: IJobApplicationCardNote[];
   isMuted: boolean;
-  action: ICareerFeedAction | null;
+  actions: ICareerFeedAction[];
 }
 
-/** The button on a card: start a test, open the offer or letter, join a call. */
+/** A button on a card: start a test, open a letter or the salary breakup, join a call. */
 export interface ICareerFeedAction {
   kind: ECareerFeedActionKind;
   /** The test or offer id, or the meeting URL. */
@@ -340,12 +341,28 @@ export interface ICareerInterviewModeMeta {
 export interface ICareerNextStep extends INextStep {
   /** Start or continue the test. */
   testAction: { label: string; testId: string } | null;
-  /** Open the offer page. */
-  offerAction: { label: string; offerId: string } | null;
+  /** Answer the offer or the appointment letter, right in the box. */
+  offerResponse: ICareerOfferResponseAction | null;
   /** Video interview link, for the next round. */
   joinUrl: string | null;
   /** "Round 1 · Technical · Video call with Asha Verma" */
   detail: string | null;
   /** HR's latest note, when the application is closed. */
   note: ICareerActionNote | null;
+}
+
+/** The answer buttons in the "what now" box: accept, ask for changes, decline, or accept the appointment letter. */
+export interface ICareerOfferResponseAction {
+  offerId: string;
+  /** "15 Jan 2027", shown in the accept popup. */
+  joiningOn: string;
+  responses: ECareerOfferResponse[];
+}
+
+/** One answer button's look. */
+export interface ICareerOfferResponseButton {
+  label: string;
+  icon: string;
+  /** Tailwind classes. */
+  className: string;
 }

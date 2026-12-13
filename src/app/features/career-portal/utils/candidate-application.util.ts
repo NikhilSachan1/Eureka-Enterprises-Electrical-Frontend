@@ -18,6 +18,7 @@ import {
 } from '../types/candidate.interface';
 import { IJourneyStep } from '../types/application-journey.interface';
 import { EJourneyStepState } from '../types/application-journey.enum';
+import { EOfferStatus } from '../types/candidate-offer.enum';
 import { toInitials } from './career-job.util';
 import { toActionByLine } from './career-date.util';
 import { toStageCards } from './career-cards.util';
@@ -33,8 +34,10 @@ import {
 import { CAREER_JOURNEY_CLOSED_TEXT } from '../constants/career-journey.constants';
 import {
   CAREER_STAGE_DECIDED_STATES,
+  CAREER_STAGE_TEXT,
   CAREER_STAGES,
 } from '../constants/career-stage.constants';
+import { CAREER_JOINING_TEXT } from '../constants/career-joining.constants';
 
 const dateLabel = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
@@ -75,9 +78,14 @@ export const toApplicationCard = (
     application.status === ECandidateApplicationStatus.WITHDRAWN;
   const facts = toCandidateJourneyFacts(application, appliedOn);
   const currentIndex = journeyCurrentIndex(facts);
-  const currentStage =
-    CAREER_STAGES.find(stage => stage.steps.includes(currentIndex))?.key ??
-    ECareerStage.APPLICATION;
+  // An accepted offer moves the candidate on to joining: the appointment letter lives there.
+  const isJoining =
+    application.status === ECandidateApplicationStatus.OFFERED &&
+    application.offer?.status === EOfferStatus.ACCEPTED;
+  const currentStage = isJoining
+    ? ECareerStage.JOINING
+    : (CAREER_STAGES.find(stage => stage.steps.includes(currentIndex))?.key ??
+      ECareerStage.APPLICATION);
   const cards = toStageCards(application, currentStage);
   const journey = toApplicationJourney(facts, CAREER_JOURNEY_CLOSED_TEXT);
   return {
@@ -101,10 +109,38 @@ export const toApplicationCard = (
     actionNotes,
     nextStep: toCandidateNextStep(application, actionNotes[0] ?? null),
     currentStage,
-    stages: CAREER_STAGES.map(def =>
-      toStage(def, journey, cards[def.key] ?? [])
-    ),
+    stages: CAREER_STAGES.map(def => {
+      const stage = toStage(def, journey, cards[def.key] ?? []);
+      return isJoining
+        ? toJoiningPhase(
+            stage,
+            application.offer?.joiningStatus
+              ? CAREER_JOINING_TEXT.STATUS[application.offer.joiningStatus]
+                  .label
+              : CAREER_STAGE_TEXT.LETTER_DUE
+          )
+        : stage;
+    }),
   };
+};
+
+/** After the offer is accepted: the offer stage is done and joining is the one in progress. */
+const toJoiningPhase = (
+  stage: ICareerStage,
+  joiningNote: string
+): ICareerStage => {
+  switch (stage.key) {
+    case ECareerStage.OFFER:
+      return {
+        ...stage,
+        state: EJourneyStepState.DONE,
+        icon: JOURNEY_STEP_STYLES[EJourneyStepState.DONE].icon,
+      };
+    case ECareerStage.JOINING:
+      return { ...stage, state: EJourneyStepState.CURRENT, note: joiningNote };
+    default:
+      return stage;
+  }
 };
 
 /**

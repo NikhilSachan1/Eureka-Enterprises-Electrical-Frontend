@@ -1,14 +1,5 @@
 @let view = offer();
 <div class="flex flex-col gap-4">
-  <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-    @for (term of view.terms; track term.label) {
-      <div>
-        <dt class="text-xs text-content-secondary">{{ term.label }}</dt>
-        <dd class="mt-0.5 text-sm font-medium text-content">{{ term.value }}</dd>
-      </div>
-    }
-  </dl>
-
   <div class="overflow-x-auto rounded-lg border border-border">
     <table class="w-full min-w-[22rem] text-sm">
       <caption class="sr-only">{{ text.SALARY_TITLE }}</caption>
@@ -51,19 +42,12 @@
             <td class="px-3 py-1.5 text-right text-content">{{ row.annual }}</td>
           </tr>
         }
-        <tr class="border-t border-border bg-primary-50/60 font-bold">
-          <td class="px-3 py-2 text-primary-800">{{ view.ctc.label }}</td>
-          <td class="px-3 py-2 text-right text-primary-800">{{ view.ctc.monthly }}</td>
-          <td class="px-3 py-2 text-right text-primary-800">{{ view.ctc.annual }}</td>
+        <tr class="border-t border-border bg-surface-50 font-bold">
+          <td class="px-3 py-2 text-content">{{ view.ctc.label }}</td>
+          <td class="px-3 py-2 text-right text-content">{{ view.ctc.monthly }}</td>
+          <td class="px-3 py-2 text-right text-content">{{ view.ctc.annual }}</td>
         </tr>
       </tbody>
     </table>
   </div>
-
-  @if (view.otherTerms) {
-    <div>
-      <p class="text-xs text-content-secondary">{{ text.OTHER_TERMS }}</p>
-      <p class="mt-0.5 whitespace-pre-line text-sm text-content">{{ view.otherTerms }}</p>
-    </div>
-  }
 </div>

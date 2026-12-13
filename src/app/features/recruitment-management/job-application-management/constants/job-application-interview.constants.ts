@@ -86,13 +86,13 @@ export const JOB_APPLICATION_INTERVIEW_ACTION_BUTTONS: Record<
     action: EJobApplicationInterviewAction.RESCHEDULE,
     label: 'Reschedule',
     icon: ICONS.COMMON.CALENDAR_CLOCK,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.INFO,
   },
   [EJobApplicationInterviewAction.CANCEL]: {
     action: EJobApplicationInterviewAction.CANCEL,
     label: 'Cancel',
     icon: ICONS.ACTIONS.BAN,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.DANGER,
   },
   [EJobApplicationInterviewAction.FEEDBACK]: {
     action: EJobApplicationInterviewAction.FEEDBACK,
@@ -122,7 +122,7 @@ export const JOB_APPLICATION_INTERVIEW_ACTION_BUTTONS: Record<
     action: EJobApplicationInterviewAction.CHANGE_RESULT,
     label: 'Change Result',
     icon: ICONS.ACTIONS.EDIT,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.WARNING,
   },
 };
 

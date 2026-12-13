@@ -96,29 +96,28 @@ export const CAREER_NEXT_STEP_TEXT = {
     replyBy: string
   ) => ({
     title: 'You have a job offer!',
-    message: `${designation} · ${gross} a month (gross) · joining on ${joiningOn}. Please reply by ${replyBy}.`,
+    message: `${designation} · ${gross} a month (gross) · joining on ${joiningOn}. Read the offer letter and salary breakup below, then reply by ${replyBy}.`,
   }),
   OFFER_COUNTERED: {
     title: 'Your request was sent to HR',
-    message: 'HR will send a revised offer or reply to you here.',
+    message: 'HR will send a revised offer letter or reply to you here.',
   },
   OFFER_ACCEPTED: (joiningOn: string) => ({
     title: 'You accepted the offer',
-    message: `Joining on ${joiningOn}. HR will send your joining letter here.`,
+    message: `Joining on ${joiningOn}. HR will release your appointment letter here on that day.`,
   }),
   JOINING_LETTER_READY: (joiningOn: string) => ({
-    title: 'Your joining letter is ready',
-    message: `Open your offer to read the letter and accept it. Joining on ${joiningOn}.`,
+    title: 'Your appointment letter is ready',
+    message: `Read the letter and the company policies on the card below, then accept it here. Joining on ${joiningOn}.`,
   }),
   JOINING_LETTER_ACCEPTED: (joiningOn: string) => ({
-    title: 'Joining letter accepted',
-    message: `See you on ${joiningOn}. HR confirms your joining on the day you report.`,
+    title: 'Appointment letter accepted',
+    message: `Joining on ${joiningOn}. HR confirms your joining once you report.`,
   }),
   OFFER_EXPIRED: {
     title: 'Your offer has expired',
     message: 'The reply date has passed. HR may send you a new offer.',
   },
-  VIEW_OFFER: 'View offer',
   HIRED: {
     title: 'Welcome aboard!',
     message: 'You have joined the team.',

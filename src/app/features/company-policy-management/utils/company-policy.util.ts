@@ -22,7 +22,7 @@ export const formatPolicyDateTime = (value: string): string =>
   transformDateFormat(value, APP_CONFIG.DATE_FORMATS.DEFAULT_WITH_TIME);
 
 const versionMeta = (policy: ICompanyPolicyViewDto): string =>
-  COMPANY_POLICY_TEXT.READER.VERSION_META(
+  COMPANY_POLICY_TEXT.MANAGE.VERSION_META(
     policy.version,
     policy.updatedByName,
     formatPolicyDateTime(policy.updatedAt)
@@ -37,7 +37,9 @@ export const toPolicyReaderItems = (
     number: index + 1,
     title: policy.title,
     content: policy.content,
-    metaText: versionMeta(policy),
+    metaText: COMPANY_POLICY_TEXT.READER.UPDATED_META(
+      formatPolicyDateTime(policy.updatedAt)
+    ),
   }));
 
 export const toPolicyManageRows = (

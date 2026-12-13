@@ -3,23 +3,8 @@ import {
   EJoiningStatus,
 } from '../types/candidate-joining.enum';
 
-/** The joining letter card on the candidate's offer page. */
+/** The appointment letter on My applications: its status, steps and PDF. */
 export const CAREER_JOINING_TEXT = {
-  TITLE: 'Joining letter',
-  WAITING: 'HR will send your joining letter here.',
-  REF: 'Reference',
-  ISSUED: 'Issued on',
-  JOINING: 'Joining on',
-  ACCEPTED_ON: 'Accepted on',
-  EMPLOYEE_ID: 'Employee code',
-  VIEW: 'View letter',
-  ACCEPT: 'Accept joining letter',
-  ACCEPT_HINT:
-    'Read the letter and its salary annexure, then accept it here. HR confirms your joining on the day you report.',
-  JOINED_HINT:
-    'Welcome aboard! Sign in to the employee portal with the same email and password you use here.',
-  REISSUED: (issue: number) =>
-    `The terms changed, so this is issue ${issue} of your letter. Please read it again and accept it.`,
   STATUS: {
     [EJoiningStatus.SENT]: {
       label: 'Waiting for you',
@@ -39,18 +24,18 @@ export const CAREER_JOINING_TEXT = {
     },
   } as Record<EJoiningStatus, { label: string; tone: string }>,
   EVENT: {
-    [EJoiningEventKind.SENT]: 'Joining letter sent',
-    [EJoiningEventKind.ACCEPTED]: 'Joining letter accepted',
-    [EJoiningEventKind.REISSUED]: 'Joining letter issued again',
+    [EJoiningEventKind.SENT]: 'Appointment letter released',
+    [EJoiningEventKind.ACCEPTED]: 'Appointment letter accepted',
+    [EJoiningEventKind.REISSUED]: 'Appointment letter issued again',
     [EJoiningEventKind.JOINED]: 'Joined',
-    [EJoiningEventKind.CANCELLED]: 'Joining letter cancelled',
+    [EJoiningEventKind.CANCELLED]: 'Appointment letter cancelled',
   } as Record<EJoiningEventKind, string>,
-  BY: (name: string, at: string) => `by ${name} · ${at}`,
   LOADING_LETTER: {
     title: 'Opening',
-    message: 'Preparing your joining letter…',
+    message: 'Preparing your appointment letter…',
   },
-  LETTER_ERROR: 'We could not open the joining letter. Please try again.',
+  LETTER_ERROR: 'We could not open the appointment letter. Please try again.',
   /** The letter's name in the gallery. */
-  LETTER_FILE: (ref: string) => `Joining letter ${ref}.pdf`,
+  LETTER_FILE: (designation: string) =>
+    `Appointment letter - ${designation}.pdf`,
 } as const;

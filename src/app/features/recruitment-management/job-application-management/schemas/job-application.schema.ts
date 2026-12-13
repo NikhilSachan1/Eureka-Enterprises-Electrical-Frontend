@@ -116,6 +116,7 @@ export const JobApplicationHistoryOfferSchema = z.looseObject({
   joiningDate: z.string(),
   counterGross: z.number().nullable(),
   counterJoiningDate: z.string().nullable(),
+  counterNoticePeriodDays: z.number().int().nullable().optional(),
   /** Only for a change of terms. */
   changes: z.array(OfferTermChangeSchema).default([]),
 });

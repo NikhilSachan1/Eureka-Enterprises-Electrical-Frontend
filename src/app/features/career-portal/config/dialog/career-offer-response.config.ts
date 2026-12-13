@@ -19,7 +19,7 @@ export const CAREER_OFFER_RESPONSE_DIALOG_TYPE: Record<
   [ECareerOfferResponse.ACCEPT_JOINING]: EButtonActionType.APPROVE,
 };
 
-/** Accept, ask for changes, decline and accept-joining-letter popups on the candidate's offer page. */
+/** Accept, ask for changes, decline and accept-appointment-letter popups on My applications. */
 export const CAREER_OFFER_RESPONSE_DIALOG_CONFIG: Record<
   ECareerOfferResponse,
   IDialogActionConfig
@@ -28,7 +28,7 @@ export const CAREER_OFFER_RESPONSE_DIALOG_CONFIG: Record<
     dialogConfig: {
       ...APPROVE_CONFIRMATION_DIALOG_CONFIG,
       header: 'Accept this offer?',
-      message: 'HR will then share the joining details.',
+      message: 'HR will send your appointment letter on your joining day.',
       acceptButtonProps: {
         ...APPROVE_CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
         label: 'Yes, Accept',
@@ -39,7 +39,7 @@ export const CAREER_OFFER_RESPONSE_DIALOG_CONFIG: Record<
   [ECareerOfferResponse.ACCEPT_JOINING]: {
     dialogConfig: {
       ...APPROVE_CONFIRMATION_DIALOG_CONFIG,
-      header: 'Accept the joining letter?',
+      header: 'Accept the appointment letter?',
       message: 'HR sees that you accepted it, with the date and time.',
       acceptButtonProps: {
         ...APPROVE_CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
@@ -52,7 +52,8 @@ export const CAREER_OFFER_RESPONSE_DIALOG_CONFIG: Record<
     dialogConfig: {
       ...CONFIRMATION_DIALOG_CONFIG,
       header: 'Ask HR for changes',
-      message: 'HR sees your request and can send a revised offer.',
+      message:
+        'Fill in only what you want changed. HR sees your request and can send a revised offer letter.',
       acceptButtonProps: {
         ...CONFIRMATION_DIALOG_CONFIG.acceptButtonProps,
         label: 'Send Request',

@@ -60,15 +60,14 @@
   @if (revising()?.counter; as counter) {
     <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3">
       <p class="text-xs font-semibold text-amber-800">{{ text.COUNTER_TITLE }}</p>
-      <p class="mt-1 text-sm font-semibold text-content">
-        {{ offerText.COUNTER_EXPECTED }}: {{ counter.expected }}
-        @if (counter.joiningOn) {
-          <span class="font-normal text-content-secondary">
-            · {{ offerText.COUNTER_JOINING }}: {{ counter.joiningOn }}
-          </span>
-        }
-      </p>
-      <p class="mt-1 whitespace-pre-line text-sm text-content">{{ counter.message }}</p>
+      @if (counter.asks.length) {
+        <ul class="mt-1 flex list-none flex-col gap-0.5 text-sm font-semibold text-content">
+          @for (ask of counter.asks; track ask) {
+            <li class="break-words">{{ ask }}</li>
+          }
+        </ul>
+      }
+      <p class="mt-1 whitespace-pre-line break-words text-sm text-content">{{ counter.message }}</p>
       <p class="mt-1 text-[11px] text-content-secondary">{{ counter.at }}</p>
     </div>
   }

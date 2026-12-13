@@ -54,7 +54,7 @@ export const JOB_APPLICATION_OFFER_ACTION_BUTTONS: Record<
     action: EJobApplicationOfferAction.KEEP,
     label: 'Keep As It Is',
     icon: ICONS.ACTIONS.CHECK,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.SUCCESS,
   },
   [EJobApplicationOfferAction.WITHDRAW]: {
     action: EJobApplicationOfferAction.WITHDRAW,
@@ -66,7 +66,7 @@ export const JOB_APPLICATION_OFFER_ACTION_BUTTONS: Record<
     action: EJobApplicationOfferAction.AMEND,
     label: 'Change Terms',
     icon: ICONS.ACTIONS.EDIT,
-    severity: EButtonSeverity.SECONDARY,
+    severity: EButtonSeverity.WARNING,
   },
 };
 
@@ -87,11 +87,22 @@ export const JOB_APPLICATION_OFFER_VIEW_BUTTON = {
   actionType: EButtonActionType.VIEW,
   label: 'Salary Breakup',
   icon: ICONS.ACTIONS.EYE,
-  severity: EButtonSeverity.SECONDARY,
+  severity: EButtonSeverity.INFO,
+} as const;
+
+/** Opens the offer letter PDF of a version. */
+export const JOB_APPLICATION_OFFER_LETTER_BUTTON = {
+  actionType: EButtonActionType.VIEW,
+  label: 'Offer Letter',
+  icon: 'pi pi-file-pdf',
+  severity: EButtonSeverity.PRIMARY,
 } as const;
 
 /** The offers panel on the application page. */
 export const JOB_APPLICATION_OFFER_MESSAGES = {
+  LETTER_FILE: (version: number) => `Offer letter v${version}.pdf`,
+  LETTER_LOADING: { title: 'Opening', message: 'Preparing the offer letter…' },
+  LETTER_ERROR: 'Could not open the offer letter.',
   SECTION_TITLE: 'Offer',
   NO_OFFER: 'No offer sent yet.',
   NOT_READY:
@@ -109,20 +120,14 @@ export const JOB_APPLICATION_OFFER_MESSAGES = {
   PER_MONTH: (amount: string) => `${amount} / month`,
   DATES: (joining: string, replyBy: string) =>
     `Joining ${joining} · Valid till ${replyBy}`,
-  DRAWER_HEADER: (version: number) => `Offer v${version} · structure`,
+  DRAWER_HEADER: (version: number) => `Offer v${version} · salary breakup`,
   DRAWER_SUBTITLE: (candidate: string) =>
-    `${candidate}: the terms and the salary breakup, as the letter shows them.`,
+    `${candidate}: monthly and yearly, as Annexure A of the letter shows it.`,
   /** Headings inside the structure drawer. */
   DRAWER: {
-    GROSS: 'Gross / month',
-    TAKE_HOME: 'Take-home / month',
-    CTC: 'CTC / year',
-    KEY_TERMS: 'Key terms',
-    BREAKUP: 'Salary breakup',
     EARNINGS: 'Earnings',
     DEDUCTIONS: 'Deductions',
     EMPLOYER: 'Paid by the company on top',
-    OTHER_TERMS: 'Other terms',
     COMPONENT: 'Component',
     MONTHLY: 'Monthly',
     ANNUAL: 'Yearly',

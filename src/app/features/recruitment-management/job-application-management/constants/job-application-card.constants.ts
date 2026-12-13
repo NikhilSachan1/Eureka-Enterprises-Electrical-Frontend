@@ -144,8 +144,9 @@ export const JOB_APPLICATION_OFFER_CARD = {
   DESIGNATION: { label: 'Designation', icon: 'pi pi-id-card' },
   PROBATION: { label: 'Probation', icon: 'pi pi-user-edit' },
   NOTICE: { label: 'Notice period', icon: 'pi pi-sign-out' },
-  COUNTER_TEXT: (expected: string, joining: string | null, message: string) =>
-    `${expected}${joining ? ` · joining ${joining}` : ''}\n${message}`,
+  OTHER_TERMS: { label: 'Other terms', icon: 'pi pi-align-left' },
+  COUNTER_TEXT: (asks: string[], message: string) =>
+    asks.length ? `${asks.join(' · ')}\n${message}` : message,
   EXPIRED: 'Offer expired',
   /** Timeline steps, by what happened. */
   STEP: {

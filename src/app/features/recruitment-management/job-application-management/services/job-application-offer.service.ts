@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { API_ROUTES } from '@core/constants';
+import { OfferLetterLinkSchema } from '@features/career-portal/schemas/candidate-offer.schema';
+import { IOfferLetterLinkDto } from '@features/career-portal/types/candidate-offer.dto';
 import { ApiService, LoggerService } from '@core/services';
 import {
   catchError,
@@ -129,6 +131,18 @@ export class JobApplicationOfferService {
       .pipe(
         this.logResult<IJobApplicationOfferMessageResponseDto>('Withdraw Offer')
       );
+  }
+
+  /** A link to the offer letter PDF of one version. */
+  getLetter(
+    applicationId: string,
+    offerId: string
+  ): Observable<IOfferLetterLinkDto> {
+    return this.apiService
+      .getValidated(this.routes.OFFER_LETTER(applicationId, offerId), {
+        response: OfferLetterLinkSchema,
+      })
+      .pipe(this.logResult<IOfferLetterLinkDto>('Get Offer Letter'));
   }
 
   /** Change the terms of an accepted offer, with the reason; the candidate sees both. */

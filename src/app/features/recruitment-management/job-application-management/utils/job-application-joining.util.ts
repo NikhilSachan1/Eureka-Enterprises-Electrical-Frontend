@@ -101,15 +101,19 @@ export const toJobApplicationJoiningView = (
             notes: joiningNotes(joining),
           }
         : null,
+    canPreview: !!panel.offerId && !joining,
     canSend: panel.canSend,
     canMarkJoined: panel.canMarkJoined,
     markJoinedLockedReason:
       joining?.status === EJoiningStatus.ACCEPTED && panel.isBeforeJoiningDate
         ? TEXT.MARK_JOINED_LOCKED(formatOfferDay(joining.joiningDate))
         : null,
-    emptyText:
-      panel.canSend && panel.joiningDate
+    emptyText: !panel.joiningDate
+      ? TEXT.NOT_READY
+      : panel.canSend
         ? TEXT.READY(formatOfferDay(panel.joiningDate))
-        : TEXT.NOT_READY,
+        : panel.isBeforeJoiningDate
+          ? TEXT.SEND_LOCKED(formatOfferDay(panel.joiningDate))
+          : TEXT.NOT_READY,
   };
 };

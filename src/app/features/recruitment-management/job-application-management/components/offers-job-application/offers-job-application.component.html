@@ -42,6 +42,15 @@
           }"
           (onButtonClick)="openOffer(offer)"
         />
+        <app-button
+          [buttonConfig]="{
+            id: letterButton.actionType,
+            label: letterButton.label,
+            icon: letterButton.icon,
+            severity: letterButton.severity,
+          }"
+          (onButtonClick)="openLetter(offer)"
+        />
         @for (button of actions(); track button.action) {
           <app-button
             [buttonConfig]="{
@@ -89,6 +98,15 @@
                 severity: viewButton.severity,
               }"
               (onButtonClick)="openOffer(version)"
+            />
+            <app-button
+              [buttonConfig]="{
+                id: letterButton.actionType,
+                label: letterButton.label,
+                icon: letterButton.icon,
+                severity: letterButton.severity,
+              }"
+              (onButtonClick)="openLetter(version)"
             />
           </ng-container>
         </app-detail-card-job-application>

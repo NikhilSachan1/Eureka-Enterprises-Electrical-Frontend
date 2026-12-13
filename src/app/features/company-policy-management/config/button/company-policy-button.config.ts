@@ -33,6 +33,7 @@ export const COMPANY_POLICY_ROW_BUTTONS = {
     id: EButtonActionType.VIEW,
     label: COMPANY_POLICY_TEXT.MANAGE.HISTORY,
     icon: ICONS.COMMON.HISTORY,
+    severity: EButtonSeverity.INFO,
   }),
   EDIT: rowButton({
     id: EButtonActionType.EDIT,
