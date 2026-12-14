@@ -159,8 +159,13 @@ export type IActionAssetDialogFormDto = IActionAssetUIFormDto & {
   responseAction?: EButtonActionType | null;
 };
 
-/** Colour of the last-event line in the holder cell; warning while the asset is out (repair, external party). */
-export type IAssetHolderTone = 'success' | 'danger' | 'muted' | 'warning';
+/** Colour of the activity line in the holder cell: pending while a request waits, info while the asset is out (repair, external party). */
+export type IAssetHolderTone =
+  | 'success'
+  | 'danger'
+  | 'muted'
+  | 'info'
+  | 'pending';
 
 /** How the holder cell sums up an asset: who has it, what is waiting, and how the last request ended. */
 export interface IAssetHolderSummary {
@@ -168,26 +173,37 @@ export interface IAssetHolderSummary {
   holderCode: string | null;
   /** First letters of the holder's name for the avatar; empty when nobody holds it. */
   holderInitials: string;
-  /** A handover or return waiting for an answer. */
-  pending: { kind: 'handover' | 'return'; text: string } | null;
-  /** The last finished handover or return. */
-  lastEvent: {
+  /** Avatar background (hex, no '#'): the colour the app gives this name everywhere. */
+  holderAvatarColor: string | null;
+  /** The request waiting for an answer, or else how the last handover or return ended. */
+  activity: {
     label: string;
-    detail: string | null;
+    /** Short state under the label, e.g. "Awaiting response". */
+    note: string | null;
+    /** Labelled facts, one per line, e.g. Repair shop / City / Sent by. */
+    details: IAssetHolderDetail[];
     tone: IAssetHolderTone;
+    icon: string;
   } | null;
+}
+
+/** One labelled fact in the holder cell's activity card. */
+export interface IAssetHolderDetail {
+  label: string;
+  value: string;
 }
 
 /** Text and colour for a finished handover or return in the holder cell. */
 export interface IAssetHandoverOutcomeConfig {
   label: string;
-  tone: IAssetHolderTone;
-  /** Which person the detail line names. */
+  tone: Exclude<IAssetHolderTone, 'pending'>;
+  icon: string;
+  /** Which person the last detail row names. */
   person: 'from' | 'to' | 'createdBy';
-  /** Word before that person, e.g. "by" or "from". */
-  prefix: string;
-  /** Detail taken from the event's details instead of a person, e.g. "ABC Repairs, Lucknow". */
-  describe?: (
+  /** Label of that row, e.g. "From" or "Sent by". */
+  personLabel: string;
+  /** Rows taken from the event's details, e.g. repair shop and city; empty values are dropped. */
+  details?: (
     metadata: NonNullable<IAssetGetBaseResponseDto['latestEvent']>['metadata']
-  ) => string | null;
+  ) => { label: string; value: string | null | undefined }[];
 }

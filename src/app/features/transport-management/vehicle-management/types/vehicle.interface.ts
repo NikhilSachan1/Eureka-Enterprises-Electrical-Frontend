@@ -104,28 +104,42 @@ export type IVehicleActionDialogFormDto = IvehicleActionUIFormDto & {
   responseAction?: EButtonActionType | null;
 };
 
+/** Colour of the activity line in the holder cell: pending while a request waits. */
+export type IVehicleHolderTone = 'success' | 'danger' | 'muted' | 'pending';
+
 /** How the holder cell sums up a vehicle: who has it, what is waiting, and how the last request ended. */
 export interface IVehicleHolderSummary {
   holderName: string | null;
   holderCode: string | null;
   /** First letters of the holder's name for the avatar; empty when nobody holds it. */
   holderInitials: string;
-  /** A handover or return waiting for an answer. */
-  pending: { kind: 'handover' | 'return'; text: string } | null;
-  /** The last finished handover or return. */
-  lastEvent: {
+  /** Avatar background (hex, no '#'): the colour the app gives this name everywhere. */
+  holderAvatarColor: string | null;
+  /** The request waiting for an answer, or else how the last handover or return ended. */
+  activity: {
     label: string;
-    detail: string | null;
-    tone: 'success' | 'danger' | 'muted';
+    /** Short state under the label, e.g. "Awaiting response". */
+    note: string | null;
+    /** Labelled facts, one per line, e.g. "Rejected by". */
+    details: IVehicleHolderDetail[];
+    tone: IVehicleHolderTone;
+    icon: string;
   } | null;
+}
+
+/** One labelled fact in the holder cell's activity card. */
+export interface IVehicleHolderDetail {
+  label: string;
+  value: string;
 }
 
 /** Text and colour for a finished handover or return in the holder cell. */
 export interface IVehicleHandoverOutcomeConfig {
   label: string;
-  tone: 'success' | 'danger' | 'muted';
-  /** Which person the detail line names. */
+  tone: Exclude<IVehicleHolderTone, 'pending'>;
+  icon: string;
+  /** Which person the detail row names. */
   person: 'from' | 'to' | 'createdBy';
-  /** Word before that person, e.g. "by" or "from". */
-  prefix: string;
+  /** Label of that row, e.g. "From" or "Rejected by". */
+  personLabel: string;
 }

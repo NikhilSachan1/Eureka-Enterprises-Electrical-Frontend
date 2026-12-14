@@ -3,6 +3,7 @@ import { IAssetGetResponseDto } from '@features/asset-management/types/asset.dto
 import { EAssetStatus } from '@features/asset-management/types/asset.enum';
 import {
   IAssetHandoverOutcomeConfig,
+  IAssetHolderDetail,
   IAssetHolderSummary,
   IAssetRequestResponseChoiceConfig,
   IAssetActionChoiceConfig,
@@ -128,81 +129,89 @@ const ASSET_HANDOVER_OUTCOMES: Partial<
   [ETableActionTypeValue.HANDOVER_ACCEPTED]: {
     label: 'Handover accepted',
     tone: 'success',
+    icon: ICONS.ACTIONS.CHECK,
     person: 'from',
-    prefix: 'from',
+    personLabel: 'From',
   },
   [ETableActionTypeValue.HANDOVER_REJECTED]: {
     label: 'Handover rejected',
     tone: 'danger',
+    icon: ICONS.ACTIONS.TIMES,
     person: 'to',
-    prefix: 'by',
+    personLabel: 'Rejected by',
   },
   [ETableActionTypeValue.HANDOVER_CANCELLED]: {
     label: 'Handover cancelled',
     tone: 'muted',
+    icon: ICONS.ACTIONS.BAN,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Cancelled by',
   },
   [ETableActionTypeValue.RETURN_ACCEPTED]: {
     label: 'Returned to office',
     tone: 'success',
+    icon: ICONS.SITE.BUILDING,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'By',
   },
   [ETableActionTypeValue.RETURN_REJECTED]: {
     label: 'Return rejected',
     tone: 'danger',
+    icon: ICONS.ACTIONS.TIMES,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Rejected by',
   },
   [ETableActionTypeValue.RETURN_CANCELLED]: {
     label: 'Return cancelled',
     tone: 'muted',
+    icon: ICONS.ACTIONS.BAN,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Cancelled by',
   },
   [ETableActionTypeValue.SENT_FOR_REPAIR]: {
     label: 'In repair',
-    tone: 'warning',
+    tone: 'info',
+    icon: ICONS.SETTINGS.WRENCH,
     person: 'createdBy',
-    prefix: 'by',
-    describe: metadata =>
-      joinParts([metadata?.repairCompany, metadata?.city], ', '),
+    personLabel: 'Sent by',
+    details: metadata => [
+      { label: 'Repair shop', value: metadata?.repairCompany },
+      { label: 'City', value: metadata?.city },
+    ],
   },
   [ETableActionTypeValue.REPAIR_RETURNED]: {
     label: 'Back from repair',
     tone: 'success',
+    icon: ICONS.ACTIONS.CHECK,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Received by',
   },
   [ETableActionTypeValue.EXTERNAL_HANDOVER]: {
     label: 'With external party',
-    tone: 'warning',
+    tone: 'info',
+    icon: ICONS.COMMON.EXTERNAL_LINK,
     person: 'createdBy',
-    prefix: 'by',
-    describe: metadata =>
-      joinParts(
-        [
-          metadata?.recipientName,
-          metadata?.companyName ? `(${metadata.companyName})` : null,
-        ],
-        ' '
-      ),
+    personLabel: 'Given by',
+    details: metadata => [
+      { label: 'Given to', value: metadata?.recipientName },
+      { label: 'Company', value: metadata?.companyName },
+      { label: 'Contact', value: metadata?.recipientContact },
+    ],
   },
   [ETableActionTypeValue.EXTERNAL_RETURNED]: {
     label: 'Received back',
     tone: 'success',
+    icon: ICONS.ACTIONS.CHECK,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Received by',
   },
 };
 
-/** Filled parts joined, or null when none is filled. */
-function joinParts(
-  parts: (string | null | undefined)[],
-  separator: string
-): string | null {
-  return parts.filter(Boolean).join(separator) || null;
+/** Rows with a value, so an empty field is left out rather than shown blank. */
+function filledDetails(
+  rows: { label: string; value: string | null | undefined }[]
+): IAssetHolderDetail[] {
+  return rows.filter((row): row is IAssetHolderDetail => !!row.value);
 }
 
 function toFullName(
@@ -226,7 +235,8 @@ function toInitials(name: string | null): string {
 
 /** Who holds the asset, what request is waiting, and how the last one ended, for the one holder cell. */
 export function buildAssetHolderSummary(
-  row: AssetTableRow
+  row: AssetTableRow,
+  getAvatarColor: (name: string) => string
 ): IAssetHolderSummary {
   const holderName = toFullName(row.assignedToUser);
   const event = row.latestEvent;
@@ -236,36 +246,48 @@ export function buildAssetHolderSummary(
     createdBy: toFullName(event?.createdByUser),
   };
 
-  let pending: IAssetHolderSummary['pending'] = null;
+  let pending: IAssetHolderSummary['activity'] = null;
   if (event?.eventType === ETableActionTypeValue.HANDOVER_INITIATED) {
     pending = {
-      kind: 'handover',
-      text: names.to ? `Handover to ${names.to}` : 'Handover pending',
+      label: 'Handover requested',
+      note: 'Awaiting response',
+      details: filledDetails([{ label: 'To', value: names.to }]),
+      tone: 'pending',
+      icon: ICONS.ACTIONS.SEND,
     };
   } else if (event?.eventType === ETableActionTypeValue.RETURN_INITIATED) {
-    pending = { kind: 'return', text: 'Return to office' };
+    pending = {
+      label: 'Return to office requested',
+      note: 'Awaiting approval',
+      details: [],
+      tone: 'pending',
+      icon: ICONS.SITE.BUILDING,
+    };
   }
 
   const outcome = event
     ? ASSET_HANDOVER_OUTCOMES[event.eventType as ETableActionTypeValue]
     : undefined;
-  const person = outcome ? names[outcome.person] : null;
-  const personDetail = person && outcome ? `${outcome.prefix} ${person}` : null;
 
   return {
     holderName,
     holderCode: row.assignedToUser?.employeeId ?? null,
     holderInitials: toInitials(holderName),
-    pending,
-    lastEvent: outcome
-      ? {
-          label: outcome.label,
-          detail: outcome.describe
-            ? (outcome.describe(event?.metadata ?? null) ?? personDetail)
-            : personDetail,
-          tone: outcome.tone,
-        }
-      : null,
+    holderAvatarColor: holderName ? getAvatarColor(holderName) : null,
+    activity:
+      pending ??
+      (outcome
+        ? {
+            label: outcome.label,
+            note: null,
+            details: filledDetails([
+              ...(outcome.details?.(event?.metadata ?? null) ?? []),
+              { label: outcome.personLabel, value: names[outcome.person] },
+            ]),
+            tone: outcome.tone,
+            icon: outcome.icon,
+          }
+        : null),
   };
 }
 
