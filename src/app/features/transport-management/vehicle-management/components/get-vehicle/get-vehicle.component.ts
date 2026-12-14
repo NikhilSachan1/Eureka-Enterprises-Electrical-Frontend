@@ -11,6 +11,7 @@ import {
 import { AppPermissionService, LoggerService } from '@core/services';
 import {
   AppConfigurationService,
+  AvatarService,
   ConfirmationDialogService,
   DrawerService,
   GalleryService,
@@ -123,6 +124,7 @@ export class GetVehicleComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly appPermissionService = inject(AppPermissionService);
   private readonly galleryService = inject(GalleryService);
+  private readonly avatarService = inject(AvatarService);
   private readonly dataTable = viewChild(DataTableComponent);
   /** Metrics filter the list through it. */
   protected readonly searchFilterRef = viewChild(SearchFilterComponent);
@@ -438,7 +440,9 @@ export class GetVehicleComponent implements OnInit {
         petroCardNumber: record.associatedCard?.cardNumber ?? null,
         petroCardName: record.associatedCard?.cardName ?? null,
         latestEvent,
-        holderSummary: buildVehicleHolderSummary(record),
+        holderSummary: buildVehicleHolderSummary(record, name =>
+          this.avatarService.getConsistentColor(name)
+        ),
         originalRawData: record,
       } satisfies IVehicle;
     });

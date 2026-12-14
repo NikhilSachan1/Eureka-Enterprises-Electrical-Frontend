@@ -31,7 +31,7 @@
   </div>
 </ng-template>
 
-<!-- One cell for who holds the vehicle, the request waiting on it, and how the last handover ended. -->
+<!-- One cell for who holds the vehicle, then the request waiting on it or how the last handover ended. -->
 <ng-template
   #holderSummary
   let-row
@@ -44,17 +44,13 @@
       <div class="holder-cell__holder">
         <span
           class="holder-cell__avatar"
+          [style.background-color]="'#' + summary.holderAvatarColor"
           aria-hidden="true"
         >
           {{ summary.holderInitials }}
         </span>
         <div class="holder-cell__person">
-          <span
-            class="holder-cell__name"
-            [title]="summary.holderName"
-          >
-            {{ summary.holderName }}
-          </span>
+          <span class="holder-cell__name">{{ summary.holderName }}</span>
           @if (summary.holderCode) {
             <span class="holder-cell__code">{{ summary.holderCode }}</span>
           }
@@ -66,49 +62,47 @@
           class="holder-cell__avatar holder-cell__avatar--empty"
           aria-hidden="true"
         >
-          <i [class]="ICONS.SITE.BUILDING"></i>
+          <i [class]="ICONS.COMMON.USER"></i>
         </span>
         <span class="holder-cell__name">Not assigned</span>
       </div>
     }
 
-    @if (summary.pending; as pending) {
-      <span
-        class="holder-cell__pending"
-        [title]="pending.text + ' (waiting for a response)'"
-      >
-        <i
-          [class]="
-            (pending.kind === 'return' ? ICONS.SITE.BUILDING : ICONS.ACTIONS.SEND) + ' holder-cell__pending-icon'
-          "
-          aria-hidden="true"
-        ></i>
-        <span class="holder-cell__pending-text">{{ pending.text }}</span>
-        <span class="holder-cell__pending-badge">Pending</span>
-      </span>
-    } @else if (summary.lastEvent) {
-      @let last = summary.lastEvent;
-      <span
-        [class]="'holder-cell__last holder-cell__last--' + last.tone"
-        [title]="last.label + (last.detail ? ' ' + last.detail : '')"
-      >
+    @if (summary.activity; as activity) {
+      <div [class]="'holder-cell__activity holder-cell__activity--' + activity.tone">
         <span
-          class="holder-cell__dot"
+          class="holder-cell__activity-icon"
           aria-hidden="true"
-        ></span>
-        <span class="holder-cell__last-text">
-          {{ last.label }}
-          @if (last.detail) {
-            <span class="holder-cell__last-detail">{{ last.detail }}</span>
-          }
+        >
+          <i [class]="activity.icon"></i>
         </span>
-      </span>
+        <div class="holder-cell__activity-body">
+          <span class="holder-cell__activity-label">{{ activity.label }}</span>
+          @if (activity.note) {
+            <span class="holder-cell__activity-note">{{ activity.note }}</span>
+          }
+          @if (activity.details.length > 0) {
+            <dl class="holder-cell__details">
+              @for (detail of activity.details; track detail.label) {
+                <dt>{{ detail.label }}</dt>
+                <dd>{{ detail.value }}</dd>
+              }
+            </dl>
+          }
+        </div>
+        @if (fileKeys.length > 0) {
+          <ng-container [ngTemplateOutlet]="holderFiles" />
+        }
+      </div>
+    } @else if (fileKeys.length > 0) {
+      <ng-container [ngTemplateOutlet]="holderFiles" />
     }
 
-    @if (fileKeys.length > 0) {
+    <ng-template #holderFiles>
       <button
         type="button"
         class="holder-cell__files"
+        [title]="'View ' + fileKeys.length + ' handover ' + (fileKeys.length === 1 ? 'file' : 'files')"
         [attr.aria-label]="'View ' + fileKeys.length + ' handover file(s)'"
         (click)="openLatestEventAttachmentsGallery($event, row)"
       >
@@ -116,9 +110,9 @@
           [class]="ICONS.COMMON.PAPERCLIP"
           aria-hidden="true"
         ></i>
-        <span>{{ fileKeys.length }} {{ fileKeys.length === 1 ? 'file' : 'files' }}</span>
+        <span>{{ fileKeys.length }}</span>
       </button>
-    }
+    </ng-template>
   </div>
 </ng-template>
 

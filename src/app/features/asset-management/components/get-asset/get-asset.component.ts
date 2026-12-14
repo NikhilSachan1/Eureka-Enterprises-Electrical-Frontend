@@ -34,6 +34,7 @@ import {
 import { IAsset } from '@features/asset-management/types/asset.interface';
 import {
   AppConfigurationService,
+  AvatarService,
   ConfirmationDialogService,
   DrawerService,
   GalleryService,
@@ -123,6 +124,7 @@ export class GetAssetComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly appPermissionService = inject(AppPermissionService);
   private readonly galleryService = inject(GalleryService);
+  private readonly avatarService = inject(AvatarService);
   private readonly dataTable = viewChild(DataTableComponent);
   /** Metrics filter the list through it. */
   protected readonly searchFilterRef = viewChild(SearchFilterComponent);
@@ -437,7 +439,9 @@ export class GetAssetComponent implements OnInit {
         assetDocuments: record.documentKeys,
         calibrationDocuments: record.calibrationDocumentKeys,
         latestEvent,
-        holderSummary: buildAssetHolderSummary(record),
+        holderSummary: buildAssetHolderSummary(record, name =>
+          this.avatarService.getConsistentColor(name)
+        ),
         originalRawData: record,
       };
     });

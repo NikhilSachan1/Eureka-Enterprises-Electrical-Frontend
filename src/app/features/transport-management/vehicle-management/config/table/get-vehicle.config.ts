@@ -15,6 +15,7 @@ import {
   IVehicleActionChoiceConfig,
   IVehicleActionGroupConfig,
   IVehicleHandoverOutcomeConfig,
+  IVehicleHolderDetail,
   IVehicleHolderSummary,
   IVehicleRequestResponseChoiceConfig,
 } from '../../types/vehicle.interface';
@@ -129,40 +130,53 @@ const VEHICLE_HANDOVER_OUTCOMES: Partial<
   [ETableActionTypeValue.HANDOVER_ACCEPTED]: {
     label: 'Handover accepted',
     tone: 'success',
+    icon: ICONS.ACTIONS.CHECK,
     person: 'from',
-    prefix: 'from',
+    personLabel: 'From',
   },
   [ETableActionTypeValue.HANDOVER_REJECTED]: {
     label: 'Handover rejected',
     tone: 'danger',
+    icon: ICONS.ACTIONS.TIMES,
     person: 'to',
-    prefix: 'by',
+    personLabel: 'Rejected by',
   },
   [ETableActionTypeValue.HANDOVER_CANCELLED]: {
     label: 'Handover cancelled',
     tone: 'muted',
+    icon: ICONS.ACTIONS.BAN,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Cancelled by',
   },
   [ETableActionTypeValue.RETURN_ACCEPTED]: {
     label: 'Returned to office',
     tone: 'success',
+    icon: ICONS.SITE.BUILDING,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'By',
   },
   [ETableActionTypeValue.RETURN_REJECTED]: {
     label: 'Return rejected',
     tone: 'danger',
+    icon: ICONS.ACTIONS.TIMES,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Rejected by',
   },
   [ETableActionTypeValue.RETURN_CANCELLED]: {
     label: 'Return cancelled',
     tone: 'muted',
+    icon: ICONS.ACTIONS.BAN,
     person: 'createdBy',
-    prefix: 'by',
+    personLabel: 'Cancelled by',
   },
 };
+
+/** Rows with a value, so an empty field is left out rather than shown blank. */
+function filledDetails(
+  rows: { label: string; value: string | null | undefined }[]
+): IVehicleHolderDetail[] {
+  return rows.filter((row): row is IVehicleHolderDetail => !!row.value);
+}
 
 function toFullName(
   user:
@@ -185,7 +199,8 @@ function toInitials(name: string | null): string {
 
 /** Who holds the vehicle, what request is waiting, and how the last one ended, for the one holder cell. */
 export function buildVehicleHolderSummary(
-  row: VehicleTableRow
+  row: VehicleTableRow,
+  getAvatarColor: (name: string) => string
 ): IVehicleHolderSummary {
   const holderName = toFullName(row.assignedToUser);
   const event = row.latestEvent;
@@ -195,33 +210,47 @@ export function buildVehicleHolderSummary(
     createdBy: toFullName(event?.createdByUser),
   };
 
-  let pending: IVehicleHolderSummary['pending'] = null;
+  let pending: IVehicleHolderSummary['activity'] = null;
   if (event?.eventType === ETableActionTypeValue.HANDOVER_INITIATED) {
     pending = {
-      kind: 'handover',
-      text: names.to ? `Handover to ${names.to}` : 'Handover pending',
+      label: 'Handover requested',
+      note: 'Awaiting response',
+      details: filledDetails([{ label: 'To', value: names.to }]),
+      tone: 'pending',
+      icon: ICONS.ACTIONS.SEND,
     };
   } else if (event?.eventType === ETableActionTypeValue.RETURN_INITIATED) {
-    pending = { kind: 'return', text: 'Return to office' };
+    pending = {
+      label: 'Return to office requested',
+      note: 'Awaiting approval',
+      details: [],
+      tone: 'pending',
+      icon: ICONS.SITE.BUILDING,
+    };
   }
 
   const outcome = event
     ? VEHICLE_HANDOVER_OUTCOMES[event.eventType as ETableActionTypeValue]
     : undefined;
-  const person = outcome ? names[outcome.person] : null;
 
   return {
     holderName,
     holderCode: row.assignedToUser?.employeeId ?? null,
     holderInitials: toInitials(holderName),
-    pending,
-    lastEvent: outcome
-      ? {
-          label: outcome.label,
-          detail: person ? `${outcome.prefix} ${person}` : null,
-          tone: outcome.tone,
-        }
-      : null,
+    holderAvatarColor: holderName ? getAvatarColor(holderName) : null,
+    activity:
+      pending ??
+      (outcome
+        ? {
+            label: outcome.label,
+            note: null,
+            details: filledDetails([
+              { label: outcome.personLabel, value: names[outcome.person] },
+            ]),
+            tone: outcome.tone,
+            icon: outcome.icon,
+          }
+        : null),
   };
 }
 
