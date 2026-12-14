@@ -154,7 +154,11 @@ export class GetVehicleDetailComponent extends DrawerDetailBase {
 
       return {
         status: {
-          approvalStatus: record.status,
+          // Same label as the list ("At Office", not "At_office"), so its colour matches too.
+          approvalStatus: getMappedValueFromArrayOfObjects(
+            this.appConfigurationService.vehicleStatuses(),
+            record.status
+          ),
         },
         entryData,
         createdBy: {
