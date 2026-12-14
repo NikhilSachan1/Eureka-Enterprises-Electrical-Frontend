@@ -12,6 +12,10 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
 import { FormBase } from '@shared/base/form.base';
 import { ROUTES } from '@shared/constants';
 import { AuthLayoutComponent } from '@features/auth-management/shared/auth-layout.component';
+import {
+  AUTH_SCREEN_ICONS,
+  CAREER_AUTH_BRAND,
+} from '@features/auth-management/constants';
 import { CANDIDATE_LOGIN_FORM_CONFIG } from '../../config';
 import { CAREER_MESSAGES, CAREER_QUERY_PARAMS } from '../../constants';
 import { CandidateAuthService } from '../../services/candidate-auth.service';
@@ -34,6 +38,8 @@ export class CandidateLoginComponent
   implements OnInit
 {
   private readonly candidateAuthService = inject(CandidateAuthService);
+  protected readonly CAREER_BRAND = CAREER_AUTH_BRAND;
+  protected readonly SCREEN_ICONS = AUTH_SCREEN_ICONS;
 
   ngOnInit(): void {
     this.form = this.formService.createForm<ICandidateLoginFormDto>(

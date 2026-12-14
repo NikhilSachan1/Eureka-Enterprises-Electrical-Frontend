@@ -15,6 +15,10 @@ import { FormBase } from '@shared/base/form.base';
 import { ROUTES } from '@shared/constants';
 import { RouterNavigationService } from '@shared/services';
 import { AuthLayoutComponent } from '@features/auth-management/shared/auth-layout.component';
+import {
+  AUTH_SCREEN_ICONS,
+  CAREER_AUTH_BRAND,
+} from '@features/auth-management/constants';
 import { CANDIDATE_VERIFY_EMAIL_FORM_CONFIG } from '../../config';
 import {
   CAREER_MESSAGES,
@@ -42,6 +46,8 @@ export class CandidateVerifyEmailComponent
   implements OnInit
 {
   private readonly candidateAuthService = inject(CandidateAuthService);
+  protected readonly CAREER_BRAND = CAREER_AUTH_BRAND;
+  protected readonly SCREEN_ICONS = AUTH_SCREEN_ICONS;
   private readonly routerNavigationService = inject(RouterNavigationService);
 
   protected readonly email = signal('');
