@@ -5,7 +5,8 @@ import {
   IAssetHandoverOutcomeConfig,
   IAssetHolderSummary,
   IAssetRequestResponseChoiceConfig,
-  IAssetStatusChangeChoiceConfig,
+  IAssetActionChoiceConfig,
+  IAssetActionGroupConfig,
 } from '@features/asset-management/types/asset.interface';
 import { COMMON_BULK_ACTIONS, COMMON_ROW_ACTIONS } from '@shared/config';
 import { ICONS } from '@shared/constants';
@@ -160,7 +161,49 @@ const ASSET_HANDOVER_OUTCOMES: Partial<
     person: 'createdBy',
     prefix: 'by',
   },
+  [ETableActionTypeValue.SENT_FOR_REPAIR]: {
+    label: 'In repair',
+    tone: 'warning',
+    person: 'createdBy',
+    prefix: 'by',
+    describe: metadata =>
+      joinParts([metadata?.repairCompany, metadata?.city], ', '),
+  },
+  [ETableActionTypeValue.REPAIR_RETURNED]: {
+    label: 'Back from repair',
+    tone: 'success',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.EXTERNAL_HANDOVER]: {
+    label: 'With external party',
+    tone: 'warning',
+    person: 'createdBy',
+    prefix: 'by',
+    describe: metadata =>
+      joinParts(
+        [
+          metadata?.recipientName,
+          metadata?.companyName ? `(${metadata.companyName})` : null,
+        ],
+        ' '
+      ),
+  },
+  [ETableActionTypeValue.EXTERNAL_RETURNED]: {
+    label: 'Received back',
+    tone: 'success',
+    person: 'createdBy',
+    prefix: 'by',
+  },
 };
+
+/** Filled parts joined, or null when none is filled. */
+function joinParts(
+  parts: (string | null | undefined)[],
+  separator: string
+): string | null {
+  return parts.filter(Boolean).join(separator) || null;
+}
 
 function toFullName(
   user:
@@ -179,21 +222,6 @@ function toInitials(name: string | null): string {
     .slice(0, 2)
     .map(part => part[0].toUpperCase())
     .join('');
-}
-
-/**
- * Status text for the asset list. An AVAILABLE asset whose last event is an accepted return to
- * office reads "At Office" (purple tag). Any other AVAILABLE asset (new, deallocated, recovered)
- * stays "Available". The backend status stays AVAILABLE either way.
- */
-export function getAssetStatusLabel(
-  row: AssetTableRow,
-  configuredLabel: string
-): string {
-  const returnedToOffice =
-    row.status === EAssetStatus.AVAILABLE &&
-    row.latestEvent?.eventType === ETableActionTypeValue.RETURN_ACCEPTED;
-  return returnedToOffice ? 'At Office' : configuredLabel;
 }
 
 /** Who holds the asset, what request is waiting, and how the last one ended, for the one holder cell. */
@@ -222,6 +250,7 @@ export function buildAssetHolderSummary(
     ? ASSET_HANDOVER_OUTCOMES[event.eventType as ETableActionTypeValue]
     : undefined;
   const person = outcome ? names[outcome.person] : null;
+  const personDetail = person && outcome ? `${outcome.prefix} ${person}` : null;
 
   return {
     holderName,
@@ -231,7 +260,9 @@ export function buildAssetHolderSummary(
     lastEvent: outcome
       ? {
           label: outcome.label,
-          detail: person ? `${outcome.prefix} ${person}` : null,
+          detail: outcome.describe
+            ? (outcome.describe(event?.metadata ?? null) ?? personDetail)
+            : personDetail,
           tone: outcome.tone,
         }
       : null,
@@ -255,7 +286,7 @@ function hasPendingRequest(row: AssetTableRow): boolean {
 }
 
 /** Lost and retired assets take no changes: a lost one only recovery, a retired one nothing at all. */
-function getClosedAssetReason(row: AssetTableRow): string | undefined {
+function getLostOrRetiredReason(row: AssetTableRow): string | undefined {
   if (row.status === EAssetStatus.LOST) {
     return 'This asset is marked as lost. Mark it as recovered first.';
   }
@@ -263,6 +294,61 @@ function getClosedAssetReason(row: AssetTableRow): string | undefined {
     return 'This asset is retired and can no longer be changed.';
   }
   return undefined;
+}
+
+/** An asset out at repair or with an external party has to come back before anything else. */
+function getAwayAssetReason(row: AssetTableRow): string | undefined {
+  if (row.status === EAssetStatus.IN_REPAIR) {
+    return 'This asset is out for repair. Mark it back from repair first.';
+  }
+  if (row.status === EAssetStatus.WITH_EXTERNAL_PARTY) {
+    return 'This asset is with an external party. Mark it received back first.';
+  }
+  return undefined;
+}
+
+/** No handover, return, deallocation or retirement while lost, retired or out of the company. */
+function getClosedAssetReason(row: AssetTableRow): string | undefined {
+  return getLostOrRetiredReason(row) ?? getAwayAssetReason(row);
+}
+
+/** On an assigned asset only its holder sends it out or marks it back; at the office, anyone allowed. */
+function getOffsiteHolderReason(
+  row: AssetTableRow,
+  loggedInUserId: string | null | undefined
+): string | undefined {
+  if (row.assignedTo && row.assignedTo !== loggedInUserId) {
+    return 'Only the user this asset is assigned to can do this.';
+  }
+  return undefined;
+}
+
+/** Sending out: not while lost, retired, already out, or with a request waiting. */
+function getSendOutDisableReason(
+  row: AssetTableRow,
+  loggedInUserId: string | null | undefined
+): string | undefined {
+  const closedReason = getClosedAssetReason(row);
+  if (closedReason) {
+    return closedReason;
+  }
+  if (hasPendingRequest(row)) {
+    return 'Cancel or complete the pending handover or return first.';
+  }
+  return getOffsiteHolderReason(row, loggedInUserId);
+}
+
+/** Bringing back: only an asset that is out in that way. */
+function getBringBackDisableReason(
+  row: AssetTableRow,
+  loggedInUserId: string | null | undefined,
+  awayStatus: EAssetStatus,
+  notAwayReason: string
+): string | undefined {
+  if (row.status !== awayStatus) {
+    return notAwayReason;
+  }
+  return getOffsiteHolderReason(row, loggedInUserId);
 }
 
 function getDeleteDisableReason(row: AssetTableRow): string | undefined {
@@ -563,11 +649,91 @@ function getRequestRespondDisableReason(
   );
 }
 
-/**
- * Statuses offered by "Change Status". A new one (sent for service, given to a third party, ...)
- * is one more entry here plus its form in the change-status dialog: no new row action.
- */
-export const ASSET_STATUS_CHANGE_CHOICES: IAssetStatusChangeChoiceConfig[] = [
+/** Every way the asset leaves its holder. */
+const ASSET_HAND_OVER_CHOICES: IAssetActionChoiceConfig[] = [
+  {
+    action: EButtonActionType.HANDOVER_INITIATE,
+    label: 'Hand over to employee',
+    hint: 'The employee accepts or rejects it. Attach photos of its condition.',
+    icon: ICONS.ACTIONS.SEND,
+    severity: EButtonSeverity.SUCCESS,
+    permission: APP_PERMISSION.ASSET.HANDOVER_INITIATE,
+    disableReason: getHandoverInitiateDisableReason,
+  },
+  {
+    action: EButtonActionType.RETURN_TO_OFFICE,
+    label: 'Hand over to office',
+    hint: 'Office staff accept or reject the return. It stays with you until then.',
+    icon: ICONS.SITE.BUILDING,
+    severity: EButtonSeverity.INFO,
+    permission: APP_PERMISSION.ASSET.RETURN_INITIATE,
+    disableReason: getReturnToOfficeDisableReason,
+  },
+  {
+    action: EButtonActionType.EXTERNAL_HANDOVER,
+    label: 'Hand over to external party',
+    hint: 'Given to someone without a portal account. Record their name, contact and company.',
+    icon: ICONS.COMMON.EXTERNAL_LINK,
+    severity: EButtonSeverity.INFO,
+    permission: APP_PERMISSION.ASSET.EXTERNAL_HANDOVER,
+    disableReason: getSendOutDisableReason,
+  },
+  {
+    action: EButtonActionType.SEND_FOR_REPAIR,
+    label: 'Send for repair',
+    hint: 'Goes to an outside repair company. Record the company, city and issue.',
+    icon: ICONS.SETTINGS.WRENCH,
+    severity: EButtonSeverity.WARNING,
+    permission: APP_PERMISSION.ASSET.SEND_FOR_REPAIR,
+    disableReason: getSendOutDisableReason,
+  },
+];
+
+/** Every way the asset comes back. */
+const ASSET_TAKE_BACK_CHOICES: IAssetActionChoiceConfig[] = [
+  {
+    action: EButtonActionType.BACK_FROM_REPAIR,
+    label: 'Back from repair',
+    hint: 'The repaired asset is back with its holder, or at the office.',
+    icon: ICONS.ACTIONS.CHECK_CIRCLE,
+    severity: EButtonSeverity.SUCCESS,
+    permission: APP_PERMISSION.ASSET.REPAIR_RETURNED,
+    disableReason: (row, loggedInUserId) =>
+      getBringBackDisableReason(
+        row,
+        loggedInUserId,
+        EAssetStatus.IN_REPAIR,
+        'Only an asset sent for repair can be marked back.'
+      ),
+  },
+  {
+    action: EButtonActionType.EXTERNAL_RETURN,
+    label: 'Received back from external party',
+    hint: 'The asset is back with its holder, or at the office.',
+    icon: ICONS.COMMON.UNDO,
+    severity: EButtonSeverity.SUCCESS,
+    permission: APP_PERMISSION.ASSET.EXTERNAL_RETURNED,
+    disableReason: (row, loggedInUserId) =>
+      getBringBackDisableReason(
+        row,
+        loggedInUserId,
+        EAssetStatus.WITH_EXTERNAL_PARTY,
+        'Only an asset with an external party can be received back.'
+      ),
+  },
+  {
+    action: EButtonActionType.DEALLOCATE,
+    label: 'Deallocate from employee',
+    hint: 'Taken back from its assignee straight to the office, without their answer.',
+    icon: ICONS.ACTIONS.TIMES,
+    severity: EButtonSeverity.DANGER,
+    permission: APP_PERMISSION.ASSET.DEALLOCATE,
+    disableReason: getDeallocateDisableReason,
+  },
+];
+
+/** Real status changes, not a move between people. */
+const ASSET_STATUS_CHANGE_CHOICES: IAssetActionChoiceConfig[] = [
   {
     action: EButtonActionType.MARK_LOST,
     label: 'Mark as lost',
@@ -600,37 +766,95 @@ export const ASSET_STATUS_CHANGE_CHOICES: IAssetStatusChangeChoiceConfig[] = [
   },
 ];
 
-/** The statuses this user may set, each blocked one with its reason. */
-export function buildAssetStatusChangeOptions(
+/**
+ * The grouped row actions. A new way out or back (or a new status) is one more choice in its
+ * group plus its form in the group-action dialog: no new row action.
+ */
+export const ASSET_ACTION_GROUPS: Partial<
+  Record<EButtonActionType, IAssetActionGroupConfig>
+> = {
+  [EButtonActionType.HAND_OVER]: {
+    tooltip: 'Hand Over',
+    fieldLabel: 'Hand over to',
+    choices: ASSET_HAND_OVER_CHOICES,
+    blockedReason: 'This asset cannot be handed over by you right now.',
+  },
+  [EButtonActionType.TAKE_BACK]: {
+    tooltip: 'Take Back',
+    fieldLabel: 'Take back',
+    choices: ASSET_TAKE_BACK_CHOICES,
+    blockedReason: 'There is nothing to take back for this asset right now.',
+  },
+  [EButtonActionType.CHANGE_STATUS]: {
+    tooltip: 'Change Status',
+    fieldLabel: 'New Status',
+    choices: ASSET_STATUS_CHANGE_CHOICES,
+    blockedReason: 'No status change is possible for this asset right now.',
+  },
+};
+
+/** Every option of every group, to look one up by its action. */
+export const ASSET_ACTION_CHOICES: IAssetActionChoiceConfig[] = Object.values(
+  ASSET_ACTION_GROUPS
+).flatMap(group => group?.choices ?? []);
+
+/** The options of a group this user may pick, each blocked one with its reason. */
+export function buildAssetGroupActionOptions(
+  group: IAssetActionGroupConfig,
   row: AssetTableRow,
+  loggedInUserId: string | null | undefined,
   can: AssetPermissionChecker
 ): IOptionDropdown[] {
-  return ASSET_STATUS_CHANGE_CHOICES.filter(({ permission }) =>
-    can(permission)
-  ).map(choice =>
-    toChoiceOption(
-      choice.label,
-      choice.action,
-      choice.hint,
-      choice.disableReason(row)
-    )
-  );
+  return group.choices
+    .filter(({ permission }) => can(permission))
+    .map(choice =>
+      toChoiceOption(
+        choice.label,
+        choice.action,
+        choice.hint,
+        choice.disableReason(row, loggedInUserId)
+      )
+    );
 }
 
-/** Open while this user may set at least one status on the asset. */
-function getStatusChangeDisableReason(
+/** Open while this user may pick at least one option of the group on this asset. */
+function getGroupActionDisableReason(
+  group: IAssetActionGroupConfig,
   row: AssetTableRow,
+  loggedInUserId: string | null | undefined,
   can: AssetPermissionChecker
 ): string | undefined {
   if (row.status === EAssetStatus.RETIRED) {
     return getClosedAssetReason(row);
   }
   return getAllOptionsBlockedReason(
-    buildAssetStatusChangeOptions(row, can),
+    buildAssetGroupActionOptions(group, row, loggedInUserId, can),
     hasPendingRequest(row)
       ? 'Cancel or complete the pending handover or return first.'
-      : 'No status change is possible for this asset right now.'
+      : group.blockedReason
   );
+}
+
+/** The row action of a group, shown when the user holds any of its permissions. */
+function buildAssetGroupRowAction(
+  id: EButtonActionType,
+  loggedInUserId: string | undefined | null,
+  can: AssetPermissionChecker
+): Partial<ITableActionConfig<AssetTableRow>> {
+  const group = ASSET_ACTION_GROUPS[id];
+  if (!group) {
+    return { id, hideWhen: () => true };
+  }
+  return {
+    id,
+    tooltip: group.tooltip,
+    permission: group.choices.map(({ permission }) => permission),
+    disableWhen: row =>
+      getGroupActionDisableReason(group, row, loggedInUserId, can) !==
+      undefined,
+    disableReason: row =>
+      getGroupActionDisableReason(group, row, loggedInUserId, can),
+  };
 }
 
 export function buildAssetTableRowActionsConfig(
@@ -658,23 +882,8 @@ export function buildAssetTableRowActionsConfig(
       tooltip: 'View Event History',
       permission: [APP_PERMISSION.ASSET.EVENT_HISTORY],
     },
-    {
-      id: EButtonActionType.HANDOVER_INITIATE,
-      tooltip: 'Handover Asset',
-      permission: [APP_PERMISSION.ASSET.HANDOVER_INITIATE],
-      disableWhen: row =>
-        getHandoverInitiateDisableReason(row, loggedInUserId) !== undefined,
-      disableReason: row =>
-        getHandoverInitiateDisableReason(row, loggedInUserId),
-    },
-    {
-      id: EButtonActionType.RETURN_TO_OFFICE,
-      tooltip: 'Return to Office',
-      permission: [APP_PERMISSION.ASSET.RETURN_INITIATE],
-      disableWhen: row =>
-        getReturnToOfficeDisableReason(row, loggedInUserId) !== undefined,
-      disableReason: row => getReturnToOfficeDisableReason(row, loggedInUserId),
-    },
+    buildAssetGroupRowAction(EButtonActionType.HAND_OVER, loggedInUserId, can),
+    buildAssetGroupRowAction(EButtonActionType.TAKE_BACK, loggedInUserId, can),
     {
       id: EButtonActionType.HANDOVER_RESPOND,
       tooltip: 'Respond to Request',
@@ -684,28 +893,18 @@ export function buildAssetTableRowActionsConfig(
       disableReason: row =>
         getRequestRespondDisableReason(row, loggedInUserId, can),
     },
-    {
-      id: EButtonActionType.DEALLOCATE,
-      tooltip: 'Deallocate Asset',
-      permission: [APP_PERMISSION.ASSET.DEALLOCATE],
-      disableWhen: row => getDeallocateDisableReason(row) !== undefined,
-      disableReason: row => getDeallocateDisableReason(row),
-    },
-    {
-      id: EButtonActionType.CHANGE_STATUS,
-      tooltip: 'Change Status',
-      permission: ASSET_STATUS_CHANGE_CHOICES.map(
-        ({ permission }) => permission
-      ),
-      disableWhen: row => getStatusChangeDisableReason(row, can) !== undefined,
-      disableReason: row => getStatusChangeDisableReason(row, can),
-    },
+    buildAssetGroupRowAction(
+      EButtonActionType.CHANGE_STATUS,
+      loggedInUserId,
+      can
+    ),
     {
       ...COMMON_ROW_ACTIONS.EDIT,
       tooltip: 'Edit Asset',
       permission: [APP_PERMISSION.ASSET.EDIT],
-      disableWhen: row => getClosedAssetReason(row) !== undefined,
-      disableReason: row => getClosedAssetReason(row),
+      // Details may still be corrected while the asset is out for repair or with an external party.
+      disableWhen: row => getLostOrRetiredReason(row) !== undefined,
+      disableReason: row => getLostOrRetiredReason(row),
     },
     {
       ...COMMON_ROW_ACTIONS.DELETE,

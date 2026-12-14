@@ -5,6 +5,7 @@ import { isVehicleReturnPending } from '../table/get-vehicle.config';
 import { DELETE_CONFIRMATION_DIALOG_CONFIG } from '@shared/config';
 import { DeleteVehicleComponent } from '../../components/delete-vehicle/delete-vehicle.component';
 import { ActionVehicleComponent } from '../../components/action-vehicle/action-vehicle.component';
+import { GroupActionVehicleComponent } from '../../components/group-action-vehicle/group-action-vehicle.component';
 import { LinkPetroCardComponent } from '@features/transport-management/petro-card-management/components/link-petro-card/link-petro-card.component';
 
 export const VEHICLE_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
@@ -12,12 +13,22 @@ export const VEHICLE_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
     dialogConfig: DELETE_CONFIRMATION_DIALOG_CONFIG,
     dynamicComponent: DeleteVehicleComponent,
   },
-  [EButtonActionType.HANDOVER_INITIATE]: {
-    dynamicComponent: ActionVehicleComponent,
+  [EButtonActionType.HAND_OVER]: {
+    dynamicComponent: GroupActionVehicleComponent,
     dialogConfig: {
-      header: 'Start vehicle handover',
+      header: 'Hand over vehicle',
       message:
-        'Begin the handover process for this vehicle? Add any notes below.',
+        'Pick who gets the vehicle and fill in the details. Options you cannot take show the reason.',
+      icon: ICONS.ACTIONS.SEND,
+    },
+  },
+  [EButtonActionType.TAKE_BACK]: {
+    dynamicComponent: GroupActionVehicleComponent,
+    dialogConfig: {
+      header: 'Take back vehicle',
+      message:
+        'Pick how the vehicle is coming back. Options you cannot take show the reason.',
+      icon: ICONS.COMMON.UNDO,
     },
   },
   [EButtonActionType.HANDOVER_RESPOND]: {
@@ -26,22 +37,6 @@ export const VEHICLE_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
       header: 'Respond to handover',
       message:
         'Choose how to respond to this handover. Options you cannot take show the reason.',
-    },
-  },
-  [EButtonActionType.RETURN_TO_OFFICE]: {
-    dynamicComponent: ActionVehicleComponent,
-    dialogConfig: {
-      header: 'Return vehicle to office',
-      message:
-        'Send a return request to the office? The vehicle stays with you until the office accepts it.',
-      icon: ICONS.SITE.BUILDING,
-    },
-  },
-  [EButtonActionType.DEALLOCATE]: {
-    dynamicComponent: ActionVehicleComponent,
-    dialogConfig: {
-      header: 'Deallocate vehicle',
-      message: 'Remove this vehicle from the current assignee and free it up?',
     },
   },
   [EButtonActionType.UNDER_MAINTENANCE]: {

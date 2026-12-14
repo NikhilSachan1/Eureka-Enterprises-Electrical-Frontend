@@ -122,6 +122,10 @@
   &--danger {
     --holder-tone: var(--p-red-500, #ef4444);
   }
+
+  &--warning {
+    --holder-tone: var(--p-amber-500, #f59e0b);
+  }
 }
 
 .holder-cell__dot {

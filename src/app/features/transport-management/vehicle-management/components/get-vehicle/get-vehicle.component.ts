@@ -45,10 +45,11 @@ import {
 } from '../../types/vehicle.dto';
 import {
   buildVehicleHolderSummary,
+  buildVehicleGroupActionOptions,
   buildVehicleRequestResponseOptions,
+  VEHICLE_ACTION_GROUPS,
   createVehicleTableEnhancedConfig,
   getVehicleActionDialogConfig,
-  getVehicleStatusLabel,
   isVehicleReturnPending,
   SEARCH_FILTER_VEHICLE_FORM_CONFIG,
 } from '../../config';
@@ -104,12 +105,6 @@ export class GetVehicleComponent implements OnInit {
   ]);
 
   protected readonly ICONS = ICONS;
-  private static readonly HANDOVER_DIALOG_ACTIONS = new Set<EButtonActionType>([
-    EButtonActionType.HANDOVER_INITIATE,
-    EButtonActionType.RETURN_TO_OFFICE,
-    EButtonActionType.HANDOVER_RESPOND,
-    EButtonActionType.DEALLOCATE,
-  ]);
 
   private readonly logger = inject(LoggerService);
   private readonly routerNavigationService = inject(RouterNavigationService);
@@ -419,12 +414,9 @@ export class GetVehicleComponent implements OnInit {
         id: record.id,
         vehicleNumber: record.registrationNo,
         vehicleName: `${record.brand} ${record.model}`,
-        status: getVehicleStatusLabel(
-          record,
-          getMappedValueFromArrayOfObjects(
-            this.appConfigurationService.vehicleStatuses(),
-            record.status
-          )
+        status: getMappedValueFromArrayOfObjects(
+          this.appConfigurationService.vehicleStatuses(),
+          record.status
         ),
         vehicleAssigneeName: record.assignedToUser
           ? `${record.assignedToUser.firstName} ${record.assignedToUser.lastName}`
@@ -473,17 +465,22 @@ export class GetVehicleComponent implements OnInit {
             filter: { vehicleStatus: null },
           },
           {
-            label: 'Available',
-            value: stats?.byStatus?.available ?? 0,
-            filter: { vehicleStatus: 'AVAILABLE' },
-          },
-          {
             label: 'Assigned',
             value: stats?.byStatus?.assigned ?? 0,
             filter: { vehicleStatus: 'ASSIGNED' },
           },
           {
-            label: 'Initiated',
+            label: 'At Office',
+            value: stats?.byStatus?.atOffice ?? 0,
+            filter: { vehicleStatus: 'AT_OFFICE' },
+          },
+          {
+            label: 'Available',
+            value: stats?.byStatus?.available ?? 0,
+            filter: { vehicleStatus: 'AVAILABLE' },
+          },
+          {
+            label: 'Pending Handover',
             icon: ICONS.ACTIONS.SEND,
             value: stats?.handover?.initiated ?? 0,
             filter: { vehicleStatus: 'INITIATED' },
@@ -581,7 +578,7 @@ export class GetVehicleComponent implements OnInit {
     };
 
     if (
-      GetVehicleComponent.HANDOVER_DIALOG_ACTIONS.has(actionType) ||
+      actionType === EButtonActionType.HANDOVER_RESPOND ||
       actionType === EButtonActionType.UNLINK ||
       actionType === EButtonActionType.LINK
     ) {
@@ -593,6 +590,18 @@ export class GetVehicleComponent implements OnInit {
       actionType === EButtonActionType.UNLINK
     ) {
       dynamicComponentInputs.sourceComponent = 'vehicle';
+    }
+
+    // Hand Over, Take Back: a dropdown of the group's options.
+    const actionGroup = VEHICLE_ACTION_GROUPS[actionType];
+    if (actionGroup) {
+      dynamicComponentInputs.fieldLabel = actionGroup.fieldLabel;
+      dynamicComponentInputs.actionOptions = buildVehicleGroupActionOptions(
+        actionGroup,
+        selectedFirstRow,
+        this.authService.getCurrentUser()?.userId,
+        permission => this.appPermissionService.hasPermission(permission)
+      );
     }
 
     if (actionType === EButtonActionType.HANDOVER_RESPOND) {
@@ -645,11 +654,8 @@ export class GetVehicleComponent implements OnInit {
       },
     ];
 
-    if (
-      GetVehicleComponent.HANDOVER_DIALOG_ACTIONS.has(actionType) &&
-      actionType !== EButtonActionType.HANDOVER_INITIATE &&
-      actionType !== EButtonActionType.RETURN_TO_OFFICE
-    ) {
+    // Answering a request: show what the other side attached.
+    if (actionType === EButtonActionType.HANDOVER_RESPOND) {
       const eventFileKeys = this.getLatestEventFileKeys(selectedRow);
       if (eventFileKeys.length > 0) {
         entryData.push({

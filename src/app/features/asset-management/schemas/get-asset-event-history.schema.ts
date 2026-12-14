@@ -68,6 +68,11 @@ export const AssetEventHistoryGetStatsResponseSchema = z.looseObject({
     RETURN_CANCELLED: z.number().int().nonnegative().optional(),
     LOST: z.number().int().nonnegative(),
     RECOVERED: z.number().int().nonnegative(),
+    // Optional until every backend environment sends the repair / external-party counts.
+    SENT_FOR_REPAIR: z.number().int().nonnegative().optional(),
+    REPAIR_RETURNED: z.number().int().nonnegative().optional(),
+    EXTERNAL_HANDOVER: z.number().int().nonnegative().optional(),
+    EXTERNAL_RETURNED: z.number().int().nonnegative().optional(),
   }),
 });
 
@@ -92,13 +97,31 @@ export const AssetEventHistoryGetBaseResponseObjectSchema = z.looseObject({
       refundedAmount: z.union([z.string(), z.number()]).nullable().optional(),
       // LOST events
       recoveryAmount: z.union([z.string(), z.number()]).nullable().optional(),
+      // SENT_FOR_REPAIR events
+      repairCompany: z.string().nullable().optional(),
+      state: z.string().nullable().optional(),
+      city: z.string().nullable().optional(),
+      issueDescription: z.string().nullable().optional(),
+      // EXTERNAL_HANDOVER events
+      recipientName: z.string().nullable().optional(),
+      recipientContact: z.string().nullable().optional(),
+      companyName: z.string().nullable().optional(),
     })
     .transform(metadata => ({
       reason: metadata.reason?.trim()
         ? metadata.reason
-        : (metadata.remark ?? metadata.notes ?? null),
+        : (metadata.issueDescription ??
+          metadata.remark ??
+          metadata.notes ??
+          null),
       recoveryAmount: metadata.recoveryAmount,
       refundedAmount: metadata.refundedAmount,
+      repairCompany: metadata.repairCompany ?? null,
+      state: metadata.state ?? null,
+      city: metadata.city ?? null,
+      recipientName: metadata.recipientName ?? null,
+      recipientContact: metadata.recipientContact ?? null,
+      companyName: metadata.companyName ?? null,
     }))
     .nullable(),
   assetFiles: z.array(makeFieldsNullable(AssetBaseDocumentsSchema)),

@@ -55,10 +55,9 @@ export class ActionVehicleComponent
   );
   private readonly appConfigurationService = inject(AppConfigurationService);
 
-  protected readonly selectedRecord =
-    input.required<IVehicleGetBaseResponseDto[]>();
-  protected readonly dialogActionType = input.required<EButtonActionType>();
-  protected readonly onSuccess = input.required<() => void>();
+  readonly selectedRecord = input.required<IVehicleGetBaseResponseDto[]>();
+  readonly dialogActionType = input.required<EButtonActionType>();
+  readonly onSuccess = input.required<() => void>();
   /** Accept / reject / cancel options, given only for "Respond to Request". */
   protected readonly responseOptions = input<IOptionDropdown[]>([]);
 

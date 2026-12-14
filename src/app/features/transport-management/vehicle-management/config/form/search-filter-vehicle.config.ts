@@ -41,7 +41,7 @@ const SEARCH_FILTER_VEHICLE_FORM_FIELDS_CONFIG: ITableSearchFilterInputFieldsCon
       },
       optionsDropdown: INITIATED_STATUS_FILTER_DATA,
       filterOptions: {
-        include: ['ASSIGNED', 'AVAILABLE', 'INITIATED'],
+        include: ['ASSIGNED', 'AVAILABLE', 'AT_OFFICE', 'INITIATED'],
       },
     },
     matchmode: ETableFilterMatchMode.IN,

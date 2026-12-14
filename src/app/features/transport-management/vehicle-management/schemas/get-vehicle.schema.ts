@@ -123,6 +123,7 @@ export const VehicleGetStatsResponseSchema = z.looseObject({
     .nullish(),
   byStatus: z.object({
     available: z.number().int().nonnegative(),
+    atOffice: z.number().int().nonnegative().optional(),
     assigned: z.number().int().nonnegative(),
     underMaintenance: z.number().int().nonnegative(),
     damaged: z.number().int().nonnegative(),

@@ -1,0 +1,69 @@
+<!-- One .form around the dropdown and the option's own form, so both get the same field gap. -->
+<div
+  class="form"
+  [formGroup]="form.formGroup"
+>
+  <app-input-field
+    [formGroup]="form.formGroup"
+    [inputFieldConfig]="form.fieldConfigs.action"
+  />
+
+  @switch (selectedAction()) {
+    @case (EButtonActionTypeEnum.HANDOVER_INITIATE) {
+      <app-action-asset
+        #actionForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+        [dialogActionType]="EButtonActionTypeEnum.HANDOVER_INITIATE"
+      />
+    }
+    @case (EButtonActionTypeEnum.RETURN_TO_OFFICE) {
+      <app-action-asset
+        #actionForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+        [dialogActionType]="EButtonActionTypeEnum.RETURN_TO_OFFICE"
+      />
+    }
+    @case (EButtonActionTypeEnum.DEALLOCATE) {
+      <app-action-asset
+        #actionForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+        [dialogActionType]="EButtonActionTypeEnum.DEALLOCATE"
+      />
+    }
+    @case (EButtonActionTypeEnum.MARK_LOST) {
+      <app-mark-lost-asset
+        #actionForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+      />
+    }
+    @case (EButtonActionTypeEnum.MARK_RECOVERED) {
+      <app-mark-recovered-asset
+        #actionForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+      />
+    }
+    @case (EButtonActionTypeEnum.RETIRED) {
+      <app-action-asset
+        #actionForm
+        [selectedRecord]="selectedRecord()"
+        [onSuccess]="onSuccess()"
+        [dialogActionType]="EButtonActionTypeEnum.RETIRED"
+      />
+    }
+  }
+
+  <!-- Repair / external party, out and back. Tracked by action so switching between them builds a fresh form. -->
+  @for (action of offsiteAction(); track action) {
+    <app-offsite-asset
+      #actionForm
+      [selectedRecord]="selectedRecord()"
+      [onSuccess]="onSuccess()"
+      [actionType]="action"
+    />
+  }
+</div>

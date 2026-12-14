@@ -11,7 +11,7 @@ import {
 import { ICONS } from '@shared/constants';
 import { DeleteAssetComponent } from '@features/asset-management/components/delete-asset/delete-asset.component';
 import { ActionAssetComponent } from '@features/asset-management/components/action-asset/action-asset.component';
-import { ChangeStatusAssetComponent } from '@features/asset-management/components/change-status-asset/change-status-asset.component';
+import { GroupActionAssetComponent } from '@features/asset-management/components/group-action-asset/group-action-asset.component';
 import { QrCodeAssetComponent } from '@features/asset-management/components/qr-code-asset/qr-code-asset.component';
 import { ExportAssetComponent } from '@features/asset-management/components/export-asset/export-asset.component';
 import { IAssetGetBaseResponseDto } from '@features/asset-management/types/asset.dto';
@@ -42,12 +42,22 @@ export const ASSET_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
     },
     dynamicComponent: ExportAssetComponent,
   },
-  [EButtonActionType.HANDOVER_INITIATE]: {
-    dynamicComponent: ActionAssetComponent,
+  [EButtonActionType.HAND_OVER]: {
+    dynamicComponent: GroupActionAssetComponent,
     dialogConfig: {
-      header: 'Start asset handover',
+      header: 'Hand over asset',
       message:
-        'Begin the handover process for this asset? Add any notes below.',
+        'Pick who gets the asset and fill in the details. Options you cannot take show the reason.',
+      icon: ICONS.ACTIONS.SEND,
+    },
+  },
+  [EButtonActionType.TAKE_BACK]: {
+    dynamicComponent: GroupActionAssetComponent,
+    dialogConfig: {
+      header: 'Take back asset',
+      message:
+        'Pick where the asset is coming back from. Options you cannot take show the reason.',
+      icon: ICONS.COMMON.UNDO,
     },
   },
   [EButtonActionType.HANDOVER_RESPOND]: {
@@ -58,24 +68,8 @@ export const ASSET_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
         'Choose how to respond to this handover. Options you cannot take show the reason.',
     },
   },
-  [EButtonActionType.RETURN_TO_OFFICE]: {
-    dynamicComponent: ActionAssetComponent,
-    dialogConfig: {
-      header: 'Return asset to office',
-      message:
-        'Send a return request to the office? The asset stays with you until the office accepts it.',
-      icon: ICONS.SITE.BUILDING,
-    },
-  },
-  [EButtonActionType.DEALLOCATE]: {
-    dynamicComponent: ActionAssetComponent,
-    dialogConfig: {
-      header: 'Deallocate asset',
-      message: 'Remove this asset from the current assignee and free it up?',
-    },
-  },
   [EButtonActionType.CHANGE_STATUS]: {
-    dynamicComponent: ChangeStatusAssetComponent,
+    dynamicComponent: GroupActionAssetComponent,
     dialogConfig: {
       header: 'Change asset status',
       message:

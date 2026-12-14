@@ -3,8 +3,10 @@ export {
   buildVehicleRequestResponseOptions,
   createVehicleTableEnhancedConfig,
   getFirstOpenVehicleOptionValue,
-  getVehicleStatusLabel,
   VEHICLE_REQUEST_RESPONSE_CHOICES,
+  VEHICLE_ACTION_CHOICES,
+  VEHICLE_ACTION_GROUPS,
+  buildVehicleGroupActionOptions,
   isVehicleReturnPending,
 } from './table/get-vehicle.config';
 export {
@@ -24,3 +26,4 @@ export {
 } from './form/action-vehicle.config';
 export { SEARCH_FILTER_VEHICLE_FORM_CONFIG } from './form/search-filter-vehicle.config';
 export { SEARCH_FILTER_VEHICLE_EVENT_HISTORY_FORM_CONFIG } from './form/search-filter-vehicle-event-history.config';
+export { buildGroupActionVehicleFormConfig } from './form/group-action-vehicle.config';

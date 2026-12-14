@@ -56,6 +56,38 @@ export interface IVehicleEventHistory
   createdByCode: string;
 }
 
+/** One option of a grouped row action (Hand Over, Take Back), with who may pick it and when. */
+export interface IVehicleActionChoiceConfig {
+  action: EButtonActionType;
+  label: string;
+  /** Shown under the option while it is allowed. */
+  hint: string;
+  icon: string;
+  severity: EButtonSeverity;
+  permission: string;
+  /** Why this vehicle cannot take the option now; undefined when it can. */
+  disableReason: (
+    row: IVehicleGetBaseResponseDto,
+    loggedInUserId: string | null | undefined
+  ) => string | undefined;
+}
+
+/** A grouped row action (Hand Over, Take Back): its options, and how its dialog reads. */
+export interface IVehicleActionGroupConfig {
+  /** Row action tooltip, e.g. "Hand Over". */
+  tooltip: string;
+  /** Label of the dropdown in the dialog, e.g. "Hand over to". */
+  fieldLabel: string;
+  choices: IVehicleActionChoiceConfig[];
+  /** Shown on the row action when every option is blocked for different reasons. */
+  blockedReason: string;
+}
+
+/** The grouped action dialog form: just the picked option; its own form sits below it. */
+export interface IGroupActionVehicleFormDto {
+  action: EButtonActionType | null;
+}
+
 /** Accept / reject / cancel of a pending handover or return, as offered by "Respond to Request". */
 export interface IVehicleRequestResponseChoiceConfig {
   action: EButtonActionType;
