@@ -22,7 +22,11 @@ import {
 import { ToastModule } from 'primeng/toast';
 import { AuthService } from '../../services/auth.service';
 import { CriticalStartupStateService } from '@core/services';
-import { ROLE_SELECTION_BUTTON_CONFIG, AUTH_MESSAGES } from '../../constants';
+import {
+  ROLE_SELECTION_BUTTON_CONFIG,
+  AUTH_MESSAGES,
+  AUTH_SCREEN_ICONS,
+} from '../../constants';
 import { finalize, switchMap, take, tap } from 'rxjs/operators';
 import { from } from 'rxjs';
 import {
@@ -68,6 +72,7 @@ export class LoginComponent extends FormBase<ILoginFormDto> implements OnInit {
   private rememberMe = false;
 
   protected readonly ALL_ICONS = ICONS;
+  protected readonly SCREEN_ICONS = AUTH_SCREEN_ICONS;
   protected readonly ROLE_SELECTION_BUTTON_CONFIG =
     ROLE_SELECTION_BUTTON_CONFIG;
 

@@ -12,7 +12,7 @@ import { FORGOT_PASSWORD_FORM_CONFIG } from '../../config/form/forgot-password.c
 import { AuthLayoutComponent } from '../../shared/auth-layout.component';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { FormBase } from '@shared/base/form.base';
-import { AUTH_MESSAGES } from '../../constants';
+import { AUTH_MESSAGES, AUTH_SCREEN_ICONS } from '../../constants';
 import {
   IForgetPasswordFormDto,
   IForgetPasswordResponseDto,
@@ -39,6 +39,7 @@ export class ForgotPasswordComponent
 {
   private readonly authService = inject(AuthService);
   private readonly routerNavigationService = inject(RouterNavigationService);
+  protected readonly SCREEN_ICONS = AUTH_SCREEN_ICONS;
 
   ngOnInit(): void {
     this.form = this.formService.createForm<IForgetPasswordFormDto>(

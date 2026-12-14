@@ -1,9 +1,10 @@
 <!-- Login Form View -->
 @if (!showRoleSelection() && form) {
   <app-auth-layout
-    title="Sign in"
-    subtitle="to Eureka Enterprises"
+    title="Welcome back"
+    subtitle="Sign in to your Eureka Enterprises account to continue."
     footerText="Don't have an account?"
+    [icon]="SCREEN_ICONS.SIGN_IN"
     [footerLinkButton]="form.buttonConfigs['contactAdmin']"
     (footerLinkAction)="onContactAdmin()"
   >
@@ -12,19 +13,17 @@
       [formGroup]="form.formGroup"
       class="form auth-form"
     >
-      <!-- Email field -->
       <app-input-field
         [formGroup]="form.formGroup"
         [inputFieldConfig]="form.fieldConfigs.email"
       />
 
-      <!-- Password field -->
       <app-input-field
         [formGroup]="form.formGroup"
         [inputFieldConfig]="form.fieldConfigs.password"
       />
 
-      <!-- Remember me + Forgot password (half / half) -->
+      <!-- Remember me + Forgot password -->
       <div class="auth-form-inline">
         <div class="auth-form-inline__col">
           <app-input-field
@@ -53,63 +52,51 @@
 <!-- Role Selection View -->
 @if (showRoleSelection()) {
   <app-auth-layout
-    title="Select Your Role"
-    subtitle=""
+    title="Choose your role"
+    subtitle="Your account has access to more than one role. Pick how you'd like to continue."
     footerText="Want to use different credentials?"
+    [icon]="SCREEN_ICONS.ROLE_SELECTION"
     [footerLinkButton]="ROLE_SELECTION_BUTTON_CONFIG['backToLogin']"
     (footerLinkAction)="goBackToLogin()"
   >
     <div class="flex flex-col">
-      <!-- Welcome message -->
       @if (userName()) {
-        <p class="text-sm text-content-secondary text-center mb-1 leading-relaxed">
-          Welcome back,
-          <span class="text-primary-500 font-semibold">{{ userName() }}</span>
-          !
-        </p>
+        <div class="role-greeting">
+          <span class="role-greeting__avatar">
+            {{ userName().charAt(0).toUpperCase() }}
+          </span>
+          <div class="min-w-0">
+            <p class="role-greeting__label">Signed in as</p>
+            <p class="role-greeting__name">{{ userName() }}</p>
+          </div>
+        </div>
       }
 
-      <!-- Instructions -->
-      <p class="text-sm text-content-secondary text-center mb-5 leading-relaxed">
-        You have access to multiple roles. Select how you'd like to continue:
-      </p>
-
-      <!-- Roles list -->
-      <div class="flex flex-col gap-3 mb-6">
+      <div
+        class="role-list"
+        role="radiogroup"
+        aria-label="Available roles"
+      >
         @for (role of availableRoles(); track role) {
           <button
             type="button"
-            class="role-card flex items-center gap-3.5 w-full p-3.5 bg-bg-paper border border-border rounded-xl cursor-pointer transition-all duration-150 ease-out"
+            role="radio"
+            class="role-card"
             [class.selected]="isRoleSelected(role)"
+            [attr.aria-checked]="isRoleSelected(role)"
             (click)="selectRole(role)"
           >
-            <!-- Role Icon -->
-            <div
-              class="role-icon w-10 h-10 rounded-[10px] flex items-center justify-center flex-shrink-0 transition-all duration-150 ease-out"
-            >
-              <i
-                class="pi text-lg transition-colors duration-150"
-                [ngClass]="ALL_ICONS.COMMON.ID_CARD"
-              ></i>
-            </div>
+            <span class="role-card__icon">
+              <i [ngClass]="ALL_ICONS.COMMON.ID_CARD"></i>
+            </span>
 
-            <!-- Role Name -->
-            <div class="flex-1 min-w-0 text-left">
-              <span class="role-name block text-[15px] font-medium text-content">
-                {{ formatRoleName(role) }}
-              </span>
-            </div>
+            <span class="role-card__name">{{ formatRoleName(role) }}</span>
 
-            <!-- Selection Indicator -->
-            <div class="flex-shrink-0 w-[22px] h-[22px] flex items-center justify-center">
+            <span class="role-card__radio">
               @if (isRoleSelected(role)) {
-                <div class="w-[22px] h-[22px] bg-primary-500 rounded-full flex items-center justify-center">
-                  <i [class]="ALL_ICONS.COMMON.CHECK_TICK + ' text-xs text-white font-bold'"></i>
-                </div>
-              } @else {
-                <div class="unselected-circle w-5 h-5 border-2 border-border rounded-full transition-colors"></div>
+                <i [ngClass]="ALL_ICONS.COMMON.CHECK_TICK"></i>
               }
-            </div>
+            </span>
           </button>
         }
       </div>

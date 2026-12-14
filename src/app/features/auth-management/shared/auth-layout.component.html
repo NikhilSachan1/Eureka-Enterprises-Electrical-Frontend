@@ -1,38 +1,95 @@
-<div class="auth-container">
-  <div class="auth-card">
-    <!-- Auth card -->
-    <div class="auth-card-inner">
-      <!-- Decorative background elements -->
-      <div class="auth-decorative-border"></div>
+<div class="auth-shell">
+  <!-- Brand panel (large screens) -->
+  <aside
+    class="auth-brand"
+    aria-hidden="true"
+  >
+    <div class="auth-brand__glow auth-brand__glow--one"></div>
+    <div class="auth-brand__glow auth-brand__glow--two"></div>
+    <div class="auth-brand__grid"></div>
 
-      <!-- Logo and branding -->
-      <div class="auth-logo-container">
-        <div class="auth-logo-wrapper">
-          <div class="auth-logo">
-            <img
-              src="assets/logo-256.webp"
-              alt="Eureka Enterprises"
-              class="auth-logo-image"
-            />
-          </div>
+    <div class="auth-brand__inner">
+      <div class="auth-brand__logo-row">
+        <div class="auth-brand__logo">
+          <img
+            src="assets/logo-256.webp"
+            alt=""
+          />
         </div>
-        <h1 class="auth-title">{{ title() }}</h1>
-        <p class="auth-subtitle">{{ subtitle() }}</p>
+        <div class="auth-brand__name">
+          <span class="auth-brand__name-main">Eureka Enterprises</span>
+          <span class="auth-brand__name-sub">Electrical</span>
+        </div>
       </div>
 
-      <!-- Auth form -->
-      <ng-content />
+      <div class="auth-brand__copy">
+        <span class="auth-brand__eyebrow">{{ brand().eyebrow }}</span>
+        <h2 class="auth-brand__headline">{{ brand().headline }}</h2>
+        <p class="auth-brand__description">{{ brand().description }}</p>
 
-      <!-- Footer -->
-      <div class="auth-footer">
-        <p class="auth-footer-text">
-          {{ footerText() }}
+        <ul class="auth-brand__highlights">
+          @for (item of brand().highlights; track item.title) {
+            <li class="auth-brand__highlight">
+              <span class="auth-brand__highlight-icon">
+                <i [ngClass]="item.icon"></i>
+              </span>
+              <span class="auth-brand__highlight-text">
+                <span class="auth-brand__highlight-title">{{ item.title }}</span>
+                <span class="auth-brand__highlight-desc">
+                  {{ item.description }}
+                </span>
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <p class="auth-brand__copyright">© {{ currentYear }} Eureka Enterprises. All rights reserved.</p>
+    </div>
+  </aside>
+
+  <!-- Form panel -->
+  <main class="auth-panel">
+    <div class="auth-panel__inner">
+      <!-- Compact logo (small screens) -->
+      <div class="auth-panel__mobile-brand">
+        <div class="auth-panel__mobile-logo">
+          <img
+            src="assets/logo-256.webp"
+            alt="Eureka Enterprises"
+          />
+        </div>
+        <span class="auth-panel__mobile-name">Eureka Enterprises</span>
+      </div>
+
+      <div class="auth-card">
+        <header class="auth-card__header">
+          <span class="auth-card__icon">
+            <i [ngClass]="icon()"></i>
+          </span>
+          <h1 class="auth-card__title">{{ title() }}</h1>
+          @if (subtitle()) {
+            <p class="auth-card__subtitle">{{ subtitle() }}</p>
+          }
+        </header>
+
+        <div class="auth-card__body">
+          <ng-content />
+        </div>
+
+        <footer class="auth-card__footer">
+          <span class="auth-card__footer-text">{{ footerText() }}</span>
           <app-button
             [buttonConfig]="footerLinkButton()"
             (onButtonClick)="footerLinkAction.emit()"
           />
-        </p>
+        </footer>
       </div>
+
+      <p class="auth-panel__secure">
+        <i [ngClass]="ALL_ICONS.SECURITY.SHIELD"></i>
+        Secured connection · Your session is encrypted
+      </p>
     </div>
-  </div>
+  </main>
 </div>

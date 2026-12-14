@@ -1,100 +1,369 @@
-.auth-container {
+:host {
+  display: block;
+}
+
+.auth-shell {
   min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--background-paper-color);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+/* ───────────── Brand panel ───────────── */
+
+.auth-brand {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(
+    150deg,
+    var(--primary-600, var(--primary-color)) 0%,
+    var(--primary-800, var(--primary-dark-color)) 55%,
+    var(--primary-950, var(--primary-dark-color)) 100%
+  );
+
+  @media (min-width: 1024px) {
+    display: block;
+  }
+
+  &__glow {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    opacity: 0.45;
+    pointer-events: none;
+
+    &--one {
+      width: 26rem;
+      height: 26rem;
+      top: -8rem;
+      right: -8rem;
+      background: var(--primary-300, var(--primary-light-color));
+    }
+
+    &--two {
+      width: 22rem;
+      height: 22rem;
+      bottom: -10rem;
+      left: -6rem;
+      background: var(--primary-500, var(--primary-color));
+    }
+  }
+
+  &__grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%);
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 3rem clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  &__logo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  &__logo {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  &__name-main {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  &__name-sub {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  &__copy {
+    max-width: 30rem;
+  }
+
+  &__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  &__headline {
+    margin: 1.25rem 0 0.875rem;
+    font-size: clamp(1.875rem, 2.6vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  &__description {
+    font-size: 1rem;
+    line-height: 1.6;
+    opacity: 0.82;
+  }
+
+  &__highlights {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__highlight {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  &__highlight-icon {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+
+    i {
+      font-size: 1rem;
+    }
+  }
+
+  &__highlight-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-top: 0.125rem;
+  }
+
+  &__highlight-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  &__highlight-desc {
+    font-size: 0.8125rem;
+    opacity: 0.75;
+  }
+
+  &__copyright {
+    font-size: 0.75rem;
+    opacity: 0.6;
+  }
+}
+
+/* ───────────── Form panel ───────────── */
+
+.auth-panel {
+  position: relative;
   display: flex;
-  align-items: center;
   justify-content: center;
-  /* Same as sidebar background (primary + surface mix) */
-  background: var(--primary-lightest-color);
-  padding: 1rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.5rem 1rem;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--primary-color) 10%, transparent) 0%, transparent 45%),
+    var(--background-paper-color);
 
-  .auth-card {
+  @media (min-width: 640px) {
+    padding: 2.5rem 2rem;
+  }
+
+  &__inner {
     width: 100%;
-    max-width: 28rem;
+    max-width: 32rem;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
 
-    .auth-card-inner {
-      background: color-mix(in srgb, var(--background-default-color) 80%, transparent);
-      backdrop-filter: blur(8px);
-      border-radius: 1rem;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid color-mix(in srgb, var(--background-default-color) 20%, transparent);
-      padding: 2rem;
-      position: relative;
-      overflow: hidden;
+  &__mobile-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
 
-      .auth-decorative-border {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 4px;
-        background: linear-gradient(
-          to right,
-          var(--primary-color),
-          var(--primary-light-color),
-          var(--primary-dark-color)
-        );
-      }
+    @media (min-width: 1024px) {
+      display: none;
+    }
+  }
 
-      .auth-logo-container {
-        text-align: center;
-        margin-bottom: 2rem;
-        position: relative;
-        z-index: 10;
+  &__mobile-logo {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    padding: 0.4rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark-color));
+    box-shadow: var(--shadow-md);
 
-        .auth-logo-wrapper {
-          margin-bottom: 1.5rem;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
 
-          .auth-logo {
-            width: 4rem;
-            height: 4rem;
-            margin: 0 auto;
-            background: linear-gradient(to bottom right, var(--primary-color), var(--primary-dark-color));
-            border-radius: 1rem;
-            padding: 0.75rem;
-            box-shadow: var(--shadow-md);
+  &__mobile-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary-color);
+  }
 
-            .auth-logo-image {
-              width: 100%;
-              height: 100%;
-              object-fit: contain;
-            }
-          }
-        }
+  &__secure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary-color);
 
-        .auth-title {
-          font-size: 1.5rem;
-          font-weight: 600;
-          color: var(--text-primary-color);
-          margin-bottom: 0.25rem;
-        }
-
-        .auth-subtitle {
-          color: var(--text-secondary-color);
-          font-size: 0.875rem;
-        }
-      }
-
-      .auth-footer {
-        text-align: center;
-        margin-top: 2rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--border-light-color);
-        position: relative;
-        z-index: 10;
-
-        .auth-footer-text {
-          font-size: 0.875rem;
-          color: var(--text-secondary-color);
-        }
-      }
+    i {
+      font-size: 0.75rem;
+      color: var(--wf-success);
     }
   }
 }
 
-// Same layout as apply-attendance `.action-button` (projected content: login / forgot / reset forms + role flow).
+.auth-card {
+  position: relative;
+  background: var(--background-default-color);
+  border: 1px solid var(--border-light-color);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-lg);
+  padding: 2rem 1.5rem 1.5rem;
+  overflow: hidden;
+
+  @media (min-width: 640px) {
+    padding: 2.25rem 2.25rem 1.75rem;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-light-color), var(--primary-color), var(--primary-dark-color));
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 1.75rem;
+  }
+
+  &__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.125rem;
+    color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--primary-color) 22%, transparent);
+
+    i {
+      font-size: 1.125rem;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--text-primary-color);
+  }
+
+  &__subtitle {
+    margin: 0.375rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-secondary-color);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border-light-color);
+  }
+
+  &__footer-text {
+    font-size: 0.875rem;
+    color: var(--text-secondary-color);
+  }
+}
+
+/* ───────────── Projected form helpers ───────────── */
+
+// Full-width action buttons (login / forgot / reset / role flow / careers forms).
 :host ::ng-deep .auth-form-actions {
   width: 100%;
   box-sizing: border-box;
+  margin-top: 0.25rem;
 
   &:has(> app-button:only-of-type) {
     display: block;
@@ -113,32 +382,49 @@
     min-width: 0;
   }
 
-  ::ng-deep app-button > span {
+  app-button > span {
     display: flex !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
   }
 
-  ::ng-deep p-button {
+  p-button {
     display: block;
     width: 100%;
   }
 
-  ::ng-deep .p-button {
+  .p-button {
     width: 100% !important;
     box-sizing: border-box;
     justify-content: center;
+    border-radius: 0.75rem;
+    min-height: 3rem;
+    font-weight: 600;
   }
 }
 
+:host ::ng-deep .auth-hint {
+  margin: -0.5rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary-color);
+}
+
 :host ::ng-deep form.auth-form {
+  // The global `.form` adds its own grey box and padding; inside the auth card
+  // that doubles the inset, so the form sits flush with the card instead.
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  gap: 1.25rem;
+
   .auth-form-inline {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    display: flex;
     align-items: center;
-    margin-bottom: 1.5rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: -0.5rem 0 0;
     width: 100%;
     box-sizing: border-box;
 
@@ -147,70 +433,10 @@
 
       &--btn {
         display: flex;
-        justify-content: stretch;
+        justify-content: flex-end;
 
-        app-button {
-          display: block;
-          width: 100%;
-          min-width: 0;
-        }
-
-        ::ng-deep app-button > span {
-          display: flex !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          min-width: 0 !important;
-        }
-
-        ::ng-deep p-button {
-          display: block;
-          width: 100%;
-        }
-
-        ::ng-deep .p-button {
-          width: 100% !important;
-          box-sizing: border-box;
-          justify-content: center;
-        }
-      }
-    }
-  }
-}
-
-// Dark theme – same sidebar-style bg (variables handle the look)
-.dark-theme {
-  .auth-container {
-    background: var(--primary-darkest-color);
-
-    .auth-card {
-      .auth-card-inner {
-        box-shadow: var(--shadow-lg);
-
-        .auth-decorative-border {
-          background: linear-gradient(to right, var(--primary-color), var(--primary-dark-color));
-        }
-
-        .auth-logo-container {
-          .auth-logo {
-            background: linear-gradient(to bottom right, var(--primary-color), var(--primary-dark-color));
-            box-shadow: var(--shadow-md);
-          }
-
-          .auth-title {
-            color: var(--text-primary-color);
-          }
-
-          .auth-subtitle {
-            color: var(--text-secondary-color);
-          }
-        }
-
-        .auth-footer {
-          border-top: 1px solid var(--border-light-color);
-
-          .auth-footer-text {
-            color: var(--text-secondary-color);
-          }
+        .p-button {
+          padding-inline: 0;
         }
       }
     }
