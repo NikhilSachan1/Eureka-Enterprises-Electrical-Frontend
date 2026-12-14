@@ -212,6 +212,7 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   },
   'office return rejected': { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
   'office return cancelled': { icon: ICONS.ACTIONS.BAN, severity: 'warning' },
+  'marked at office': { icon: ICONS.SITE.BUILDING, severity: 'purple' },
   deallocated: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
   lost: { icon: ICONS.COMMON.EXCLAMATION_TRIANGLE, severity: 'danger' },
   recovered: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },

@@ -251,6 +251,7 @@ export class GetAssetEventHistoryComponent implements OnInit {
       case ETableActionTypeValue.RETURN_INITIATED:
       case ETableActionTypeValue.RETURN_ACCEPTED:
       case ETableActionTypeValue.DEALLOCATED:
+      case ETableActionTypeValue.MARKED_AT_OFFICE:
         return { name: 'Office', code: null };
       case ETableActionTypeValue.RETURN_REJECTED:
       case ETableActionTypeValue.RETURN_CANCELLED:
