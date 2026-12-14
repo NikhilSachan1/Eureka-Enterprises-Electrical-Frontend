@@ -1,0 +1,20 @@
+<!-- One .form around the dropdown and the option's own form, so both get the same field gap. -->
+<div
+  class="form"
+  [formGroup]="form.formGroup"
+>
+  <app-input-field
+    [formGroup]="form.formGroup"
+    [inputFieldConfig]="form.fieldConfigs.action"
+  />
+
+  <!-- Every option uses the handover form; tracked by action so a new pick builds a fresh form. -->
+  @for (action of pickedAction(); track action) {
+    <app-action-vehicle
+      #actionForm
+      [selectedRecord]="selectedRecord()"
+      [onSuccess]="onSuccess()"
+      [dialogActionType]="action"
+    />
+  }
+</div>

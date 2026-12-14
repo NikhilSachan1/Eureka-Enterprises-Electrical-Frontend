@@ -44,6 +44,7 @@ const SEARCH_FILTER_VEHICLE_EVENT_HISTORY_FORM_FIELDS_CONFIG: ITableSearchFilter
           'HANDOVER_ACCEPTED',
           'HANDOVER_REJECTED',
           'HANDOVER_CANCELLED',
+          'MARKED_AT_OFFICE',
         ],
       },
     },

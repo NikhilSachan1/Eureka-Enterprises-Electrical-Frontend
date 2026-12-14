@@ -1,7 +1,15 @@
 import { APP_CONFIG } from '@core/config';
-import { IAssetGetResponseDto } from '@features/asset-management/types/asset.dto';
+import {
+  IAssetEventHistoryGetBaseResponseDto,
+  IAssetGetResponseDto,
+} from '@features/asset-management/types/asset.dto';
+import {
+  IAssetOffsiteDetailRow,
+  IAssetOffsiteDetails,
+} from '@features/asset-management/types/asset.interface';
 import {
   EDataType,
+  ETableActionTypeValue,
   IDataTableConfig,
   IDataTableHeaderConfig,
   IEnhancedTableConfig,
@@ -83,3 +91,75 @@ export const ASSET_EVENT_HISTORY_TABLE_ENHANCED_CONFIG: IEnhancedTableConfig<
   tableConfig: ASSET_EVENT_HISTORY_TABLE_CONFIG,
   headers: ASSET_EVENT_HISTORY_TABLE_HEADER_CONFIG,
 };
+
+/** Return events read as office returns, so they are not mistaken for a handover back. */
+export const ASSET_RETURN_EVENT_LABELS: Partial<Record<string, string>> = {
+  [ETableActionTypeValue.RETURN_INITIATED]: 'Office Return Initiated',
+  [ETableActionTypeValue.RETURN_ACCEPTED]: 'Office Return Accepted',
+  [ETableActionTypeValue.RETURN_REJECTED]: 'Office Return Rejected',
+  [ETableActionTypeValue.RETURN_CANCELLED]: 'Office Return Cancelled',
+};
+
+/** Event label for the history: office-return wording for return events, the configured label otherwise. */
+export function getAssetEventLabel(
+  eventType: string,
+  configuredLabel: string
+): string {
+  return ASSET_RETURN_EVENT_LABELS[eventType] ?? configuredLabel;
+}
+
+type AssetEventMetadata = IAssetEventHistoryGetBaseResponseDto['metadata'];
+
+/**
+ * Labelled details of a repair or external-party event for the remarks cell, e.g.
+ * "Repair company: ABC Repairs", "Location: Lucknow, Uttar Pradesh", "Contact: 9876543210".
+ * Null for every other event.
+ */
+export function buildAssetOffsiteDetails(
+  eventType: string,
+  metadata: AssetEventMetadata,
+  toStateLabel: (state: string) => string
+): IAssetOffsiteDetails | null {
+  if (!metadata) {
+    return null;
+  }
+
+  let rows: IAssetOffsiteDetailRow[] = [];
+  let noteLabel = 'Remark';
+
+  if (eventType === ETableActionTypeValue.SENT_FOR_REPAIR) {
+    const location = [
+      metadata.city,
+      metadata.state ? toStateLabel(metadata.state) : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    rows = [
+      { label: 'Repair company', value: metadata.repairCompany },
+      { label: 'Location', value: location },
+    ];
+    noteLabel = 'Issue';
+  } else if (eventType === ETableActionTypeValue.EXTERNAL_HANDOVER) {
+    rows = [
+      { label: 'Given to', value: metadata.recipientName },
+      { label: 'Company', value: metadata.companyName },
+      {
+        label: 'Contact',
+        value: metadata.recipientContact,
+        href: metadata.recipientContact
+          ? `tel:${metadata.recipientContact}`
+          : null,
+      },
+    ];
+  } else if (
+    eventType !== ETableActionTypeValue.REPAIR_RETURNED &&
+    eventType !== ETableActionTypeValue.EXTERNAL_RETURNED
+  ) {
+    return null;
+  }
+
+  return {
+    rows: rows.filter(row => !!row.value),
+    noteLabel,
+  };
+}

@@ -33,6 +33,7 @@ import {
   LostRecoveryAssetResponseSchema,
   MarkLostAssetRequestSchema,
   MarkRecoveredAssetRequestSchema,
+  OffsiteAssetRequestSchema,
 } from '../schemas';
 
 /*
@@ -144,4 +145,13 @@ export type IMarkRecoveredAssetFormDto = z.input<
 >;
 export type ILostRecoveryAssetResponseDto = z.infer<
   typeof LostRecoveryAssetResponseSchema
+>;
+
+/*
+  Asset sent for repair / to an external party, and back
+*/
+export type IOffsiteAssetFormDto = z.input<typeof OffsiteAssetRequestSchema>;
+/** Every field the four forms use; each form config picks its own. */
+export type IOffsiteAssetUIFormDto = Partial<
+  Omit<IOffsiteAssetFormDto, 'assetId' | 'actionType'>
 >;

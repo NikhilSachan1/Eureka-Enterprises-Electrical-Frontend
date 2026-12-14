@@ -2,7 +2,14 @@
   [formGroup]="form.formGroup"
   class="form"
 >
-  @if (dialogActionType() === EButtonActionTypeEnum.HANDOVER_INITIATE) {
+  @if (isRespondAction() && form.fieldConfigs.responseAction; as responseField) {
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="responseField"
+    />
+  }
+
+  @if (effectiveActionType() === EButtonActionTypeEnum.HANDOVER_INITIATE) {
     <app-input-field
       [formGroup]="form.formGroup"
       [inputFieldConfig]="form.fieldConfigs.allocatedToEmployeeName"

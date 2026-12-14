@@ -62,6 +62,7 @@ export class ConfirmationDialogComponent {
         visible: dialog.dialogConfig.acceptButtonProps?.visible,
         id: dialog.dialogConfig.acceptButtonProps?.id,
         severity: dialog.dialogConfig.acceptButtonProps?.severity,
+        ...this.confirmationDialogService.acceptButtonOverride(),
       };
     }
   );
@@ -109,7 +110,7 @@ export class ConfirmationDialogComponent {
       return;
     }
 
-    const onAccept = this.currentDialogConfig().onAccept;
+    const { onAccept } = this.currentDialogConfig();
     if (onAccept) {
       await onAccept();
     }
@@ -128,7 +129,7 @@ export class ConfirmationDialogComponent {
       return;
     }
 
-    const onReject = this.currentDialogConfig().onReject;
+    const { onReject } = this.currentDialogConfig();
     if (onReject) {
       await onReject();
     }

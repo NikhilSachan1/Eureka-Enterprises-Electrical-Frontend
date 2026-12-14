@@ -44,6 +44,10 @@ import {
   IVehicleGetStatsResponseDto,
 } from '../../types/vehicle.dto';
 import {
+  buildVehicleHolderSummary,
+  buildVehicleGroupActionOptions,
+  buildVehicleRequestResponseOptions,
+  VEHICLE_ACTION_GROUPS,
   createVehicleTableEnhancedConfig,
   getVehicleActionDialogConfig,
   isVehicleReturnPending,
@@ -69,7 +73,6 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { APP_CONFIG } from '@core/config';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { EVehicleScope } from '../../types/vehicle.enum';
 import { FUEL_LEDGER_VEHICLE_TAB_INDEX } from '@features/transport-management/fuel-expense-management/types/fuel-expense.enum';
 
@@ -84,7 +87,6 @@ import { FUEL_LEDGER_VEHICLE_TAB_INDEX } from '@features/transport-management/fu
     DataTableComponent,
     DatePipe,
     DecimalPipe,
-    StatusTagComponent,
   ],
   templateUrl: './get-vehicle.component.html',
   styleUrl: './get-vehicle.component.scss',
@@ -102,16 +104,7 @@ export class GetVehicleComponent implements OnInit {
     ETableActionTypeValue.RETURN_CANCELLED,
   ]);
 
-  protected readonly HANDOVER_EVENT_TYPES = ETableActionTypeValue;
   protected readonly ICONS = ICONS;
-  private static readonly HANDOVER_DIALOG_ACTIONS = new Set<EButtonActionType>([
-    EButtonActionType.HANDOVER_INITIATE,
-    EButtonActionType.RETURN_TO_OFFICE,
-    EButtonActionType.HANDOVER_ACCEPTED,
-    EButtonActionType.HANDOVER_REJECTED,
-    EButtonActionType.HANDOVER_CANCELLED,
-    EButtonActionType.DEALLOCATE,
-  ]);
 
   private readonly logger = inject(LoggerService);
   private readonly routerNavigationService = inject(RouterNavigationService);
@@ -445,6 +438,7 @@ export class GetVehicleComponent implements OnInit {
         petroCardNumber: record.associatedCard?.cardNumber ?? null,
         petroCardName: record.associatedCard?.cardName ?? null,
         latestEvent,
+        holderSummary: buildVehicleHolderSummary(record),
         originalRawData: record,
       } satisfies IVehicle;
     });
@@ -471,17 +465,22 @@ export class GetVehicleComponent implements OnInit {
             filter: { vehicleStatus: null },
           },
           {
-            label: 'Available',
-            value: stats?.byStatus?.available ?? 0,
-            filter: { vehicleStatus: 'AVAILABLE' },
-          },
-          {
             label: 'Assigned',
             value: stats?.byStatus?.assigned ?? 0,
             filter: { vehicleStatus: 'ASSIGNED' },
           },
           {
-            label: 'Initiated',
+            label: 'At Office',
+            value: stats?.byStatus?.atOffice ?? 0,
+            filter: { vehicleStatus: 'AT_OFFICE' },
+          },
+          {
+            label: 'Available',
+            value: stats?.byStatus?.available ?? 0,
+            filter: { vehicleStatus: 'AVAILABLE' },
+          },
+          {
+            label: 'Pending Handover',
             icon: ICONS.ACTIONS.SEND,
             value: stats?.handover?.initiated ?? 0,
             filter: { vehicleStatus: 'INITIATED' },
@@ -579,7 +578,7 @@ export class GetVehicleComponent implements OnInit {
     };
 
     if (
-      GetVehicleComponent.HANDOVER_DIALOG_ACTIONS.has(actionType) ||
+      actionType === EButtonActionType.HANDOVER_RESPOND ||
       actionType === EButtonActionType.UNLINK ||
       actionType === EButtonActionType.LINK
     ) {
@@ -591,6 +590,27 @@ export class GetVehicleComponent implements OnInit {
       actionType === EButtonActionType.UNLINK
     ) {
       dynamicComponentInputs.sourceComponent = 'vehicle';
+    }
+
+    // Hand Over, Take Back: a dropdown of the group's options.
+    const actionGroup = VEHICLE_ACTION_GROUPS[actionType];
+    if (actionGroup) {
+      dynamicComponentInputs.fieldLabel = actionGroup.fieldLabel;
+      dynamicComponentInputs.actionOptions = buildVehicleGroupActionOptions(
+        actionGroup,
+        selectedFirstRow,
+        this.authService.getCurrentUser()?.userId,
+        permission => this.appPermissionService.hasPermission(permission)
+      );
+    }
+
+    if (actionType === EButtonActionType.HANDOVER_RESPOND) {
+      dynamicComponentInputs.responseOptions =
+        buildVehicleRequestResponseOptions(
+          selectedFirstRow,
+          this.authService.getCurrentUser()?.userId,
+          permission => this.appPermissionService.hasPermission(permission)
+        );
     }
 
     const recordDetail = this.prepareVehicleRecordDetail(
@@ -634,11 +654,8 @@ export class GetVehicleComponent implements OnInit {
       },
     ];
 
-    if (
-      GetVehicleComponent.HANDOVER_DIALOG_ACTIONS.has(actionType) &&
-      actionType !== EButtonActionType.HANDOVER_INITIATE &&
-      actionType !== EButtonActionType.RETURN_TO_OFFICE
-    ) {
+    // Answering a request: show what the other side attached.
+    if (actionType === EButtonActionType.HANDOVER_RESPOND) {
       const eventFileKeys = this.getLatestEventFileKeys(selectedRow);
       if (eventFileKeys.length > 0) {
         entryData.push({

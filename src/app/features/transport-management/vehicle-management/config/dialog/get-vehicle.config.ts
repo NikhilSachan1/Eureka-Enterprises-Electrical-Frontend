@@ -5,6 +5,7 @@ import { isVehicleReturnPending } from '../table/get-vehicle.config';
 import { DELETE_CONFIRMATION_DIALOG_CONFIG } from '@shared/config';
 import { DeleteVehicleComponent } from '../../components/delete-vehicle/delete-vehicle.component';
 import { ActionVehicleComponent } from '../../components/action-vehicle/action-vehicle.component';
+import { GroupActionVehicleComponent } from '../../components/group-action-vehicle/group-action-vehicle.component';
 import { LinkPetroCardComponent } from '@features/transport-management/petro-card-management/components/link-petro-card/link-petro-card.component';
 
 export const VEHICLE_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
@@ -12,50 +13,30 @@ export const VEHICLE_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
     dialogConfig: DELETE_CONFIRMATION_DIALOG_CONFIG,
     dynamicComponent: DeleteVehicleComponent,
   },
-  [EButtonActionType.HANDOVER_INITIATE]: {
-    dynamicComponent: ActionVehicleComponent,
+  [EButtonActionType.HAND_OVER]: {
+    dynamicComponent: GroupActionVehicleComponent,
     dialogConfig: {
-      header: 'Start vehicle handover',
+      header: 'Hand over vehicle',
       message:
-        'Begin the handover process for this vehicle? Add any notes below.',
+        'Pick who gets the vehicle and fill in the details. Options you cannot take show the reason.',
+      icon: ICONS.ACTIONS.SEND,
     },
   },
-  [EButtonActionType.HANDOVER_ACCEPTED]: {
-    dynamicComponent: ActionVehicleComponent,
+  [EButtonActionType.TAKE_BACK]: {
+    dynamicComponent: GroupActionVehicleComponent,
     dialogConfig: {
-      header: 'Accept handover',
-      message: 'Accept this handover and take responsibility for this vehicle?',
-    },
-  },
-  [EButtonActionType.HANDOVER_REJECTED]: {
-    dynamicComponent: ActionVehicleComponent,
-    dialogConfig: {
-      header: 'Reject handover',
-      message: 'Reject this handover request?',
-    },
-  },
-  [EButtonActionType.HANDOVER_CANCELLED]: {
-    dynamicComponent: ActionVehicleComponent,
-    dialogConfig: {
-      header: 'Cancel handover',
+      header: 'Take back vehicle',
       message:
-        'Cancel this handover? The vehicle will stay with the current holder.',
+        'Pick how the vehicle is coming back. Options you cannot take show the reason.',
+      icon: ICONS.COMMON.UNDO,
     },
   },
-  [EButtonActionType.RETURN_TO_OFFICE]: {
+  [EButtonActionType.HANDOVER_RESPOND]: {
     dynamicComponent: ActionVehicleComponent,
     dialogConfig: {
-      header: 'Return vehicle to office',
+      header: 'Respond to handover',
       message:
-        'Send a return request to the office? The vehicle stays with you until the office accepts it.',
-      icon: ICONS.SITE.BUILDING,
-    },
-  },
-  [EButtonActionType.DEALLOCATE]: {
-    dynamicComponent: ActionVehicleComponent,
-    dialogConfig: {
-      header: 'Deallocate vehicle',
-      message: 'Remove this vehicle from the current assignee and free it up?',
+        'Choose how to respond to this handover. Options you cannot take show the reason.',
     },
   },
   [EButtonActionType.UNDER_MAINTENANCE]: {
@@ -91,31 +72,17 @@ export const VEHICLE_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
   },
 };
 
-/** Accept, reject and cancel are shared with handover; these texts are used when the pending request is a return. */
+/** "Respond to Request" is shared with handover; these texts are used when the pending request is a return. */
 const VEHICLE_RETURN_ACTION_CONFIG_MAP: Partial<
   Record<EButtonActionType, IDialogActionConfig>
 > = {
-  [EButtonActionType.HANDOVER_ACCEPTED]: {
+  [EButtonActionType.HANDOVER_RESPOND]: {
     dynamicComponent: ActionVehicleComponent,
     dialogConfig: {
-      header: 'Accept return',
+      header: 'Respond to return',
       message:
-        'Confirm the vehicle has been received at the office? It will become available again.',
-    },
-  },
-  [EButtonActionType.HANDOVER_REJECTED]: {
-    dynamicComponent: ActionVehicleComponent,
-    dialogConfig: {
-      header: 'Reject return',
-      message:
-        'Reject this return request? The vehicle stays with the current holder.',
-    },
-  },
-  [EButtonActionType.HANDOVER_CANCELLED]: {
-    dynamicComponent: ActionVehicleComponent,
-    dialogConfig: {
-      header: 'Cancel return',
-      message: 'Cancel this return request? The vehicle will stay with you.',
+        'Choose how to respond to this return to office. Options you cannot take show the reason.',
+      icon: ICONS.SITE.BUILDING,
     },
   },
 };

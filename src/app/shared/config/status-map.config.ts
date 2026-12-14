@@ -61,6 +61,8 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   total: { icon: ICONS.STATUS.TOTAL, severity: 'info' },
   available: { icon: ICONS.STATUS.AVAILABLE, severity: 'success' },
   assigned: { icon: ICONS.STATUS.ASSIGNED, severity: 'info' },
+  // Asset / vehicle list: one returned to the office shows "At Office", apart from a plain "Available".
+  'at office': { icon: ICONS.SITE.BUILDING, severity: 'purple' },
   allocated: { icon: ICONS.STATUS.ASSIGNED, severity: 'info' },
   free: { icon: ICONS.STATUS.AVAILABLE, severity: 'success' },
   /** Unlock request (warning). Matches action id `unlockRequest` → key `unlockrequest`. */
@@ -202,9 +204,31 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   'return accepted': { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
   'return rejected': { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
   'return cancelled': { icon: ICONS.ACTIONS.BAN, severity: 'warning' },
+  // Asset / vehicle event history names return events "Office Return ...".
+  'office return initiated': { icon: ICONS.SITE.BUILDING, severity: 'warning' },
+  'office return accepted': {
+    icon: ICONS.ACTIONS.CHECK_CIRCLE,
+    severity: 'success',
+  },
+  'office return rejected': { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
+  'office return cancelled': { icon: ICONS.ACTIONS.BAN, severity: 'warning' },
+  'marked at office': { icon: ICONS.SITE.BUILDING, severity: 'purple' },
   deallocated: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
   lost: { icon: ICONS.COMMON.EXCLAMATION_TRIANGLE, severity: 'danger' },
   recovered: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  // Asset sent for repair or given to someone outside the portal: status and events.
+  'in repair': { icon: ICONS.SETTINGS.WRENCH, severity: 'warning' },
+  'with external party': {
+    icon: ICONS.COMMON.EXTERNAL_LINK,
+    severity: 'purple',
+  },
+  'sent for repair': { icon: ICONS.SETTINGS.WRENCH, severity: 'warning' },
+  'back from repair': { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  'external handover': { icon: ICONS.COMMON.EXTERNAL_LINK, severity: 'purple' },
+  'received from external party': {
+    icon: ICONS.COMMON.UNDO,
+    severity: 'success',
+  },
   'asset added': { icon: ICONS.ASSET.BOX, severity: 'info' },
   'vehicle added': { icon: ICONS.EXPENSE.CAR, severity: 'info' },
   updated: { icon: ICONS.ACTIONS.EDIT, severity: 'info' },
@@ -254,7 +278,10 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   handoveraccepted: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
   handoverrejected: { icon: ICONS.ACTIONS.TIMES, severity: 'danger' },
   handovercancelled: { icon: ICONS.ACTIONS.TIMES, severity: 'warning' },
+  handoverrespond: { icon: ICONS.COMMON.INBOX, severity: 'warning' },
   returntooffice: { icon: ICONS.SITE.BUILDING, severity: 'info' },
+  handover: { icon: ICONS.ACTIONS.SEND, severity: 'success' },
+  takeback: { icon: ICONS.COMMON.UNDO, severity: 'warning' },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // PAYROLL / SALARY
@@ -347,6 +374,10 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   eventhistory: { icon: ICONS.COMMON.LIST, severity: 'info' },
   marklost: { icon: ICONS.COMMON.EXCLAMATION_TRIANGLE, severity: 'danger' },
   markrecovered: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  sendforrepair: { icon: ICONS.SETTINGS.WRENCH, severity: 'warning' },
+  backfromrepair: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },
+  externalhandover: { icon: ICONS.COMMON.EXTERNAL_LINK, severity: 'purple' },
+  externalreturn: { icon: ICONS.COMMON.UNDO, severity: 'success' },
   vehicleserviceinfo: { icon: ICONS.COMMON.LIST, severity: 'info' },
   setpermissions: { icon: ICONS.SECURITY.SHIELD, severity: 'info' },
   clearselection: { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'success' },

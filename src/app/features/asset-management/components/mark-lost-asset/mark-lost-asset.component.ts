@@ -37,9 +37,8 @@ export class MarkLostAssetComponent
     ConfirmationDialogService
   );
 
-  protected readonly selectedRecord =
-    input.required<IAssetGetBaseResponseDto[]>();
-  protected readonly onSuccess = input.required<() => void>();
+  readonly selectedRecord = input.required<IAssetGetBaseResponseDto[]>();
+  readonly onSuccess = input.required<() => void>();
 
   /** Recovery can only be charged to someone who holds the asset. */
   protected assigneeName: string | null = null;

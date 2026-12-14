@@ -1,0 +1,15 @@
+@if (form) {
+  <form
+    [formGroup]="form.formGroup"
+    class="form"
+  >
+    @for (fieldName of fieldNames; track fieldName) {
+      @if (form.fieldConfigs[fieldName]; as fieldConfig) {
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="fieldConfig"
+        />
+      }
+    }
+  </form>
+}

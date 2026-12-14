@@ -1,14 +1,23 @@
 import { COMMON_BULK_ACTIONS, COMMON_ROW_ACTIONS } from '@shared/config';
 import {
   EButtonActionType,
+  EButtonSeverity,
   EDataType,
   ETableActionTypeValue,
   IDataTableConfig,
   IDataTableHeaderConfig,
   IEnhancedTableConfig,
+  IOptionDropdown,
   ITableActionConfig,
 } from '@shared/types';
 import { IVehicleGetResponseDto } from '../../types/vehicle.dto';
+import {
+  IVehicleActionChoiceConfig,
+  IVehicleActionGroupConfig,
+  IVehicleHandoverOutcomeConfig,
+  IVehicleHolderSummary,
+  IVehicleRequestResponseChoiceConfig,
+} from '../../types/vehicle.interface';
 import { ICONS } from '@shared/constants';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 
@@ -48,22 +57,13 @@ export const VEHICLE_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     showSort: false,
   },
   {
+    // Holder, waiting request and last handover in one cell (was "Assigned To" + "Handover Status").
     field: 'vehicleAssigneeName',
     header: 'Assigned To',
-    bodyTemplate: EDataType.TEXT_WITH_SUBTITLE,
-    subtitle: { field: 'vehicleAssigneeCode' },
-    showImage: true,
-    dummyImageField: 'vehicleAssigneeName',
-    primaryFieldHighlight: true,
+    customTemplateKey: 'holderSummary',
     serverSideFilterAndSortConfig: {
       filterField: 'vehicleAssignee',
     },
-    showSort: false,
-  },
-  {
-    field: 'latestEvent.eventType',
-    header: 'Handover Status',
-    customTemplateKey: 'latestEventFlow',
     showSort: false,
   },
   {
@@ -121,6 +121,109 @@ const TERMINAL_REQUEST_EVENT_TYPES = new Set<string>([
   ETableActionTypeValue.RETURN_REJECTED,
   ETableActionTypeValue.RETURN_CANCELLED,
 ]);
+
+/** How each finished handover or return reads under the holder. */
+const VEHICLE_HANDOVER_OUTCOMES: Partial<
+  Record<ETableActionTypeValue, IVehicleHandoverOutcomeConfig>
+> = {
+  [ETableActionTypeValue.HANDOVER_ACCEPTED]: {
+    label: 'Handover accepted',
+    tone: 'success',
+    person: 'from',
+    prefix: 'from',
+  },
+  [ETableActionTypeValue.HANDOVER_REJECTED]: {
+    label: 'Handover rejected',
+    tone: 'danger',
+    person: 'to',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.HANDOVER_CANCELLED]: {
+    label: 'Handover cancelled',
+    tone: 'muted',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.RETURN_ACCEPTED]: {
+    label: 'Returned to office',
+    tone: 'success',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.RETURN_REJECTED]: {
+    label: 'Return rejected',
+    tone: 'danger',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+  [ETableActionTypeValue.RETURN_CANCELLED]: {
+    label: 'Return cancelled',
+    tone: 'muted',
+    person: 'createdBy',
+    prefix: 'by',
+  },
+};
+
+function toFullName(
+  user:
+    | { firstName?: string | null; lastName?: string | null }
+    | null
+    | undefined
+): string | null {
+  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+  return name || null;
+}
+
+function toInitials(name: string | null): string {
+  return (name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0].toUpperCase())
+    .join('');
+}
+
+/** Who holds the vehicle, what request is waiting, and how the last one ended, for the one holder cell. */
+export function buildVehicleHolderSummary(
+  row: VehicleTableRow
+): IVehicleHolderSummary {
+  const holderName = toFullName(row.assignedToUser);
+  const event = row.latestEvent;
+  const names = {
+    from: toFullName(event?.fromUserUser),
+    to: toFullName(event?.toUserUser),
+    createdBy: toFullName(event?.createdByUser),
+  };
+
+  let pending: IVehicleHolderSummary['pending'] = null;
+  if (event?.eventType === ETableActionTypeValue.HANDOVER_INITIATED) {
+    pending = {
+      kind: 'handover',
+      text: names.to ? `Handover to ${names.to}` : 'Handover pending',
+    };
+  } else if (event?.eventType === ETableActionTypeValue.RETURN_INITIATED) {
+    pending = { kind: 'return', text: 'Return to office' };
+  }
+
+  const outcome = event
+    ? VEHICLE_HANDOVER_OUTCOMES[event.eventType as ETableActionTypeValue]
+    : undefined;
+  const person = outcome ? names[outcome.person] : null;
+
+  return {
+    holderName,
+    holderCode: row.assignedToUser?.employeeId ?? null,
+    holderInitials: toInitials(holderName),
+    pending,
+    lastEvent: outcome
+      ? {
+          label: outcome.label,
+          detail: person ? `${outcome.prefix} ${person}` : null,
+          tone: outcome.tone,
+        }
+      : null,
+  };
+}
 
 function isHandoverPending(row: VehicleTableRow): boolean {
   return (
@@ -237,6 +340,263 @@ function getDeallocateDisableReason(row: VehicleTableRow): string | undefined {
   return undefined;
 }
 
+/** A dropdown option the user may not pick, keeping the reason visible under it. */
+function toChoiceOption(
+  label: string,
+  value: EButtonActionType,
+  hint: string,
+  disabledReason: string | undefined
+): IOptionDropdown {
+  return {
+    label,
+    value,
+    disabled: !!disabledReason,
+    disabledReason: disabledReason ?? hint,
+  };
+}
+
+/** The option a dropdown starts on: the first one the user may pick. */
+export function getFirstOpenVehicleOptionValue(
+  options: IOptionDropdown[]
+): EButtonActionType | null {
+  return (
+    (options.find(option => !option.disabled)?.value as EButtonActionType) ??
+    null
+  );
+}
+
+/** Anyone who may accept, reject or cancel a handover or a return sees "Respond to Request". */
+const VEHICLE_REQUEST_RESPONSE_PERMISSIONS = [
+  APP_PERMISSION.VEHICLE.HANDOVER_ACCEPTED,
+  APP_PERMISSION.VEHICLE.HANDOVER_REJECTED,
+  APP_PERMISSION.VEHICLE.HANDOVER_CANCELLED,
+  APP_PERMISSION.VEHICLE.RETURN_ACCEPTED,
+  APP_PERMISSION.VEHICLE.RETURN_REJECTED,
+  APP_PERMISSION.VEHICLE.RETURN_CANCELLED,
+] as const;
+
+/** The answers "Respond to Request" offers; texts differ for a handover and a return to office. */
+export const VEHICLE_REQUEST_RESPONSE_CHOICES: IVehicleRequestResponseChoiceConfig[] =
+  [
+    {
+      action: EButtonActionType.HANDOVER_ACCEPTED,
+      handoverLabel: 'Accept handover',
+      returnLabel: 'Accept return',
+      handoverHint: 'You take responsibility for this vehicle.',
+      returnHint:
+        'Confirm the vehicle is back at the office. It becomes available again.',
+      icon: ICONS.ACTIONS.CHECK_CIRCLE,
+      severity: EButtonSeverity.SUCCESS,
+    },
+    {
+      action: EButtonActionType.HANDOVER_REJECTED,
+      handoverLabel: 'Reject handover',
+      returnLabel: 'Reject return',
+      handoverHint: 'The vehicle stays with the current holder.',
+      returnHint: 'The vehicle stays with the current holder.',
+      icon: ICONS.ACTIONS.TIMES,
+      severity: EButtonSeverity.DANGER,
+    },
+    {
+      action: EButtonActionType.HANDOVER_CANCELLED,
+      handoverLabel: 'Cancel handover',
+      returnLabel: 'Cancel return',
+      handoverHint:
+        'Withdraw your handover. The vehicle stays with the current holder.',
+      returnHint: 'Withdraw your return request. The vehicle stays with you.',
+      icon: ICONS.ACTIONS.BAN,
+      severity: EButtonSeverity.WARNING,
+    },
+  ];
+
+/** Accept, reject and cancel for the vehicle's pending request, each blocked one with its reason. */
+export function buildVehicleRequestResponseOptions(
+  row: VehicleTableRow,
+  loggedInUserId: string | null | undefined,
+  can: VehiclePermissionChecker
+): IOptionDropdown[] {
+  const forReturn = isVehicleReturnPending(row);
+  const reasons: Partial<Record<EButtonActionType, string | undefined>> = {
+    [EButtonActionType.HANDOVER_ACCEPTED]: getRequestResponseDisableReason(
+      row,
+      loggedInUserId,
+      can,
+      {
+        handover: APP_PERMISSION.VEHICLE.HANDOVER_ACCEPTED,
+        return: APP_PERMISSION.VEHICLE.RETURN_ACCEPTED,
+      }
+    ),
+    [EButtonActionType.HANDOVER_REJECTED]: getRequestResponseDisableReason(
+      row,
+      loggedInUserId,
+      can,
+      {
+        handover: APP_PERMISSION.VEHICLE.HANDOVER_REJECTED,
+        return: APP_PERMISSION.VEHICLE.RETURN_REJECTED,
+      }
+    ),
+    [EButtonActionType.HANDOVER_CANCELLED]: getRequestCancelDisableReason(
+      row,
+      loggedInUserId,
+      can
+    ),
+  };
+  return VEHICLE_REQUEST_RESPONSE_CHOICES.map(choice =>
+    toChoiceOption(
+      forReturn ? choice.returnLabel : choice.handoverLabel,
+      choice.action,
+      forReturn ? choice.returnHint : choice.handoverHint,
+      reasons[choice.action]
+    )
+  );
+}
+
+/** Open while a request is pending and this user may take at least one of accept, reject or cancel. */
+function getRequestRespondDisableReason(
+  row: VehicleTableRow,
+  loggedInUserId: string | null | undefined,
+  can: VehiclePermissionChecker
+): string | undefined {
+  if (!hasPendingRequest(row)) {
+    // Says whether nothing is pending or the last request already finished.
+    return getRequestCancelDisableReason(row, loggedInUserId, can);
+  }
+  const options = buildVehicleRequestResponseOptions(row, loggedInUserId, can);
+  if (options.some(option => !option.disabled)) {
+    return undefined;
+  }
+  const reasons = new Set(options.map(option => option.disabledReason));
+  return reasons.size === 1
+    ? options[0].disabledReason
+    : 'Only the receiver can accept or reject this request, and only the person who started it can cancel it.';
+}
+
+/** Every way the vehicle leaves its holder. */
+const VEHICLE_HAND_OVER_CHOICES: IVehicleActionChoiceConfig[] = [
+  {
+    action: EButtonActionType.HANDOVER_INITIATE,
+    label: 'Hand over to employee',
+    hint: 'The employee accepts or rejects it. Attach photos of its condition.',
+    icon: ICONS.ACTIONS.SEND,
+    severity: EButtonSeverity.SUCCESS,
+    permission: APP_PERMISSION.VEHICLE.HANDOVER_INITIATE,
+    disableReason: getHandoverInitiateDisableReason,
+  },
+  {
+    action: EButtonActionType.RETURN_TO_OFFICE,
+    label: 'Hand over to office',
+    hint: 'Office staff accept or reject the return. It stays with you until then.',
+    icon: ICONS.SITE.BUILDING,
+    severity: EButtonSeverity.INFO,
+    permission: APP_PERMISSION.VEHICLE.RETURN_INITIATE,
+    disableReason: getReturnToOfficeDisableReason,
+  },
+];
+
+/** Every way the vehicle comes back. */
+const VEHICLE_TAKE_BACK_CHOICES: IVehicleActionChoiceConfig[] = [
+  {
+    action: EButtonActionType.DEALLOCATE,
+    label: 'Deallocate from employee',
+    hint: 'Taken back from its assignee straight to the office, without their answer.',
+    icon: ICONS.ACTIONS.TIMES,
+    severity: EButtonSeverity.DANGER,
+    permission: APP_PERMISSION.VEHICLE.DEALLOCATE,
+    disableReason: getDeallocateDisableReason,
+  },
+];
+
+/**
+ * The grouped row actions, named like the asset ones. A new way out or back is one more choice in
+ * its group plus its form in the group-action dialog: no new row action.
+ */
+export const VEHICLE_ACTION_GROUPS: Partial<
+  Record<EButtonActionType, IVehicleActionGroupConfig>
+> = {
+  [EButtonActionType.HAND_OVER]: {
+    tooltip: 'Hand Over',
+    fieldLabel: 'Hand over to',
+    choices: VEHICLE_HAND_OVER_CHOICES,
+    blockedReason: 'This vehicle cannot be handed over by you right now.',
+  },
+  [EButtonActionType.TAKE_BACK]: {
+    tooltip: 'Take Back',
+    fieldLabel: 'Take back',
+    choices: VEHICLE_TAKE_BACK_CHOICES,
+    blockedReason: 'There is nothing to take back for this vehicle right now.',
+  },
+};
+
+/** Every option of every group, to look one up by its action. */
+export const VEHICLE_ACTION_CHOICES: IVehicleActionChoiceConfig[] =
+  Object.values(VEHICLE_ACTION_GROUPS).flatMap(group => group?.choices ?? []);
+
+/** The options of a group this user may pick, each blocked one with its reason. */
+export function buildVehicleGroupActionOptions(
+  group: IVehicleActionGroupConfig,
+  row: VehicleTableRow,
+  loggedInUserId: string | null | undefined,
+  can: VehiclePermissionChecker
+): IOptionDropdown[] {
+  return group.choices
+    .filter(({ permission }) => can(permission))
+    .map(choice =>
+      toChoiceOption(
+        choice.label,
+        choice.action,
+        choice.hint,
+        choice.disableReason(row, loggedInUserId)
+      )
+    );
+}
+
+/** Open while this user may pick at least one option of the group on this vehicle. */
+function getGroupActionDisableReason(
+  group: IVehicleActionGroupConfig,
+  row: VehicleTableRow,
+  loggedInUserId: string | null | undefined,
+  can: VehiclePermissionChecker
+): string | undefined {
+  const options = buildVehicleGroupActionOptions(
+    group,
+    row,
+    loggedInUserId,
+    can
+  );
+  if (options.some(option => !option.disabled)) {
+    return undefined;
+  }
+  const reasons = new Set(options.map(option => option.disabledReason));
+  if (reasons.size === 1) {
+    return options[0].disabledReason;
+  }
+  return hasPendingRequest(row)
+    ? 'Cancel or complete the pending handover or return first.'
+    : group.blockedReason;
+}
+
+/** The row action of a group, shown when the user holds any of its permissions. */
+function buildVehicleGroupRowAction(
+  id: EButtonActionType,
+  loggedInUserId: string | undefined | null,
+  can: VehiclePermissionChecker
+): Partial<ITableActionConfig<VehicleTableRow>> {
+  const group = VEHICLE_ACTION_GROUPS[id];
+  if (!group) {
+    return { id, hideWhen: () => true };
+  }
+  return {
+    id,
+    tooltip: group.tooltip,
+    permission: group.choices.map(({ permission }) => permission),
+    disableWhen: row =>
+      getGroupActionDisableReason(group, row, loggedInUserId, can) !==
+      undefined,
+    disableReason: row =>
+      getGroupActionDisableReason(group, row, loggedInUserId, can),
+  };
+}
+
 export function buildVehicleTableRowActionsConfig(
   loggedInUserId: string | undefined | null,
   can: VehiclePermissionChecker
@@ -263,77 +623,24 @@ export function buildVehicleTableRowActionsConfig(
       tooltip: 'View Fuel Report',
       permission: [APP_PERMISSION.FUEL_EXPENSE.TABLE_VIEW],
     },
+    buildVehicleGroupRowAction(
+      EButtonActionType.HAND_OVER,
+      loggedInUserId,
+      can
+    ),
+    buildVehicleGroupRowAction(
+      EButtonActionType.TAKE_BACK,
+      loggedInUserId,
+      can
+    ),
     {
-      id: EButtonActionType.HANDOVER_INITIATE,
-      tooltip: 'Handover Vehicle',
-      permission: [APP_PERMISSION.VEHICLE.HANDOVER_INITIATE],
+      id: EButtonActionType.HANDOVER_RESPOND,
+      tooltip: 'Respond to Request',
+      permission: [...VEHICLE_REQUEST_RESPONSE_PERMISSIONS],
       disableWhen: row =>
-        getHandoverInitiateDisableReason(row, loggedInUserId) !== undefined,
+        getRequestRespondDisableReason(row, loggedInUserId, can) !== undefined,
       disableReason: row =>
-        getHandoverInitiateDisableReason(row, loggedInUserId),
-    },
-    {
-      id: EButtonActionType.RETURN_TO_OFFICE,
-      tooltip: 'Return to Office',
-      permission: [APP_PERMISSION.VEHICLE.RETURN_INITIATE],
-      disableWhen: row =>
-        getReturnToOfficeDisableReason(row, loggedInUserId) !== undefined,
-      disableReason: row => getReturnToOfficeDisableReason(row, loggedInUserId),
-    },
-    {
-      id: EButtonActionType.HANDOVER_ACCEPTED,
-      tooltip: 'Accept Request',
-      permission: [
-        APP_PERMISSION.VEHICLE.HANDOVER_ACCEPTED,
-        APP_PERMISSION.VEHICLE.RETURN_ACCEPTED,
-      ],
-      disableWhen: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.VEHICLE.HANDOVER_ACCEPTED,
-          return: APP_PERMISSION.VEHICLE.RETURN_ACCEPTED,
-        }) !== undefined,
-      disableReason: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.VEHICLE.HANDOVER_ACCEPTED,
-          return: APP_PERMISSION.VEHICLE.RETURN_ACCEPTED,
-        }),
-    },
-    {
-      id: EButtonActionType.HANDOVER_REJECTED,
-      tooltip: 'Reject Request',
-      permission: [
-        APP_PERMISSION.VEHICLE.HANDOVER_REJECTED,
-        APP_PERMISSION.VEHICLE.RETURN_REJECTED,
-      ],
-      disableWhen: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.VEHICLE.HANDOVER_REJECTED,
-          return: APP_PERMISSION.VEHICLE.RETURN_REJECTED,
-        }) !== undefined,
-      disableReason: row =>
-        getRequestResponseDisableReason(row, loggedInUserId, can, {
-          handover: APP_PERMISSION.VEHICLE.HANDOVER_REJECTED,
-          return: APP_PERMISSION.VEHICLE.RETURN_REJECTED,
-        }),
-    },
-    {
-      id: EButtonActionType.HANDOVER_CANCELLED,
-      tooltip: 'Cancel Request',
-      permission: [
-        APP_PERMISSION.VEHICLE.HANDOVER_CANCELLED,
-        APP_PERMISSION.VEHICLE.RETURN_CANCELLED,
-      ],
-      disableWhen: row =>
-        getRequestCancelDisableReason(row, loggedInUserId, can) !== undefined,
-      disableReason: row =>
-        getRequestCancelDisableReason(row, loggedInUserId, can),
-    },
-    {
-      id: EButtonActionType.DEALLOCATE,
-      tooltip: 'Deallocate Vehicle',
-      permission: [APP_PERMISSION.VEHICLE.DEALLOCATE],
-      disableWhen: row => getDeallocateDisableReason(row) !== undefined,
-      disableReason: row => getDeallocateDisableReason(row),
+        getRequestRespondDisableReason(row, loggedInUserId, can),
     },
     {
       ...COMMON_ROW_ACTIONS.EDIT,
@@ -350,19 +657,18 @@ export function buildVehicleTableRowActionsConfig(
           ? 'First deallocate the vehicle from the assignee before deleting.'
           : undefined,
     },
+    // Link and unlink are two sides of one switch: only the one that applies to the vehicle is shown.
     {
       id: EButtonActionType.LINK,
       tooltip: 'Link Petro Card',
       permission: [APP_PERMISSION.VEHICLE.LINK_PETRO_CARD],
-      disableWhen: row => !!row.associatedCard,
-      disableReason: () => 'Vehicle is already linked to a petro card',
+      hideWhen: row => !!row.associatedCard,
     },
     {
       id: EButtonActionType.UNLINK,
       tooltip: 'Unlink Petro Card',
       permission: [APP_PERMISSION.VEHICLE.UNLINK_PETRO_CARD],
-      disableWhen: row => !row.associatedCard,
-      disableReason: () => 'Vehicle is not linked to a petro card',
+      hideWhen: row => !row.associatedCard,
     },
   ];
 }

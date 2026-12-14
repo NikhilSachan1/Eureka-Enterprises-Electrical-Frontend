@@ -15,6 +15,9 @@ import { APP_CONFIG } from '@core/config';
 import { LoggerService } from '@core/services';
 import {
   ASSET_EVENT_HISTORY_TABLE_ENHANCED_CONFIG,
+  ASSET_RETURN_EVENT_LABELS,
+  buildAssetOffsiteDetails,
+  getAssetEventLabel,
   SEARCH_FILTER_ASSET_EVENT_HISTORY_FORM_CONFIG,
 } from '@features/asset-management/config';
 import { AssetService } from '@features/asset-management/services/asset.service';
@@ -181,14 +184,18 @@ export class GetAssetEventHistoryComponent implements OnInit {
         toUser ? `${toUser.firstName} ${toUser.lastName}` : null,
         toUser?.employeeId ?? null,
         fromUserName,
-        fromUser?.employeeId ?? null
+        fromUser?.employeeId ?? null,
+        record.metadata
       );
 
       return {
         eventDate: record.createdAt,
-        eventType: getMappedValueFromArrayOfObjects(
-          this.appConfigurationService.assetEventStatuses(),
-          record.eventType
+        eventType: getAssetEventLabel(
+          record.eventType,
+          getMappedValueFromArrayOfObjects(
+            this.appConfigurationService.assetEventStatuses(),
+            record.eventType
+          )
         ),
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- blank text shows as "-" too
         remarks: record.metadata?.reason?.trim() || '-',
@@ -204,6 +211,15 @@ export class GetAssetEventHistoryComponent implements OnInit {
               ),
             }
           : null,
+        offsiteDetails: buildAssetOffsiteDetails(
+          record.eventType,
+          record.metadata,
+          state =>
+            getMappedValueFromArrayOfObjects(
+              this.appConfigurationService.states(),
+              state
+            )
+        ),
         createdAt: record.createdAt,
         documentKeys: record.documentKeys,
         fromUserName,
@@ -220,22 +236,41 @@ export class GetAssetEventHistoryComponent implements OnInit {
    * A return has no target user, so the backend leaves `toUser` empty and `fromUser` is always the
    * holder. Mirrors handover: initiated / accepted go to the office, rejected / cancelled stay with
    * the holder. A deallocated asset also goes back to the office.
+   * Repair and external handover go to someone outside the portal, named in the metadata; coming
+   * back returns the asset to its holder, or to the office when nobody holds it.
    */
   private resolveNewHolder(
     eventType: string,
     toUserName: string | null,
     toUserCode: string | null,
     holderName: string | null,
-    holderCode: string | null
+    holderCode: string | null,
+    metadata: IAssetEventHistoryGetBaseResponseDto['metadata']
   ): { name: string | null; code: string | null } {
     switch (eventType) {
       case ETableActionTypeValue.RETURN_INITIATED:
       case ETableActionTypeValue.RETURN_ACCEPTED:
       case ETableActionTypeValue.DEALLOCATED:
+      case ETableActionTypeValue.MARKED_AT_OFFICE:
         return { name: 'Office', code: null };
       case ETableActionTypeValue.RETURN_REJECTED:
       case ETableActionTypeValue.RETURN_CANCELLED:
         return { name: holderName, code: holderCode };
+      case ETableActionTypeValue.SENT_FOR_REPAIR:
+        return {
+          name: metadata?.repairCompany ?? null,
+          code: metadata?.city ?? null,
+        };
+      case ETableActionTypeValue.EXTERNAL_HANDOVER:
+        return {
+          name: metadata?.recipientName ?? null,
+          code: metadata?.companyName ?? null,
+        };
+      case ETableActionTypeValue.REPAIR_RETURNED:
+      case ETableActionTypeValue.EXTERNAL_RETURNED:
+        return holderName
+          ? { name: holderName, code: holderCode }
+          : { name: 'Office', code: null };
       default:
         return { name: toUserName, code: toUserCode };
     }
@@ -343,28 +378,71 @@ export class GetAssetEventHistoryComponent implements OnInit {
       },
       {
         id: 'return-to-office',
-        title: 'Return to Office Events',
+        title: 'Office Return Events',
         icon: ICONS.SITE.BUILDING,
         metrics: [
           {
-            label: 'Return Initiated',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_INITIATED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_INITIATED ?? 0,
             filter: { assetEventTypes: 'RETURN_INITIATED' },
           },
           {
-            label: 'Return Accepted',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_ACCEPTED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_ACCEPTED ?? 0,
             filter: { assetEventTypes: 'RETURN_ACCEPTED' },
           },
           {
-            label: 'Return Rejected',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_REJECTED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_REJECTED ?? 0,
             filter: { assetEventTypes: 'RETURN_REJECTED' },
           },
           {
-            label: 'Return Cancelled',
+            label:
+              ASSET_RETURN_EVENT_LABELS[
+                ETableActionTypeValue.RETURN_CANCELLED
+              ] ?? '',
             value: stats?.byEventType?.RETURN_CANCELLED ?? 0,
             filter: { assetEventTypes: 'RETURN_CANCELLED' },
+          },
+        ],
+      },
+      {
+        id: 'offsite',
+        title: 'Repair & External Party',
+        icon: ICONS.SETTINGS.WRENCH,
+        metrics: [
+          {
+            label: 'Sent for Repair',
+            value: stats?.byEventType?.SENT_FOR_REPAIR ?? 0,
+            filter: { assetEventTypes: ETableActionTypeValue.SENT_FOR_REPAIR },
+          },
+          {
+            label: 'Back from Repair',
+            value: stats?.byEventType?.REPAIR_RETURNED ?? 0,
+            filter: { assetEventTypes: ETableActionTypeValue.REPAIR_RETURNED },
+          },
+          {
+            label: 'External Handover',
+            value: stats?.byEventType?.EXTERNAL_HANDOVER ?? 0,
+            filter: {
+              assetEventTypes: ETableActionTypeValue.EXTERNAL_HANDOVER,
+            },
+          },
+          {
+            label: 'Received Back',
+            value: stats?.byEventType?.EXTERNAL_RETURNED ?? 0,
+            filter: {
+              assetEventTypes: ETableActionTypeValue.EXTERNAL_RETURNED,
+            },
           },
         ],
       },

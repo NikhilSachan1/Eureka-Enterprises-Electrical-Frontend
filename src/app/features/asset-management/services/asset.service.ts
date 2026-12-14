@@ -20,6 +20,7 @@ import {
   ILostRecoveryAssetResponseDto,
   IMarkLostAssetFormDto,
   IMarkRecoveredAssetFormDto,
+  IOffsiteAssetFormDto,
 } from '../types/asset.dto';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 import { API_ROUTES } from '@core/constants';
@@ -42,6 +43,7 @@ import {
   LostRecoveryAssetResponseSchema,
   MarkLostAssetRequestSchema,
   MarkRecoveredAssetRequestSchema,
+  OffsiteAssetRequestSchema,
 } from '../schemas';
 
 @Injectable({
@@ -163,6 +165,40 @@ export class AssetService {
             this.logger.logDtoValidationErrors('Action Asset Error', error);
           } else {
             this.logger.logUserAction('Action Asset Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Send for repair or to an external party, or mark it back; the details go as event metadata. */
+  offsiteAssetAction(
+    formData: IOffsiteAssetFormDto
+  ): Observable<IActionAssetResponseDto> {
+    this.logger.logUserAction('Offsite Asset Action Request');
+
+    return this.apiService
+      .postValidated(
+        API_ROUTES.ASSET.ACTION,
+        {
+          response: ActionAssetResponseSchema,
+          request: OffsiteAssetRequestSchema,
+        },
+        formData,
+        { multipart: true }
+      )
+      .pipe(
+        tap((response: IActionAssetResponseDto) => {
+          this.logger.logUserAction('Offsite Asset Action Response', response);
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Offsite Asset Action Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Offsite Asset Action Error', error);
           }
           return throwError(() => error);
         })

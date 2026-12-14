@@ -39,3 +39,4 @@ export {
   MarkRecoveredAssetRequestSchema,
   LostRecoveryAssetResponseSchema,
 } from './lost-recovery-asset.schema';
+export { OffsiteAssetRequestSchema } from './offsite-asset.schema';

@@ -1,23 +1,28 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   OnInit,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import {
   ACTION_ASSET_FORM_CONFIG,
+  ASSET_REQUEST_RESPONSE_CHOICES,
+  buildRespondAssetFormConfig,
+  getFirstOpenOptionValue,
   isReturnPending,
 } from '@features/asset-management/config';
 import { AssetService } from '@features/asset-management/services/asset.service';
 import {
   IActionAssetFormDto,
   IActionAssetResponseDto,
-  IActionAssetUIFormDto,
   IAssetGetBaseResponseDto,
 } from '@features/asset-management/types/asset.dto';
+import { IActionAssetDialogFormDto } from '@features/asset-management/types/asset.interface';
 import { FormBase } from '@shared/base/form.base';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
@@ -26,6 +31,7 @@ import {
   EButtonActionType,
   ETableActionTypeValue,
   IDialogActionHandler,
+  IOptionDropdown,
 } from '@shared/types';
 import { finalize } from 'rxjs';
 
@@ -37,7 +43,7 @@ import { finalize } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActionAssetComponent
-  extends FormBase<IActionAssetUIFormDto>
+  extends FormBase<IActionAssetDialogFormDto>
   implements OnInit, IDialogActionHandler
 {
   private readonly assetService = inject(AssetService);
@@ -45,12 +51,27 @@ export class ActionAssetComponent
     ConfirmationDialogService
   );
 
-  protected readonly selectedRecord =
-    input.required<IAssetGetBaseResponseDto[]>();
-  protected readonly dialogActionType = input.required<EButtonActionType>();
-  protected readonly onSuccess = input.required<() => void>();
+  readonly selectedRecord = input.required<IAssetGetBaseResponseDto[]>();
+  readonly dialogActionType = input.required<EButtonActionType>();
+  readonly onSuccess = input.required<() => void>();
+  /** Accept / reject / cancel options, given only for "Respond to Request". */
+  protected readonly responseOptions = input<IOptionDropdown[]>([]);
 
   protected readonly EButtonActionTypeEnum = EButtonActionType;
+
+  /** The answer picked in "Respond to Request"; unused for the other actions. */
+  protected readonly selectedResponse = signal<EButtonActionType | null>(null);
+
+  protected readonly isRespondAction = computed(
+    () => this.dialogActionType() === EButtonActionType.HANDOVER_RESPOND
+  );
+
+  /** What the form and the request act as: the picked answer when responding, otherwise the row action. */
+  protected readonly effectiveActionType = computed<EButtonActionType>(() =>
+    this.isRespondAction()
+      ? (this.selectedResponse() ?? EButtonActionType.HANDOVER_RESPOND)
+      : this.dialogActionType()
+  );
 
   private static readonly LOADING_MESSAGES: Partial<
     Record<ETableActionTypeValue, { title: string; message: string }>
@@ -110,15 +131,62 @@ export class ActionAssetComponent
       return;
     }
 
-    const actionType = this.dialogActionType();
-    this.form = this.formService.createForm<IActionAssetUIFormDto>(
+    if (this.isRespondAction()) {
+      this.initRespondForm();
+      return;
+    }
+
+    this.form = this.formService.createForm<IActionAssetDialogFormDto>(
       ACTION_ASSET_FORM_CONFIG,
       {
         destroyRef: this.destroyRef,
-        context: {
-          actionType,
-        },
+        context: { actionType: this.dialogActionType() },
       }
+    );
+  }
+
+  /** "Respond to Request": a Response dropdown picks accept, reject or cancel; the fields follow the pick. */
+  private initRespondForm(): void {
+    const firstOpen = getFirstOpenOptionValue(this.responseOptions());
+    this.selectedResponse.set(firstOpen);
+    this.form = this.formService.createForm<IActionAssetDialogFormDto>(
+      buildRespondAssetFormConfig(this.responseOptions()),
+      {
+        destroyRef: this.destroyRef,
+        defaultValues: { responseAction: firstOpen },
+        context: { actionType: this.effectiveActionType() },
+      }
+    );
+    this.syncAcceptButtonWithResponse();
+
+    this.form.formGroup
+      .get('responseAction')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(action => {
+        this.selectedResponse.set((action as EButtonActionType) ?? null);
+        this.formService.refreshConditionalValidators(
+          this.form.formGroup,
+          this.form.fieldConfigs,
+          { actionType: this.effectiveActionType() }
+        );
+        this.syncAcceptButtonWithResponse();
+      });
+  }
+
+  /** The accept button says what will happen, for example "Reject return". */
+  private syncAcceptButtonWithResponse(): void {
+    const choice = ASSET_REQUEST_RESPONSE_CHOICES.find(
+      ({ action }) => action === this.selectedResponse()
+    );
+    const forReturn = isReturnPending(this.selectedRecord()[0]);
+    this.confirmationDialogService.acceptButtonOverride.set(
+      choice
+        ? {
+            label: forReturn ? choice.returnLabel : choice.handoverLabel,
+            icon: choice.icon,
+            severity: choice.severity,
+          }
+        : null
     );
   }
 
@@ -132,7 +200,9 @@ export class ActionAssetComponent
   }
 
   private prepareFormData(): IActionAssetFormDto {
-    const formData = this.form.getData();
+    // The response dropdown only picks the action type; it is not part of the request.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { responseAction, ...formData } = this.form.getData();
     const { id: assetId } = this.selectedRecord()[0];
 
     return {
@@ -142,7 +212,7 @@ export class ActionAssetComponent
     };
   }
 
-  /** Accept, reject and cancel are shared with handover: on a pending return they send the return event instead. */
+  /** Accept, reject and cancel serve handover and return alike: on a pending return they send the return event. */
   private resolveActionTypeValue(): ETableActionTypeValue {
     const forReturn = isReturnPending(this.selectedRecord()[0]);
     const actionTypeValues: Partial<
@@ -165,7 +235,9 @@ export class ActionAssetComponent
       [EButtonActionType.RETIRED]: ETableActionTypeValue.RETIRED,
     };
 
-    return actionTypeValues[this.dialogActionType()] as ETableActionTypeValue;
+    return actionTypeValues[
+      this.effectiveActionType()
+    ] as ETableActionTypeValue;
   }
 
   private executeAssetAction(formData: IActionAssetFormDto): void {

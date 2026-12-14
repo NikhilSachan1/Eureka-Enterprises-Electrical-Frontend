@@ -25,3 +25,48 @@
     color: var(--wf-success-ink, #15803d);
   }
 }
+
+// Repair / external-party event details in the remarks column: "Label  value" lines.
+.offsite-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 20rem;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.offsite-details__row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+
+  &--note {
+    align-items: start;
+  }
+}
+
+.offsite-details__label {
+  color: var(--text-secondary-color, #64748b);
+  font-weight: 500;
+}
+
+.offsite-details__value {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.offsite-details__link {
+  color: var(--p-primary-color);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

@@ -79,12 +79,23 @@ export enum EButtonActionType {
   HANDOVER_ACCEPTED = 'handoverAccepted',
   HANDOVER_REJECTED = 'handoverRejected',
   HANDOVER_CANCELLED = 'handoverCancelled',
+  /** One row action for a pending handover or return: the dialog then offers accept, reject or cancel. */
+  HANDOVER_RESPOND = 'handoverRespond',
+  /** Row action groups: every way an asset or vehicle leaves its holder, and every way it comes back. */
+  HAND_OVER = 'handOver',
+  TAKE_BACK = 'takeBack',
   RETURN_TO_OFFICE = 'returnToOffice',
   DEALLOCATE = 'deallocate',
   EVENT_HISTORY = 'eventHistory',
   SERVICE_INFO = 'vehicleServiceInfo',
   MARK_LOST = 'markLost',
   MARK_RECOVERED = 'markRecovered',
+  /** Asset sent to an outside repair company, and its way back. */
+  SEND_FOR_REPAIR = 'sendForRepair',
+  BACK_FROM_REPAIR = 'backFromRepair',
+  /** Asset given to a person without a portal account, and its way back. */
+  EXTERNAL_HANDOVER = 'externalHandover',
+  EXTERNAL_RETURN = 'externalReturn',
   FUEL_REPORT = 'fuelReport',
   UNDER_MAINTENANCE = 'underMaintenance',
   RETIRED = 'retired',

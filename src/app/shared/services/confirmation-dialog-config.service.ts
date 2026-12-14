@@ -4,6 +4,7 @@ import { ConfirmationService } from 'primeng/api';
 import {
   EButtonActionType,
   EDialogSize,
+  IButtonConfig,
   IDialogActionConfig,
   IDialogConfig,
 } from '@shared/types';
@@ -18,6 +19,8 @@ export class ConfirmationDialogService {
   private readonly confirmationService = inject(ConfirmationService);
 
   readonly dialogState = signal<IDialogActionConfig>({} as IDialogActionConfig);
+  /** Lets the open dialog's form change the accept button, for example when the user picks another answer. */
+  readonly acceptButtonOverride = signal<Partial<IButtonConfig> | null>(null);
   private closeDialogCallback?: () => void;
 
   showConfirmationDialog(
@@ -49,6 +52,7 @@ export class ConfirmationDialogService {
       inputs
     );
 
+    this.acceptButtonOverride.set(null);
     this.dialogState.set(dialogConfig);
     this.confirmationService.confirm(
       ConfirmationDialogService.toPrimeConfirmOptions(dialogConfig.dialogConfig)

@@ -24,6 +24,7 @@
   let-row
 >
   @let info = row.lossDetails;
+  @let offsite = row.offsiteDetails;
   @let isLost = row.eventTypeCode === LOSS_EVENT_TYPES.LOST;
   @if (info && (isLost || row.eventTypeCode === LOSS_EVENT_TYPES.RECOVERED)) {
     <!-- Lost / recovered: why, and the money moved. -->
@@ -48,6 +49,38 @@
         </p>
       }
     </div>
+  } @else if (offsite) {
+    <!-- Repair / external party: labelled details, then the issue or remark. -->
+    <dl class="offsite-details">
+      @for (detail of offsite.rows; track detail.label) {
+        <div class="offsite-details__row">
+          <dt class="offsite-details__label">{{ detail.label }}</dt>
+          <dd class="offsite-details__value">
+            @if (detail.href) {
+              <a
+                class="offsite-details__link"
+                [href]="detail.href"
+              >
+                {{ detail.value }}
+              </a>
+            } @else {
+              {{ detail.value }}
+            }
+          </dd>
+        </div>
+      }
+      @if (row.remarks !== '-') {
+        <div class="offsite-details__row offsite-details__row--note">
+          <dt class="offsite-details__label">{{ offsite.noteLabel }}</dt>
+          <dd class="offsite-details__value">
+            <app-read-more [text]="row.remarks" />
+          </dd>
+        </div>
+      }
+    </dl>
+    @if (offsite.rows.length === 0 && row.remarks === '-') {
+      -
+    }
   } @else {
     <app-read-more [text]="row.remarks" />
   }

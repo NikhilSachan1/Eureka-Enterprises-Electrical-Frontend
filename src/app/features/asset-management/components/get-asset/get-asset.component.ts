@@ -13,6 +13,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppPermissionService, LoggerService } from '@core/services';
 import {
   ASSET_ACTION_CONFIG_MAP,
+  buildAssetHolderSummary,
+  buildAssetRequestResponseOptions,
+  ASSET_ACTION_GROUPS,
+  buildAssetGroupActionOptions,
   createAssetTableEnhancedConfig,
   getAssetActionDialogConfig,
   getAssetQrDialogActionConfig,
@@ -62,7 +66,6 @@ import { MetricsCardComponent } from '@shared/components/metrics-card/metrics-ca
 import { NavTabsComponent } from '@shared/components/nav-tabs/nav-tabs.component';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import {
   applyGroupMetricValueLoading,
   getMappedValueFromArrayOfObjects,
@@ -71,7 +74,10 @@ import {
 } from '@shared/utility';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
-import { EAssetScope } from '@features/asset-management/types/asset.enum';
+import {
+  EAssetScope,
+  EAssetStatus,
+} from '@features/asset-management/types/asset.enum';
 
 @Component({
   selector: 'app-get-asset',
@@ -82,7 +88,6 @@ import { EAssetScope } from '@features/asset-management/types/asset.enum';
     NavTabsComponent,
     SearchFilterComponent,
     DataTableComponent,
-    StatusTagComponent,
   ],
   templateUrl: './get-asset.component.html',
   styleUrl: './get-asset.component.scss',
@@ -191,16 +196,7 @@ export class GetAssetComponent implements OnInit {
   });
 
   protected table!: IEnhancedTable;
-  protected readonly HANDOVER_EVENT_TYPES = ETableActionTypeValue;
 
-  private static readonly HANDOVER_DIALOG_ACTIONS = new Set<EButtonActionType>([
-    EButtonActionType.HANDOVER_INITIATE,
-    EButtonActionType.RETURN_TO_OFFICE,
-    EButtonActionType.HANDOVER_ACCEPTED,
-    EButtonActionType.HANDOVER_REJECTED,
-    EButtonActionType.HANDOVER_CANCELLED,
-    EButtonActionType.DEALLOCATE,
-  ]);
   protected tableFilterData!: TableLazyLoadEvent;
   protected searchFilterConfig!: ITableSearchFilterFormConfig;
   private readonly assetStats = signal<IAssetGetStatsResponseDto | null>(null);
@@ -441,6 +437,7 @@ export class GetAssetComponent implements OnInit {
         assetDocuments: record.documentKeys,
         calibrationDocuments: record.calibrationDocumentKeys,
         latestEvent,
+        holderSummary: buildAssetHolderSummary(record),
         originalRawData: record,
       };
     });
@@ -456,6 +453,7 @@ export class GetAssetComponent implements OnInit {
     const loading = this.table.loading();
 
     const groups: IMetricGroup[] = [
+      // Where the assets are today: with someone, at the office, or not yet confirmed anywhere.
       {
         id: 'overview',
         title: 'Overview',
@@ -467,30 +465,61 @@ export class GetAssetComponent implements OnInit {
             filter: { assetStatus: null },
           },
           {
-            label: 'Available',
-            value: stats?.byStatus?.available ?? 0,
-            filter: { assetStatus: 'AVAILABLE' },
-          },
-          {
             label: 'Assigned',
             value: stats?.byStatus?.assigned ?? 0,
-            filter: { assetStatus: 'ASSIGNED' },
+            filter: { assetStatus: EAssetStatus.ASSIGNED },
           },
+          {
+            label: 'At Office',
+            value: stats?.byStatus?.atOffice ?? 0,
+            filter: { assetStatus: EAssetStatus.AT_OFFICE },
+          },
+          {
+            label: 'Available',
+            value: stats?.byStatus?.available ?? 0,
+            filter: { assetStatus: EAssetStatus.AVAILABLE },
+          },
+          {
+            label: 'Pending Handover',
+            icon: ICONS.ACTIONS.SEND,
+            value: stats?.handover?.initiated ?? 0,
+            filter: { assetStatus: 'INITIATED' },
+          },
+        ],
+      },
+      // Outside the company for now: they come back.
+      {
+        id: 'away',
+        title: 'Away',
+        icon: ICONS.COMMON.EXTERNAL_LINK,
+        metrics: [
+          {
+            label: 'In Repair',
+            value: stats?.byStatus?.inRepair ?? 0,
+            filter: { assetStatus: EAssetStatus.IN_REPAIR },
+          },
+          {
+            label: 'With External Party',
+            value: stats?.byStatus?.withExternalParty ?? 0,
+            filter: { assetStatus: EAssetStatus.WITH_EXTERNAL_PARTY },
+          },
+        ],
+      },
+      // Out of use.
+      {
+        id: 'lost-retired',
+        title: 'Lost & Retired',
+        icon: ICONS.COMMON.EXCLAMATION_TRIANGLE,
+        metrics: [
           {
             label: 'Lost',
             value: stats?.byStatus?.lost ?? 0,
-            filter: { assetStatus: 'LOST' },
+            filter: { assetStatus: EAssetStatus.LOST },
           },
           {
             label: 'Retired',
             value: stats?.byStatus?.retired ?? 0,
-            filter: { assetStatus: 'RETIRED' },
-          },
-          {
-            label: 'Initiated',
-            icon: ICONS.ACTIONS.SEND,
-            value: stats?.handover?.initiated ?? 0,
-            filter: { assetStatus: 'INITIATED' },
+            filter: { assetStatus: EAssetStatus.RETIRED },
           },
         ],
       },
@@ -590,11 +619,25 @@ export class GetAssetComponent implements OnInit {
       },
     };
 
-    if (
-      GetAssetComponent.HANDOVER_DIALOG_ACTIONS.has(actionType) ||
-      actionType === EButtonActionType.RETIRED
-    ) {
+    // Hand Over, Take Back, Change Status: a dropdown of the group's options.
+    const actionGroup = ASSET_ACTION_GROUPS[actionType];
+    if (actionGroup) {
+      dynamicComponentInputs.fieldLabel = actionGroup.fieldLabel;
+      dynamicComponentInputs.actionOptions = buildAssetGroupActionOptions(
+        actionGroup,
+        selectedFirstRow,
+        this.authService.getCurrentUser()?.userId,
+        permission => this.appPermissionService.hasPermission(permission)
+      );
+    }
+
+    if (actionType === EButtonActionType.HANDOVER_RESPOND) {
       dynamicComponentInputs.dialogActionType = actionType;
+      dynamicComponentInputs.responseOptions = buildAssetRequestResponseOptions(
+        selectedFirstRow,
+        this.authService.getCurrentUser()?.userId,
+        permission => this.appPermissionService.hasPermission(permission)
+      );
     }
 
     const recordDetail = this.prepareAssetRecordDetail(
@@ -634,11 +677,8 @@ export class GetAssetComponent implements OnInit {
       },
     ];
 
-    if (
-      GetAssetComponent.HANDOVER_DIALOG_ACTIONS.has(actionType) &&
-      actionType !== EButtonActionType.HANDOVER_INITIATE &&
-      actionType !== EButtonActionType.RETURN_TO_OFFICE
-    ) {
+    // Answering a request: show what the other side attached.
+    if (actionType === EButtonActionType.HANDOVER_RESPOND) {
       const eventFileKeys = this.getLatestEventFileKeys(selectedRow);
       if (eventFileKeys.length > 0) {
         entryData.push({

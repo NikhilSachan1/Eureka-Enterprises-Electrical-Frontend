@@ -58,9 +58,12 @@ const SEARCH_FILTER_ASSET_FORM_FIELDS_CONFIG: ITableSearchFilterInputFieldsConfi
         include: [
           EAssetStatus.ASSIGNED,
           EAssetStatus.AVAILABLE,
+          EAssetStatus.AT_OFFICE,
           'INITIATED',
           EAssetStatus.LOST,
           EAssetStatus.RETIRED,
+          EAssetStatus.IN_REPAIR,
+          EAssetStatus.WITH_EXTERNAL_PARTY,
         ],
       },
     },
