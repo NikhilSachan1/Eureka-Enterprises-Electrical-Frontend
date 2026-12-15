@@ -1,8 +1,10 @@
 import {
   IProfitabilityBillingLine,
   IProfitabilityCashFlow,
+  IProfitabilityAdvance,
   IProfitabilityCostShare,
   IProfitabilityStatementLine,
+  IProfitabilitySummary,
   IProfitabilityView,
   IProjectProfitabilityReport,
   TProfitabilityTone,
@@ -12,6 +14,7 @@ import {
 export const PROFITABILITY_TONE_COLORS: Record<TProfitabilityTone, string> = {
   revenue: '#16a34a',
   vendor: '#6366f1',
+  advance: '#14b8a6',
   employee: '#0ea5e9',
   fuel: '#f59e0b',
   expense: '#ec4899',
@@ -24,9 +27,12 @@ export const PROFITABILITY_TONE_COLORS: Record<TProfitabilityTone, string> = {
  * worked out, the cost split of revenue, the GST position, and the money still to receive / pay.
  */
 export function buildProfitabilityView(
-  report: IProjectProfitabilityReport
+  report: IProjectProfitabilityReport,
+  withAdvance = false
 ): IProfitabilityView {
-  const profit = report.profitabilitySummary;
+  const advance = readAdvance(report);
+  const includesAdvance = withAdvance && advance.amount > 0;
+  const profit = effectiveSummary(report, includesAdvance);
   const cost = profit.projectCost;
   const ops = report.expenseSummary.operationalExpense;
   const sales = report.metaSummary.salesSummary;
@@ -61,13 +67,29 @@ export function buildProfitabilityView(
       share: share(cost.vendorCost, profit.revenue),
       detail: { type: 'vendor-invoices', title: 'Vendor invoices' },
     },
+    ...(includesAdvance
+      ? [
+          {
+            key: 'advance',
+            kind: 'cost' as const,
+            label: 'Vendor advance',
+            icon: 'pi pi-wallet',
+            tone: 'advance' as const,
+            hint: `Paid to vendors by bank on ${countLabel(advance.count, 'advance')}, not yet adjusted against any invoice. Full amount, as an advance has no GST split.`,
+            amount: advance.amount,
+            share: share(advance.amount, profit.revenue),
+          },
+        ]
+      : []),
     {
       key: 'gross',
       kind: 'subtotal',
       label: 'Gross profit',
       icon: 'pi pi-chart-bar',
       tone: profit.grossProfit < 0 ? 'loss' : 'profit',
-      hint: 'Revenue − vendor cost. What the work itself earns before site running costs.',
+      hint: includesAdvance
+        ? 'Revenue − vendor cost − vendor advance. What the work itself earns before site running costs.'
+        : 'Revenue − vendor cost. What the work itself earns before site running costs.',
       amount: profit.grossProfit,
       margin: profit.grossMarginPercentage,
     },
@@ -118,8 +140,16 @@ export function buildProfitabilityView(
 
   return {
     isLoss,
+    profit,
+    includesAdvance,
+    advance,
     statement,
-    costShares: buildCostShares(report, fuel, otherExpense),
+    costShares: buildCostShares(
+      profit,
+      includesAdvance ? advance.amount : 0,
+      fuel,
+      otherExpense
+    ),
     gst: profit.gstSummary,
     receivable: buildReceivable(report),
     payable: buildPayable(report),
@@ -127,12 +157,50 @@ export function buildProfitabilityView(
   };
 }
 
-function buildCostShares(
+/** Vendor advance paid by bank and not yet adjusted against an invoice. */
+function readAdvance(
+  report: IProjectProfitabilityReport
+): IProfitabilityAdvance {
+  const { withAdvance } = report.profitabilitySummary;
+  return {
+    amount: withAdvance?.advanceAmount ?? 0,
+    count: withAdvance?.advanceCount ?? 0,
+  };
+}
+
+/**
+ * P&L figures for the chosen mode. With advance, vendor cost stays the invoice figure (the advance
+ * is its own line) while totals, profit and margins come from the API's with-advance figures.
+ */
+function effectiveSummary(
   report: IProjectProfitabilityReport,
+  includesAdvance: boolean
+): IProfitabilitySummary {
+  const profit = report.profitabilitySummary;
+  const { withAdvance } = profit;
+  if (!includesAdvance || !withAdvance) {
+    return profit;
+  }
+  return {
+    ...profit,
+    projectCost: {
+      ...profit.projectCost,
+      totalProjectCost: withAdvance.totalProjectCost,
+    },
+    grossProfit: withAdvance.grossProfit,
+    grossMarginPercentage: withAdvance.grossMarginPercentage,
+    netProfit: withAdvance.netProfit,
+    profitMarginPercentage: withAdvance.profitMarginPercentage,
+    expenseRatioPercentage: withAdvance.expenseRatioPercentage,
+  };
+}
+
+function buildCostShares(
+  profit: IProfitabilitySummary,
+  advance: number,
   fuel: number,
   otherExpense: number
 ): IProfitabilityCostShare[] {
-  const profit = report.profitabilitySummary;
   const cost = profit.projectCost;
   // A loss means costs exceed revenue — the split then spans the costs, and there is no profit slice.
   const base = Math.max(profit.revenue, cost.totalProjectCost);
@@ -142,6 +210,12 @@ function buildCostShares(
       label: 'Vendor cost',
       color: PROFITABILITY_TONE_COLORS.vendor,
       amount: cost.vendorCost,
+    },
+    {
+      key: 'advance',
+      label: 'Vendor advance',
+      color: PROFITABILITY_TONE_COLORS.advance,
+      amount: advance,
     },
     {
       key: 'employee',
@@ -278,7 +352,7 @@ function buildPayable(
     note: pay.advanceUnadjustedAmount
       ? {
           amount: pay.advanceUnadjustedAmount,
-          text: 'already paid to vendors as advance, waiting for their invoices. It is counted in cost once the invoice is approved.',
+          text: 'already paid to vendors by bank as advance, waiting for their invoices. It is counted in cost once the invoice is approved — switch the P&L to "With advance" to count it now.',
         }
       : null,
   };

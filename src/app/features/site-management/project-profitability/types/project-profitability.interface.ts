@@ -15,6 +15,7 @@ export type ProfitabilityBreakdownType =
 export type TProfitabilityTone =
   | 'revenue'
   | 'vendor'
+  | 'advance'
   | 'employee'
   | 'fuel'
   | 'expense'
@@ -79,8 +80,24 @@ export interface IProfitabilityBillingLine {
   percent: number;
 }
 
+/** Whether vendor advance paid by bank (not yet adjusted against an invoice) counts as cost. */
+export type TProfitabilityAdvanceMode = 'without' | 'with';
+
+export type IProfitabilitySummary =
+  IProjectProfitabilityReport['profitabilitySummary'];
+
+/** Unadjusted vendor advance already transferred by bank. */
+export interface IProfitabilityAdvance {
+  amount: number;
+  count: number;
+}
+
 export interface IProfitabilityView {
   isLoss: boolean;
+  /** P&L figures for the chosen advance mode. */
+  profit: IProfitabilitySummary;
+  includesAdvance: boolean;
+  advance: IProfitabilityAdvance;
   statement: IProfitabilityStatementLine[];
   costShares: IProfitabilityCostShare[];
   gst: IProjectProfitabilityReport['profitabilitySummary']['gstSummary'];

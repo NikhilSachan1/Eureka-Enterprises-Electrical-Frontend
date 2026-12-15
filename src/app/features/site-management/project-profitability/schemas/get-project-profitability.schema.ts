@@ -160,5 +160,19 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     netProfit: z.number(),
     profitMarginPercentage: z.number(),
     expenseRatioPercentage: z.number(),
+    /** Same P&L with vendor advance paid by bank, not yet adjusted, counted as cost. */
+    withAdvance: z
+      .looseObject({
+        advanceAmount: z.number(),
+        advanceCount: z.number(),
+        vendorCost: z.number(),
+        totalProjectCost: z.number(),
+        grossProfit: z.number(),
+        grossMarginPercentage: z.number(),
+        netProfit: z.number(),
+        profitMarginPercentage: z.number(),
+        expenseRatioPercentage: z.number(),
+      })
+      .optional(),
   }),
 });

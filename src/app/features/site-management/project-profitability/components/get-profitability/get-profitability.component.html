@@ -12,7 +12,7 @@
   } @else {
     @if (report(); as vm) {
       @let v = view()!;
-      @let profit = vm.profitabilitySummary;
+      @let profit = v.profit;
       @let cur = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
       @let locale = APP_CONFIG.NUMBER_FORMATS.LOCALE;
       @let money = '1.0-0';
@@ -77,6 +77,39 @@
               </span>
             </div>
           </div>
+
+          @if (v.advance.amount > 0) {
+            <div class="pf-advance">
+              <div
+                class="pf-advance__toggle"
+                role="group"
+                aria-label="Vendor advance in P&L"
+              >
+                <button
+                  type="button"
+                  [class.is-active]="advanceMode() === 'without'"
+                  [attr.aria-pressed]="advanceMode() === 'without'"
+                  (click)="advanceMode.set('without')"
+                >
+                  Without advance
+                </button>
+                <button
+                  type="button"
+                  data-tone="advance"
+                  [class.is-active]="advanceMode() === 'with'"
+                  [attr.aria-pressed]="advanceMode() === 'with'"
+                  (click)="advanceMode.set('with')"
+                >
+                  With advance
+                </button>
+              </div>
+              <small class="pf-advance__note">
+                <b>{{ v.advance.amount | currency: cur : 'symbol' : money : locale }}</b>
+                paid to vendors by bank as advance, not yet adjusted against any invoice.
+                {{ v.includesAdvance ? 'Counted as cost below.' : 'Not in cost until the vendor invoice is approved.' }}
+              </small>
+            </div>
+          }
 
           <dl class="pf-kpis">
             <div

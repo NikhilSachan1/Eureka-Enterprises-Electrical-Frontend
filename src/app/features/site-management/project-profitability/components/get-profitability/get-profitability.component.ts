@@ -29,6 +29,7 @@ import {
 import {
   IProjectProfitabilityReport,
   ProfitabilityBreakdownType,
+  TProfitabilityAdvanceMode,
 } from '../../types/project-profitability.interface';
 import {
   buildDonutChart,
@@ -67,9 +68,13 @@ export class GetProfitabilityComponent {
   protected readonly APP_CONFIG = APP_CONFIG;
   protected readonly isLoading = signal(false);
   protected readonly report = signal<IProjectProfitabilityReport | null>(null);
+  /** Without: P&L on approved invoices only. With: vendor advance paid by bank counts as cost now. */
+  protected readonly advanceMode = signal<TProfitabilityAdvanceMode>('without');
   protected readonly view = computed(() => {
     const report = this.report();
-    return report ? buildProfitabilityView(report) : null;
+    return report
+      ? buildProfitabilityView(report, this.advanceMode() === 'with')
+      : null;
   });
   /** Headline ring: where each rupee of revenue went (costs only, on a loss). */
   protected readonly heroChart = computed(() => {
@@ -79,7 +84,7 @@ export class GetProfitabilityComponent {
       : null;
   });
   protected readonly netProfitCompact = computed(() =>
-    compactInr(this.report()?.profitabilitySummary.netProfit ?? 0)
+    compactInr(this.view()?.profit.netProfit ?? 0)
   );
   /** Rings on the receivable / payable cards: settled against still due. */
   protected readonly cashCharts = computed(() => {
