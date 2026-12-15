@@ -12,6 +12,7 @@ import {
   calculateEarningsFromGross,
   employerPfRate,
   estimateSalary,
+  isEsicCovered,
 } from './salary-calculation.util';
 
 type SplitSlab = IPayrollRules['salarySplit']['slabs'][number];
@@ -87,9 +88,9 @@ export function describeRuleChanges(
       percent,
     ],
     [
-      'esic.grossThreshold',
-      previous.esic.grossThreshold,
-      current.esic.grossThreshold,
+      'esic.basicThreshold',
+      previous.esic.basicThreshold,
+      current.esic.basicThreshold,
       rupees,
     ],
   ];
@@ -178,7 +179,7 @@ export function rulesToFormValues(
     esicEnabled: rules.esic.enabled,
     esicEmployeeRate: rules.esic.employeeRate,
     esicEmployerRate: rules.esic.employerRate,
-    esicGrossThreshold: rules.esic.grossThreshold,
+    esicBasicThreshold: rules.esic.basicThreshold,
     slabs: rules.salarySplit.slabs.map(slab => ({
       upTo: slab.upTo,
       basicPercent: slab.basicPercent,
@@ -215,7 +216,7 @@ export function formValuesToRules(
       enabled: Boolean(values.esicEnabled),
       employeeRate: Number(values.esicEmployeeRate),
       employerRate: Number(values.esicEmployerRate),
-      grossThreshold: Number(values.esicGrossThreshold),
+      basicThreshold: Number(values.esicBasicThreshold),
     },
     salarySplit: {
       slabs: orderSplitSlabs(
@@ -255,8 +256,7 @@ export function buildRulesPreview(
     employerPf: estimate.employerPf,
     employerEsic: estimate.employerEsic,
     ctc: estimate.ctc,
-    esicCovered:
-      rules.esic.enabled && gross > 0 && gross <= rules.esic.grossThreshold,
+    esicCovered: isEsicCovered(basicSalary, rules),
   };
 }
 

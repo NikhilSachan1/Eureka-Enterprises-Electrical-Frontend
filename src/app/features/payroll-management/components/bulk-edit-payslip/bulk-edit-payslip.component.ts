@@ -513,13 +513,13 @@ export class BulkEditPayslipComponent
     }
     if (key === 'employeePf') {
       return {
-        text: `${rates.pfRate}% of basic`,
+        text: `${rates.pfRate}% of Basic`,
         changed: !!(changed.pfRate || changed.pfWageCeiling),
       };
     }
     if (key === 'esic') {
       return {
-        text: `${rates.esicRate}% of gross`,
+        text: `${rates.esicRate}% of Basic`,
         changed: !!changed.esicRate,
       };
     }
@@ -1050,12 +1050,10 @@ export class BulkEditPayslipComponent
             ? Math.min(pfBasic, rates.pfWageCeiling)
             : pfBasic
         );
+    // ESIC is taken on earned Basic, like PF; coverage (esicApplicable) comes from the server.
     const esicWage =
       esicOn && row.esicApplicable
-        ? this.earningKeys.reduce(
-            (sum, key) => sum + this.amountOf(row, line, key),
-            0
-          )
+        ? Math.round(this.amountOf(row, line, 'basicProrated'))
         : 0;
 
     return {
