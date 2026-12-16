@@ -35,6 +35,7 @@ export const JmcUpsertShapeSchema = z
     jmcFileName: z.string().nullable(),
     jmcFileKey: z.string().nullable(),
     remarks: z.string().nullable(),
-    items: z.array(JmcItemUpsertSchema).nullable(),
+    // Only system-generated JMCs carry line items; the forms leave the key out otherwise.
+    items: z.array(JmcItemUpsertSchema).nullish(),
   })
   .strict();
