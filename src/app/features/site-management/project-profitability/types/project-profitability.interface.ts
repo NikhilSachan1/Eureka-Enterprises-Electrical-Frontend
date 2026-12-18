@@ -55,7 +55,7 @@ export interface IProfitabilityCashStep {
 }
 
 export interface IProfitabilityCashFlow {
-  side: 'in' | 'out';
+  side: 'in' | 'out' | 'advance';
   title: string;
   subtitle: string;
   /** Received / paid so far, for the ring. */
@@ -100,5 +100,7 @@ export interface IProfitabilityView {
   gst: IProjectProfitabilityReport['profitabilitySummary']['gstSummary'];
   receivable: IProfitabilityCashFlow;
   payable: IProfitabilityCashFlow;
+  /** Vendor advance: paid, adjusted, refunded, loss, still with vendors. */
+  advanceFlow: IProfitabilityCashFlow;
   billing: IProfitabilityBillingLine[];
 }

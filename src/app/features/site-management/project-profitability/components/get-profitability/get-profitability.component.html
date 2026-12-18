@@ -124,9 +124,9 @@
                 <dd>{{ adv.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
                 <small>
                   @if (adv.advanceAmount > 0) {
-                    − {{ adv.advanceAmount | currency: cur : 'symbol' : money : locale }} advance paid, invoice pending
+                    − {{ adv.advanceAmount | currency: cur : 'symbol' : money : locale }} advance still with vendors
                   } @else {
-                    No advance waiting for an invoice
+                    No advance with vendors
                   }
                 </small>
               </div>
@@ -350,18 +350,26 @@
 
       <!-- ── Money still to move ────────────────────────────────────────────── -->
       <div class="pf-cash">
-        @for (flow of [v.receivable, v.payable]; track flow.side) {
+        @for (flow of [v.receivable, v.payable, v.advanceFlow]; track flow.side) {
           @let ring = cashCharts()?.[flow.side];
           <section
             class="pf-card pf-flow"
-            [attr.data-tone]="flow.side === 'in' ? 'revenue' : 'vendor'"
+            [attr.data-tone]="flow.side === 'in' ? 'revenue' : flow.side === 'out' ? 'vendor' : 'advance'"
           >
             <header class="pf-card__head">
               <span
                 class="pf-card__icon"
                 aria-hidden="true"
               >
-                <i [class]="flow.side === 'in' ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right'"></i>
+                <i
+                  [class]="
+                    flow.side === 'in'
+                      ? 'pi pi-arrow-down-left'
+                      : flow.side === 'out'
+                        ? 'pi pi-arrow-up-right'
+                        : 'pi pi-wallet'
+                  "
+                ></i>
               </span>
               <div>
                 <h2>{{ flow.title }}</h2>

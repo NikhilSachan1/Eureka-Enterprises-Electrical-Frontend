@@ -170,6 +170,12 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     /** Same P&L with vendor advance paid by bank, not yet adjusted, counted as cost. */
     withAdvance: z
       .looseObject({
+        /** paidAmount − adjustedAmount − refundedAmount − lossAmount = advanceAmount. */
+        paidAmount: z.number().default(0),
+        adjustedAmount: z.number().default(0),
+        refundedAmount: z.number().default(0),
+        lossAmount: z.number().default(0),
+        /** Still lying with vendors. */
         advanceAmount: z.number(),
         advanceCount: z.number(),
         vendorCost: z.number(),

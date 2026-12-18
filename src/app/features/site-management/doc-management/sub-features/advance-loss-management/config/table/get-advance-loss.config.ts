@@ -69,7 +69,7 @@ const ADVANCE_LOSS_TABLE_ROW_ACTIONS_CONFIG: Partial<
     tooltip: 'Reject loss (reverses it if approved)',
     disableWhen: shouldDisableAdvanceLossReject,
     disableReason: advanceLossRejectDisableReason,
-    permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.LOSS_APPROVE],
+    permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.LOSS_REJECT],
   },
   {
     ...COMMON_ROW_ACTIONS.DELETE,
