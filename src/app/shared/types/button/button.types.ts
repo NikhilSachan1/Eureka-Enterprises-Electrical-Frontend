@@ -111,6 +111,8 @@ export enum EButtonActionType {
   UNLOCK = 'unlock',
   REVERT_CHALLAN = 'revertChallan',
   SETTLE_ADVANCE = 'settleAdvance',
+  /** Close an advance's open balance: a vendor refund (bank received) or a loss. */
+  CLOSE_ADVANCE = 'closeAdvance',
   UNSETTLE_ADVANCE = 'unsettleAdvance',
   SEND_EMAIL = 'sendEmail',
   /** Rebuild a bank transfer's payment advice PDF from current data. */

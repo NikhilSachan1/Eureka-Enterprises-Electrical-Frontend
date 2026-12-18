@@ -34,6 +34,7 @@ export type TWorkspaceDocMetricsKind =
   | 'invoice'
   | 'bookPayment'
   | 'advance'
+  | 'loss'
   | 'gst'
   | 'tds';
 
@@ -44,6 +45,7 @@ const TITLES: Record<TWorkspaceDocMetricsKind, string> = {
   invoice: 'Total invoices',
   bookPayment: 'Total bookings',
   advance: 'Total advances',
+  loss: 'Total losses',
   gst: 'GST entries',
   tds: 'TDS entries',
 };
@@ -139,7 +141,8 @@ export class WorkspaceDocMetricsComponent {
       kind === 'po' ||
       kind === 'jmc' ||
       kind === 'invoice' ||
-      kind === 'advance'
+      kind === 'advance' ||
+      kind === 'loss'
     ) {
       const doc = all?.[kind];
       groups.push({
@@ -279,6 +282,28 @@ export class WorkspaceDocMetricsComponent {
               {
                 label: 'Amount',
                 value: this.money(advance?.unadjustedAmount),
+              },
+            ],
+          },
+        ];
+      }
+      case 'loss': {
+        const loss = all?.loss;
+        return [
+          {
+            id: 'lossAmounts',
+            title: 'Advance booked as loss',
+            icon: ICONS.EXPENSE.MONEY,
+            metrics: [
+              {
+                label: 'Approved loss',
+                value: this.money(loss?.lossAmount),
+                subtitle: `${loss?.approved ?? 0} entries`,
+              },
+              {
+                label: 'Waiting approval',
+                value: this.money(loss?.pendingAmount),
+                subtitle: `${loss?.pending ?? 0} entries`,
               },
             ],
           },

@@ -36,6 +36,7 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import {
   getBankTransferActionConfigMap,
   getBankTransferTableConfig,
+  BANK_TRANSFER_DIRECTION_FILTER_FIELD_CONFIG,
   getBankTransferHasPaidFromAccountFilterFieldConfig,
   getBankTransferPaidFromAccountFilterFieldConfig,
 } from '../../config';
@@ -66,6 +67,8 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { getBankTransferTypeLabel } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
+import { EBankTransferDirection } from '../../types/bank-transfer.enum';
+import { isAdvanceRefundTransfer } from '../../utils/bank-transfer-direction.util';
 
 @Component({
   selector: 'app-get-bank-transfer',
@@ -104,6 +107,10 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
   private lastProjectIdForHeaderFilters: string | undefined;
   private searchDebounceTimer?: ReturnType<typeof setTimeout>;
   private readonly docRouteContext = signal<EDocContext | undefined>(undefined);
+  /** Vendor side holds both directions; the client side only receives. */
+  protected readonly isPurchase = computed(
+    () => this.docRouteContext() === EDocContext.PURCHASE
+  );
   protected readonly searchTerm = signal<string>('');
   protected searchInput = '';
   /** Page-header filters live in the URL, so refresh / shared links keep them. */
@@ -130,6 +137,16 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
   );
   protected readonly selectedPaymentType = signal<string | undefined>(
     this.headerParams.read('paymentType', ['INVOICE', 'ADVANCE', 'GST'])
+  );
+  protected readonly directionFilterFieldConfig =
+    BANK_TRANSFER_DIRECTION_FILTER_FIELD_CONFIG;
+  protected readonly selectedDirection = signal<
+    EBankTransferDirection | undefined
+  >(
+    this.headerParams.read('direction', [
+      EBankTransferDirection.PAID,
+      EBankTransferDirection.RECEIVED,
+    ]) as EBankTransferDirection | undefined
   );
   protected readonly hasPaidFromAccountFilterFieldConfig = computed(() =>
     getBankTransferHasPaidFromAccountFilterFieldConfig(
@@ -250,6 +267,9 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
       ...(this.selectedHasPaidFromAccount()
         ? { hasPaidFromAccount: this.selectedHasPaidFromAccount() }
         : {}),
+      ...(this.isPurchase() && this.selectedDirection()
+        ? { direction: this.selectedDirection() }
+        : {}),
     };
   }
 
@@ -266,6 +286,17 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
       typeof value === 'string' && value.length > 0 ? value : undefined
     );
     this.headerParams.write({ paymentType: this.selectedPaymentType() });
+    this.loadBankTransferList();
+  }
+
+  protected onDirectionFilterChange(value: unknown): void {
+    this.selectedDirection.set(
+      value === EBankTransferDirection.PAID ||
+        value === EBankTransferDirection.RECEIVED
+        ? value
+        : undefined
+    );
+    this.headerParams.write({ direction: this.selectedDirection() });
     this.loadBankTransferList();
   }
 
@@ -288,12 +319,24 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
   protected docBankTransferAmountSegments(
     row: IBankTransfer
   ): IDocAmountSegment[] {
-    const isSales = this.docRouteContext() === EDocContext.SALES;
+    if (this.docRouteContext() === EDocContext.SALES) {
+      return [
+        {
+          dataType: EDataType.CURRENCY,
+          label: 'Received',
+          tone: EDocAmountTone.NEUTRAL,
+          value: row.transferAmount,
+        },
+      ];
+    }
+    // Vendor side: red − = paid to vendor, green + = advance refunded by vendor.
+    const isCredit = isAdvanceRefundTransfer(row.originalRawData);
     return [
       {
         dataType: EDataType.CURRENCY,
-        label: isSales ? 'Received' : 'Transfer',
-        tone: EDocAmountTone.NEUTRAL,
+        label: '',
+        prefix: isCredit ? '+' : '−',
+        tone: isCredit ? EDocAmountTone.PAID : EDocAmountTone.DEDUCTION,
         value: row.transferAmount,
       },
     ];
@@ -324,10 +367,14 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
           DocReferenceHierarchy.forBankTransferDetailReference({
             poNumber:
               invoiceRef?.jmc?.po?.poNumber ??
-              record.bookPayment?.advancePayment?.po?.poNumber,
+              record.bookPayment?.advancePayment?.po?.poNumber ??
+              record.advancePayment?.po?.poNumber,
             jmcNumber: invoiceRef?.jmc?.jmcNumber,
             invoiceNumber: invoiceRef?.invoiceNumber,
-            advanceNumber: record.bookPayment?.advancePayment?.advanceNumber,
+            // Advance refund: PO → Advance (no booking behind it).
+            advanceNumber:
+              record.bookPayment?.advancePayment?.advanceNumber ??
+              record.advancePayment?.advanceNumber,
             bookPayment:
               record.partyType === EDocContext.PURCHASE
                 ? (record.bookPayment?.bookingDate ?? null)

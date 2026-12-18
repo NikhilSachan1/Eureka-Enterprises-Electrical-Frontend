@@ -1,0 +1,62 @@
+<app-page-header
+  [pageHeaderConfig]="pageHeaderConfig()"
+  [initialSearch]="searchTerm()"
+  (onSearch)="onSearchChange($event)"
+/>
+
+<app-workspace-doc-metrics
+  kind="loss"
+  [side]="EDocContext.PURCHASE"
+/>
+
+<app-data-table
+  #dataTable
+  [tableConfig]="table.tableConfig()"
+  [tableHeader]="table.headers()"
+  [tableData]="table.data()"
+  [loading]="table.loading()"
+  [bulkActionButtons]="table.bulkActions()"
+  [rowActions]="table.rowActions()"
+  [customBodyTemplates]="{
+    docWorkspaceContext: docWorkspaceContext,
+    advanceLossDocReference: advanceLossDocReference,
+    advanceLossDetail: advanceLossDetail,
+  }"
+  (rowActionClick)="handleTableActionClick($any($event))"
+  (filterData)="onTableStateChange($event)"
+/>
+
+<ng-template
+  #docWorkspaceContext
+  let-row
+>
+  <app-doc-workspace-context [view]="row.docWorkspaceContext" />
+</ng-template>
+
+<ng-template
+  #advanceLossDocReference
+  let-row
+>
+  <app-doc-reference [root]="row.documentReferenceHierarchy" />
+</ng-template>
+
+<ng-template
+  #advanceLossDetail
+  let-row
+>
+  <div class="loss-detail">
+    <div class="loss-detail__line">
+      <span class="loss-detail__label">Date:</span>
+      <span class="loss-detail__value">
+        {{ row.lossDate ? (row.lossDate | date: APP_CONFIG.DATE_FORMATS.DEFAULT) : '—' }}
+      </span>
+    </div>
+    @if (row.reason) {
+      <div class="loss-detail__line">
+        <span class="loss-detail__label">Reason:</span>
+        <span class="loss-detail__value">{{ row.reason }}</span>
+      </div>
+    }
+    <app-doc-amount [segments]="row.amountSegments" />
+  </div>
+</ng-template>

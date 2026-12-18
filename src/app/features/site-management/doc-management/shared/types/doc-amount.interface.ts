@@ -8,4 +8,6 @@ export interface IDocAmountSegment {
   /** Colour of the line. Set here, not derived from the label, so relabelling keeps it. Dates render neutral. */
   tone: EDocAmountTone;
   suffix?: string;
+  /** Shown right before the amount, in its colour: e.g. + (money in) / − (money out). */
+  prefix?: string;
 }

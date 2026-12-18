@@ -145,6 +145,15 @@ const DOC_WORKSPACE_PURCHASE_CHILDREN: Routes = [
   },
   ...GST_MANAGEMENT_ROUTES,
   ...TDS_MANAGEMENT_ROUTES,
+  {
+    path: WORKSPACE_DOC.LOSS,
+    loadComponent: () =>
+      import(
+        './sub-features/advance-loss-management/components/get-advance-loss/get-advance-loss.component'
+      ).then(m => m.GetAdvanceLossComponent),
+    canActivate: [permissionGuard],
+    data: { permissions: [ADVANCE_PAYMENT_DOC.TABLE_VIEW] },
+  },
 ];
 
 /** Project workspace: contractor (sales) documents. */

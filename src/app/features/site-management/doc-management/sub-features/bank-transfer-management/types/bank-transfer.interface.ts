@@ -2,13 +2,14 @@ import type { IDocWorkspaceContextView } from '@features/site-management/doc-man
 import type { IDocReferenceHierarchyNode } from '@features/site-management/doc-management/shared/types/doc-reference.interface';
 
 import { IBankTransferGetBaseResponseDto } from './bank-transfer.dto';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 export interface IBankTransfer
   extends Pick<
     IBankTransferGetBaseResponseDto,
     'id' | 'transferDate' | 'utrNumber' | 'transferAmount' | 'remarks'
   > {
-  /** Invoice payment / Advance payment / GST release / GST receipt. */
+  /** Invoice payment / Advance payment / Advance refund / GST release / GST receipt. */
   paymentTypeLabel: string;
   docWorkspaceContext: IDocWorkspaceContextView;
   documentReferenceHierarchy: IDocReferenceHierarchyNode | null;
@@ -23,4 +24,10 @@ export interface IBookPaymentOptionData {
   paymentTotalAmount: number;
   /** paymentTotalAmount − paymentHoldAmount: what the transfer must equal. */
   expectedTransferAmount?: number;
+}
+
+/** What the direction helpers read off a bank transfer. */
+export interface IBankTransferDirectionSource {
+  partyType: EDocContext;
+  direction?: string | null;
 }

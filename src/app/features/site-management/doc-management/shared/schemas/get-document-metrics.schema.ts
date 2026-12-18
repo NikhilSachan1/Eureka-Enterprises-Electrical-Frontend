@@ -78,6 +78,11 @@ export const DocumentMetricsGetResponseSchema = z
       unadjustedCount: z.number(),
       unadjustedAmount: z.number(),
     }),
+    /** Advance balances booked as loss (approved) and waiting for approval. */
+    loss: ApprovalCountsSchema.extend({
+      lossAmount: z.number(),
+      pendingAmount: z.number(),
+    }),
     gst: z.looseObject({
       total: z.number(),
       /** Matched on the GST portal (GSTR-1 / GSTR-2B). */

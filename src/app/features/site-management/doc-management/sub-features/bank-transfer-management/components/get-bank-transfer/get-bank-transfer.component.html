@@ -38,6 +38,13 @@
         class="w-full"
       />
     </p-iconfield>
+    @if (isPurchase()) {
+      <app-input-field
+        [inputFieldConfig]="directionFilterFieldConfig"
+        [fieldValue]="selectedDirection()"
+        (onFieldChange)="onDirectionFilterChange($event)"
+      />
+    }
     <app-input-field
       [inputFieldConfig]="paymentTypeFilterFieldConfig()"
       [fieldValue]="selectedPaymentType()"

@@ -80,9 +80,6 @@ export interface IProfitabilityBillingLine {
   percent: number;
 }
 
-/** Whether vendor advance paid by bank (not yet adjusted against an invoice) counts as cost. */
-export type TProfitabilityAdvanceMode = 'without' | 'with';
-
 export type IProfitabilitySummary =
   IProjectProfitabilityReport['profitabilitySummary'];
 

@@ -467,6 +467,14 @@ export const API_ROUTES = {
         APPROVE: (id: string) => `advance-payments/${id}/approve`,
         REJECT: (id: string) => `advance-payments/${id}/reject`,
       },
+      ADVANCE_LOSS: {
+        ADD: 'advance-losses',
+        LIST: 'advance-losses',
+        GET_BY_ID: (id: string) => `advance-losses/${id}`,
+        DELETE: (id: string) => `advance-losses/${id}`,
+        APPROVE: (id: string) => `advance-losses/${id}/approve`,
+        REJECT: (id: string) => `advance-losses/${id}/reject`,
+      },
       JMC: {
         ADD: 'jmcs',
         EDIT: (jmcId: string) => `jmcs/${jmcId}`,
@@ -554,6 +562,8 @@ export const API_ROUTES = {
         ADD: 'bank-transfers',
         /** PURCHASE only. Same body as ADD; also auto-creates a COMPLETED payment sheet. */
         ADD_WITH_PAYMENT_SHEET: 'payment-sheets/direct/bank-transfer',
+        /** Vendor advance refund (bank transfer received); own permission financials.advance-payments.refund. */
+        ADD_ADVANCE_REFUND: 'bank-transfers/advance-refund',
         EDIT: (id: string) => `bank-transfers/${id}`,
         LIST: 'bank-transfers',
         GET_BY_ID: (id: string) => `bank-transfers/${id}`,

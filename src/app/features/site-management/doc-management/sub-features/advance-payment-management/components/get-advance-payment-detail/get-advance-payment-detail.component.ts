@@ -4,12 +4,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
+import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { ViewDetailComponent } from '@shared/components/view-detail/view-detail.component';
-import {
-  IAdvancePaymentDetailGetResponseDto,
-  IAdvancePaymentGetBaseResponseDto,
-} from '../../types/advance-payment.dto';
+import { IAdvancePaymentDetailGetResponseDto } from '../../types/advance-payment.dto';
 import { AdvancePaymentService } from '../../services/advance-payment.service';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import {
@@ -27,20 +26,32 @@ import {
   resolveAdvancePaymentFileKeys,
   resolveAdvancePaymentPoNumber,
   resolveAdvancePaymentVendorName,
+  closureTypeLabel,
 } from '../../utils/advance-payment-table-row.util';
+import { IAdvancePaymentDetailDrawerData } from '../../types/advance-payment.interface';
+import { EAdvanceClosureType } from '../../types/advance-payment.enum';
 
 @Component({
   selector: 'app-get-advance-payment-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ViewDetailComponent, DocWorkspaceContextComponent],
+  imports: [
+    ViewDetailComponent,
+    DocWorkspaceContextComponent,
+    StatusTagComponent,
+    CurrencyPipe,
+    DatePipe,
+  ],
   templateUrl: './get-advance-payment-detail.component.html',
   styleUrl: './get-advance-payment-detail.component.scss',
 })
 export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
-  protected readonly drawerData = inject(DRAWER_DATA) as {
-    advancePayment: IAdvancePaymentGetBaseResponseDto;
-  };
+  protected readonly drawerData = inject(
+    DRAWER_DATA
+  ) as IAdvancePaymentDetailDrawerData;
   private readonly advancePaymentService = inject(AdvancePaymentService);
+
+  protected readonly closureTypeLabel = closureTypeLabel;
+  protected readonly EAdvanceClosureType = EAdvanceClosureType;
 
   protected readonly _advancePaymentDetails = signal<
     IDataViewDetailsWithEntity | undefined
@@ -115,8 +126,32 @@ export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
       },
       {
-        label: 'Settled Amount',
+        label: 'Paid to Vendor',
+        value: record.paidAmount,
+        type: EDataType.CURRENCY,
+        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+      },
+      {
+        label: 'Adjusted in Invoices',
         value: record.settledAmount,
+        type: EDataType.CURRENCY,
+        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+      },
+      {
+        label: 'Refunded by Vendor (bank received)',
+        value: record.refundedAmount,
+        type: EDataType.CURRENCY,
+        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+      },
+      {
+        label: 'Loss (not coming back)',
+        value: record.lossAmount,
+        type: EDataType.CURRENCY,
+        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
+      },
+      {
+        label: 'Loss Pending Approval',
+        value: record.pendingLossAmount,
         type: EDataType.CURRENCY,
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
       },
@@ -131,6 +166,16 @@ export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
         value: resolveAdvancePaymentFileKeys(record),
         type: EDataType.ATTACHMENTS,
       },
+      ...(record.closures?.length
+        ? [
+            {
+              label: 'Refund & Loss',
+              value: record.closures,
+              customTemplateKey: 'advanceClosures',
+              detailTemplateFullRow: true,
+            },
+          ]
+        : []),
     ];
 
     const detail: IDataViewDetails = {

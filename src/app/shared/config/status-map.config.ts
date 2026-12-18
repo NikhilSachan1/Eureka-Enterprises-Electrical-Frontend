@@ -91,6 +91,18 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
     icon: ICONS.PAYROLL.WALLET,
     severity: 'success',
   },
+  /** Close an advance balance (refund / loss). Matches action id `closeAdvance` → key `closeadvance`. */
+  closeadvance: {
+    icon: ICONS.COMMON.UNDO,
+    severity: 'warning',
+  },
+  /** Advance closure type chips. */
+  refund: { icon: ICONS.BANK.ACCOUNT, severity: 'success' },
+  loss: { icon: ICONS.COMMON.ARROW_DOWN, severity: 'danger' },
+  /** Bank transfer direction: money out (paid) / money in (received). */
+  debit: { icon: ICONS.COMMON.ARROW_UP, severity: 'danger' },
+  credit: { icon: ICONS.COMMON.ARROW_DOWN, severity: 'success' },
+  'advance refund': { icon: ICONS.BANK.ACCOUNT, severity: 'success' },
   /** Reverse invoice advance settlement. Matches action id `unsettleAdvance` → key `unsettleadvance`. */
   unsettleadvance: {
     icon: ICONS.COMMON.REFRESH,
@@ -155,10 +167,10 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   'challan pending': { icon: ICONS.ATTENDANCE.REGULARIZE, severity: 'warning' },
   'deposited by client': { icon: ICONS.ACTIONS.CHECK_CIRCLE, severity: 'info' },
   // Book payment / bank transfer — what the money is for
-  'invoice payment': { icon: ICONS.PAYROLL.PAID, severity: 'secondary' },
-  'advance payment': { icon: ICONS.PAYROLL.PAID, severity: 'secondary' },
-  'gst release': { icon: ICONS.PAYROLL.GENERATE, severity: 'info' },
-  'gst receipt': { icon: ICONS.PAYROLL.GENERATE, severity: 'info' },
+  'invoice payment': { icon: ICONS.PAYROLL.PAID, severity: 'info' },
+  'advance payment': { icon: ICONS.PAYROLL.PAID, severity: 'purple' },
+  'gst release': { icon: ICONS.PAYROLL.GENERATE, severity: 'warning' },
+  'gst receipt': { icon: ICONS.PAYROLL.GENERATE, severity: 'warning' },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // ATTENDANCE

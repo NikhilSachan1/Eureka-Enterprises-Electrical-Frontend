@@ -78,40 +78,10 @@
             </div>
           </div>
 
-          @if (v.advance.amount > 0) {
-            <div class="pf-advance">
-              <div
-                class="pf-advance__toggle"
-                role="group"
-                aria-label="Vendor advance in P&L"
-              >
-                <button
-                  type="button"
-                  [class.is-active]="advanceMode() === 'without'"
-                  [attr.aria-pressed]="advanceMode() === 'without'"
-                  (click)="advanceMode.set('without')"
-                >
-                  Without advance
-                </button>
-                <button
-                  type="button"
-                  data-tone="advance"
-                  [class.is-active]="advanceMode() === 'with'"
-                  [attr.aria-pressed]="advanceMode() === 'with'"
-                  (click)="advanceMode.set('with')"
-                >
-                  With advance
-                </button>
-              </div>
-              <small class="pf-advance__note">
-                <b>{{ v.advance.amount | currency: cur : 'symbol' : money : locale }}</b>
-                paid to vendors by bank as advance, not yet adjusted against any invoice.
-                {{ v.includesAdvance ? 'Counted as cost below.' : 'Not in cost until the vendor invoice is approved.' }}
-              </small>
-            </div>
-          }
-
-          <dl class="pf-kpis">
+          <dl
+            class="pf-kpis"
+            [class.pf-kpis--five]="advanceImpact()"
+          >
             <div
               class="pf-kpi pf-kpi--fill"
               data-tone="revenue"
@@ -144,6 +114,23 @@
               <dd>{{ profit.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
               <small>{{ profit.profitMarginPercentage | number: '1.0-1' : locale }}% margin</small>
             </div>
+            <!-- Same P&L if the vendor advance paid by bank (no invoice yet) were cost today. -->
+            @if (advanceImpact(); as adv) {
+              <div
+                class="pf-kpi"
+                data-tone="advance"
+              >
+                <dt>{{ adv.netProfit < 0 ? 'Net loss' : 'Net profit' }} with advance</dt>
+                <dd>{{ adv.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
+                <small>
+                  @if (adv.advanceAmount > 0) {
+                    − {{ adv.advanceAmount | currency: cur : 'symbol' : money : locale }} advance paid, invoice pending
+                  } @else {
+                    No advance waiting for an invoice
+                  }
+                </small>
+              </div>
+            }
           </dl>
 
           <p class="pf-basis">

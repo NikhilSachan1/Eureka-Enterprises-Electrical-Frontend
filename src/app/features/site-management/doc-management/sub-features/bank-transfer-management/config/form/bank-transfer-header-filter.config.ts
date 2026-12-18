@@ -5,6 +5,22 @@ import {
 import { CONFIGURATION_KEYS, MODULE_NAMES } from '@shared/constants';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { EDataType, IInputFieldsConfig } from '@shared/types';
+import { BANK_TRANSFER_DIRECTION_OPTIONS } from '../../constants/bank-transfer-direction.constants';
+
+/** Vendor side only: Debit (paid to vendor) / Credit (advance refunded by vendor). */
+export const BANK_TRANSFER_DIRECTION_FILTER_FIELD_CONFIG = {
+  ...DEFAULT_INPUT_FIELD_CONFIG,
+  fieldType: EDataType.SELECT,
+  id: 'direction',
+  fieldName: 'direction',
+  label: 'Debit / Credit',
+  placeholder: 'Debit / Credit',
+  selectConfig: {
+    ...DEFAULT_SELECT_INPUT_FIELD_CONFIG.selectConfig,
+    optionsDropdown: BANK_TRANSFER_DIRECTION_OPTIONS,
+    showClearButton: true,
+  },
+} as IInputFieldsConfig;
 
 export const getBankTransferPaidFromAccountFilterFieldConfig = (
   docContext: EDocContext

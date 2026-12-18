@@ -17,6 +17,8 @@ import {
   AdvancePaymentGetResponseSchema,
   RejectAdvancePaymentRequestSchema,
   RejectAdvancePaymentResponseSchema,
+  AddAdvanceRefundRequestSchema,
+  AddAdvanceRefundResponseSchema,
 } from '../schemas';
 import {
   IAddAdvancePaymentFormDto,
@@ -33,6 +35,8 @@ import {
   IAdvancePaymentGetResponseDto,
   IRejectAdvancePaymentFormDto,
   IRejectAdvancePaymentResponseDto,
+  IAddAdvanceRefundFormDto,
+  IAddAdvanceRefundResponseDto,
 } from '../types/advance-payment.dto';
 
 @Injectable({
@@ -317,6 +321,39 @@ export class AdvancePaymentService {
               'Get Advance Payment Detail By Id Error',
               error
             );
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Vendor refund of an advance: saved as a bank transfer received (vendor side), final on save. */
+  addAdvanceRefund(
+    formData: IAddAdvanceRefundFormDto
+  ): Observable<IAddAdvanceRefundResponseDto> {
+    this.logger.logUserAction('Add Advance Refund');
+
+    return this.apiService
+      .postValidated(
+        API_ROUTES.SITE.DOCUMENT.BANK_TRANSFER.ADD_ADVANCE_REFUND,
+        {
+          response: AddAdvanceRefundResponseSchema,
+          request: AddAdvanceRefundRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        tap((response: IAddAdvanceRefundResponseDto) => {
+          this.logger.logUserAction('Add Advance Refund Response', response);
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Add Advance Refund Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Add Advance Refund Error', error);
           }
           return throwError(() => error);
         })

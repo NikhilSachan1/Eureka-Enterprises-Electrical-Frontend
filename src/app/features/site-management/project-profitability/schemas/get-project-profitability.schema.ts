@@ -137,6 +137,10 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       advanceAdjustedAmount: z.number(),
       /** Advance already paid to vendors, not yet adjusted against an invoice. */
       advanceUnadjustedAmount: z.number(),
+      /** Advance balances the vendors paid back (refunds received in bank). */
+      advanceRefundedAmount: z.number().default(0),
+      /** Advance balances booked as loss (approved). */
+      advanceLossAmount: z.number().default(0),
       outstandingPayableAmount: z.number(),
     }),
   }),
@@ -144,7 +148,10 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     basis: z.string(),
     revenue: z.number(),
     projectCost: z.looseObject({
+      /** Includes advanceLoss. */
       vendorCost: z.number(),
+      /** Vendor advance booked as loss (approved). */
+      advanceLoss: z.number().default(0),
       employeeCost: z.number(),
       operationalExpense: z.number(),
       totalProjectCost: z.number(),

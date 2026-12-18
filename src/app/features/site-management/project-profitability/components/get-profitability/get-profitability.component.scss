@@ -254,65 +254,16 @@
   color: var(--pf-muted);
 }
 
-// With / without vendor advance switch.
-.pf-advance {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-
-.pf-advance__toggle {
-  display: inline-flex;
-  padding: 0.2rem;
-  border: 1px solid var(--pf-border);
-  border-radius: 999px;
-  background: var(--pf-subtle);
-
-  button {
-    padding: 0.35rem 0.85rem;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--pf-muted);
-    cursor: pointer;
-    transition:
-      background 0.15s ease,
-      color 0.15s ease;
-
-    &.is-active {
-      background: var(--primary-color, #3b82f6);
-      color: #fff;
-    }
-
-    &[data-tone].is-active {
-      background: var(--tone);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--primary-color, #3b82f6);
-      outline-offset: 2px;
-    }
-  }
-}
-
-.pf-advance__note {
-  font-size: 0.76rem;
-  color: var(--pf-muted);
-
-  b {
-    color: var(--pf-text);
-  }
-}
-
 .pf-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
   margin: 0;
+
+  // Fifth card: net with the unadjusted vendor advance.
+  &--five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .pf-kpi {

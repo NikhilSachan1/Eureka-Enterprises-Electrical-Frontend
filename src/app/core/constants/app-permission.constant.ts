@@ -305,6 +305,12 @@ export const APP_PERMISSION = {
     APPROVE: 'financials.advance-payments.approve',
     REJECT: 'financials.advance-payments.reject',
     SETTLE: 'financials.advance-payments.settle',
+    /** Close Balance → Refund: money the vendor paid back (saved as a bank transfer received). */
+    REFUND: 'financials.advance-payments.refund',
+    /** Close Balance → Loss, and the Loss tab actions. Approve also covers reject / reverse. */
+    LOSS_ADD: 'financials.advance-payments.loss-create',
+    LOSS_APPROVE: 'financials.advance-payments.loss-approve',
+    LOSS_DELETE: 'financials.advance-payments.loss-delete',
   },
   JMC_DOC: {
     VIEW_DETAIL: 'financials.jmcs.view-detail',

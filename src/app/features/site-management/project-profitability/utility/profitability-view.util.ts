@@ -45,6 +45,11 @@ export function buildProfitabilityView(
     ? 'Value of work on vendor invoices, GST excluded. Includes GST on freelancer invoices, which gives no input credit.'
     : 'Value of work on vendor invoices, GST excluded (GST comes back as input credit).';
 
+  const { advanceLoss } = report.profitabilitySummary.projectCost;
+  const advanceLossHint = advanceLoss
+    ? ` Includes ${INR_FORMAT.format(advanceLoss)} of vendor advance booked as loss (not coming back).`
+    : '';
+
   const statement: IProfitabilityStatementLine[] = [
     {
       key: 'revenue',
@@ -62,7 +67,7 @@ export function buildProfitabilityView(
       label: 'Vendor cost',
       icon: 'pi pi-file-import',
       tone: 'vendor',
-      hint: `${vendorHint} ${countLabel(purchase.totalVendorInvoiceCount, 'approved invoice')}.`,
+      hint: `${vendorHint} ${countLabel(purchase.totalVendorInvoiceCount, 'approved invoice')}.${advanceLossHint}`,
       amount: cost.vendorCost,
       share: share(cost.vendorCost, profit.revenue),
       detail: { type: 'vendor-invoices', title: 'Vendor invoices' },
@@ -136,6 +141,8 @@ export function buildProfitabilityView(
       amount: profit.netProfit,
       margin: profit.profitMarginPercentage,
     },
+    // After Net: the same result if the vendor advance paid by bank (no invoice yet) were cost today.
+    ...advanceAfterNetLines(report, advance, includesAdvance),
   ];
 
   return {
@@ -155,6 +162,46 @@ export function buildProfitabilityView(
     payable: buildPayable(report),
     billing: buildBilling(report),
   };
+}
+
+/**
+ * Two lines after Net: the vendor advance paid by bank and waiting for its invoice, and the net
+ * result if it were cost today. Skipped when the advance is already inside the figures above.
+ */
+function advanceAfterNetLines(
+  report: IProjectProfitabilityReport,
+  advance: IProfitabilityAdvance,
+  includesAdvance: boolean
+): IProfitabilityStatementLine[] {
+  const { withAdvance } = report.profitabilitySummary;
+  if (includesAdvance || !withAdvance) {
+    return [];
+  }
+  const isLoss = withAdvance.netProfit < 0;
+  return [
+    {
+      key: 'advance-pending',
+      kind: 'cost',
+      label: 'Vendor advance, invoice pending',
+      icon: 'pi pi-wallet',
+      tone: 'advance',
+      hint: advance.amount
+        ? `Paid to vendors by bank on ${countLabel(advance.count, 'advance')}, not yet adjusted against any invoice. Becomes cost when the vendor invoice is approved.`
+        : 'No vendor advance is waiting for an invoice.',
+      amount: advance.amount,
+      share: share(advance.amount, report.profitabilitySummary.revenue),
+    },
+    {
+      key: 'net-with-advance',
+      kind: 'total',
+      label: isLoss ? 'Net loss with advance' : 'Net profit with advance',
+      icon: isLoss ? 'pi pi-arrow-down-right' : 'pi pi-arrow-up-right',
+      tone: isLoss ? 'loss' : 'profit',
+      hint: 'Net − vendor advance waiting for its invoice: the result if that advance were cost today.',
+      amount: withAdvance.netProfit,
+      margin: withAdvance.profitMarginPercentage,
+    },
+  ];
 }
 
 /** Vendor advance paid by bank and not yet adjusted against an invoice. */
@@ -349,12 +396,11 @@ function buildPayable(
     outstandingLabel: 'Still to pay',
     outstanding: pay.outstandingPayableAmount,
     progress: share(settled, pay.netPayableAmount),
-    note: pay.advanceUnadjustedAmount
-      ? {
-          amount: pay.advanceUnadjustedAmount,
-          text: 'already paid to vendors by bank as advance, waiting for their invoices. It is counted in cost once the invoice is approved — switch the P&L to "With advance" to count it now.',
-        }
-      : null,
+    // Always shown, like the "with advance" figures in the P&L.
+    note: {
+      amount: pay.advanceUnadjustedAmount,
+      text: 'paid to vendors by bank as advance, waiting for their invoices (not in "Still to pay"). It becomes cost once the invoice is approved — see "with advance" in the P&L for the result if counted now.',
+    },
   };
 }
 
@@ -390,6 +436,12 @@ function buildBilling(
 function share(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
 }
+
+const INR_FORMAT = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 2,
+});
 
 function countLabel(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;

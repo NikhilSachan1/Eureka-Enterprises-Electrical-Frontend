@@ -11,6 +11,7 @@ import * as z from 'zod';
 import { BankTransferBaseSchema } from './base-bank-transfer.schema';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { transformDateFormat } from '@shared/utility';
+import { EBankTransferDirection } from '../types/bank-transfer.enum';
 const { sortOrder, sortField, pageSize, page, search } = FilterSchema.shape;
 const { createdBy } = AuditSchema.shape;
 
@@ -26,6 +27,8 @@ export const BankTransferGetRequestSchema = z
     paidFromAccount: uuidField.optional(),
     /** INVOICE | ADVANCE | GST (held GST released / received). */
     paymentType: z.enum(['INVOICE', 'ADVANCE', 'GST']).optional(),
+    /** PAID (debit) | RECEIVED (credit). */
+    direction: z.enum(EBankTransferDirection).optional(),
     hasPaidFromAccount: z
       .union([z.boolean(), z.literal('true'), z.literal('false')])
       .nullable()
@@ -126,6 +129,14 @@ export const BankTransferGetBaseResponseSchema = z.looseObject({
         .optional(),
     })
     .nullable(),
+  /** Advance refund: the advance → PO the money came back for. */
+  advancePayment: z
+    .looseObject({
+      advanceNumber: z.string().nullable(),
+      po: z.looseObject({ poNumber: z.string() }).nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   paymentAdvice: z
     .looseObject({
       id: uuidField,

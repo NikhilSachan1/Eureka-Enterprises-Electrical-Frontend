@@ -5,9 +5,46 @@
   <app-doc-workspace-context [view]="$any(entry.value)" />
 </ng-template>
 
+<ng-template
+  #advanceClosures
+  let-entry
+>
+  <ul class="closure-list">
+    @for (closure of $any(entry.value); track closure.id) {
+      <li class="closure-item">
+        <div class="closure-item__main">
+          <div class="closure-item__tags">
+            <app-status-tag [value]="closureTypeLabel(closure.type)" />
+            <!-- A refund is a bank transfer received, final on save; only a loss has approval. -->
+            @if (closure.type === EAdvanceClosureType.LOSS) {
+              <app-status-tag [value]="closure.approvalStatus" />
+            }
+          </div>
+          <div class="closure-item__amount">
+            {{ closure.amount | currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT : 'symbol' : '1.0-2' }}
+          </div>
+          <div class="closure-item__meta">
+            {{ closure.date | date: APP_CONFIG.DATE_FORMATS.DEFAULT }}
+            @if (closure.utrNumber) {
+              · UTR {{ closure.utrNumber }}
+            }
+          </div>
+          @if (closure.remarks) {
+            <div class="closure-item__note">{{ closure.remarks }}</div>
+          }
+          @if (closure.rejectionReason) {
+            <div class="closure-item__note closure-item__note--danger">Rejected: {{ closure.rejectionReason }}</div>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</ng-template>
+
 <app-view-detail
   [drawerDetails]="_advancePaymentDetails()"
   [customTemplates]="{
     docWorkspaceContextDetail: docWorkspaceContextDetail,
+    advanceClosures: advanceClosures,
   }"
 />

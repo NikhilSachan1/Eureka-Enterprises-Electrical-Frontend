@@ -29,6 +29,11 @@ import { DocWorkspaceContextComponent } from '@features/site-management/doc-mana
 import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { mapPaidFromAccountToBankDetails } from '@shared/utility';
+import { getBankTransferTypeLabel } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
+import {
+  bankTransferDirectionLabel,
+  isAdvanceRefundTransfer,
+} from '../../utils/bank-transfer-direction.util';
 
 @Component({
   selector: 'app-get-bank-transfer-detail',
@@ -87,6 +92,9 @@ export class GetBankTransferDetailComponent extends DrawerDetailBase {
   ): IDataViewDetailsWithEntity {
     const invoiceRef = invoiceRefForBankTransfer(record);
     const isSales = record.partyType === EDocContext.SALES;
+    // Vendor side, money in: the vendor paid an advance back.
+    const isRefund = isAdvanceRefundTransfer(record);
+    const isMoneyIn = isSales || isRefund;
 
     const entryData: IDataViewDetails['entryData'] = [
       {
@@ -107,10 +115,13 @@ export class GetBankTransferDetailComponent extends DrawerDetailBase {
         value: DocReferenceHierarchy.forBankTransferDetailReference({
           poNumber:
             invoiceRef?.jmc?.po?.poNumber ??
-            record.bookPayment?.advancePayment?.po?.poNumber,
+            record.bookPayment?.advancePayment?.po?.poNumber ??
+            record.advancePayment?.po?.poNumber,
           jmcNumber: invoiceRef?.jmc?.jmcNumber,
           invoiceNumber: invoiceRef?.invoiceNumber,
-          advanceNumber: record.bookPayment?.advancePayment?.advanceNumber,
+          advanceNumber:
+            record.bookPayment?.advancePayment?.advanceNumber ??
+            record.advancePayment?.advanceNumber,
           bookPayment:
             record.partyType === EDocContext.PURCHASE
               ? (record.bookPayment?.bookingDate ?? null)
@@ -120,7 +131,17 @@ export class GetBankTransferDetailComponent extends DrawerDetailBase {
         detailTemplateFullRow: false,
       },
       {
-        label: isSales ? 'Received Date' : 'Transfer Date',
+        label: 'Debit / Credit',
+        value: bankTransferDirectionLabel(record),
+        type: EDataType.STATUS,
+      },
+      {
+        label: 'Payment type',
+        value: getBankTransferTypeLabel(record),
+        type: EDataType.STATUS,
+      },
+      {
+        label: isMoneyIn ? 'Received Date' : 'Transfer Date',
         value: record.transferDate,
         type: EDataType.DATE,
         format: APP_CONFIG.DATE_FORMATS.DEFAULT,
@@ -137,21 +158,21 @@ export class GetBankTransferDetailComponent extends DrawerDetailBase {
         type: EDataType.STATUS,
       },
       {
-        label: isSales ? 'Receipt' : 'Payment',
+        label: isMoneyIn ? 'Receipt' : 'Payment',
         value: {
           reference: record.utrNumber,
           referenceLabel: 'UTR / Reference',
           paidFrom: record.paidFromAccount
             ? mapPaidFromAccountToBankDetails(record.paidFromAccount)
             : null,
-          paidFromLabel: isSales ? 'Received in' : 'Paid from',
+          paidFromLabel: isMoneyIn ? 'Received in' : 'Paid from',
         } satisfies IPaymentReceipt,
         customTemplateKey: 'paymentReceipt',
         detailTemplateFullRow: true,
         detailTemplatePlain: true,
       },
       {
-        label: isSales ? 'Proof of receipt' : 'Proof of transfer',
+        label: isMoneyIn ? 'Proof of receipt' : 'Proof of transfer',
         value: proofAttachmentKeysForBankTransferDetail(record),
         type: EDataType.ATTACHMENTS,
       },

@@ -154,6 +154,20 @@ export class DocReferenceHierarchy {
     ]);
   }
 
+  /** Advance loss list: **PO → Advance**. */
+  static forAdvanceLossRow(context: {
+    poNumber?: string | null;
+    advanceNumber?: string | null;
+  }): IDocReferenceHierarchyNode | null {
+    return DocReferenceHierarchy.link([
+      { kind: EDocReferenceHierarchyKind.Po, value: context.poNumber },
+      {
+        kind: EDocReferenceHierarchyKind.Advance,
+        value: context.advanceNumber,
+      },
+    ]);
+  }
+
   /**
    * Bank transfer (list + detail doc-ref): **PO → JMC → Invoice** (advance transfer: **PO → Advance**)
    * → optional **Book payment** only (no bank-transfer leaf).

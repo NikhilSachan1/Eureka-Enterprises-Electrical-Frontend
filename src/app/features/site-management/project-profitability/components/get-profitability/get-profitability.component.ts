@@ -29,7 +29,6 @@ import {
 import {
   IProjectProfitabilityReport,
   ProfitabilityBreakdownType,
-  TProfitabilityAdvanceMode,
 } from '../../types/project-profitability.interface';
 import {
   buildDonutChart,
@@ -68,14 +67,15 @@ export class GetProfitabilityComponent {
   protected readonly APP_CONFIG = APP_CONFIG;
   protected readonly isLoading = signal(false);
   protected readonly report = signal<IProjectProfitabilityReport | null>(null);
-  /** Without: P&L on approved invoices only. With: vendor advance paid by bank counts as cost now. */
-  protected readonly advanceMode = signal<TProfitabilityAdvanceMode>('without');
+  /** P&L on approved invoices only; the vendor advance shows as its own card after Net. */
   protected readonly view = computed(() => {
     const report = this.report();
-    return report
-      ? buildProfitabilityView(report, this.advanceMode() === 'with')
-      : null;
+    return report ? buildProfitabilityView(report) : null;
   });
+  /** The same P&L with vendor advance paid by bank (no invoice yet) counted as cost. Always shown. */
+  protected readonly advanceImpact = computed(
+    () => this.report()?.profitabilitySummary.withAdvance ?? null
+  );
   /** Headline ring: where each rupee of revenue went (costs only, on a loss). */
   protected readonly heroChart = computed(() => {
     const view = this.view();

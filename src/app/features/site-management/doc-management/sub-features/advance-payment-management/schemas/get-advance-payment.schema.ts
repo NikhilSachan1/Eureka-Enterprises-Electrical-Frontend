@@ -93,6 +93,31 @@ export const AdvancePaymentGetBaseResponseSchema = z.looseObject({
   amount: z.union([z.string(), z.number()]),
   settledAmount: nullableAmountField.optional(),
   balanceAmount: nullableAmountField.optional(),
+  /** Bank-transferred to the vendor so far. */
+  paidAmount: nullableAmountField.optional(),
+  /** Closed without an invoice: refunds received + approved losses (not part of settledAmount). */
+  recoveredAmount: nullableAmountField.optional(),
+  refundedAmount: nullableAmountField.optional(),
+  lossAmount: nullableAmountField.optional(),
+  pendingLossAmount: nullableAmountField.optional(),
+  /** What a new refund / loss may still take. */
+  closableAmount: nullableAmountField.optional(),
+  /** Refunds (bank transfers received, final) and losses (with approval), oldest first. */
+  closures: z
+    .array(
+      z.looseObject({
+        id: uuidField,
+        /** REFUND | LOSS */
+        type: z.string(),
+        date: z.string().nullable().optional(),
+        amount: z.union([z.string(), z.number()]),
+        utrNumber: z.string().nullable().optional(),
+        approvalStatus: z.string(),
+        rejectionReason: z.string().nullable().optional(),
+        remarks: z.string().nullable().optional(),
+      })
+    )
+    .optional(),
   isFullySettled: z.boolean().optional(),
   fileKey: z.string().nullable().optional(),
   fileName: z.string().nullable().optional(),

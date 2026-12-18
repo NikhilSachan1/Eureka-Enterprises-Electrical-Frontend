@@ -14,6 +14,8 @@ import {
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { IBankTransferGetBaseResponseDto } from '../../types/bank-transfer.dto';
+import { BANK_TRANSFER_REFUND_DISABLE_REASON } from '../../constants/bank-transfer-direction.constants';
+import { isAdvanceRefundTransfer } from '../../utils/bank-transfer-direction.util';
 
 export const createBankTransferTableHeadersConfig = (
   docContext: EDocContext
@@ -57,11 +59,11 @@ export const createBankTransferTableHeadersConfig = (
       showSort: false,
     },
     {
+      // Coloured by direction: red = debit (paid out), green = credit (received).
       field: 'transferAmount',
       header: isPurchase ? 'Amount' : 'Amounts',
-      bodyTemplate: isPurchase ? EDataType.CURRENCY : EDataType.TEXT,
-      dataType: isPurchase ? EDataType.CURRENCY : undefined,
-      customTemplateKey: isPurchase ? undefined : 'bankTransferAmountBreakdown',
+      bodyTemplate: EDataType.TEXT,
+      customTemplateKey: 'bankTransferAmountBreakdown',
       showSort: false,
     },
     {
@@ -103,6 +105,13 @@ const buildBankTransferTableRowActionsConfig = (
   ): string | undefined =>
     recordCreatorDisableReason(entityLabel, row.createdBy, loggedInUserId) ??
     (isLocked(row) ? lockedReason : undefined);
+  /** A refund's amount closed the advance: it is deleted and recorded again, never edited. */
+  const editDisableReason = (
+    row: IBankTransferGetBaseResponseDto
+  ): string | undefined =>
+    isAdvanceRefundTransfer(row)
+      ? BANK_TRANSFER_REFUND_DISABLE_REASON.edit
+      : editOrDeleteDisableReason(row);
 
   return [
     {
@@ -116,8 +125,10 @@ const buildBankTransferTableRowActionsConfig = (
       ...COMMON_ROW_ACTIONS.EDIT,
       tooltip: isSales ? 'Edit bank received' : 'Edit bank transfer',
       disableWhen: (row: IBankTransferGetBaseResponseDto) =>
-        isNotRecordCreator(row.createdBy, loggedInUserId) || isLocked(row),
-      disableReason: editOrDeleteDisableReason,
+        isAdvanceRefundTransfer(row) ||
+        isNotRecordCreator(row.createdBy, loggedInUserId) ||
+        isLocked(row),
+      disableReason: editDisableReason,
       permission: [APP_PERMISSION.BANK_TRANSFER_DOC.EDIT],
     },
     {
@@ -143,7 +154,9 @@ const buildBankTransferTableRowActionsConfig = (
     {
       id: EButtonActionType.SEND_EMAIL,
       tooltip: 'Mail Payment Advice',
-      hideWhen: () => !isPurchase,
+      // A refund is money in: it has no payment advice.
+      hideWhen: (row: IBankTransferGetBaseResponseDto) =>
+        !isPurchase || isAdvanceRefundTransfer(row),
       permission: [APP_PERMISSION.BANK_TRANSFER_DOC.SEND_EMAIL],
     },
     {
