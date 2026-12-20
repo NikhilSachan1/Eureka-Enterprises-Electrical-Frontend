@@ -84,10 +84,6 @@ export const EmployeeDetailGetResponseSchema = EmployeeBaseSchema.extend({
   whatsappOptIn: z.boolean(),
   whatsappNumber: z.string().nullable(),
   whatsappOptInAt: isoDateTimeField.nullable(),
-  exitDate: isoDateTimeField.nullable(),
-  exitReason: z.string().nullable(),
-  exitRemarks: z.string().nullable(),
-  noticePeriodWaived: z.boolean(),
   lastWorkingDate: isoDateTimeField.nullable(),
   timezone: z.string().nullable(),
 }).loose();
