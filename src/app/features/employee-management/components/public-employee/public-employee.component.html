@@ -1,0 +1,69 @@
+<main class="verify">
+  <article class="verify__card">
+    <header class="verify__header">
+      <img
+        class="verify__logo"
+        [src]="logoPath"
+        alt=""
+      />
+      <p class="verify__company">{{ companyName }}</p>
+    </header>
+
+    @if (employee) {
+      <div class="verify__photo">
+        @if (photoUrl(); as url) {
+          <img
+            [src]="url"
+            [alt]="employee.name"
+            (error)="onPhotoError()"
+          />
+        } @else {
+          <span aria-hidden="true">{{ initials }}</span>
+        }
+      </div>
+
+      <h1 class="verify__name">{{ employee.name }}</h1>
+
+      @if (employee.isActive) {
+        <p class="verify__status verify__status--active">
+          <i
+            [class]="icons.ACTIONS.CHECK_CIRCLE"
+            aria-hidden="true"
+          ></i>
+          Verified employee of {{ companyName }}
+        </p>
+      } @else {
+        <p class="verify__status verify__status--inactive">
+          <i
+            [class]="icons.COMMON.EXCLAMATION_TRIANGLE"
+            aria-hidden="true"
+          ></i>
+          Not an active employee of {{ companyName }}
+        </p>
+      }
+
+      <dl class="verify__rows">
+        @for (row of rows; track row.label) {
+          <div class="verify__row">
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.value }}</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <div class="verify__missing">
+        <i
+          [class]="icons.COMMON.EXCLAMATION_TRIANGLE"
+          aria-hidden="true"
+        ></i>
+        <h1 class="verify__name">Could not verify</h1>
+        <p>
+          No employee was found for this code, or the check could not be completed. Scan the code again, or contact
+          {{ companyName }}.
+        </p>
+      </div>
+    }
+
+    <footer class="verify__footer">Checked on {{ checkedAt | date: checkedAtFormat }}</footer>
+  </article>
+</main>

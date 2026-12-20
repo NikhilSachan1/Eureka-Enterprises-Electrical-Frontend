@@ -12,6 +12,8 @@ import {
   EmployeeEditResponseSchema,
   EmployeeGetBaseResponseSchema,
   EmployeeGetNextEmployeeIdResponseSchema,
+  EmployeeIdCardGetResponseSchema,
+  EmployeePublicIdCardGetResponseSchema,
   EmployeeGetRequestSchema,
   EmployeeGetResponseSchema,
   EmployeeGetStatsResponseSchema,
@@ -69,6 +71,16 @@ export type IEmployeeDetailGetFormDto = z.input<
 >;
 export type IEmployeeDetailGetResponseDto = z.infer<
   typeof EmployeeDetailGetResponseSchema
+>;
+
+/*
+  Employee Id Card
+*/
+export type IEmployeeIdCardGetResponseDto = z.infer<
+  typeof EmployeeIdCardGetResponseSchema
+>;
+export type IEmployeePublicIdCardGetResponseDto = z.infer<
+  typeof EmployeePublicIdCardGetResponseSchema
 >;
 
 /*

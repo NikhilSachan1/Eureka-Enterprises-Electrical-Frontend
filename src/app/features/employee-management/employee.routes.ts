@@ -33,6 +33,13 @@ export const EMPLOYEE_MANAGEMENT_ROUTES: Routes = [
     },
   },
   {
+    path: ROUTES.EMPLOYEE.MY_ID_CARD,
+    loadComponent: () =>
+      import('./components/my-id-card/my-id-card.component').then(
+        m => m.MyIdCardComponent
+      ),
+  },
+  {
     path: ROUTES.EMPLOYEE.ADD,
     loadComponent: () =>
       import('./components/add-employee/add-employee.component').then(

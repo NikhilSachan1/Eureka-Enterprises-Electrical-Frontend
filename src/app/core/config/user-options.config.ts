@@ -10,6 +10,14 @@ export const primaryUserOptions: UserOption[] = [
     label: 'My Profile',
     icon: ICONS.EMPLOYEE.USER,
     path: `${ROUTE_BASE_PATHS.EMPLOYEE}/${ROUTES.EMPLOYEE.MY_PROFILE}`,
+    employeeOnly: true,
+  },
+  {
+    id: 'id-card',
+    label: 'My ID Card',
+    icon: ICONS.COMMON.ID_CARD,
+    path: `${ROUTE_BASE_PATHS.EMPLOYEE}/${ROUTES.EMPLOYEE.MY_ID_CARD}`,
+    employeeOnly: true,
   },
   {
     id: 'company-policy',

@@ -59,10 +59,8 @@ const TITLES: Record<TWorkspaceDocMetricsKind, string> = {
   selector: 'app-workspace-doc-metrics',
   imports: [MetricsCardComponent],
   providers: [IndianCurrencyPipe],
-  template: `<app-metrics-card
-    [metricGroups]="groups()"
-    [filterTarget]="workspaceContext.metricFilterTarget()"
-  />`,
+  templateUrl: './workspace-doc-metrics.component.html',
+  styleUrl: './workspace-doc-metrics.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceDocMetricsComponent {

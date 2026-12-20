@@ -1,5 +1,8 @@
 @if (isRouteMode) {
-  <app-page-header [pageHeaderConfig]="pageHeaderConfig()" />
+  <app-page-header
+    [pageHeaderConfig]="pageHeaderConfig()"
+    (headerButtonClick)="openIdCard()"
+  />
 }
 
 @let employee = _employeeDetails();

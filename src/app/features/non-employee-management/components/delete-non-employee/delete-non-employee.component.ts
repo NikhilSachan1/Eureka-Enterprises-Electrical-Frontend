@@ -14,7 +14,8 @@ import { NonEmployeeService } from '../../services/non-employee.service';
 @Component({
   selector: 'app-delete-non-employee',
   imports: [],
-  template: '',
+  templateUrl: './delete-non-employee.component.html',
+  styleUrl: './delete-non-employee.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteNonEmployeeComponent extends FormBase {

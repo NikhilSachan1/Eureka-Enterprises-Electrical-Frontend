@@ -1,0 +1,30 @@
+.id-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.id-card__image {
+  display: block;
+  max-width: 100%;
+  max-height: var(--id-card-max-height, 52vh);
+  border: var(--id-card-border, 1px solid var(--border-light-color, #e2e8f0));
+  border-radius: 1rem;
+  box-shadow: var(--id-card-shadow, 0 8px 24px rgb(15 23 42 / 10%));
+}
+
+.id-card__state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 8rem;
+  margin: 0;
+  text-align: center;
+  color: var(--id-card-state-color, var(--text-secondary-color, #64748b));
+}
+
+.id-card__qr-source {
+  display: none;
+}

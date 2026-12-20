@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiService } from '@core/services/api.service';
+import { EnvironmentService } from '@core/services/environment.service';
 import { LoggerService } from '@core/services/logger.service';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 import {
@@ -16,6 +17,8 @@ import {
   IEmployeeGetFormDto,
   IEmployeeGetNextEmployeeIdResponseDto,
   IEmployeeGetResponseDto,
+  IEmployeeIdCardGetResponseDto,
+  IEmployeePublicIdCardGetResponseDto,
   IEmployeeResetPasswordFormDto,
   IEmployeeResetPasswordResponseDto,
   IEmployeeSendPasswordLinkFormDto,
@@ -35,6 +38,8 @@ import {
   EmployeeGetNextEmployeeIdResponseSchema,
   EmployeeGetRequestSchema,
   EmployeeGetResponseSchema,
+  EmployeeIdCardGetResponseSchema,
+  EmployeePublicIdCardGetResponseSchema,
   EmployeeResetPasswordRequestSchema,
   EmployeeResetPasswordResponseSchema,
   EmployeeSendPasswordLinkRequestSchema,
@@ -47,6 +52,7 @@ import {
 export class EmployeeService {
   private readonly logger = inject(LoggerService);
   private readonly apiService = inject(ApiService);
+  private readonly environmentService = inject(EnvironmentService);
 
   addEmployee(
     formData: IEmployeeAddFormDto
@@ -260,6 +266,79 @@ export class EmployeeService {
           return throwError(() => error);
         })
       );
+  }
+
+  /** The card itself. No id = the signed-in employee's own card. The dialog shows the error. */
+  getEmployeeIdCard(
+    employeeId: string | null
+  ): Observable<IEmployeeIdCardGetResponseDto> {
+    this.logger.logUserAction('Get Employee Id Card Request');
+
+    return this.apiService
+      .getValidated(
+        employeeId
+          ? API_ROUTES.EMPLOYEE.ID_CARD(employeeId)
+          : API_ROUTES.EMPLOYEE.MY_ID_CARD,
+        { response: EmployeeIdCardGetResponseSchema },
+        undefined,
+        { silent: true }
+      )
+      .pipe(
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Employee Id Card Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Get Employee Id Card Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** No login: the page a scanned ID card opens, which shows the error itself. */
+  getEmployeePublicIdCard(
+    employeeId: string
+  ): Observable<IEmployeePublicIdCardGetResponseDto> {
+    this.logger.logUserAction('Get Employee Public Id Card Request');
+
+    return this.apiService
+      .getValidated(
+        API_ROUTES.EMPLOYEE.PUBLIC_ID_CARD(employeeId),
+        { response: EmployeePublicIdCardGetResponseSchema },
+        undefined,
+        { silent: true }
+      )
+      .pipe(
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Get Employee Public Id Card Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction(
+              'Get Employee Public Id Card Error',
+              error
+            );
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  getEmployeeIdCardPhoto(employeeId: string): Observable<Blob> {
+    return this.apiService.getBlob(
+      API_ROUTES.EMPLOYEE.ID_CARD_PHOTO(employeeId),
+      undefined,
+      { silent: true }
+    );
+  }
+
+  getEmployeeIdCardPhotoUrl(employeeId: string): string {
+    return `${this.environmentService.apiBaseUrl}/${API_ROUTES.EMPLOYEE.ID_CARD_PHOTO(employeeId)}`;
   }
 
   getNextEmployeeId(): Observable<IEmployeeGetNextEmployeeIdResponseDto> {

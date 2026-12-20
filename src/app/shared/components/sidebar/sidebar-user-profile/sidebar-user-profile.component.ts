@@ -27,6 +27,7 @@ import {
 } from '@shared/services';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ICONS, ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
+import { EUserRole } from '@shared/constants/role.constants';
 import { getMappedValueFromArrayOfObjects, toTitleCase } from '@shared/utility';
 import { PopoverModule, Popover } from 'primeng/popover';
 import { SIDEBAR_FOOTER_POPOVER_CLASS } from '../sidebar-popover.util';
@@ -61,12 +62,16 @@ export class SidebarUserProfileComponent implements OnInit {
   protected readonly isSubmitting = signal(false);
   protected readonly menuOpen = signal(false);
 
-  /** System users have no employee record, so "My Profile" has nothing to show. */
-  readonly primaryOptions = computed(() =>
-    this.authService.user()?.isSystemUser
-      ? primaryUserOptions.filter(option => option.id !== 'profile')
-      : primaryUserOptions
-  );
+  /** System users and the super admin are not employees: no "My Profile" or "My ID Card". */
+  readonly primaryOptions = computed(() => {
+    const user = this.authService.user();
+    const isNotEmployee =
+      user?.isSystemUser === true ||
+      user?.activeRole?.toUpperCase() === EUserRole.SUPER_ADMIN;
+    return isNotEmployee
+      ? primaryUserOptions.filter(option => !option.employeeOnly)
+      : primaryUserOptions;
+  });
   readonly secondaryOptions = secondaryUserOptions;
 
   readonly user = computed(() => this.authService.user());

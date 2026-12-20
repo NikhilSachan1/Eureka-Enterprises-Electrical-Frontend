@@ -7,12 +7,8 @@ import { DSR_TABS } from '../../config/page/dsr-tabs.config';
 @Component({
   selector: 'app-dsr-tabs',
   imports: [NavTabsComponent],
-  template: `<app-nav-tabs
-    [tabs]="tabs"
-    [tabMode]="tabMode"
-    [layout]="tabLayout"
-    [tier]="tabTier"
-  />`,
+  templateUrl: './dsr-tabs.component.html',
+  styleUrl: './dsr-tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DsrTabsComponent {

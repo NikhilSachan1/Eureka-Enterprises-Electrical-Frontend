@@ -10,12 +10,8 @@ const { ENTRIES, EMPLOYEE_WISE, PROJECT_WISE } =
 @Component({
   selector: 'app-allocation-history-tabs',
   imports: [NavTabsComponent],
-  template: `<app-nav-tabs
-    [tabs]="tabs"
-    [tabMode]="tabMode"
-    [layout]="tabLayout"
-    [tier]="tabTier"
-  />`,
+  templateUrl: './allocation-history-tabs.component.html',
+  styleUrl: './allocation-history-tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AllocationHistoryTabsComponent {

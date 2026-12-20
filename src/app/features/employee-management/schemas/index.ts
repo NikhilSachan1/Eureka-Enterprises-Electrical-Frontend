@@ -24,6 +24,10 @@ export {
   EmployeeDetailGetRequestSchema,
   EmployeeDetailGetResponseSchema,
 } from './get-employee-detail.schema';
+export {
+  EmployeeIdCardGetResponseSchema,
+  EmployeePublicIdCardGetResponseSchema,
+} from './employee-id-card.schema';
 export { EmployeeGetNextEmployeeIdResponseSchema } from './get-next-employee-id.schema';
 export {
   EmployeeEditRequestSchema,
