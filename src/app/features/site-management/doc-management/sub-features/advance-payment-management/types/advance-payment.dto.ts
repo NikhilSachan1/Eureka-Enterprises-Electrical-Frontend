@@ -16,6 +16,8 @@ import {
   AdvancePaymentGetResponseSchema,
   RejectAdvancePaymentRequestSchema,
   RejectAdvancePaymentResponseSchema,
+  AddAdvanceRefundRequestSchema,
+  AddAdvanceRefundResponseSchema,
 } from '../schemas';
 import { AdvancePaymentDetailGetRequestSchema } from '../schemas/get-advance-payment-detail.schema';
 
@@ -99,4 +101,11 @@ export type IRejectAdvancePaymentFormDto = z.input<
 >;
 export type IRejectAdvancePaymentResponseDto = z.infer<
   typeof RejectAdvancePaymentResponseSchema
+>;
+
+export type IAddAdvanceRefundFormDto = z.input<
+  typeof AddAdvanceRefundRequestSchema
+>;
+export type IAddAdvanceRefundResponseDto = z.infer<
+  typeof AddAdvanceRefundResponseSchema
 >;

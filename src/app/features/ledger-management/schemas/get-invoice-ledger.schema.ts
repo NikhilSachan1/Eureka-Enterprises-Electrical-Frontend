@@ -180,6 +180,8 @@ export const InvoiceLedgerBalanceSchema = z.looseObject({
   paid: z.number(),
   paidTransfers: z.number().default(0),
   paidTds: z.number().default(0),
+  /** Vendor advance refunds / losses: they reduce what counts as paid. */
+  recovered: z.number().default(0),
   closing: z.number(),
   /** Advances paid by the period end, not yet adjusted against an invoice (on no invoice row). */
   advanceUnadjusted: z.number().default(0),

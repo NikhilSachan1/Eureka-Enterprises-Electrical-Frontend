@@ -167,17 +167,17 @@ const PAYROLL_RULES_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IPayrollRulesUiFo
     esicEmployeeRate: percentField(
       'esicEmployeeRate',
       'Employee Share',
-      "Percent of monthly gross cut from the employee's salary."
+      "Percent of monthly Basic cut from the employee's salary."
     ),
     esicEmployerRate: percentField(
       'esicEmployerRate',
       'Company Share',
-      'Percent of monthly gross the company pays on top of the salary.'
+      'Percent of monthly Basic the company pays on top of the salary.'
     ),
-    esicGrossThreshold: rupeeField(
-      'esicGrossThreshold',
+    esicBasicThreshold: rupeeField(
+      'esicBasicThreshold',
       'Eligibility Salary Limit',
-      'ESIC applies only to employees whose monthly gross is this amount or less.'
+      'ESIC applies only to employees whose monthly Basic is this amount or less.'
     ),
 
     effectiveFrom: {

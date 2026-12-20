@@ -143,7 +143,7 @@
       <section class="prd-panel">
         <header class="prd-panel__head">
           <h3 class="prd-panel__title">ESIC (Employees' State Insurance)</h3>
-          <p class="prd-panel__sub">Worked out on monthly gross, for employees within the limit</p>
+          <p class="prd-panel__sub">Worked out on Basic, for employees whose Basic is within the limit</p>
           <app-status-tag
             [value]="enabledTag[esic.enabled ? 'on' : 'off'].label"
             [config]="enabledTag[esic.enabled ? 'on' : 'off'].config"
@@ -157,7 +157,7 @@
                 context: {
                   label: 'Employee share',
                   meaning: 'Cut from the employee\'s salary',
-                  value: esic.employeeRate + '% of gross',
+                  value: esic.employeeRate + '% of Basic',
                   key: 'esic.employeeRate',
                 }
               "
@@ -168,7 +168,7 @@
                 context: {
                   label: 'Company share',
                   meaning: 'Paid by the company on top of salary',
-                  value: esic.employerRate + '% of gross',
+                  value: esic.employerRate + '% of Basic',
                   key: 'esic.employerRate',
                 }
               "
@@ -178,9 +178,9 @@
                 def;
                 context: {
                   label: 'Eligibility salary limit',
-                  meaning: 'Employees with monthly gross up to this are covered',
-                  value: (esic.grossThreshold | currency: currencyFormat : 'symbol' : '1.0-0'),
-                  key: 'esic.grossThreshold',
+                  meaning: 'Employees with monthly Basic up to this are covered',
+                  value: (esic.basicThreshold | currency: currencyFormat : 'symbol' : '1.0-0'),
+                  key: 'esic.basicThreshold',
                 }
               "
             />

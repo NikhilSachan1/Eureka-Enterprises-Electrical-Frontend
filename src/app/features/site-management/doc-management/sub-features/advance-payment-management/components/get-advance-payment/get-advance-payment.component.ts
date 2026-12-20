@@ -40,7 +40,10 @@ import {
   IAdvancePaymentGetFormDto,
   IAdvancePaymentGetResponseDto,
 } from '../../types/advance-payment.dto';
-import { IAdvancePayment } from '../../types/advance-payment.interface';
+import {
+  IAdvancePayment,
+  IAdvancePaymentDetailDrawerData,
+} from '../../types/advance-payment.interface';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { AdvancePaymentService } from '../../services/advance-payment.service';
@@ -203,6 +206,10 @@ export class GetAdvancePaymentComponent implements OnInit {
         advanceDate: record.advanceDate,
         settledAmount: record.settledAmount,
         balanceAmount: record.balanceAmount,
+        recoveredAmount: record.recoveredAmount,
+        refundedAmount: record.refundedAmount,
+        lossAmount: record.lossAmount,
+        pendingLossAmount: record.pendingLossAmount,
         po: record.po,
         vendor: record.vendor,
         site: record.site,
@@ -246,6 +253,37 @@ export class GetAdvancePaymentComponent implements OnInit {
         tone: EDocAmountTone.PAID,
         value: row.settledAmount,
       },
+      // Refunds (money back) and approved losses (not coming back) are shown apart.
+      ...(Number(row.refundedAmount ?? 0) > 0
+        ? [
+            {
+              dataType: EDataType.CURRENCY,
+              label: 'Refund',
+              tone: EDocAmountTone.PAID,
+              value: row.refundedAmount,
+            } satisfies IDocAmountSegment,
+          ]
+        : []),
+      ...(Number(row.lossAmount ?? 0) > 0
+        ? [
+            {
+              dataType: EDataType.CURRENCY,
+              label: 'Loss',
+              tone: EDocAmountTone.DEDUCTION,
+              value: row.lossAmount,
+            } satisfies IDocAmountSegment,
+          ]
+        : []),
+      ...(Number(row.pendingLossAmount ?? 0) > 0
+        ? [
+            {
+              dataType: EDataType.CURRENCY,
+              label: 'Loss pending',
+              tone: EDocAmountTone.PENDING,
+              value: row.pendingLossAmount,
+            } satisfies IDocAmountSegment,
+          ]
+        : []),
       {
         dataType: EDataType.CURRENCY,
         label: 'Balance',
@@ -301,7 +339,10 @@ export class GetAdvancePaymentComponent implements OnInit {
       return;
     }
 
-    const showRecordSummary = actionType !== EButtonActionType.EDIT;
+    // Edit and Close Balance show their own form / summary instead of the record summary.
+    const showRecordSummary =
+      actionType !== EButtonActionType.EDIT &&
+      actionType !== EButtonActionType.CLOSE_ADVANCE;
 
     this.confirmationDialogService.showConfirmationDialog(
       actionType,
@@ -380,7 +421,7 @@ export class GetAdvancePaymentComponent implements OnInit {
       subtitle: 'Detailed view of Advance Payment',
       componentData: {
         advancePayment: rowData,
-      },
+      } satisfies IAdvancePaymentDetailDrawerData,
     });
   }
 

@@ -1,8 +1,10 @@
 import {
   IProfitabilityBillingLine,
   IProfitabilityCashFlow,
+  IProfitabilityAdvance,
   IProfitabilityCostShare,
   IProfitabilityStatementLine,
+  IProfitabilitySummary,
   IProfitabilityView,
   IProjectProfitabilityReport,
   TProfitabilityTone,
@@ -12,6 +14,7 @@ import {
 export const PROFITABILITY_TONE_COLORS: Record<TProfitabilityTone, string> = {
   revenue: '#16a34a',
   vendor: '#6366f1',
+  advance: '#14b8a6',
   employee: '#0ea5e9',
   fuel: '#f59e0b',
   expense: '#ec4899',
@@ -24,9 +27,12 @@ export const PROFITABILITY_TONE_COLORS: Record<TProfitabilityTone, string> = {
  * worked out, the cost split of revenue, the GST position, and the money still to receive / pay.
  */
 export function buildProfitabilityView(
-  report: IProjectProfitabilityReport
+  report: IProjectProfitabilityReport,
+  withAdvance = false
 ): IProfitabilityView {
-  const profit = report.profitabilitySummary;
+  const advance = readAdvance(report);
+  const includesAdvance = withAdvance && advance.amount > 0;
+  const profit = effectiveSummary(report, includesAdvance);
   const cost = profit.projectCost;
   const ops = report.expenseSummary.operationalExpense;
   const sales = report.metaSummary.salesSummary;
@@ -38,6 +44,11 @@ export function buildProfitabilityView(
   const vendorHint = purchase.nonCreditableGstAmount
     ? 'Value of work on vendor invoices, GST excluded. Includes GST on freelancer invoices, which gives no input credit.'
     : 'Value of work on vendor invoices, GST excluded (GST comes back as input credit).';
+
+  const { advanceLoss } = report.profitabilitySummary.projectCost;
+  const advanceLossHint = advanceLoss
+    ? ` Includes ${INR_FORMAT.format(advanceLoss)} of vendor advance booked as loss (not coming back).`
+    : '';
 
   const statement: IProfitabilityStatementLine[] = [
     {
@@ -56,18 +67,34 @@ export function buildProfitabilityView(
       label: 'Vendor cost',
       icon: 'pi pi-file-import',
       tone: 'vendor',
-      hint: `${vendorHint} ${countLabel(purchase.totalVendorInvoiceCount, 'approved invoice')}.`,
+      hint: `${vendorHint} ${countLabel(purchase.totalVendorInvoiceCount, 'approved invoice')}.${advanceLossHint}`,
       amount: cost.vendorCost,
       share: share(cost.vendorCost, profit.revenue),
       detail: { type: 'vendor-invoices', title: 'Vendor invoices' },
     },
+    ...(includesAdvance
+      ? [
+          {
+            key: 'advance',
+            kind: 'cost' as const,
+            label: 'Vendor advance',
+            icon: 'pi pi-wallet',
+            tone: 'advance' as const,
+            hint: `Paid to vendors by bank on ${countLabel(advance.count, 'advance')}, not yet adjusted against any invoice. Full amount, as an advance has no GST split.`,
+            amount: advance.amount,
+            share: share(advance.amount, profit.revenue),
+          },
+        ]
+      : []),
     {
       key: 'gross',
       kind: 'subtotal',
       label: 'Gross profit',
       icon: 'pi pi-chart-bar',
       tone: profit.grossProfit < 0 ? 'loss' : 'profit',
-      hint: 'Revenue − vendor cost. What the work itself earns before site running costs.',
+      hint: includesAdvance
+        ? 'Revenue − vendor cost − vendor advance. What the work itself earns before site running costs.'
+        : 'Revenue − vendor cost. What the work itself earns before site running costs.',
       amount: profit.grossProfit,
       margin: profit.grossMarginPercentage,
     },
@@ -118,21 +145,68 @@ export function buildProfitabilityView(
 
   return {
     isLoss,
+    profit,
+    includesAdvance,
+    advance,
     statement,
-    costShares: buildCostShares(report, fuel, otherExpense),
+    costShares: buildCostShares(
+      profit,
+      includesAdvance ? advance.amount : 0,
+      fuel,
+      otherExpense
+    ),
     gst: profit.gstSummary,
     receivable: buildReceivable(report),
     payable: buildPayable(report),
+    advanceFlow: buildAdvanceFlow(report),
     billing: buildBilling(report),
   };
 }
 
-function buildCostShares(
+/** Vendor advance paid by bank and not yet adjusted against an invoice. */
+function readAdvance(
+  report: IProjectProfitabilityReport
+): IProfitabilityAdvance {
+  const { withAdvance } = report.profitabilitySummary;
+  return {
+    amount: withAdvance?.advanceAmount ?? 0,
+    count: withAdvance?.advanceCount ?? 0,
+  };
+}
+
+/**
+ * P&L figures for the chosen mode. With advance, vendor cost stays the invoice figure (the advance
+ * is its own line) while totals, profit and margins come from the API's with-advance figures.
+ */
+function effectiveSummary(
   report: IProjectProfitabilityReport,
+  includesAdvance: boolean
+): IProfitabilitySummary {
+  const profit = report.profitabilitySummary;
+  const { withAdvance } = profit;
+  if (!includesAdvance || !withAdvance) {
+    return profit;
+  }
+  return {
+    ...profit,
+    projectCost: {
+      ...profit.projectCost,
+      totalProjectCost: withAdvance.totalProjectCost,
+    },
+    grossProfit: withAdvance.grossProfit,
+    grossMarginPercentage: withAdvance.grossMarginPercentage,
+    netProfit: withAdvance.netProfit,
+    profitMarginPercentage: withAdvance.profitMarginPercentage,
+    expenseRatioPercentage: withAdvance.expenseRatioPercentage,
+  };
+}
+
+function buildCostShares(
+  profit: IProfitabilitySummary,
+  advance: number,
   fuel: number,
   otherExpense: number
 ): IProfitabilityCostShare[] {
-  const profit = report.profitabilitySummary;
   const cost = profit.projectCost;
   // A loss means costs exceed revenue — the split then spans the costs, and there is no profit slice.
   const base = Math.max(profit.revenue, cost.totalProjectCost);
@@ -142,6 +216,12 @@ function buildCostShares(
       label: 'Vendor cost',
       color: PROFITABILITY_TONE_COLORS.vendor,
       amount: cost.vendorCost,
+    },
+    {
+      key: 'advance',
+      label: 'Vendor advance',
+      color: PROFITABILITY_TONE_COLORS.advance,
+      amount: advance,
     },
     {
       key: 'employee',
@@ -275,12 +355,61 @@ function buildPayable(
     outstandingLabel: 'Still to pay',
     outstanding: pay.outstandingPayableAmount,
     progress: share(settled, pay.netPayableAmount),
-    note: pay.advanceUnadjustedAmount
-      ? {
-          amount: pay.advanceUnadjustedAmount,
-          text: 'already paid to vendors as advance, waiting for their invoices. It is counted in cost once the invoice is approved.',
-        }
-      : null,
+    // Vendor advance has its own card.
+    note: null,
+  };
+}
+
+/**
+ * Vendor advance paid by bank and where it stands now: adjusted in invoices, refunded, booked as
+ * loss, or still lying with vendors. The note gives the net result if what is still with vendors
+ * were cost today — the more advance lies with vendors, the lower it is.
+ */
+function buildAdvanceFlow(
+  report: IProjectProfitabilityReport
+): IProfitabilityCashFlow {
+  const { withAdvance, netProfit } = report.profitabilitySummary;
+  const paid = withAdvance?.paidAmount ?? 0;
+  const pending = withAdvance?.advanceAmount ?? 0;
+  const netWithAdvance = withAdvance?.netProfit ?? netProfit;
+  return {
+    side: 'advance',
+    title: 'Vendor advance',
+    subtitle: 'Advance paid to vendors by bank, and where it stands now',
+    settled: Math.max(paid - pending, 0),
+    settledLabel: 'closed',
+    steps: [
+      {
+        label: 'Paid by bank',
+        hint: 'Advance transferred to vendors on this site (up to each advance amount).',
+        amount: paid,
+      },
+      {
+        label: 'Adjusted in vendor invoices',
+        hint: 'Set off against approved vendor invoices — already in vendor cost.',
+        amount: withAdvance?.adjustedAmount ?? 0,
+        sign: 'minus',
+      },
+      {
+        label: 'Refunded by vendors',
+        hint: 'Paid back to our bank. Not a cost and not income.',
+        amount: withAdvance?.refundedAmount ?? 0,
+        sign: 'minus',
+      },
+      {
+        label: 'Booked as loss',
+        hint: 'Will not come back — already in vendor cost.',
+        amount: withAdvance?.lossAmount ?? 0,
+        sign: 'minus',
+      },
+    ],
+    outstandingLabel: 'Still with vendors',
+    outstanding: pending,
+    progress: share(paid - pending, paid),
+    note: {
+      amount: netWithAdvance,
+      text: `would be the ${netWithAdvance < 0 ? 'net loss' : 'net profit'} if the ${INR_FORMAT.format(pending)} still with vendors were counted as cost today: ${INR_FORMAT.format(netProfit)} (P&L) − ${INR_FORMAT.format(pending)}.`,
+    },
   };
 }
 
@@ -316,6 +445,13 @@ function buildBilling(
 function share(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
 }
+
+const INR_FORMAT = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
 
 function countLabel(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;

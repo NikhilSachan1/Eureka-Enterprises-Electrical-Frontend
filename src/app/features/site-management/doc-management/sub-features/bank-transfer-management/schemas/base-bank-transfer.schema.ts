@@ -24,6 +24,10 @@ export const BankTransferBaseSchema = z.looseObject({
   proofFileName: z.string().nullable(),
   paidFromAccountId: uuidField.nullable().optional(),
   remarks: z.string().nullable(),
+  /** PAID (money out, debit) | RECEIVED (money in, credit). Vendor side RECEIVED = advance refund. */
+  direction: z.string().nullable().optional(),
+  /** Advance refund only: the advance the money belongs to. */
+  advancePaymentId: uuidField.nullable().optional(),
   /** Locked on create; an admin unlocks it before it can be edited or deleted. */
   isLocked: z.boolean().optional(),
 });

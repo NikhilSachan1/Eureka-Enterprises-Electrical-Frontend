@@ -409,7 +409,7 @@ export interface IPayrollRulesUiFormDto extends Record<string, unknown> {
   esicEnabled: boolean;
   esicEmployeeRate: number;
   esicEmployerRate: number;
-  esicGrossThreshold: number;
+  esicBasicThreshold: number;
   slabs: ISalarySplitSlabFormRow[];
 }
 

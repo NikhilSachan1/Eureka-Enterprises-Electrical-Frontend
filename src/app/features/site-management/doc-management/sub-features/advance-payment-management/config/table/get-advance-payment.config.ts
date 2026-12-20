@@ -1,5 +1,6 @@
 import { COMMON_ROW_ACTIONS } from '@shared/config';
 import {
+  EButtonActionType,
   EDataType,
   IDataTableConfig,
   IDataTableHeaderConfig,
@@ -12,10 +13,12 @@ import {
   advancePaymentApproveDisableReason,
   advancePaymentDeleteDisableReason,
   advancePaymentEditDisableReason,
+  advancePaymentCloseDisableReason,
   advancePaymentRejectDisableReason,
   shouldDisableAdvancePaymentApprove,
   shouldDisableAdvancePaymentDelete,
   shouldDisableAdvancePaymentEdit,
+  shouldDisableAdvancePaymentClose,
   shouldDisableAdvancePaymentReject,
 } from '../../utils/advance-payment-table-row.util';
 
@@ -102,6 +105,20 @@ const ADVANCE_PAYMENT_TABLE_ROW_ACTIONS_CONFIG: Partial<
     disableWhen: shouldDisableAdvancePaymentReject,
     disableReason: advancePaymentRejectDisableReason,
     permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.REJECT],
+  },
+  {
+    id: EButtonActionType.CLOSE_ADVANCE,
+    tooltip: 'Close Balance (refund received / loss)',
+    // Only where money was paid and something is left: avoids a row of always-disabled buttons.
+    hideWhen: (row: IAdvancePaymentGetBaseResponseDto) =>
+      Number(row.paidAmount ?? 0) <= 0,
+    disableWhen: shouldDisableAdvancePaymentClose,
+    disableReason: advancePaymentCloseDisableReason,
+    // Refund and loss have their own permissions; either one shows the button.
+    permission: [
+      APP_PERMISSION.ADVANCE_PAYMENT_DOC.REFUND,
+      APP_PERMISSION.ADVANCE_PAYMENT_DOC.LOSS_ADD,
+    ],
   },
 ];
 

@@ -184,7 +184,7 @@ export class SalaryStructureEditorComponent implements OnInit {
       },
       {
         label: 'ESIC',
-        rule: describeEsicRule(estimate.gross, rules),
+        rule: describeEsicRule(this.salaryFields().basic, rules),
         monthly: estimate.esic,
       },
     ];
@@ -201,7 +201,7 @@ export class SalaryStructureEditorComponent implements OnInit {
       },
       {
         label: 'Employer ESIC',
-        rule: describeEsicRule(estimate.gross, rules, 'employer'),
+        rule: describeEsicRule(this.salaryFields().basic, rules, 'employer'),
         monthly: estimate.employerEsic,
       },
     ];

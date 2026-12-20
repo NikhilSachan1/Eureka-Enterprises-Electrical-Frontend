@@ -116,7 +116,10 @@ function voucherNoOf(entry: IInvoiceLedgerStatementEntryDto): string {
   switch (entry.kind) {
     case EInvoiceLedgerStatementKind.PAYMENT:
     case EInvoiceLedgerStatementKind.GST:
+    case EInvoiceLedgerStatementKind.REFUND:
       return `UTR ${ref}`;
+    case EInvoiceLedgerStatementKind.LOSS:
+      return `Advance ${ref}`;
     case EInvoiceLedgerStatementKind.TDS:
       return entry.info.released ? `Challan ${ref}` : ref;
     default:
@@ -191,6 +194,26 @@ function describe(
         allocations: allocationsOf(entry),
         notes: [isVendor ? 'Held GST released' : 'GST received'],
         voucherType: isVendor ? 'GST release' : 'GST receipt',
+        voucherTone: 'gst',
+      };
+    case EInvoiceLedgerStatementKind.REFUND:
+      return {
+        particulars: bankLabel(info.bank) || 'Bank',
+        particularsIcon: ICONS.BANK.ACCOUNT,
+        figures: [],
+        allocations: allocationsOf(entry),
+        notes: ['Advance refunded by the vendor'],
+        voucherType: 'Refund receipt',
+        voucherTone: 'payment',
+      };
+    case EInvoiceLedgerStatementKind.LOSS:
+      return {
+        particulars: 'Advance loss (not recovered)',
+        particularsIcon: ICONS.COMMON.ERASER,
+        figures: [],
+        allocations: allocationsOf(entry),
+        notes: ['Advance balance that will not come back'],
+        voucherType: 'Loss journal',
         voucherTone: 'gst',
       };
     default:

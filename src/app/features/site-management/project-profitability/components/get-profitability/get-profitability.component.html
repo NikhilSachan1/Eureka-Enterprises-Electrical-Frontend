@@ -12,7 +12,7 @@
   } @else {
     @if (report(); as vm) {
       @let v = view()!;
-      @let profit = vm.profitabilitySummary;
+      @let profit = v.profit;
       @let cur = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
       @let locale = APP_CONFIG.NUMBER_FORMATS.LOCALE;
       @let money = '1.0-0';
@@ -78,7 +78,10 @@
             </div>
           </div>
 
-          <dl class="pf-kpis">
+          <dl
+            class="pf-kpis"
+            [class.pf-kpis--five]="advanceImpact()"
+          >
             <div
               class="pf-kpi pf-kpi--fill"
               data-tone="revenue"
@@ -111,6 +114,23 @@
               <dd>{{ profit.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
               <small>{{ profit.profitMarginPercentage | number: '1.0-1' : locale }}% margin</small>
             </div>
+            <!-- Same P&L if the vendor advance paid by bank (no invoice yet) were cost today. -->
+            @if (advanceImpact(); as adv) {
+              <div
+                class="pf-kpi"
+                data-tone="advance"
+              >
+                <dt>{{ adv.netProfit < 0 ? 'Net loss' : 'Net profit' }} with advance</dt>
+                <dd>{{ adv.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
+                <small>
+                  @if (adv.advanceAmount > 0) {
+                    − {{ adv.advanceAmount | currency: cur : 'symbol' : money : locale }} advance still with vendors
+                  } @else {
+                    No advance with vendors
+                  }
+                </small>
+              </div>
+            }
           </dl>
 
           <p class="pf-basis">
@@ -330,18 +350,26 @@
 
       <!-- ── Money still to move ────────────────────────────────────────────── -->
       <div class="pf-cash">
-        @for (flow of [v.receivable, v.payable]; track flow.side) {
+        @for (flow of [v.receivable, v.payable, v.advanceFlow]; track flow.side) {
           @let ring = cashCharts()?.[flow.side];
           <section
             class="pf-card pf-flow"
-            [attr.data-tone]="flow.side === 'in' ? 'revenue' : 'vendor'"
+            [attr.data-tone]="flow.side === 'in' ? 'revenue' : flow.side === 'out' ? 'vendor' : 'advance'"
           >
             <header class="pf-card__head">
               <span
                 class="pf-card__icon"
                 aria-hidden="true"
               >
-                <i [class]="flow.side === 'in' ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right'"></i>
+                <i
+                  [class]="
+                    flow.side === 'in'
+                      ? 'pi pi-arrow-down-left'
+                      : flow.side === 'out'
+                        ? 'pi pi-arrow-up-right'
+                        : 'pi pi-wallet'
+                  "
+                ></i>
               </span>
               <div>
                 <h2>{{ flow.title }}</h2>

@@ -40,10 +40,15 @@ export enum EInvoiceLedgerView {
   STATEMENT = 'statement',
 }
 
-/** One account statement line: a bill, its TDS, a payment / receipt, or a GST transfer. */
+/**
+ * One account statement line: a bill, its TDS, a payment / receipt, a GST transfer, or a vendor
+ * advance balance refunded to us (REFUND, a bank transfer received) or booked as loss (LOSS).
+ */
 export enum EInvoiceLedgerStatementKind {
   BILL = 'BILL',
   TDS = 'TDS',
   PAYMENT = 'PAYMENT',
   GST = 'GST',
+  REFUND = 'REFUND',
+  LOSS = 'LOSS',
 }

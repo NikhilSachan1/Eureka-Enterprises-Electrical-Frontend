@@ -184,6 +184,8 @@ export const ROUTES = {
         PAYMENT_REQUEST: `payment-request`,
         BOOK_PAYMENT: `book-payment`,
         BANK_TRANSFER: `bank-transfer`,
+        /** Money that will not come back (today: vendor advance balances). */
+        LOSS: `loss`,
       },
     },
     DSR: {

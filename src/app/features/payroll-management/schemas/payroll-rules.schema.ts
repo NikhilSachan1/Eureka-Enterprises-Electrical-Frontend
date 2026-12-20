@@ -20,7 +20,8 @@ export const PayrollRulesSchema = z.looseObject({
     enabled: z.boolean(),
     employeeRate: z.number(),
     employerRate: z.number(),
-    grossThreshold: z.number(),
+    /** Covered while the monthly basic is at most this; ESIC is taken on basic, like PF. */
+    basicThreshold: z.number(),
   }),
   salarySplit: z.looseObject({
     slabs: z.array(SalarySplitSlabSchema),

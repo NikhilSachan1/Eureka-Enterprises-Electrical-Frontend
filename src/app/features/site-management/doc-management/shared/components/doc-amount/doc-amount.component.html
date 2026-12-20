@@ -14,7 +14,7 @@
           @case (EDataType.CURRENCY) {
             @if (seg.value !== null && seg.value !== undefined && seg.value !== '') {
               <span [class]="valueClass(segmentTone(seg))">
-                {{ +seg.value | currency: cur : 'symbol' : fmt : loc }}
+                {{ seg.prefix ? seg.prefix + ' ' : '' }}{{ +seg.value | currency: cur : 'symbol' : fmt : loc }}
               </span>
             } @else {
               <span [class]="valueClass(EDocAmountTone.MUTED)">—</span>

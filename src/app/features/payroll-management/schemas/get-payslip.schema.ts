@@ -76,7 +76,9 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   employerPf: z.string(),
   esic: z.string(),
   employerEsic: z.string(),
+  /** Earned basic PF is worked out on, up to the wage ceiling. */
   pfWage: z.string(),
+  /** Earned basic ESIC is worked out on (0 when not covered). */
   esicWage: z.string(),
   holidayBonus: z.string(),
   leaveDetails: z

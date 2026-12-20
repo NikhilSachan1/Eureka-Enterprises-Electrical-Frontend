@@ -1,4 +1,5 @@
 import { EDataType } from '@shared/types';
+import type { IAdvancePaymentClosure } from '../types/advance-payment.interface';
 import { roundCurrencyAmount } from '@shared/utility/number.util';
 import type { IDocWorkspaceContextView } from '@features/site-management/doc-management/shared/types/doc-workspace-context.interface';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
@@ -6,6 +7,11 @@ import { EDocReferenceHierarchyKind } from '@features/site-management/doc-manage
 import type { IDocMetricSummaryRow } from '@features/site-management/doc-management/sub-features/book-payment-management/components/book-payment-invoice-summary/book-payment-invoice-summary.component';
 import { IAdvancePaymentGetBaseResponseDto } from '../types/advance-payment.dto';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
+import {
+  ADVANCE_CLOSE_DISABLE_REASON,
+  ADVANCE_CLOSURE_TYPE_LABEL,
+} from '../constants/advance-closure.constants';
+import { EAdvanceClosureType } from '../types/advance-payment.enum';
 
 export interface IAdvancePaymentLinkedDocView {
   kind: EDocReferenceHierarchyKind;
@@ -255,4 +261,37 @@ export function advancePaymentRejectDisableReason(
     return '';
   }
   return ADVANCE_PAYMENT_ROW_ACTION_DISABLE_REASON.actionOnlyWhilePending;
+}
+
+export function closureTypeLabel(type: string | null | undefined): string {
+  return ADVANCE_CLOSURE_TYPE_LABEL[type as EAdvanceClosureType] ?? type ?? '—';
+}
+
+/** The loss waiting for approval on this advance (the server allows one at a time). */
+export function findPendingAdvanceLoss(
+  row: IAdvancePaymentGetBaseResponseDto
+): IAdvancePaymentClosure | undefined {
+  return row.closures?.find(
+    closure =>
+      closure.type === EAdvanceClosureType.LOSS &&
+      (closure.approvalStatus ?? '').trim().toUpperCase() === 'PENDING'
+  );
+}
+
+/** Close Balance: an approved advance with paid money not yet adjusted, refunded or lost. */
+export function shouldDisableAdvancePaymentClose(
+  row: IAdvancePaymentGetBaseResponseDto
+): boolean {
+  return advancePaymentCloseDisableReason(row) !== '';
+}
+
+export function advancePaymentCloseDisableReason(
+  row: IAdvancePaymentGetBaseResponseDto
+): string {
+  if ((row.approvalStatus ?? '').trim().toUpperCase() !== 'APPROVED') {
+    return ADVANCE_CLOSE_DISABLE_REASON.notApproved;
+  }
+  return Number(row.closableAmount ?? 0) <= 0
+    ? ADVANCE_CLOSE_DISABLE_REASON.nothingToClose
+    : '';
 }

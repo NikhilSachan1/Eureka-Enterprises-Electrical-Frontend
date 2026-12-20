@@ -46,7 +46,7 @@ export interface IGstSettlementState {
 
 /** Held GST that has actually moved — by bank transfer, or a legacy direct record. */
 export function isGstSettled(state: IGstSettlementState): boolean {
-  return Boolean(state.gstPaymentId || state.gstBankTransferId);
+  return Boolean(state.gstPaymentId) || Boolean(state.gstBankTransferId);
 }
 
 /** Purchase: GST release booked, bank transfer not done yet. */
@@ -137,6 +137,7 @@ export const PAYMENT_TYPE_LABEL = {
   ADVANCE: 'Advance payment',
   GST_RELEASE: 'GST release',
   GST_RECEIPT: 'GST receipt',
+  ADVANCE_REFUND: 'Advance refund',
 } as const;
 
 /** What a book payment pays: the invoice, an advance, or the invoice's held GST. */
@@ -156,8 +157,13 @@ export function getBookPaymentTypeLabel(
 export function getBankTransferTypeLabel(transfer: {
   partyType: EDocContext;
   paymentType?: string | null;
+  direction?: string | null;
   bookPayment?: { sourceType?: string | null } | null;
 }): string {
+  // Vendor side, money in: an advance the vendor paid back.
+  if (isPurchase(transfer.partyType) && transfer.direction === 'RECEIVED') {
+    return PAYMENT_TYPE_LABEL.ADVANCE_REFUND;
+  }
   if (transfer.paymentType === 'GST') {
     return isPurchase(transfer.partyType)
       ? PAYMENT_TYPE_LABEL.GST_RELEASE

@@ -226,7 +226,7 @@
                   @if (changed.pfRate) {
                     <span class="bep-rules__was">Rule {{ info.rates.pfRate }}%</span>
                   } @else {
-                    of basic
+                    of Basic
                   }
                 </span>
               </label>
@@ -251,7 +251,7 @@
                       Rule {{ info.rates.pfWageCeiling | currency: currencyFormat : 'symbol' : '1.0-0' }}
                     </span>
                   } @else {
-                    basic counted up to this
+                    Basic counted up to this
                   }
                 </span>
               </label>
@@ -282,7 +282,7 @@
                   @if (changed.esicRate) {
                     <span class="bep-rules__was">Rule {{ info.rates.esicRate }}%</span>
                   } @else {
-                    of gross, rounded up
+                    of Basic, rounded up
                   }
                 </span>
               </label>

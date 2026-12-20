@@ -60,7 +60,7 @@ export const buildInvoiceLedgerBalanceView = (
       {
         label: `${sideConfig.paidLabel} + TDS`,
         value: balance.paid,
-        hint: `Transfers ${INR.format(balance.paidTransfers)} + TDS ${INR.format(balance.paidTds)}`,
+        hint: `Transfers ${INR.format(balance.paidTransfers)} + TDS ${INR.format(balance.paidTds)}${balance.recovered ? ` − Advance refund / loss ${INR.format(balance.recovered)}` : ''}`,
         sign: '−',
         tone: 'paid',
       },

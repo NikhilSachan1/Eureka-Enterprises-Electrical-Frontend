@@ -15,6 +15,7 @@ export type ProfitabilityBreakdownType =
 export type TProfitabilityTone =
   | 'revenue'
   | 'vendor'
+  | 'advance'
   | 'employee'
   | 'fuel'
   | 'expense'
@@ -54,7 +55,7 @@ export interface IProfitabilityCashStep {
 }
 
 export interface IProfitabilityCashFlow {
-  side: 'in' | 'out';
+  side: 'in' | 'out' | 'advance';
   title: string;
   subtitle: string;
   /** Received / paid so far, for the ring. */
@@ -79,12 +80,27 @@ export interface IProfitabilityBillingLine {
   percent: number;
 }
 
+export type IProfitabilitySummary =
+  IProjectProfitabilityReport['profitabilitySummary'];
+
+/** Unadjusted vendor advance already transferred by bank. */
+export interface IProfitabilityAdvance {
+  amount: number;
+  count: number;
+}
+
 export interface IProfitabilityView {
   isLoss: boolean;
+  /** P&L figures for the chosen advance mode. */
+  profit: IProfitabilitySummary;
+  includesAdvance: boolean;
+  advance: IProfitabilityAdvance;
   statement: IProfitabilityStatementLine[];
   costShares: IProfitabilityCostShare[];
   gst: IProjectProfitabilityReport['profitabilitySummary']['gstSummary'];
   receivable: IProfitabilityCashFlow;
   payable: IProfitabilityCashFlow;
+  /** Vendor advance: paid, adjusted, refunded, loss, still with vendors. */
+  advanceFlow: IProfitabilityCashFlow;
   billing: IProfitabilityBillingLine[];
 }

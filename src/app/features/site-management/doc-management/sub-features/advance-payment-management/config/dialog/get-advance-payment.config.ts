@@ -9,6 +9,7 @@ import { EditAdvancePaymentComponent } from '../../components/edit-advance-payme
 import { DeleteAdvancePaymentComponent } from '../../components/delete-advance-payment/delete-advance-payment.component';
 import { ApproveAdvancePaymentComponent } from '../../components/approve-advance-payment/approve-advance-payment.component';
 import { RejectAdvancePaymentComponent } from '../../components/reject-advance-payment/reject-advance-payment.component';
+import { CLOSE_ADVANCE_BALANCE_DIALOG_CONFIG } from './close-advance-balance.config';
 
 export const ADVANCE_PAYMENT_ACTION_CONFIG_MAP: Record<
   string,
@@ -44,4 +45,6 @@ export const ADVANCE_PAYMENT_ACTION_CONFIG_MAP: Record<
     dialogConfig: REJECT_CONFIRMATION_DIALOG_CONFIG,
     dynamicComponent: RejectAdvancePaymentComponent,
   },
+
+  [EButtonActionType.CLOSE_ADVANCE]: CLOSE_ADVANCE_BALANCE_DIALOG_CONFIG,
 };

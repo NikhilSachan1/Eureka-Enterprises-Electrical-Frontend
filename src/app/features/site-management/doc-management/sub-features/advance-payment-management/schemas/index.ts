@@ -30,3 +30,7 @@ export {
   EditAdvancePaymentResponseSchema,
 } from './edit-advance-payment.schema';
 export { DeleteAdvancePaymentResponseSchema } from './delete-advance-payment.schema';
+export {
+  AddAdvanceRefundRequestSchema,
+  AddAdvanceRefundResponseSchema,
+} from './add-advance-refund.schema';

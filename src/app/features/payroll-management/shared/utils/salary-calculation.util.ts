@@ -128,7 +128,7 @@ export function deriveGrossFromEarnings(
 
 /**
  * Full-month preview of a structure under the payroll rules in force — the same arithmetic the
- * server uses (PF on basic up to the wage ceiling, ESIC on gross when within the threshold). The month's payslip is always worked out by the server from attendance.
+ * server uses (PF on basic up to the wage ceiling, ESIC on basic while the basic is within the threshold). The month's payslip is always worked out by the server from attendance.
  */
 export function estimateSalary(
   fields: ISalaryFields,
@@ -160,12 +160,13 @@ export function estimateSalary(
   const employeePf = roundToRupee((pfWage * pf.employeeRate) / 100);
   const employerPf = roundToRupee((pfWage * employerPfRate(pf)) / 100);
 
-  const esicCovered = esic.enabled && gross > 0 && gross <= esic.grossThreshold;
+  const esicWage = roundToRupee(fields.basic);
+  const esicCovered = isEsicCovered(esicWage, rules);
   const employeeEsic = esicCovered
-    ? Math.ceil((gross * esic.employeeRate) / 100)
+    ? Math.ceil((esicWage * esic.employeeRate) / 100)
     : 0;
   const employerEsic = esicCovered
-    ? Math.ceil((gross * esic.employerRate) / 100)
+    ? Math.ceil((esicWage * esic.employerRate) / 100)
     : 0;
 
   const totalDeductions = employeePf + employeeEsic;
@@ -297,7 +298,7 @@ export function buildEmployerBenefitsAnnexure(
 
 /**
  * How the PF amount is worked out, in words, e.g.
- * "12% of basic · basic counted up to ₹15,000, so at most ₹1,800".
+ * "12% of Basic · Basic counted up to ₹15,000, so at most ₹1,800".
  */
 export function describePfRule(
   fields: ISalaryFields,
@@ -314,13 +315,13 @@ export function describePfRule(
     party === 'employer' ? employerPfRate(rules.pf) : rules.pf.employeeRate;
   const ceiling = rules.pf.wageCeiling;
   return ceiling > 0
-    ? `${rate}% of basic · basic counted up to ${formatRupees(ceiling)}, so at most ${formatRupees((ceiling * rate) / 100)}`
-    : `${rate}% of full basic`;
+    ? `${rate}% of Basic · Basic counted up to ${formatRupees(ceiling)}, so at most ${formatRupees((ceiling * rate) / 100)}`
+    : `${rate}% of full Basic`;
 }
 
 /** How the ESIC amount is worked out, in words. */
 export function describeEsicRule(
-  gross: number,
+  basic: number,
   rules: IPayrollRules | null,
   party: ESalaryContributionParty = 'employee'
 ): string {
@@ -330,8 +331,13 @@ export function describeEsicRule(
   if (!rules.esic.enabled) {
     return 'ESIC not applicable';
   }
-  const limit = formatRupees(rules.esic.grossThreshold);
-  return gross > 0 && gross <= rules.esic.grossThreshold
-    ? `${party === 'employer' ? rules.esic.employerRate : rules.esic.employeeRate}% of gross · applies while gross is up to ${limit}`
-    : `Not applicable · gross is above ${limit}`;
+  const limit = formatRupees(rules.esic.basicThreshold);
+  return isEsicCovered(basic, rules)
+    ? `${party === 'employer' ? rules.esic.employerRate : rules.esic.employeeRate}% of Basic · applies while Basic is up to ${limit}`
+    : `Not applicable · Basic is above ${limit}`;
+}
+
+/** ESIC applies while the basic is within the threshold. */
+export function isEsicCovered(basic: number, rules: IPayrollRules): boolean {
+  return rules.esic.enabled && basic > 0 && basic <= rules.esic.basicThreshold;
 }

@@ -123,6 +123,17 @@ export class DocIntegrationComponent {
         icon: ICONS.COMMON.TAG,
         visible: this.appPermissionService.hasPermission(TDS.TABLE_VIEW),
       },
+      {
+        // Money that will not come back, from any document (today: vendor advance balances).
+        route: ROUTES.SITE.PROJECT.WORKSPACE_DOC.LOSS,
+        label: 'Loss',
+        icon: ICONS.COMMON.ARROW_DOWN,
+        visible:
+          ctx === EDocContext.PURCHASE &&
+          this.appPermissionService.hasPermission(
+            ADVANCE_PAYMENT_DOC.TABLE_VIEW
+          ),
+      },
     ];
   });
 }

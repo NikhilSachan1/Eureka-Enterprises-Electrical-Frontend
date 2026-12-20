@@ -169,7 +169,11 @@ export class GetAssetDetailComponent extends DrawerDetailBase {
 
       return {
         status: {
-          approvalStatus: record.status,
+          // Same label as the list ("At Office", not "At_office"), so its colour matches too.
+          approvalStatus: getMappedValueFromArrayOfObjects(
+            this.appConfigurationService.assetStatuses(),
+            record.status
+          ),
         },
         entryData,
         createdBy: {
