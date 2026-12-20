@@ -11,7 +11,8 @@ import { AuthService } from '../../services/auth.service';
 /** Runs the confirmed "Login as" action; the dialog itself renders the content. */
 @Component({
   selector: 'app-impersonate-user',
-  template: '',
+  templateUrl: './impersonate-user.component.html',
+  styleUrl: './impersonate-user.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImpersonateUserComponent extends FormBase {

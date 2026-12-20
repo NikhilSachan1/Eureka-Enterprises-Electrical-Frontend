@@ -15,7 +15,8 @@ import { EmployeeIdCardComponent } from '../employee-id-card/employee-id-card.co
 @Component({
   selector: 'app-employee-id-card-dialog',
   imports: [EmployeeIdCardComponent],
-  template: '<app-employee-id-card [employeeId]="employeeId()" />',
+  templateUrl: './employee-id-card-dialog.component.html',
+  styleUrl: './employee-id-card-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeIdCardDialogComponent implements IDialogActionHandler {
