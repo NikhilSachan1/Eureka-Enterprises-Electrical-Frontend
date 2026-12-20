@@ -92,6 +92,7 @@ export const ROUTES = {
     ADD: `add`,
     EDIT: `edit`,
     MY_PROFILE: 'my-profile',
+    MY_ID_CARD: 'my-id-card',
     NON_EMPLOYEE: 'non-employee',
   },
 

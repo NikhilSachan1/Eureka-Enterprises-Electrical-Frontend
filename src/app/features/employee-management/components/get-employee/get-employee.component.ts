@@ -13,6 +13,7 @@ import { APP_PERMISSION } from '@core/constants';
 import { AppPermissionService, LoggerService } from '@core/services';
 import {
   EMPLOYEE_ACTION_CONFIG_MAP,
+  EMPLOYEE_ID_CARD_DIALOG_CONFIG,
   EMPLOYEE_TABLE_ENHANCED_CONFIG,
   SEARCH_FILTER_EMPLOYEE_FORM_CONFIG,
 } from '@features/employee-management/configs';
@@ -298,6 +299,18 @@ export class GetEmployeeComponent implements OnInit {
 
     if (actionType === EButtonActionType.EDIT) {
       this.navigateToEditEmployee(selectedFirstRow.id);
+      return;
+    }
+
+    if (actionType === EButtonActionType.ID_CARD) {
+      this.confirmationDialogService.showConfirmationDialog(
+        actionType,
+        EMPLOYEE_ID_CARD_DIALOG_CONFIG,
+        null,
+        false,
+        false,
+        { employeeId: selectedFirstRow.id }
+      );
       return;
     }
 

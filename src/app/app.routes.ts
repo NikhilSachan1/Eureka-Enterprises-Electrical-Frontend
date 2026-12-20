@@ -4,6 +4,7 @@ import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { authGuard, GuestGuard } from '@core/guards';
 import { withUnsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { GetPublicAssetDetailResolver } from '@features/asset-management/resolvers/get-public-asset-detail.resolver';
+import { getPublicEmployeeResolver } from '@features/employee-management/resolvers/get-public-employee.resolver';
 
 export const routes: Routes = [
   // Public asset detail (QR scan) — `/public/asset/:assetMasterId`
@@ -15,6 +16,18 @@ export const routes: Routes = [
       ).then(m => m.PublicAssetDetailComponent),
     resolve: {
       publicAsset: GetPublicAssetDetailResolver,
+    },
+  },
+
+  // Employee check (ID card QR scan) — `/public/employee/:employeeId`
+  {
+    path: `${ROUTE_BASE_PATHS.PUBLIC}/${ROUTE_BASE_PATHS.EMPLOYEE}/:employeeId`,
+    loadComponent: () =>
+      import(
+        './features/employee-management/components/public-employee/public-employee.component'
+      ).then(m => m.PublicEmployeeComponent),
+    resolve: {
+      publicEmployee: getPublicEmployeeResolver,
     },
   },
 

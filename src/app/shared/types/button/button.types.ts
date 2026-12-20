@@ -122,6 +122,7 @@ export enum EButtonActionType {
   MOVE = 'move',
   WORKFLOW_JOURNEY = 'workflowJourney',
   QR_CODE = 'qrCode',
+  ID_CARD = 'idCard',
   CONTRACTOR_LEDGER = 'contractorLedger',
   VENDOR_LEDGER = 'vendorLedger',
   EDIT_PAYMENT = 'editPayment',

@@ -23,7 +23,7 @@ import {
   IEmployeeDocumentInfo,
 } from '@features/employee-management/types/employee.interface';
 import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
-import { ICONS } from '@shared/constants';
+import { ICONS, ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import { EMPLOYEE_MESSAGES } from '../../constants';
 import {
@@ -31,6 +31,7 @@ import {
   ETabMode,
   IGalleryInputData,
   EButtonActionType,
+  EButtonSeverity,
   EButtonVariant,
   IButtonConfig,
 } from '@shared/types';
@@ -648,6 +649,24 @@ export class GetEmployeeDetailComponent extends DrawerDetailBase {
     return {
       title: 'My Profile',
       subtitle: 'View and manage your personal information',
+      showHeaderButton: Boolean(this._employeeDetails()),
+      headerButtonConfig: [
+        {
+          id: EButtonActionType.ID_CARD,
+          label: 'My ID Card',
+          icon: this.icons.COMMON.ID_CARD,
+          severity: EButtonSeverity.PRIMARY,
+        },
+      ],
     };
+  }
+
+  /** The ID card is the only header button. */
+  protected openIdCard(): void {
+    void this.router.navigate([
+      '/',
+      ROUTE_BASE_PATHS.EMPLOYEE,
+      ROUTES.EMPLOYEE.MY_ID_CARD,
+    ]);
   }
 }

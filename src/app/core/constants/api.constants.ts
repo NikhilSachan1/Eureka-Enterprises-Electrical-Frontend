@@ -34,6 +34,13 @@ export const API_ROUTES = {
     EDIT: (employeeId: string) => `user/${employeeId}`,
     DELETE: 'user',
     SEND_PASSWORD_LINK: 'user/resend-password-link',
+    /** The card itself, with date of birth. */
+    ID_CARD: (employeeId: string) => `user/${employeeId}/id-card`,
+    MY_ID_CARD: 'user/me/id-card',
+    /** Public (no login): what the QR code on an ID card shows. */
+    PUBLIC_ID_CARD: (employeeId: string) => `public/employees/${employeeId}`,
+    ID_CARD_PHOTO: (employeeId: string) =>
+      `public/employees/${employeeId}/photo`,
   },
   SYSTEM_USER: {
     LIST: 'system-users',
@@ -717,6 +724,7 @@ export const SKIP_AUTH_ENDPOINTS = [
   API_ROUTES.AUTH.RESET_PASSWORD,
   API_ROUTES.AUTH.REFRESH_TOKEN,
   'assets/public',
+  'public/employees',
   // Careers portal: candidate calls carry the candidate token (CandidateAuthInterceptor).
   CANDIDATE_API_PREFIX,
   'public/careers',

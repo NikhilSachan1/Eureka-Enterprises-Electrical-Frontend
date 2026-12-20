@@ -19,10 +19,10 @@ const EMPLOYEE_TABLE_CONFIG: Partial<IDataTableConfig> = {
 };
 
 const EMPLOYEE_DISABLED_TOOLTIP = {
+  idCard: 'ID cards are only available for employees with Active status.',
   sendPasswordLink:
     'Password link can only be sent to employees with Active status.',
-  resetPassword:
-    'Password can only be reset for employees with Active status.',
+  resetPassword: 'Password can only be reset for employees with Active status.',
   deleteWhileActive:
     'Cannot delete an employee while their status is Active. Change status first.',
 } as const;
@@ -86,6 +86,14 @@ const EMPLOYEE_TABLE_ROW_ACTIONS_CONFIG: Partial<
     ...COMMON_ROW_ACTIONS.VIEW,
     tooltip: 'View Employee profile',
     permission: [APP_PERMISSION.EMPLOYEE.VIEW_DETAIL],
+  },
+  {
+    id: EButtonActionType.ID_CARD,
+    tooltip: 'Digital ID Card',
+    permission: [APP_PERMISSION.EMPLOYEE.ID_CARD],
+    disableWhen: (record: IEmployeeGetResponseDto['records'][number]) =>
+      record.status !== EEmployeeStatus.ACTIVE,
+    disableReason: () => EMPLOYEE_DISABLED_TOOLTIP.idCard,
   },
   LOGIN_AS_ROW_ACTION,
   {

@@ -1,0 +1,42 @@
+<div class="id-card">
+  @if (errorMessage(); as message) {
+    <p
+      class="id-card__state"
+      role="alert"
+    >
+      {{ message }}
+    </p>
+  } @else if (imageUrl()) {
+    <img
+      class="id-card__image"
+      [src]="imageUrl()"
+      [alt]="'ID card of ' + card()?.name"
+    />
+  } @else {
+    <p
+      class="id-card__state"
+      role="status"
+    >
+      <i
+        [class]="spinnerIcon"
+        aria-hidden="true"
+      ></i>
+      Preparing ID card...
+    </p>
+  }
+
+  <!-- Never shown: its canvas is drawn into the card image. Level L keeps the squares of this small code as large as possible. -->
+  @if (verifyUrl(); as url) {
+    <qrcode
+      #qrHost
+      class="id-card__qr-source"
+      aria-hidden="true"
+      [qrdata]="url"
+      elementType="canvas"
+      errorCorrectionLevel="L"
+      [margin]="1"
+      [width]="qrSize"
+      (qrCodeURL)="onQrReady()"
+    />
+  }
+</div>

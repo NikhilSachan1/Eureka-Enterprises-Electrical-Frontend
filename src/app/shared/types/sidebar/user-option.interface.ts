@@ -13,6 +13,9 @@ export interface UserOption {
    */
   label: string;
 
+  /** Hidden for system users, who have no employee record. */
+  employeeOnly?: boolean;
+
   /**
    * PrimeNG icon class
    */

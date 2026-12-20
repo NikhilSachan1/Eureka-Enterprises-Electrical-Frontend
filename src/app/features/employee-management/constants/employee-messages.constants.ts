@@ -38,6 +38,8 @@ export const EMPLOYEE_MESSAGES = {
       'Your email has been updated. Please log in again with your new email.',
   },
   ERROR: {
+    GET_ID_CARD: 'Could not load the ID card. Please try again.',
+    ID_CARD_INACTIVE: 'ID cards are only available for active employees.',
     ADD: 'Failed to add employee',
     EDIT: 'Failed to update employee',
     DELETE: 'Failed to delete employee',

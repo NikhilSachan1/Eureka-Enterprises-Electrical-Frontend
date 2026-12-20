@@ -104,6 +104,8 @@ export const APP_PERMISSION = {
     CHANGE_STATUS: 'employee.change-status',
     SEND_PASSWORD_LINK: 'employee.send-password-link',
     RESET_PASSWORD: 'employee.reset-password',
+    /** Any employee's ID card; an employee's own card needs no permission. */
+    ID_CARD: 'employee.id-card',
   },
   SYSTEM_USER: {
     TABLE_VIEW: 'system-user.view',
