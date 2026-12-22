@@ -3,6 +3,7 @@ import { EmployeeBaseSchema } from './base-employee.schema';
 import {
   AuditSchema,
   isoDateTimeField,
+  onlyDateStringField,
   UserSchema,
   uuidField,
 } from '@shared/schemas';
@@ -24,7 +25,7 @@ export const EmployeeDetailGetDocumentsBaseSchema = z.looseObject({
 
 export const EmployeeDetailGetDocumentsSchema = z
   .looseObject({
-    AADHAR: z.array(EmployeeDetailGetDocumentsBaseSchema),
+    AADHAR: z.array(EmployeeDetailGetDocumentsBaseSchema).optional(),
     DRIVING_LICENSE: z.array(EmployeeDetailGetDocumentsBaseSchema).optional(),
     ESIC: z.array(EmployeeDetailGetDocumentsBaseSchema).optional(),
     PAN: z.array(EmployeeDetailGetDocumentsBaseSchema).optional(),
@@ -37,7 +38,7 @@ export const EmployeeDetailGetDocumentsSchema = z
     EXPERIENCE_LETTER: z.array(EmployeeDetailGetDocumentsBaseSchema).optional(),
   })
   .transform(data => {
-    const aadhar = data.AADHAR.map(doc => doc.fileKey);
+    const aadhar = data.AADHAR?.map(doc => doc.fileKey) ?? [];
     const drivingLicense = data.DRIVING_LICENSE?.map(doc => doc.fileKey) ?? [];
     const esic = data.ESIC?.map(doc => doc.fileKey) ?? [];
     const pan = data.PAN?.map(doc => doc.fileKey) ?? [];
@@ -84,6 +85,7 @@ export const EmployeeDetailGetResponseSchema = EmployeeBaseSchema.extend({
   whatsappOptIn: z.boolean(),
   whatsappNumber: z.string().nullable(),
   whatsappOptInAt: isoDateTimeField.nullable(),
-  lastWorkingDate: isoDateTimeField.nullable(),
+  /** A date column: the API sends a plain day (YYYY-MM-DD). */
+  lastWorkingDate: z.union([onlyDateStringField, isoDateTimeField]).nullable(),
   timezone: z.string().nullable(),
 }).loose();

@@ -32,6 +32,11 @@ export const API_ROUTES = {
     GET_EMPLOYEE_PROFILE: 'user/me',
     GET_NEXT_EMPLOYEE_ID: 'user/next-employee-id',
     EDIT: (employeeId: string) => `user/${employeeId}`,
+    /** Bring an archived employee back, from a new joining date. */
+    REJOIN: (employeeId: string) => `user/${employeeId}/rejoin`,
+    /** Every time the employee worked here: joined, left, how, rejoined. */
+    EMPLOYMENT_HISTORY: (employeeId: string) =>
+      `user/${employeeId}/employment-history`,
     DELETE: 'user',
     SEND_PASSWORD_LINK: 'user/resend-password-link',
     /** The card itself, with date of birth. */

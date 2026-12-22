@@ -1,0 +1,16 @@
+<form
+  [formGroup]="form.formGroup"
+  class="flex flex-col gap-4"
+>
+  <app-input-field
+    [formGroup]="form.formGroup"
+    [inputFieldConfig]="form.fieldConfigs.dateOfJoining"
+  />
+  <p class="flex items-start gap-2 text-sm text-content-secondary">
+    <i
+      [class]="`${ICONS.COMMON.INFO_CIRCLE} mt-0.5`"
+      aria-hidden="true"
+    ></i>
+    <span>{{ TEXT.NOTE }}</span>
+  </p>
+</form>

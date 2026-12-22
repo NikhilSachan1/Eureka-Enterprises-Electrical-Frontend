@@ -59,3 +59,18 @@ export const EMPLOYEE_MESSAGES = {
     FORM_INVALID: 'Please fill all required fields correctly',
   },
 } as const;
+
+/** Bringing an archived employee back, and why an active one is not archived here. */
+export const EMPLOYEE_REJOIN_TEXT = {
+  TOOLTIP: 'Rejoin Employee',
+  ACTIVE_REASON:
+    'An active employee leaves through a resignation or a termination. Closing their Full and Final archives them.',
+  DATE_LABEL: 'New Joining Date',
+  DATE_HINT:
+    'After their last working day and not after today. Leave, notice and probation count from this day.',
+  NOTE: 'Their old resignation stays in their history. Check their salary structure after rejoining.',
+  LOADING: {
+    title: 'Rejoining employee',
+    message: "We're bringing this employee back. This will just take a moment.",
+  },
+} as const;

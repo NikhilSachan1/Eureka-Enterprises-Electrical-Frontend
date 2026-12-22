@@ -2,9 +2,12 @@ import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { LOGIN_AS_ROW_ACTION } from '@features/auth-management/config/impersonate.config';
 import { IEmployeeGetResponseDto } from '@features/employee-management/types/employee.dto';
 import { EEmployeeStatus } from '@features/employee-management/types/employee.types';
+import { EMPLOYEE_REJOIN_TEXT } from '@features/employee-management/constants';
 import { COMMON_BULK_ACTIONS, COMMON_ROW_ACTIONS } from '@shared/config';
+import { ICONS } from '@shared/constants';
 import {
   EButtonActionType,
+  EButtonSeverity,
   EDataType,
   IDataTableConfig,
   IDataTableHeaderConfig,
@@ -23,8 +26,8 @@ const EMPLOYEE_DISABLED_TOOLTIP = {
   sendPasswordLink:
     'Password link can only be sent to employees with Active status.',
   resetPassword: 'Password can only be reset for employees with Active status.',
-  deleteWhileActive:
-    'Cannot delete an employee while their status is Active. Change status first.',
+  deleteWithOpenExit:
+    'Their resignation or full and final is still running. Close or cancel it before deleting.',
 } as const;
 
 const EMPLOYEE_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] = [
@@ -118,17 +121,24 @@ const EMPLOYEE_TABLE_ROW_ACTIONS_CONFIG: Partial<
     permission: [APP_PERMISSION.EMPLOYEE.EDIT],
   },
   {
+    // Rejoin only: an active employee is archived by closing their Full and Final.
     id: EButtonActionType.CHANGE_STATUS,
-    tooltip: 'Change Employee Status',
+    tooltip: EMPLOYEE_REJOIN_TEXT.TOOLTIP,
+    icon: ICONS.EMPLOYEE.REJOIN,
+    severity: EButtonSeverity.SUCCESS,
     permission: [APP_PERMISSION.EMPLOYEE.CHANGE_STATUS],
+    disableWhen: (record: IEmployeeGetResponseDto['records'][number]) =>
+      record.status === EEmployeeStatus.ACTIVE,
+    disableReason: () => EMPLOYEE_REJOIN_TEXT.ACTIVE_REASON,
   },
   {
     ...COMMON_ROW_ACTIONS.DELETE,
+    // Active too: the delete checks that nothing is allocated or pending.
     tooltip: 'Delete Employee',
     permission: [APP_PERMISSION.EMPLOYEE.DELETE],
     disableWhen: (record: IEmployeeGetResponseDto['records'][number]) =>
-      record.status === EEmployeeStatus.ACTIVE,
-    disableReason: () => EMPLOYEE_DISABLED_TOOLTIP.deleteWhileActive,
+      record.hasOpenExit,
+    disableReason: () => EMPLOYEE_DISABLED_TOOLTIP.deleteWithOpenExit,
   },
 ];
 
@@ -140,8 +150,8 @@ const EMPLOYEE_TABLE_BULK_ACTIONS_CONFIG: Partial<
     tooltip: 'Delete Selected Employee',
     permission: [APP_PERMISSION.EMPLOYEE.DELETE],
     disableWhen: (record: IEmployeeGetResponseDto['records'][number]) =>
-      record.status === EEmployeeStatus.ACTIVE,
-    disableReason: () => EMPLOYEE_DISABLED_TOOLTIP.deleteWhileActive,
+      record.hasOpenExit,
+    disableReason: () => EMPLOYEE_DISABLED_TOOLTIP.deleteWithOpenExit,
   },
   {
     id: EButtonActionType.SEND_PASSWORD_LINK,

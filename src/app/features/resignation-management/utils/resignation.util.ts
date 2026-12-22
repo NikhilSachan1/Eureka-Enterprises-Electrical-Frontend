@@ -182,13 +182,16 @@ export const toResignationCard = (
 ): IResignationCard => {
   const { label, tone } = statusStyle(resignation);
   const isAccepted = resignation.status === EResignationStatus.ACCEPTED;
+  // A rejoined exit did end: its last day stays on the card.
+  const hasLastDay =
+    isAccepted || resignation.status === EResignationStatus.REJOINED;
   return {
     title: isTermination(resignation) ? CARD.TERMINATION_TITLE : CARD.TITLE,
     subtitle: recordedOn(resignation),
     statusLabel: label,
     statusTone: tone,
     fields: [
-      ...(isAccepted && resignation.lastWorkingDate
+      ...(hasLastDay && resignation.lastWorkingDate
         ? [
             {
               icon: ICONS.COMMON.CALENDAR,

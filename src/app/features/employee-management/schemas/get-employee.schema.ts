@@ -41,6 +41,8 @@ export const EmployeeGetBaseResponseSchema = EmployeeBaseSchema.pick({
   .extend({
     createdAt,
     updatedAt,
+    /** A resignation or full and final is running: no delete until it is closed or cancelled. */
+    hasOpenExit: z.boolean().default(false),
   })
   .loose();
 

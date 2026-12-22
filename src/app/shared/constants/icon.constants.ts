@@ -114,6 +114,7 @@ export const ICONS = {
     RESIGNATION: 'pi pi-sign-out',
     FINAL_SETTLEMENT: 'pi pi-wallet',
     TERMINATE: 'pi pi-user-minus',
+    REJOIN: 'pi pi-user-plus',
   },
   ATTENDANCE: {
     CALENDAR: 'pi pi-calendar',

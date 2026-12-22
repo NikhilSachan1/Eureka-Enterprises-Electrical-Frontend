@@ -1,5 +1,5 @@
 import { LOGIN_AS_DIALOG_ACTION } from '@features/auth-management/config/impersonate.config';
-import { ChangeStatusEmployeeComponent } from '@features/employee-management/components/change-status-employee/change-status-employee.component';
+import { RejoinEmployeeComponent } from '@features/employee-management/components/rejoin-employee/rejoin-employee.component';
 import { DeleteEmployeeComponent } from '@features/employee-management/components/delete-employee/delete-employee.component';
 import { ResetPasswordEmployeeComponent } from '../../components/reset-password-employee/reset-password-employee.component';
 import { SendPasswordLinkEmployeeComponent } from '@features/employee-management/components/send-password-link-employee/send-password-link-employee.component';
@@ -23,16 +23,17 @@ export const EMPLOYEE_ACTION_CONFIG_MAP: Record<string, IDialogActionConfig> = {
     dialogConfig: {
       header: 'Reset employee password',
       message:
-        "Set a new password for this employee? They will use it the next time they sign in.",
+        'Set a new password for this employee? They will use it the next time they sign in.',
     },
     dynamicComponent: ResetPasswordEmployeeComponent,
   },
   [EButtonActionType.LOGIN_AS]: LOGIN_AS_DIALOG_ACTION,
   [EButtonActionType.CHANGE_STATUS]: {
     dialogConfig: {
-      header: 'Change employee status',
-      message: "Update this employee's status? Choose the new status below.",
+      header: 'Rejoin employee',
+      message:
+        'Bring this employee back to the company from a new joining date?',
     },
-    dynamicComponent: ChangeStatusEmployeeComponent,
+    dynamicComponent: RejoinEmployeeComponent,
   },
 };

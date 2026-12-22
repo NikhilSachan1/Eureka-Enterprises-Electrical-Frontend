@@ -50,6 +50,10 @@ export const RESIGNATION_STATUS: Record<
     label: 'Cancelled',
     tone: EJobApplicationStageTone.CANCELLED,
   },
+  [EResignationStatus.REJOINED]: {
+    label: 'Rejoined',
+    tone: EJobApplicationStageTone.INFO,
+  },
 };
 
 /** A termination is accepted from the start; its status reads as this. */
@@ -135,6 +139,11 @@ export const RESIGNATION_EVENT: Record<
     label: 'Cancelled',
     icon: ICONS.ACTIONS.BAN,
     tone: EJobApplicationCardNoteTone.DANGER,
+  },
+  [EResignationEventKind.REJOINED]: {
+    label: 'Rejoined',
+    icon: ICONS.COMMON.USER,
+    tone: EJobApplicationCardNoteTone.INFO,
   },
 };
 

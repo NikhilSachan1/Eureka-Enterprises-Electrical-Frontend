@@ -22,8 +22,8 @@ import { EEmployeeStatus } from '@features/employee-management/types/employee.ty
 @Component({
   selector: 'app-change-status-non-employee',
   imports: [CommonModule],
-  templateUrl:
-    '../../../employee-management/components/change-status-employee/change-status-employee.component.html',
+  templateUrl: './change-status-non-employee.component.html',
+  styleUrl: './change-status-non-employee.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeStatusNonEmployeeComponent extends FormBase {

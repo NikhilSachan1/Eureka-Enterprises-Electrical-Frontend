@@ -10,6 +10,8 @@ export enum EResignationStatus {
   REJECTED = 'REJECTED',
   WITHDRAWN = 'WITHDRAWN',
   CANCELLED = 'CANCELLED',
+  /** The employee left and was made active again; the exit stays as history. */
+  REJOINED = 'REJOINED',
 }
 
 export enum EResignationEventKind {
@@ -24,6 +26,8 @@ export enum EResignationEventKind {
   /** HR changed the last working day or the notice decision. */
   CHANGED = 'CHANGED',
   CANCELLED = 'CANCELLED',
+  /** HR made the employee active again after they left. */
+  REJOINED = 'REJOINED',
 }
 
 export enum EResignationReason {
