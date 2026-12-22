@@ -83,24 +83,15 @@ export interface IProfitabilityBillingLine {
 export type IProfitabilitySummary =
   IProjectProfitabilityReport['profitabilitySummary'];
 
-/** Unadjusted vendor advance already transferred by bank. */
-export interface IProfitabilityAdvance {
-  amount: number;
-  count: number;
-}
-
 export interface IProfitabilityView {
   isLoss: boolean;
-  /** P&L figures for the chosen advance mode. */
   profit: IProfitabilitySummary;
-  includesAdvance: boolean;
-  advance: IProfitabilityAdvance;
   statement: IProfitabilityStatementLine[];
   costShares: IProfitabilityCostShare[];
   gst: IProjectProfitabilityReport['profitabilitySummary']['gstSummary'];
   receivable: IProfitabilityCashFlow;
   payable: IProfitabilityCashFlow;
-  /** Vendor advance: paid, adjusted, refunded, loss, still with vendors. */
+  /** Vendor advance: paid, adjusted, refunded, loss, still with vendors (already in cost). */
   advanceFlow: IProfitabilityCashFlow;
   billing: IProfitabilityBillingLine[];
 }

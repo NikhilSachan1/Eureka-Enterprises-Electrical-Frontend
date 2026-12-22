@@ -78,17 +78,14 @@
             </div>
           </div>
 
-          <dl
-            class="pf-kpis"
-            [class.pf-kpis--five]="advanceImpact()"
-          >
+          <dl class="pf-kpis">
             <div
               class="pf-kpi pf-kpi--fill"
               data-tone="revenue"
             >
               <dt>Revenue</dt>
               <dd>{{ profit.revenue | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>Work billed, GST excluded</small>
+              <small>Received in bank, GST excluded</small>
             </div>
             <div
               class="pf-kpi"
@@ -114,23 +111,6 @@
               <dd>{{ profit.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
               <small>{{ profit.profitMarginPercentage | number: '1.0-1' : locale }}% margin</small>
             </div>
-            <!-- Same P&L if the vendor advance paid by bank (no invoice yet) were cost today. -->
-            @if (advanceImpact(); as adv) {
-              <div
-                class="pf-kpi"
-                data-tone="advance"
-              >
-                <dt>{{ adv.netProfit < 0 ? 'Net loss' : 'Net profit' }} with advance</dt>
-                <dd>{{ adv.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
-                <small>
-                  @if (adv.advanceAmount > 0) {
-                    − {{ adv.advanceAmount | currency: cur : 'symbol' : money : locale }} advance still with vendors
-                  } @else {
-                    No advance with vendors
-                  }
-                </small>
-              </div>
-            }
           </dl>
 
           <p class="pf-basis">
@@ -139,10 +119,12 @@
               aria-hidden="true"
             ></i>
             <span>
-              All revenue, cost and profit figures
-              <strong>exclude GST</strong>
-              . GST collected from the contractor is paid to the government, and GST paid to vendors comes back as input
-              credit — so neither is income or cost.
+              Revenue and vendor cost count
+              <strong>only money received or paid through the bank</strong>
+              — an invoice adds nothing until it is paid. Each invoice's whole GST is taken off first: money against it
+              counts only after its GST is covered, then in full. GST collected from the contractor is paid to the
+              government, and GST paid to vendors comes back as input credit. Vendor advance counts in full the day it
+              is paid.
             </span>
           </p>
         </div>
@@ -259,7 +241,7 @@
               </span>
               <div>
                 <h2>GST position</h2>
-                <p>Not part of profit — collected and paid on behalf of the government.</p>
+                <p>From invoices. Not part of profit — collected and paid on behalf of the government.</p>
               </div>
             </header>
 
@@ -293,7 +275,7 @@
                   ></i>
                   <span>
                     <strong>{{ v.gst.nonCreditableGst | currency: cur : 'symbol' : money : locale }}</strong>
-                    GST on freelancer invoices gives no credit, so it is counted in vendor cost.
+                    GST on freelancer invoices gives no credit, so what is paid of it counts in vendor cost.
                   </span>
                 </p>
               }

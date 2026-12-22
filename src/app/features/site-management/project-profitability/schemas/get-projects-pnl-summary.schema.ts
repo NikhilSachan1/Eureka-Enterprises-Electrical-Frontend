@@ -10,7 +10,7 @@ export const ProjectsPnlSummaryGetRequestSchema = z
 
 const ProjectPnlSummarySchema = z.looseObject({
   siteId: uuidField,
-  /** Taxable value of approved sales invoices. */
+  /** Received in bank from the contractor, invoice GST taken off first. */
   revenue: z.number(),
   totalProjectCost: z.number(),
   netProfit: z.number(),

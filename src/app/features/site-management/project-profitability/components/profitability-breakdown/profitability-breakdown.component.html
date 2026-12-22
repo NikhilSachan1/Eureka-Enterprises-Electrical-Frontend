@@ -129,7 +129,7 @@
                 <th scope="col">Invoice</th>
                 <th
                   scope="col"
-                  class="num num--key"
+                  class="num"
                 >
                   Taxable
                 </th>
@@ -156,6 +156,17 @@
                   class="num"
                 >
                   {{ settledLabel() }}
+                </th>
+                <th
+                  scope="col"
+                  class="num num--key"
+                >
+                  <span
+                    pTooltip="Bank money against this invoice after its whole GST is taken off first — what counts in the P&L"
+                    tooltipPosition="top"
+                  >
+                    In P&amp;L
+                  </span>
                 </th>
                 <th
                   scope="col"
@@ -217,13 +228,14 @@
                       }
                     </div>
                   </td>
-                  <td class="num num--key">
-                    {{ row.taxableAmount | currency: currency : 'symbol' : '1.2-2' : locale }}
-                  </td>
+                  <td class="num">{{ row.taxableAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                   <td class="num">{{ row.gstAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                   <td class="num">{{ row.invoiceAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                   <td class="num">{{ row.tdsAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                   <td class="num">{{ row.settledAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
+                  <td class="num num--key">
+                    {{ row.countedAmount | currency: currency : 'symbol' : '1.2-2' : locale }}
+                  </td>
                   <td class="num">
                     <div class="pdd-cell-stack pdd-cell-stack--end">
                       <span
@@ -251,13 +263,14 @@
                 >
                   Total · {{ inv.rows.length }} {{ inv.rows.length === 1 ? 'invoice' : 'invoices' }}
                 </th>
-                <td class="num num--key">
-                  {{ inv.totals.taxableAmount | currency: currency : 'symbol' : '1.2-2' : locale }}
-                </td>
+                <td class="num">{{ inv.totals.taxableAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                 <td class="num">{{ inv.totals.gstAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                 <td class="num">{{ inv.totals.invoiceAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                 <td class="num">{{ inv.totals.tdsAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                 <td class="num">{{ inv.totals.settledAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
+                <td class="num num--key">
+                  {{ inv.totals.countedAmount | currency: currency : 'symbol' : '1.2-2' : locale }}
+                </td>
                 <td
                   class="num"
                   [class.pdd-bad]="inv.totals.outstandingAmount > 0"
