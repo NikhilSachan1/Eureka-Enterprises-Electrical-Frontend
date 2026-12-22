@@ -434,6 +434,7 @@ export const appMenu: ApplicationMenu = {
           label: 'Resignation',
           icon: ICONS.EMPLOYEE.RESIGNATION,
           basePath: ROUTE_BASE_PATHS.RESIGNATION,
+          collapseSingleChild: true,
           children: [
             {
               label: 'My Resignation',
@@ -452,28 +453,14 @@ export const appMenu: ApplicationMenu = {
         {
           label: 'Full and Final',
           icon: ICONS.EMPLOYEE.FINAL_SETTLEMENT,
-          basePath: ROUTE_BASE_PATHS.FINAL_SETTLEMENT,
-          children: [
-            {
-              label: 'Settlement List',
-              icon: ICONS.COMMON.VIEW,
-              routerLink: ROUTES.FINAL_SETTLEMENT.LIST,
-              permission: [APP_PERMISSION.FINAL_SETTLEMENT.TABLE_VIEW],
-            },
-          ],
+          routerLink: ROUTE_BASE_PATHS.FINAL_SETTLEMENT,
+          permission: [APP_PERMISSION.FINAL_SETTLEMENT.TABLE_VIEW],
         },
         {
           label: 'Company Policy',
           icon: ICONS.COMMON.BOOK,
-          basePath: ROUTE_BASE_PATHS.COMPANY_POLICY,
-          children: [
-            {
-              label: 'Manage Policies',
-              icon: ICONS.SETTINGS.COG,
-              routerLink: ROUTES.COMPANY_POLICY.MANAGE,
-              permission: [APP_PERMISSION.COMPANY_POLICY.MANAGE],
-            },
-          ],
+          routerLink: `${ROUTE_BASE_PATHS.COMPANY_POLICY}/${ROUTES.COMPANY_POLICY.MANAGE}`,
+          permission: [APP_PERMISSION.COMPANY_POLICY.MANAGE],
         },
         {
           label: 'Payment Hub',
