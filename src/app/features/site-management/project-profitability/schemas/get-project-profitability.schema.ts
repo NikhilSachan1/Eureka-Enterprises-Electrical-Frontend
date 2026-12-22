@@ -32,6 +32,8 @@ const InvoiceFinancialsSchema = z.looseObject({
   invoiceAmount: z.number(),
   settledAmount: z.number(),
   outstandingAmount: z.number(),
+  /** Bank money against the invoice that counts in the P&L (invoice GST taken off first). */
+  countedAmount: z.number().default(0),
   isGstHold: z.boolean(),
 });
 
@@ -145,13 +147,17 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     }),
   }),
   profitabilitySummary: z.looseObject({
+    /** BANK_EXCLUDING_GST: revenue and vendor cost are bank money with GST taken out. */
     basis: z.string(),
+    /** Received in bank from the contractor, invoice GST taken off first. */
     revenue: z.number(),
     projectCost: z.looseObject({
-      /** Includes advanceLoss. */
+      /** vendorInvoiceCost + vendorAdvanceCost. */
       vendorCost: z.number(),
-      /** Vendor advance booked as loss (approved). */
-      advanceLoss: z.number().default(0),
+      /** Paid to vendors by bank against invoices, invoice GST taken off first. */
+      vendorInvoiceCost: z.number(),
+      /** Advance paid to vendors by bank less refunds received back. */
+      vendorAdvanceCost: z.number(),
       employeeCost: z.number(),
       operationalExpense: z.number(),
       totalProjectCost: z.number(),
@@ -167,25 +173,31 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     netProfit: z.number(),
     profitMarginPercentage: z.number(),
     expenseRatioPercentage: z.number(),
-    /** Same P&L with vendor advance paid by bank, not yet adjusted, counted as cost. */
-    withAdvance: z
-      .looseObject({
-        /** paidAmount − adjustedAmount − refundedAmount − lossAmount = advanceAmount. */
-        paidAmount: z.number().default(0),
-        adjustedAmount: z.number().default(0),
-        refundedAmount: z.number().default(0),
-        lossAmount: z.number().default(0),
-        /** Still lying with vendors. */
-        advanceAmount: z.number(),
-        advanceCount: z.number(),
-        vendorCost: z.number(),
-        totalProjectCost: z.number(),
-        grossProfit: z.number(),
-        grossMarginPercentage: z.number(),
-        netProfit: z.number(),
-        profitMarginPercentage: z.number(),
-        expenseRatioPercentage: z.number(),
-      })
-      .optional(),
+    /** Bank money behind revenue and vendor cost, as it is in the bank (GST included). */
+    bankSummary: z.looseObject({
+      receivedAmount: z.number(),
+      receiptCount: z.number(),
+      /** GST part of the receipts, kept out of revenue. */
+      receivedGstAmount: z.number(),
+      paidAmount: z.number(),
+      advancePaidAmount: z.number(),
+      refundReceivedAmount: z.number(),
+      paymentCount: z.number(),
+      /** Creditable GST part of the payments, kept out of vendor cost. */
+      paidGstAmount: z.number(),
+    }),
+    /**
+     * Where the advance paid by bank stands now (already in vendor cost):
+     * paidAmount − adjustedAmount − refundedAmount − lossAmount = advanceAmount.
+     */
+    vendorAdvance: z.looseObject({
+      paidAmount: z.number(),
+      adjustedAmount: z.number(),
+      refundedAmount: z.number(),
+      lossAmount: z.number(),
+      /** Still lying with vendors. */
+      advanceAmount: z.number(),
+      advanceCount: z.number(),
+    }),
   }),
 });

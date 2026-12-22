@@ -64,7 +64,7 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     title: 'Sales invoices',
     subtitle: 'Approved invoices billed to the contractor for this project.',
     formula:
-      'Revenue counts only the taxable value. Expected in bank = total − TDS deducted by the contractor. Outstanding = expected − received.',
+      'Revenue counts only money received in bank, with each invoice’s whole GST taken off first ("In P&L" column): nothing counts until the GST is covered, every rupee after that counts in full. Expected in bank = total − TDS deducted by the contractor. Outstanding = expected − received.',
   },
   'vendor-invoices': {
     icon: 'pi pi-file-import',
@@ -72,7 +72,7 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     title: 'Vendor invoices',
     subtitle: 'Approved invoices from vendors for this project.',
     formula:
-      'Vendor cost counts the taxable value (plus GST on freelancer invoices, which gives no credit). Due to vendor = total − TDS we deduct. Outstanding = due − paid − advance adjusted.',
+      'Vendor payments count only money paid by bank, with each invoice’s whole GST taken off first ("In P&L" column; freelancer payments in full, as their GST gives no credit). Advance paid by bank is its own line, less refunds. Due to vendor = total − TDS we deduct. Outstanding = due − paid − advance adjusted.',
   },
   'employee-cost': {
     icon: 'pi pi-users',
@@ -150,7 +150,7 @@ export class ProfitabilityBreakdownComponent {
     const ops = report.expenseSummary.operationalExpense;
     const amounts: Record<ProfitabilityBreakdownType, number> = {
       'sales-invoices': profit.revenue,
-      'vendor-invoices': profit.projectCost.vendorCost,
+      'vendor-invoices': profit.projectCost.vendorInvoiceCost,
       'employee-cost': profit.projectCost.employeeCost,
       'fuel-employee': ops.fuelExpense.totalFuelExpense,
       'regular-expense-detail': ops.regularExpense.totalRegularExpense,
@@ -625,6 +625,7 @@ export class ProfitabilityBreakdownComponent {
       invoiceAmount: number;
       settledAmount: number;
       outstandingAmount: number;
+      countedAmount: number;
       isGstHold: boolean;
       partyTags: string[];
     }[]
@@ -642,6 +643,7 @@ export class ProfitabilityBreakdownComponent {
       invoiceAmount: row.invoiceAmount,
       settledAmount: row.settledAmount,
       outstandingAmount: row.outstandingAmount,
+      countedAmount: row.countedAmount,
       status: this.settlement(row.outstandingAmount, row.settledAmount),
       isGstHold: row.isGstHold,
       partyTags: row.partyTags,
@@ -657,6 +659,7 @@ export class ProfitabilityBreakdownComponent {
         invoiceAmount: sum('invoiceAmount'),
         settledAmount: sum('settledAmount'),
         outstandingAmount: sum('outstandingAmount'),
+        countedAmount: sum('countedAmount'),
       },
     };
   }
@@ -668,11 +671,17 @@ export class ProfitabilityBreakdownComponent {
   ): IProfitabilityDetailStat[] {
     return [
       {
+        label: 'In P&L',
+        value: totals.countedAmount,
+        kind: 'money',
+        tone: 'main',
+        hint: 'Bank money, GST off first',
+      },
+      {
         label: 'Taxable value',
         value: totals.taxableAmount,
         kind: 'money',
-        tone: 'main',
-        hint: 'Counted in P&L',
+        hint: 'Billed on invoices',
       },
       {
         label: 'GST',

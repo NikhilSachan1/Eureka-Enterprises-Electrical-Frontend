@@ -62,6 +62,8 @@ export interface IProfitabilityInvoiceRow {
   invoiceAmount: number;
   settledAmount: number;
   outstandingAmount: number;
+  /** Bank money against the invoice that counts in the P&L (invoice GST taken off first). */
+  countedAmount: number;
   status: TInvoiceSettlement;
   /** GST on this invoice is held until it is released / received separately. */
   isGstHold: boolean;
@@ -76,4 +78,5 @@ export interface IProfitabilityInvoiceTotals {
   invoiceAmount: number;
   settledAmount: number;
   outstandingAmount: number;
+  countedAmount: number;
 }
