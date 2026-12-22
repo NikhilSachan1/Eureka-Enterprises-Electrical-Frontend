@@ -36,6 +36,8 @@ export const CONFIGURATION_KEYS = {
   EMPLOYEE: {
     GENDERS: 'genders',
     EMPLOYMENT_TYPES: 'employee_types',
+    /** Json: the company's notice period and probation. */
+    NOTICE_AND_PROBATION: 'notice_and_probation',
     EMPLOYEE_STATUS: 'employee_status_dropdown',
     DESIGNATIONS: 'designations',
     DEGREES: 'degrees',

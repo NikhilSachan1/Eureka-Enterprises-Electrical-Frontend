@@ -70,6 +70,19 @@ export const APP_PERMISSION = {
     TABLE_VIEW: 'recruitment.mcq.view-list',
     MANAGE: 'recruitment.mcq.manage',
   },
+  RESIGNATION: {
+    /** The "My Resignation" page. */
+    SUBMIT_OWN: 'resignation.submit-own',
+    TABLE_VIEW: 'resignation.view-list',
+    MANAGE: 'resignation.manage',
+  },
+  /** Full and final settlement: prepare, approve and pay can be three different people. */
+  FINAL_SETTLEMENT: {
+    TABLE_VIEW: 'final-settlement.view-list',
+    MANAGE: 'final-settlement.manage',
+    PAY: 'final-settlement.pay',
+    CLOSE: 'final-settlement.close',
+  },
   COMPANY_POLICY: {
     MANAGE: 'company-policy.manage',
   },

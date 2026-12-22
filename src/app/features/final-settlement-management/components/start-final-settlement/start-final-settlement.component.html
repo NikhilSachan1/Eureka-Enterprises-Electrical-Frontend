@@ -1,0 +1,10 @@
+@if (isLoading()) {
+  <app-section-loader />
+} @else if (form) {
+  <form [formGroup]="form.formGroup">
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.userId"
+    />
+  </form>
+}

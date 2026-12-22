@@ -153,6 +153,13 @@ export interface IJobApplicationCardNote {
 }
 
 /** One step on a card's timeline: what happened, when, and who did it. */
+export interface IJobApplicationHistoryStep extends IJobApplicationCardStep {
+  iconBox: string;
+  /** Over the note, when it is more than a remark. */
+  noteLabel: string | null;
+  note: string | null;
+}
+
 export interface IJobApplicationCardStep {
   label: string;
   icon: string;

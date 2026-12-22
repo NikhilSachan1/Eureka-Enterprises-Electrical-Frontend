@@ -9,12 +9,16 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { finalize, take } from 'rxjs';
 import { FormBase } from '@shared/base/form.base';
-import { ConfirmationDialogService } from '@shared/services';
+import {
+  AppConfigurationService,
+  ConfirmationDialogService,
+} from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { StatusPillJobApplicationComponent } from '@features/recruitment-shared/components/status-pill-job-application/status-pill-job-application.component';
 import { JobApplicationOfferService } from '../../services/job-application-offer.service';
+import { NOTICE_POLICY_CONFIG_VALUE } from '../../config/notice-policy.config';
 import { buildAmendOfferJobApplicationFormConfig } from '../../config/form/amend-offer-job-application.config';
 import { JOB_APPLICATION_OFFER_MESSAGES } from '../../constants/job-application-offer.constants';
 import {
@@ -24,6 +28,7 @@ import {
 import {
   IAmendOfferForm,
   IJobApplicationOfferTarget,
+  INoticePolicy,
 } from '../../types/job-application-offer.interface';
 
 /** Dialog body for changing an accepted offer's role, dates, probation and notice, with the reason. */
@@ -45,6 +50,7 @@ export class AmendOfferJobApplicationComponent
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
   );
+  private readonly appConfigurationService = inject(AppConfigurationService);
 
   protected readonly selectedRecord =
     input.required<IJobApplicationOfferTarget[]>();
@@ -53,18 +59,31 @@ export class AmendOfferJobApplicationComponent
   protected readonly messages = JOB_APPLICATION_OFFER_MESSAGES;
   protected readonly target = computed(() => this.selectedRecord()[0]);
   protected readonly showProbation = signal(false);
+  protected readonly isFormReady = signal(false);
 
   ngOnInit(): void {
+    this.appConfigurationService
+      .afterTouchedConfiguration(() =>
+        this.appConfigurationService.configurationValue(
+          NOTICE_POLICY_CONFIG_VALUE
+        )()
+      )
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(policy => this.buildForm(policy));
+  }
+
+  private buildForm(policy: INoticePolicy | null): void {
     const { offerDto } = this.target();
     this.form = this.formService.createForm<IAmendOfferForm>(
       buildAmendOfferJobApplicationFormConfig(),
       {
         destroyRef: this.destroyRef,
-        defaultValues: offerDto ? amendOfferFormValues(offerDto) : {},
+        defaultValues: offerDto ? amendOfferFormValues(offerDto, policy) : {},
       }
     );
     const probation = this.form.formGroup.get('isProbation');
     this.showProbation.set(probation?.value === true);
+    this.isFormReady.set(true);
     probation?.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(value => this.showProbation.set(value === true));

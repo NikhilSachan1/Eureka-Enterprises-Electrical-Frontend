@@ -4,7 +4,11 @@ import {
   IExpenseGetBaseResponseDto,
   IExpenseGetResponseDto,
 } from '@features/expense-management/types/expense.dto';
-import { disableExpenseWhenNotPendingApproval } from '@features/expense-management/utils';
+import {
+  disableExpenseWhenNotPendingApproval,
+  isRejectedSettlementEntry,
+} from '@features/expense-management/utils';
+import { SETTLEMENT_ENTRY_REASONS } from '@features/expense-management/constants/settlement-entry.constants';
 import { COMMON_BULK_ACTIONS, COMMON_ROW_ACTIONS } from '@shared/config';
 import {
   EApprovalStatus,
@@ -131,13 +135,16 @@ export function buildExpenseTableRowActionsConfig(
       permission: [APP_PERMISSION.EXPENSE.APPROVE],
       disableWhen: (row: IExpenseGetBaseResponseDto) =>
         row.approvalStatus.toLowerCase() === EApprovalStatus.APPROVED ||
+        isRejectedSettlementEntry(row) ||
         isRecordCreator(row.createdBy, loggedInUserId),
       disableReason: (row: IExpenseGetBaseResponseDto) =>
         row.approvalStatus.toLowerCase() === EApprovalStatus.APPROVED
           ? 'Expense is already approved.'
-          : isRecordCreator(row.createdBy, loggedInUserId)
-            ? 'You cannot approve your own added expense.'
-            : undefined,
+          : isRejectedSettlementEntry(row)
+            ? SETTLEMENT_ENTRY_REASONS.ONE
+            : isRecordCreator(row.createdBy, loggedInUserId)
+              ? 'You cannot approve your own added expense.'
+              : undefined,
     },
     {
       ...COMMON_ROW_ACTIONS.REJECT,
@@ -183,13 +190,16 @@ export function buildExpenseTableBulkActionsConfig(
       permission: [APP_PERMISSION.EXPENSE.APPROVE],
       disableWhen: (row: IExpenseGetBaseResponseDto) =>
         row.approvalStatus.toLowerCase() === EApprovalStatus.APPROVED ||
+        isRejectedSettlementEntry(row) ||
         isRecordCreator(row.createdBy, loggedInUserId),
       disableReason: (row: IExpenseGetBaseResponseDto) =>
         row.approvalStatus.toLowerCase() === EApprovalStatus.APPROVED
           ? 'Some of the selected expenses are already approved.'
-          : isRecordCreator(row.createdBy, loggedInUserId)
-            ? 'You cannot approve your own added expenses.'
-            : undefined,
+          : isRejectedSettlementEntry(row)
+            ? SETTLEMENT_ENTRY_REASONS.MANY
+            : isRecordCreator(row.createdBy, loggedInUserId)
+              ? 'You cannot approve your own added expenses.'
+              : undefined,
     },
     {
       ...COMMON_BULK_ACTIONS.REJECT,

@@ -28,6 +28,7 @@ import {
   getMappedValueFromArrayOfObjects,
   mapPaidFromAccountToBankDetails,
 } from '@shared/utility';
+import { expenseCategoryLabel } from '@features/expense-management/utils/expense-category.util';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { AppPermissionService } from '@core/services';
@@ -103,7 +104,7 @@ export class GetExpenseDetailComponent extends DrawerDetailBase {
         },
         {
           label: 'Category',
-          value: getMappedValueFromArrayOfObjects(
+          value: expenseCategoryLabel(
             this.appConfigurationService.expenseCategories(),
             record.category
           ),

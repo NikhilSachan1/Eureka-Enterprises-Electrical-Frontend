@@ -15,12 +15,9 @@ export const JOB_APPLICATION_OFFER_LIMITS = {
   MAX_MONTHLY_AMOUNT: 10_000_000,
 } as const;
 
-/** What a new offer starts with. */
+/** What a new offer starts with; notice and probation come from the configuration. */
 export const JOB_APPLICATION_OFFER_DEFAULTS = {
   VALID_DAYS: 7,
-  NOTICE_DAYS: 30,
-  PROBATION_MONTHS: 6,
-  PROBATION_NOTICE_DAYS: 15,
 } as const;
 
 /** Step numbers of the offer page. */

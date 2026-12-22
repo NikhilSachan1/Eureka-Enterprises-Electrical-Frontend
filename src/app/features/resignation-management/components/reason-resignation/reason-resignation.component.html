@@ -1,0 +1,13 @@
+@if (form) {
+  <div class="flex flex-col gap-4">
+    @if (hrRecord(); as record) {
+      <app-summary-resignation [resignation]="record" />
+    }
+    <form [formGroup]="form.formGroup">
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.reason"
+      />
+    </form>
+  </div>
+}

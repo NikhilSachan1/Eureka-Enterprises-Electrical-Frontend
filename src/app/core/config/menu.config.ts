@@ -431,6 +431,38 @@ export const appMenu: ApplicationMenu = {
           ],
         },
         {
+          label: 'Resignation',
+          icon: ICONS.EMPLOYEE.RESIGNATION,
+          basePath: ROUTE_BASE_PATHS.RESIGNATION,
+          children: [
+            {
+              label: 'My Resignation',
+              icon: ICONS.COMMON.USER,
+              routerLink: ROUTES.RESIGNATION.MINE,
+              permission: [APP_PERMISSION.RESIGNATION.SUBMIT_OWN],
+            },
+            {
+              label: 'Resignation List',
+              icon: ICONS.COMMON.VIEW,
+              routerLink: ROUTES.RESIGNATION.LIST,
+              permission: [APP_PERMISSION.RESIGNATION.TABLE_VIEW],
+            },
+          ],
+        },
+        {
+          label: 'Full and Final',
+          icon: ICONS.EMPLOYEE.FINAL_SETTLEMENT,
+          basePath: ROUTE_BASE_PATHS.FINAL_SETTLEMENT,
+          children: [
+            {
+              label: 'Settlement List',
+              icon: ICONS.COMMON.VIEW,
+              routerLink: ROUTES.FINAL_SETTLEMENT.LIST,
+              permission: [APP_PERMISSION.FINAL_SETTLEMENT.TABLE_VIEW],
+            },
+          ],
+        },
+        {
           label: 'Company Policy',
           icon: ICONS.COMMON.BOOK,
           basePath: ROUTE_BASE_PATHS.COMPANY_POLICY,

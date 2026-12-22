@@ -1,0 +1,18 @@
+<section class="h-full rounded-xl border border-border bg-bg-paper shadow-sm">
+  <h3 class="m-0 border-b border-border px-5 py-4 text-base font-semibold text-content">{{ text.TITLE }}</h3>
+  <ol class="m-0 flex list-none flex-col gap-4 p-5">
+    @for (step of text.LIST; track step.title) {
+      <li class="flex gap-3">
+        <span
+          class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-bold text-primary-600"
+        >
+          {{ $index + 1 }}
+        </span>
+        <div class="min-w-0">
+          <p class="m-0 text-sm font-semibold text-content">{{ step.title }}</p>
+          <p class="m-0 mt-0.5 text-xs text-content-secondary">{{ step.text }}</p>
+        </div>
+      </li>
+    }
+  </ol>
+</section>

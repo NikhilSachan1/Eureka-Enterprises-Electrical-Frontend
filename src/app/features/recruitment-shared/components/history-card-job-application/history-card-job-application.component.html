@@ -1,0 +1,36 @@
+<section class="flex h-full flex-col rounded-xl border border-border bg-bg-paper shadow-sm">
+  <h3 class="m-0 border-b border-border px-5 py-4 text-base font-semibold text-content">{{ title() }}</h3>
+  <!-- Shared timeline, top to bottom -->
+  <app-timeline
+    class="block min-h-0 flex-1 overflow-y-auto px-5 py-4"
+    [config]="timeline()"
+  >
+    <ng-template
+      #marker
+      let-step
+    >
+      <span
+        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+        [ngClass]="step.iconBox"
+      >
+        <i [class]="step.icon + ' text-[11px]'"></i>
+      </span>
+    </ng-template>
+    <ng-template
+      #content
+      let-step
+    >
+      <p class="m-0 text-sm font-semibold text-content">{{ step.label }}</p>
+      <p class="m-0 mt-0.5 break-words text-xs text-content-secondary">{{ step.byName }}</p>
+      <p class="m-0 text-xs text-content-secondary">{{ step.at }}</p>
+      @if (step.note) {
+        <div class="mt-1 text-xs text-content">
+          @if (step.noteLabel) {
+            <p class="m-0 mb-0.5 font-semibold">{{ step.noteLabel }}</p>
+          }
+          <p class="m-0 whitespace-pre-line break-words">{{ step.note }}</p>
+        </div>
+      }
+    </ng-template>
+  </app-timeline>
+</section>

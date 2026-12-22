@@ -18,6 +18,13 @@ export const JobApplicationOfferListResponseSchema = z.array(
   JobApplicationOfferSchema
 );
 
+/** The `notice_and_probation` configuration. */
+export const NoticePolicySchema = z.looseObject({
+  noticeDays: z.number().int().nonnegative(),
+  probationMonths: z.number().int().positive(),
+  probationNoticeDays: z.number().int().nonnegative(),
+});
+
 const optionalText = z
   .string()
   .nullable()

@@ -1,0 +1,28 @@
+@let view = card();
+<app-detail-card-job-application
+  [icon]="icon"
+  [title]="view.title"
+  [subtitle]="view.subtitle"
+  [statusLabel]="view.statusLabel"
+  [statusTone]="view.statusTone"
+  [fields]="view.fields"
+  [flag]="flag()"
+  [steps]="hasHistory() ? view.steps : []"
+  [notes]="hasHistory() ? view.notes : []"
+  [isMuted]="view.isMuted"
+>
+  <ng-container cardActions>
+    @if (resignation().hasLetter) {
+      <app-button
+        [buttonConfig]="buttons.LETTER"
+        (onButtonClick)="openLetter()"
+      />
+    }
+    @if (canWithdraw()) {
+      <app-button
+        [buttonConfig]="buttons.WITHDRAW"
+        (onButtonClick)="withdraw.emit()"
+      />
+    }
+  </ng-container>
+</app-detail-card-job-application>

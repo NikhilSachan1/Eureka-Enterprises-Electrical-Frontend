@@ -1,0 +1,11 @@
+@let view = amount();
+<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 rounded-lg bg-surface-50 px-4 py-3 text-sm">
+  <div class="min-w-0">
+    <p class="m-0 break-words font-semibold text-content">{{ settlement().employee.name }}</p>
+    <p class="m-0 break-words text-xs text-content-secondary">{{ info() }}</p>
+  </div>
+  <div class="text-right">
+    <p class="m-0 font-semibold text-content">{{ view.amount }}</p>
+    <p class="m-0 text-xs text-content-secondary">{{ view.info }}</p>
+  </div>
+</div>

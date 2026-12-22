@@ -1,0 +1,43 @@
+@if (form) {
+  <div class="flex flex-col gap-4">
+    <app-summary-resignation [resignation]="target()" />
+
+    <form
+      [formGroup]="form.formGroup"
+      class="@container flex flex-col gap-4"
+    >
+      <div class="grid grid-cols-1 gap-4 @md:grid-cols-2">
+        <app-input-field
+          [formGroup]="form.formGroup"
+          [inputFieldConfig]="form.fieldConfigs.lastWorkingDate"
+        />
+        @if (hasNotice()) {
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.noticeDays"
+          />
+        }
+      </div>
+
+      @if (notice(); as notice) {
+        <p
+          class="m-0 rounded-md px-3 py-2 text-xs"
+          [ngClass]="notice.isShort ? 'bg-amber-50 text-amber-900' : 'bg-green-50 text-green-800'"
+        >
+          {{ notice.text }}
+        </p>
+        @if (notice.isShort) {
+          <app-input-field
+            [formGroup]="form.formGroup"
+            [inputFieldConfig]="form.fieldConfigs.shortNoticeAction"
+          />
+        }
+      }
+
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.note"
+      />
+    </form>
+  </div>
+}

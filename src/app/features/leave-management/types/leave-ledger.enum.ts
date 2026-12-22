@@ -6,4 +6,5 @@ export enum ELeaveLedgerEntryType {
   LEAVE_DEBIT = 'leave_debit',
   LEAVE_REVERSAL = 'leave_reversal',
   LWP_CONVERSION = 'lwp_conversion',
+  EXIT_ENCASHMENT = 'exit_encashment',
 }

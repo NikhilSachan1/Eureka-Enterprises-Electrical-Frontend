@@ -61,6 +61,7 @@ import {
   applyGroupMetricValueLoading,
   getMappedValueFromArrayOfObjects,
 } from '@shared/utility';
+import { expenseCategoryLabel } from '@features/expense-management/utils/expense-category.util';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { CurrencyPipe } from '@angular/common';
@@ -214,7 +215,7 @@ export class GetExpenseComponent implements OnInit {
         ),
         employeeName: `${record.user.firstName} ${record.user.lastName}`,
         employeeCode: record.user.employeeId,
-        expenseType: getMappedValueFromArrayOfObjects(
+        expenseType: expenseCategoryLabel(
           this.appConfigurationService.expenseCategories(),
           record.category
         ),
@@ -426,7 +427,7 @@ export class GetExpenseComponent implements OnInit {
       },
       {
         label: 'Category',
-        value: getMappedValueFromArrayOfObjects(
+        value: expenseCategoryLabel(
           this.appConfigurationService.expenseCategories(),
           selectedRow.category
         ),
