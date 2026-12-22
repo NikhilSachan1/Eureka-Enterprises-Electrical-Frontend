@@ -1,0 +1,86 @@
+@let view = step();
+<div class="border-t border-border">
+  <button
+    type="button"
+    class="flex w-full items-center gap-3 border-0 bg-transparent px-5 py-3.5 text-left"
+    [ngClass]="canOpen() ? 'cursor-pointer hover:bg-surface-50' : 'cursor-default'"
+    [attr.aria-expanded]="canOpen() ? isOpen() : null"
+    [disabled]="!canOpen()"
+    (click)="toggled.emit()"
+  >
+    <span
+      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+      [ngClass]="marker().box"
+    >
+      <i [class]="marker().icon"></i>
+    </span>
+    <span class="min-w-0 flex-1">
+      <span class="block text-sm font-semibold text-content">{{ view.label }}</span>
+      @if (view.summary) {
+        <span class="mt-0.5 block break-words text-xs text-content-secondary">{{ view.summary }}</span>
+      }
+    </span>
+    @if (!view.isDone) {
+      <app-status-pill-job-application
+        class="shrink-0"
+        [label]="view.status.label"
+        [tone]="view.status.tone"
+      />
+    }
+    @if (canOpen()) {
+      <i
+        class="shrink-0 text-xs text-content-secondary transition-transform"
+        [class.rotate-180]="isOpen()"
+        [ngClass]="icons.COMMON.CHEVRON_DOWN"
+      ></i>
+    }
+  </button>
+  @if (isOpen() && canOpen()) {
+    <div class="mx-5 mb-5 rounded-xl bg-surface-50 p-4 sm:ml-[4.25rem]">
+      @if (view.money; as money) {
+        <app-money-final-settlement [money]="money" />
+      } @else if (view.items.length) {
+        <ul class="m-0 grid max-h-96 list-none grid-cols-1 gap-3 overflow-y-auto p-0 sm:grid-cols-2">
+          @for (item of view.items; track item.id) {
+            <li class="flex items-center gap-3 rounded-lg border border-border bg-bg-paper px-4 py-3">
+              <i
+                class="shrink-0 text-base text-primary-600"
+                [ngClass]="view.icon"
+              ></i>
+              <div class="min-w-0 flex-1">
+                <p class="m-0 break-words text-sm font-medium text-content">{{ item.title }}</p>
+                @if (item.subtitle) {
+                  <p class="m-0 mt-0.5 break-words text-xs text-content-secondary">{{ item.subtitle }}</p>
+                }
+              </div>
+              @if (item.status) {
+                <app-status-pill-job-application
+                  class="shrink-0"
+                  [label]="item.status.label"
+                  [tone]="item.status.tone"
+                />
+              }
+            </li>
+          }
+        </ul>
+      }
+      <div
+        class="flex flex-wrap gap-3 sm:justify-end"
+        [class.mt-4]="view.money || view.items.length"
+      >
+        @if (link(); as target) {
+          <app-button
+            [buttonConfig]="target.button"
+            (onButtonClick)="linkOpened.emit(target)"
+          />
+        }
+        @for (item of actions(); track item.action) {
+          <app-button
+            [buttonConfig]="item.button"
+            (onButtonClick)="actionOpened.emit(item.action)"
+          />
+        }
+      </div>
+    </div>
+  }
+</div>

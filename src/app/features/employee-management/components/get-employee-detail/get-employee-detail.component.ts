@@ -25,7 +25,8 @@ import {
 import { DrawerDetailBase } from '@shared/base/drawer-detail.base';
 import { ICONS, ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
 import { DRAWER_DATA } from '@shared/constants/drawer.constants';
-import { EMPLOYEE_MESSAGES } from '../../constants';
+import { EMPLOYEE_MESSAGES, EMPLOYMENT_HISTORY_TEXT } from '../../constants';
+import { EmploymentHistoryEmployeeComponent } from '../employment-history-employee/employment-history-employee.component';
 import {
   EDataType,
   ETabMode,
@@ -73,6 +74,7 @@ import { IPageHeaderConfig } from '@shared/types/page-header/page-header-config.
     ButtonComponent,
     ImageComponent,
     PageHeaderComponent,
+    EmploymentHistoryEmployeeComponent,
   ],
   templateUrl: './get-employee-detail.component.html',
   styleUrl: './get-employee-detail.component.scss',
@@ -584,8 +586,28 @@ export class GetEmployeeDetailComponent extends DrawerDetailBase {
         label: 'Documents',
         icon: this.icons.COMMON.FILE,
       },
+      // HR only: every time the employee worked here. Not on the employee's own profile.
+      ...(this.isRouteMode
+        ? []
+        : [
+            {
+              route: 'history',
+              label: EMPLOYMENT_HISTORY_TEXT.TAB,
+              icon: this.icons.COMMON.HISTORY,
+            },
+          ]),
     ];
   }
+
+  /** The employee this drawer shows. */
+  protected get employeeId(): string {
+    return this.drawerData?.employee.id ?? '';
+  }
+
+  /** The History tab comes after the profile cards. */
+  protected readonly historyTabIndex = computed(
+    () => this._employeeDetails()?.employeeDetail.length ?? -1
+  );
 
   protected viewAttachment(fileKeys: string[]): void {
     if (fileKeys.length === 0) {
@@ -631,18 +653,6 @@ export class GetEmployeeDetailComponent extends DrawerDetailBase {
 
   protected onTabChanged(event: ITabChange): void {
     this.activeTabIndex.set(event.index);
-  }
-
-  override onDrawerHide(): void {
-    const currentUrl = this.router.url;
-    const urlTree = this.router.parseUrl(currentUrl);
-
-    if (urlTree.queryParams && 'tab' in urlTree.queryParams) {
-      delete urlTree.queryParams['tab'];
-      void this.router.navigateByUrl(urlTree, { replaceUrl: true });
-    }
-
-    super.onDrawerHide();
   }
 
   private getPageHeaderConfig(): IPageHeaderConfig {

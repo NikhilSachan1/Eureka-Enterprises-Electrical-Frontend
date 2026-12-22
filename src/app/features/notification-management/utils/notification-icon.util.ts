@@ -25,8 +25,6 @@ export function getNotificationReferenceIcon(
       return ICONS.COMMON.BOOK;
     case 'celebration':
       return ICONS.COMMON.GIFT;
-    case 'fnf':
-      return ICONS.COMMON.USERS;
     default:
       return ICONS.COMMON.BELL;
   }

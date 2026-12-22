@@ -6,8 +6,6 @@ import { catchError, Observable, tap, throwError } from 'rxjs';
 import {
   IEmployeeAddFormDto,
   IEmployeeAddResponseDto,
-  IEmployeeChangeStatusFormDto,
-  IEmployeeChangeStatusResponseDto,
   IEmployeeDeleteFormDto,
   IEmployeeDeleteResponseDto,
   IEmployeeDetailGetRequestDto,
@@ -20,6 +18,9 @@ import {
   IEmployeeIdCardGetResponseDto,
   IEmployeePublicIdCardGetResponseDto,
   IEmployeeResetPasswordFormDto,
+  IEmploymentHistoryResponseDto,
+  IEmployeeRejoinRequestDto,
+  IEmployeeRejoinResponseDto,
   IEmployeeResetPasswordResponseDto,
   IEmployeeSendPasswordLinkFormDto,
   IEmployeeSendPasswordLinkResponseDto,
@@ -28,8 +29,9 @@ import { API_ROUTES } from '@core/constants/api.constants';
 import {
   EmployeeAddRequestSchema,
   EmployeeAddResponseSchema,
-  EmployeeChangeStatusRequestSchema,
-  EmployeeChangeStatusResponseSchema,
+  EmploymentHistoryResponseSchema,
+  EmployeeRejoinRequestSchema,
+  EmployeeRejoinResponseSchema,
   EmployeeDeleteRequestSchema,
   EmployeeDeleteResponseSchema,
   EmployeeDetailGetResponseSchema,
@@ -115,41 +117,29 @@ export class EmployeeService {
       );
   }
 
-  changeEmployeeStatus(
-    formData: IEmployeeChangeStatusFormDto,
+  /** Every time the employee worked here, the latest first. */
+  getEmploymentHistory(
     employeeId: string
-  ): Observable<IEmployeeChangeStatusResponseDto> {
-    this.logger.logUserAction('Change Employee Status Request');
+  ): Observable<IEmploymentHistoryResponseDto> {
+    return this.apiService.getValidated(
+      API_ROUTES.EMPLOYEE.EMPLOYMENT_HISTORY(employeeId),
+      { response: EmploymentHistoryResponseSchema }
+    );
+  }
 
-    return this.apiService
-      .patchValidated(
-        API_ROUTES.EMPLOYEE.EDIT(employeeId),
-        {
-          response: EmployeeChangeStatusResponseSchema,
-          request: EmployeeChangeStatusRequestSchema,
-        },
-        formData,
-        { multipart: true }
-      )
-      .pipe(
-        tap((response: IEmployeeChangeStatusResponseDto) => {
-          this.logger.logUserAction(
-            'Change Employee Status Response',
-            response
-          );
-        }),
-        catchError(error => {
-          if (error?.name === 'ZodError') {
-            this.logger.logDtoValidationErrors(
-              'Change Employee Status Error',
-              error
-            );
-          } else {
-            this.logger.logUserAction('Change Employee Status Error', error);
-          }
-          return throwError(() => error);
-        })
-      );
+  /** Bring an archived employee back, from a new joining date. */
+  rejoinEmployee(
+    body: IEmployeeRejoinRequestDto,
+    employeeId: string
+  ): Observable<IEmployeeRejoinResponseDto> {
+    return this.apiService.postValidated(
+      API_ROUTES.EMPLOYEE.REJOIN(employeeId),
+      {
+        response: EmployeeRejoinResponseSchema,
+        request: EmployeeRejoinRequestSchema,
+      },
+      body
+    );
   }
 
   deleteEmployee(

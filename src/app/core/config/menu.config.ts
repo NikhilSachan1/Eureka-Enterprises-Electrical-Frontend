@@ -431,17 +431,36 @@ export const appMenu: ApplicationMenu = {
           ],
         },
         {
-          label: 'Company Policy',
-          icon: ICONS.COMMON.BOOK,
-          basePath: ROUTE_BASE_PATHS.COMPANY_POLICY,
+          label: 'Resignation',
+          icon: ICONS.EMPLOYEE.RESIGNATION,
+          basePath: ROUTE_BASE_PATHS.RESIGNATION,
+          collapseSingleChild: true,
           children: [
             {
-              label: 'Manage Policies',
-              icon: ICONS.SETTINGS.COG,
-              routerLink: ROUTES.COMPANY_POLICY.MANAGE,
-              permission: [APP_PERMISSION.COMPANY_POLICY.MANAGE],
+              label: 'My Resignation',
+              icon: ICONS.COMMON.USER,
+              routerLink: ROUTES.RESIGNATION.MINE,
+              permission: [APP_PERMISSION.RESIGNATION.SUBMIT_OWN],
+            },
+            {
+              label: 'Resignation List',
+              icon: ICONS.COMMON.VIEW,
+              routerLink: ROUTES.RESIGNATION.LIST,
+              permission: [APP_PERMISSION.RESIGNATION.TABLE_VIEW],
             },
           ],
+        },
+        {
+          label: 'Full and Final',
+          icon: ICONS.EMPLOYEE.FINAL_SETTLEMENT,
+          routerLink: ROUTE_BASE_PATHS.FINAL_SETTLEMENT,
+          permission: [APP_PERMISSION.FINAL_SETTLEMENT.TABLE_VIEW],
+        },
+        {
+          label: 'Company Policy',
+          icon: ICONS.COMMON.BOOK,
+          routerLink: `${ROUTE_BASE_PATHS.COMPANY_POLICY}/${ROUTES.COMPANY_POLICY.MANAGE}`,
+          permission: [APP_PERMISSION.COMPANY_POLICY.MANAGE],
         },
         {
           label: 'Payment Hub',

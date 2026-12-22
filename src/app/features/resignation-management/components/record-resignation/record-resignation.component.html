@@ -1,0 +1,31 @@
+@if (isLoading()) {
+  <app-section-loader />
+} @else if (form) {
+  <form
+    [formGroup]="form.formGroup"
+    class="@container flex flex-col gap-4"
+  >
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.userId"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.reason"
+    />
+    <div class="grid grid-cols-1 gap-4 @md:grid-cols-2">
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.submittedOn"
+      />
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.requestedLastDate"
+      />
+    </div>
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.note"
+    />
+  </form>
+}

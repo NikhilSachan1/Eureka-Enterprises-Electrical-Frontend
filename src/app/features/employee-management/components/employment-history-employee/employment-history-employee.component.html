@@ -1,0 +1,56 @@
+<section class="flex flex-col gap-3">
+  <p class="m-0 text-sm text-content-secondary">{{ TEXT.HINT }}</p>
+
+  @if (isLoading()) {
+    @for (row of [1, 2]; track row) {
+      <app-skeleton
+        [variant]="ESkeletonVariant.BLOCK"
+        height="6rem"
+      />
+    }
+  } @else if (hasError()) {
+    <p class="m-0 text-sm text-red-700">{{ TEXT.ERROR }}</p>
+  } @else {
+    @for (card of cards(); track $index) {
+      <article class="rounded-lg border border-border bg-surface-0 p-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <h3 class="m-0 text-sm font-semibold">{{ card.title }}</h3>
+          <span
+            class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+            [ngClass]="card.statePill"
+          >
+            {{ card.stateLabel }}
+          </span>
+        </div>
+
+        @if (card.lines.length) {
+          <ul class="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+            @for (line of card.lines; track $index) {
+              <li class="flex items-start gap-2 text-sm">
+                <i
+                  [class]="`${line.icon} mt-0.5 text-content-secondary`"
+                  aria-hidden="true"
+                ></i>
+                <div class="flex flex-col">
+                  <span>{{ line.text }}</span>
+                  @if (line.meta) {
+                    <span class="text-xs text-content-secondary">{{ line.meta }}</span>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (card.settlementId && canOpenSettlement()) {
+          <div class="mt-3 flex justify-end">
+            <app-button
+              [buttonConfig]="OPEN_BUTTON"
+              (onButtonClick)="openSettlement(card.settlementId)"
+            />
+          </div>
+        }
+      </article>
+    }
+  }
+</section>

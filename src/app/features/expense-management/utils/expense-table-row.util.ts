@@ -1,5 +1,6 @@
 import { IExpenseGetBaseResponseDto } from '@features/expense-management/types/expense.dto';
 import { EApprovalStatus } from '@shared/types';
+import { SETTLEMENT_ENTRY_CATEGORIES } from '../constants/settlement-entry.constants';
 
 /**
  * Normalizes approval status from API/UI (e.g. `Pending` vs `pending`) for comparison.
@@ -16,6 +17,20 @@ export function normalizeExpenseApprovalStatus(
 export function isExpenseApprovalPending(approvalStatus: string): boolean {
   return (
     normalizeExpenseApprovalStatus(approvalStatus) === EApprovalStatus.PENDING
+  );
+}
+
+/**
+ * `true` for a rejected leave, notice or salary entry of a full and final settlement: it is added
+ * again from the settlement, never approved again.
+ */
+export function isRejectedSettlementEntry(
+  row: IExpenseGetBaseResponseDto
+): boolean {
+  return (
+    normalizeExpenseApprovalStatus(row.approvalStatus) ===
+      EApprovalStatus.REJECTED &&
+    SETTLEMENT_ENTRY_CATEGORIES.includes(row.category)
   );
 }
 

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { finalize, forkJoin, of } from 'rxjs';
+import { finalize, forkJoin, of, take } from 'rxjs';
 import { FormBase } from '@shared/base/form.base';
 import {
   AppConfigurationService,
@@ -29,6 +29,7 @@ import {
   buildSendOfferJobApplicationFormConfig,
   SEND_OFFER_STEPPER_CONFIG,
 } from '../../config/form/send-offer-job-application.config';
+import { NOTICE_POLICY_CONFIG_VALUE } from '../../config/notice-policy.config';
 import {
   JOB_APPLICATION_OFFER_PAGE_TEXT,
   JOB_APPLICATION_OFFER_STEP,
@@ -133,13 +134,20 @@ export class SendOfferJobApplicationComponent
       offers: reviseId
         ? this.offerService.getOffers(this.applicationId())
         : of([]),
+      policy: this.appConfigurationService
+        .afterTouchedConfiguration(() =>
+          this.appConfigurationService.configurationValue(
+            NOTICE_POLICY_CONFIG_VALUE
+          )()
+        )
+        .pipe(take(1)),
     })
       .pipe(
         finalize(() => this.isLoading.set(false)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: ({ detail, offers }) => {
+        next: ({ detail, offers, policy }) => {
           const offer = reviseId
             ? offers.find(item => item.id === reviseId)
             : undefined;
@@ -151,10 +159,11 @@ export class SendOfferJobApplicationComponent
           this.candidate.set(toOfferCandidateCard(detail));
           this.revising.set(offer ? toJobApplicationOfferView(offer) : null);
           const values = offer
-            ? reviseOfferFormValues(offer)
+            ? reviseOfferFormValues(offer, policy)
             : newOfferFormValues(
                 detail.job.designation ?? null,
-                detail.job.location
+                detail.job.location,
+                policy
               );
           this.buildForm(!!offer, values);
         },

@@ -178,6 +178,20 @@ export const routes: Routes = [
           ),
       },
       {
+        path: ROUTE_BASE_PATHS.RESIGNATION,
+        loadChildren: () =>
+          import('./features/resignation-management/resignation.routes').then(
+            m => m.RESIGNATION_MANAGEMENT_ROUTES
+          ),
+      },
+      {
+        path: ROUTE_BASE_PATHS.FINAL_SETTLEMENT,
+        loadChildren: () =>
+          import(
+            './features/final-settlement-management/final-settlement.routes'
+          ).then(m => m.FINAL_SETTLEMENT_MANAGEMENT_ROUTES),
+      },
+      {
         path: ROUTE_BASE_PATHS.COMPANY_POLICY,
         loadChildren: () =>
           import(

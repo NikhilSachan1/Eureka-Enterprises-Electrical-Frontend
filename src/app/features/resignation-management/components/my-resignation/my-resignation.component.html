@@ -1,0 +1,61 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+
+@if (panel(); as panel) {
+  <div class="flex flex-col gap-6">
+    @if (panel.current; as current) {
+      <!-- The history is as high as the left side, and scrolls when it is longer -->
+      <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div class="flex min-w-0 flex-col gap-5">
+          <app-card-resignation
+            [resignation]="current"
+            [isMine]="true"
+            [hasHistory]="false"
+            [flag]="countdown()"
+            [canWithdraw]="panel.canWithdraw"
+            (withdraw)="onWithdraw(current)"
+          />
+          @if (panel.settlement; as settlement) {
+            <app-own-settlement-resignation [settlement]="settlement" />
+          } @else if (panel.canWithdraw) {
+            <app-next-steps-resignation />
+          }
+        </div>
+        <div class="min-w-0 xl:relative xl:min-h-80">
+          <app-history-card-job-application
+            class="xl:absolute xl:inset-0"
+            [title]="text.HISTORY"
+            [steps]="history()"
+          />
+        </div>
+      </div>
+    } @else if (panel.canSubmit) {
+      <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <app-submit-resignation
+          [panel]="panel"
+          (submitted)="load()"
+        />
+        <app-next-steps-resignation />
+      </div>
+    } @else {
+      <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+        <app-empty-messages
+          [icon]="icon"
+          [title]="text.LEAVING_TITLE"
+          [description]="text.LEAVING_TEXT"
+        />
+      </section>
+    }
+
+    @if (panel.past.length) {
+      <section class="flex flex-col gap-3">
+        <h2 class="m-0 text-sm font-semibold text-content">{{ text.PAST }}</h2>
+        @for (item of panel.past; track item.id) {
+          <app-card-resignation
+            [resignation]="item"
+            [isMine]="true"
+          />
+        }
+      </section>
+    }
+  </div>
+}

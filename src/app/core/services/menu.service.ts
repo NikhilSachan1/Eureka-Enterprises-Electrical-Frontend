@@ -104,6 +104,24 @@ export class MenuService {
             }
           }
 
+          const [onlyChild] = filteredChildren;
+          if (
+            item.collapseSingleChild &&
+            filteredChildren.length === 1 &&
+            onlyChild.routerLink &&
+            !onlyChild.children?.length
+          ) {
+            return {
+              label: item.label,
+              icon: item.icon,
+              routerLink: this.buildMenuRouterLink(
+                onlyChild.routerLink,
+                item.basePath
+              ),
+              permission: onlyChild.permission,
+            };
+          }
+
           // Return item with filtered children
           return {
             ...item,

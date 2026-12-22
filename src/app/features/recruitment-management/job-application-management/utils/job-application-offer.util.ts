@@ -30,6 +30,7 @@ import {
   IAmendOfferForm,
   IJobApplicationOfferSummaryItem,
   IJobApplicationOfferView,
+  INoticePolicy,
   ISendOfferForm,
 } from '../types/job-application-offer.interface';
 
@@ -108,23 +109,25 @@ const futureDay = (day: string): Date | null => {
 /** A new offer: the job's title and place, default dates and terms, no salary yet. */
 export const newOfferFormValues = (
   designation: string | null,
-  workLocation: string | null
+  workLocation: string | null,
+  policy: INoticePolicy | null
 ): Partial<ISendOfferForm> => ({
   designation,
   workLocation,
   joiningDate: null,
   validUntil: addDays(startOfToday(), DEFAULTS.VALID_DAYS),
   isProbation: true,
-  probationMonths: DEFAULTS.PROBATION_MONTHS,
-  probationNoticeDays: DEFAULTS.PROBATION_NOTICE_DAYS,
-  noticePeriodDays: DEFAULTS.NOTICE_DAYS,
+  probationMonths: policy?.probationMonths ?? null,
+  probationNoticeDays: policy?.probationNoticeDays ?? null,
+  noticePeriodDays: policy?.noticeDays ?? null,
   pfApplicable: true,
   note: null,
 });
 
 /** A revision starts from the version being replaced; dates already gone are cleared. */
 export const reviseOfferFormValues = (
-  offer: IJobApplicationOfferDto
+  offer: IJobApplicationOfferDto,
+  policy: INoticePolicy | null
 ): Partial<ISendOfferForm> => {
   const { salary } = offer;
   return {
@@ -135,9 +138,9 @@ export const reviseOfferFormValues = (
       futureDay(offer.validUntil) ??
       addDays(startOfToday(), DEFAULTS.VALID_DAYS),
     isProbation: offer.isProbation,
-    probationMonths: offer.probationMonths ?? DEFAULTS.PROBATION_MONTHS,
+    probationMonths: offer.probationMonths ?? policy?.probationMonths ?? null,
     probationNoticeDays:
-      offer.probationNoticeDays ?? DEFAULTS.PROBATION_NOTICE_DAYS,
+      offer.probationNoticeDays ?? policy?.probationNoticeDays ?? null,
     noticePeriodDays: offer.noticePeriodDays,
     grossSalary: deriveGrossFromEarnings(
       salary.basicSalary,
@@ -154,15 +157,16 @@ export const reviseOfferFormValues = (
 
 /** The change-terms dialog starts from the accepted offer as it stands. */
 export const amendOfferFormValues = (
-  offer: IJobApplicationOfferDto
+  offer: IJobApplicationOfferDto,
+  policy: INoticePolicy | null
 ): Partial<IAmendOfferForm> => ({
   designation: offer.designationCode ?? offer.designation,
   workLocation: offer.workLocation,
   joiningDate: futureDay(offer.joiningDate),
   isProbation: offer.isProbation,
-  probationMonths: offer.probationMonths ?? DEFAULTS.PROBATION_MONTHS,
+  probationMonths: offer.probationMonths ?? policy?.probationMonths ?? null,
   probationNoticeDays:
-    offer.probationNoticeDays ?? DEFAULTS.PROBATION_NOTICE_DAYS,
+    offer.probationNoticeDays ?? policy?.probationNoticeDays ?? null,
   noticePeriodDays: offer.noticePeriodDays,
   reason: null,
 });

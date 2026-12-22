@@ -36,6 +36,13 @@ export interface IJobApplicationOfferTarget {
   offerDto?: IJobApplicationOfferDto;
 }
 
+/** The company's notice and probation, from the configuration. */
+export interface INoticePolicy {
+  noticeDays: number;
+  probationMonths: number;
+  probationNoticeDays: number;
+}
+
 /** The send / revise offer page form. Salary is monthly. */
 export interface ISendOfferForm {
   designation: string | null;

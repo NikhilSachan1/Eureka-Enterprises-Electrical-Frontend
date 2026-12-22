@@ -32,6 +32,11 @@ export const API_ROUTES = {
     GET_EMPLOYEE_PROFILE: 'user/me',
     GET_NEXT_EMPLOYEE_ID: 'user/next-employee-id',
     EDIT: (employeeId: string) => `user/${employeeId}`,
+    /** Bring an archived employee back, from a new joining date. */
+    REJOIN: (employeeId: string) => `user/${employeeId}/rejoin`,
+    /** Every time the employee worked here: joined, left, how, rejoined. */
+    EMPLOYMENT_HISTORY: (employeeId: string) =>
+      `user/${employeeId}/employment-history`,
     DELETE: 'user',
     SEND_PASSWORD_LINK: 'user/resend-password-link',
     /** The card itself, with date of birth. */
@@ -628,6 +633,41 @@ export const API_ROUTES = {
     EDIT: (announcementId: string) => `announcement/${announcementId}`,
     DELETE: 'announcement/bulk',
     ACKNOWLEDGE: 'announcement/acknowledge',
+  },
+  RESIGNATION: {
+    LIST: 'resignations',
+    RECORD: 'resignations',
+    TERMINATE: 'resignations/terminate',
+    CANDIDATES: 'resignations/candidates',
+    MINE: 'resignations/me',
+    WITHDRAW: (resignationId: string) =>
+      `resignations/me/${resignationId}/withdraw`,
+    MY_LETTER: (resignationId: string) =>
+      `resignations/me/${resignationId}/letter`,
+    LETTER: (resignationId: string) => `resignations/${resignationId}/letter`,
+    ACCEPT: (resignationId: string) => `resignations/${resignationId}/accept`,
+    REJECT: (resignationId: string) => `resignations/${resignationId}/reject`,
+    CHANGE: (resignationId: string) => `resignations/${resignationId}/change`,
+    CANCEL: (resignationId: string) => `resignations/${resignationId}/cancel`,
+  },
+  FINAL_SETTLEMENT: {
+    LIST: 'final-settlements',
+    START: 'final-settlements',
+    CANDIDATES: 'final-settlements/candidates',
+    DETAIL: (settlementId: string) => `final-settlements/${settlementId}`,
+    OPEN_ITEMS: (settlementId: string) =>
+      `final-settlements/${settlementId}/details`,
+    PAYSLIP: (settlementId: string) =>
+      `final-settlements/${settlementId}/payslip`,
+    EXPENSE_ENTRIES: (settlementId: string, kind: string) =>
+      `final-settlements/${settlementId}/expense-entries/${kind}`,
+    SETTLE_LEDGER: (settlementId: string, ledger: string) =>
+      `final-settlements/${settlementId}/ledgers/${ledger}/settle`,
+    CLOSE: (settlementId: string) => `final-settlements/${settlementId}/close`,
+    CANCEL: (settlementId: string) =>
+      `final-settlements/${settlementId}/cancel`,
+    DOCUMENT: (settlementId: string, document: string) =>
+      `final-settlements/${settlementId}/documents/${document}`,
   },
   COMPANY_POLICY: {
     LIST: 'company-policies',

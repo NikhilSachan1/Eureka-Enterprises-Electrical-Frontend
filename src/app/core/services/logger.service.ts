@@ -71,7 +71,7 @@ export class LoggerService {
    * Log API errors with specific formatting
    */
   logApiError(method: string, url: string, error: IApiErrorResponse): void {
-    const message = `Method: ${method} URL: ${url} - ${error.error.code || 'Unknown'} Error`;
+    const message = `Method: ${method} URL: ${url} - ${error?.error?.code ?? 'Unknown'} Error`;
     this.log('❌ API ERROR', message, error, ELogTypes.ERROR);
   }
 

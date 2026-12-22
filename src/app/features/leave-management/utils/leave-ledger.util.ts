@@ -122,6 +122,19 @@ export const describeLedgerRecord = (
         particularsNote: `${days} · not enough leave earned, salary is cut for these days`,
         icon: 'pi pi-ban',
       };
+    case ELeaveLedgerEntryType.EXIT_ENCASHMENT:
+      if (record.days > 0) {
+        return {
+          particulars: 'Leave left at exit, given back',
+          particularsNote: 'Its payment was rejected in expenses',
+          icon: 'pi pi-replay',
+        };
+      }
+      return {
+        particulars: 'Leave left at exit, paid out',
+        particularsNote: 'Paid in the full and final settlement',
+        icon: 'pi pi-wallet',
+      };
     default:
       return {
         particulars: record.reason ?? 'Adjustment',

@@ -107,3 +107,27 @@ export interface IEmployeeDetailResolverResponse
   extends IEmployeeDetailGetResponseDto {
   preloadedFiles?: IEmployeePreloadedFiles;
 }
+
+/** The rejoin dialog: the day the employee joins again. */
+export interface IEmployeeRejoinForm {
+  dateOfJoining: Date | null;
+  [key: string]: unknown;
+}
+
+/** One line on an employment period card. */
+export interface IEmploymentHistoryLine {
+  icon: string;
+  text: string;
+  /** Who did it and when, under the text. */
+  meta: string | null;
+}
+
+/** One time the employee worked here, ready to show. */
+export interface IEmploymentHistoryCard {
+  title: string;
+  stateLabel: string;
+  statePill: string;
+  lines: IEmploymentHistoryLine[];
+  /** The full and final page of this period's exit; null when there is none. */
+  settlementId: string | null;
+}

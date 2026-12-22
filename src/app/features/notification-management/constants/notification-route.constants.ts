@@ -16,6 +16,8 @@ export const NOTIFICATION_ROUTE_MAP: Readonly<Record<string, string>> = {
   '/payroll': `/${ROUTE_BASE_PATHS.PAYROLL}`,
   '/dashboard': `/${ROUTE_BASE_PATHS.DASHBOARD}`,
   '/profile': `/${ROUTE_BASE_PATHS.EMPLOYEE}/${ROUTES.EMPLOYEE.MY_PROFILE}`,
+  '/resignations': `/${ROUTE_BASE_PATHS.RESIGNATION}/${ROUTES.RESIGNATION.LIST}`,
+  '/my-resignation': `/${ROUTE_BASE_PATHS.RESIGNATION}/${ROUTES.RESIGNATION.MINE}`,
 };
 
 /** Server `/payment-sheets/:id` → app payment sheet detail under the payment hub. */

@@ -26,6 +26,8 @@ export const ROUTE_BASE_PATHS = {
   TRANSPORT: 'transport',
   ANNOUNCEMENT: 'announcement',
   COMPANY_POLICY: 'company-policy',
+  RESIGNATION: 'resignation',
+  FINAL_SETTLEMENT: 'final-settlement',
   MY_FILES: 'my-files',
   COMPANY_BANK_ACCOUNT: 'company-bank-account',
   /** Careers portal for job seekers, outside the employee app. */
@@ -240,6 +242,18 @@ export const ROUTES = {
     ADD: `add`,
     EDIT: `edit`,
     SHOW: `show`,
+  },
+
+  RESIGNATION: {
+    LIST: `list`,
+    /** The signed-in employee's own resignation. */
+    MINE: `mine`,
+  },
+
+  FINAL_SETTLEMENT: {
+    LIST: `list`,
+    /** One settlement, step by step. */
+    VIEW: `view`,
   },
 
   COMPANY_POLICY: {

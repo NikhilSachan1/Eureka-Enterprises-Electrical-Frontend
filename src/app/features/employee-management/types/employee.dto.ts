@@ -3,7 +3,9 @@ import {
   EmployeeAddRequestSchema,
   EmployeeAddResponseSchema,
   EmployeeChangeStatusRequestSchema,
-  EmployeeChangeStatusResponseSchema,
+  EmployeeRejoinRequestSchema,
+  EmployeeRejoinResponseSchema,
+  EmploymentHistoryResponseSchema,
   EmployeeDeleteRequestSchema,
   EmployeeDeleteResponseSchema,
   EmployeeDetailGetRequestSchema,
@@ -126,14 +128,27 @@ export type IEmployeeEditResponseDto = z.infer<
 >;
 
 /*
-  Employee Change Status
+  Status change (non-employee accounts use it)
 */
-export type IEmployeeChangeStatusRequestDto = z.infer<
-  typeof EmployeeChangeStatusRequestSchema
->;
 export type IEmployeeChangeStatusFormDto = z.input<
   typeof EmployeeChangeStatusRequestSchema
 >;
-export type IEmployeeChangeStatusResponseDto = z.infer<
-  typeof EmployeeChangeStatusResponseSchema
+
+/*
+  Employment history
+*/
+export type IEmploymentHistoryResponseDto = z.infer<
+  typeof EmploymentHistoryResponseSchema
+>;
+export type IEmploymentPeriodDto =
+  IEmploymentHistoryResponseDto['periods'][number];
+
+/*
+  Employee Rejoin
+*/
+export type IEmployeeRejoinRequestDto = z.infer<
+  typeof EmployeeRejoinRequestSchema
+>;
+export type IEmployeeRejoinResponseDto = z.infer<
+  typeof EmployeeRejoinResponseSchema
 >;

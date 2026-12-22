@@ -111,6 +111,10 @@ export const ICONS = {
   EMPLOYEE: {
     GROUP: 'pi pi-users',
     USER: 'pi pi-user',
+    RESIGNATION: 'pi pi-sign-out',
+    FINAL_SETTLEMENT: 'pi pi-wallet',
+    TERMINATE: 'pi pi-user-minus',
+    REJOIN: 'pi pi-user-plus',
   },
   ATTENDANCE: {
     CALENDAR: 'pi pi-calendar',

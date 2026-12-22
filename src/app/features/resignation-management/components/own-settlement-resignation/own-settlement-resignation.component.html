@@ -1,0 +1,59 @@
+<section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+  <h3 class="m-0 border-b border-border px-5 py-4 text-base font-semibold text-content">{{ text.RETURN.TITLE }}</h3>
+  @if (toReturn().length) {
+    <ul class="m-0 list-none px-5 py-0">
+      @for (item of toReturn(); track item.id) {
+        <li class="flex items-center gap-3 border-b border-border py-3 last:border-b-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+            <i [class]="item.icon"></i>
+          </span>
+          <div class="min-w-0">
+            <p class="m-0 break-words text-sm font-medium text-content">{{ item.name }}</p>
+            @if (item.code) {
+              <p class="m-0 text-xs text-content-secondary">{{ item.code }}</p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="m-0 flex items-center gap-3 px-5 py-4 text-sm text-content">
+      <i [class]="icons.ACTIONS.CHECK_CIRCLE + ' text-green-600'"></i>
+      {{ text.RETURN.EMPTY }}
+    </p>
+  }
+</section>
+
+@if (entries().length) {
+  <section class="rounded-xl border border-border bg-bg-paper shadow-sm">
+    <header class="border-b border-border px-5 py-4">
+      <h3 class="m-0 text-base font-semibold text-content">{{ text.ENTRIES.TITLE }}</h3>
+      <p class="m-0 mt-0.5 text-xs text-content-secondary">{{ text.ENTRIES.HINT }}</p>
+    </header>
+    <ul class="m-0 list-none px-5 py-0">
+      @for (item of entries(); track item.id) {
+        <li class="flex items-start gap-3 border-b border-border py-3 last:border-b-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+            <i [class]="item.icon"></i>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="m-0 break-words text-sm font-medium text-content">{{ item.title }}</p>
+            <p class="m-0 break-words text-xs text-content-secondary">{{ item.detail }}</p>
+            @if (item.added) {
+              <p class="m-0 mt-1 break-words text-xs text-content-secondary">{{ item.added }}</p>
+            }
+          </div>
+          <div class="shrink-0 text-right">
+            <p class="m-0 text-sm font-semibold tabular-nums text-content">{{ item.amount }}</p>
+            <p
+              class="m-0 text-xs font-medium"
+              [ngClass]="item.tone"
+            >
+              {{ item.direction }}
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

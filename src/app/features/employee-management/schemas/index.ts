@@ -37,3 +37,8 @@ export {
   EmployeeChangeStatusRequestSchema,
   EmployeeChangeStatusResponseSchema,
 } from './change-status-employee.schema';
+export { EmploymentHistoryResponseSchema } from './employment-history.schema';
+export {
+  EmployeeRejoinRequestSchema,
+  EmployeeRejoinResponseSchema,
+} from './rejoin-employee.schema';

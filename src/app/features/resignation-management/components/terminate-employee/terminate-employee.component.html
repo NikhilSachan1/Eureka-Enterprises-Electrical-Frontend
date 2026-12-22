@@ -1,0 +1,21 @@
+@if (isLoading()) {
+  <app-section-loader />
+} @else if (form) {
+  <form
+    [formGroup]="form.formGroup"
+    class="flex flex-col gap-4"
+  >
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.userId"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.lastWorkingDate"
+    />
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.reason"
+    />
+  </form>
+}

@@ -61,9 +61,9 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
   unpaidLeaveDays: z.number().int().nonnegative(),
   holidays: z.number().int().nonnegative(),
   holidaysWorked: z.number().int().nonnegative(),
-  /** present + half day × 0.5 + paid leave + holidays */
+  /** present + paid leave + holidays */
   payDays: z.string(),
-  /** absent + unpaid leave + half of half days */
+  /** absent + unpaid leave */
   lopDays: z.string(),
   /** Salary not earned for the LOP days (already left out of earnings) */
   lopAmount: z.string(),
@@ -90,7 +90,6 @@ export const PayslipGetBaseResponseSchema = z.looseObject({
       })
     )
     .nullable(),
-  halfDays: z.string(),
   grossEarnings: z.string(),
   totalDeductions: z.string(),
   netPayable: z.string(),

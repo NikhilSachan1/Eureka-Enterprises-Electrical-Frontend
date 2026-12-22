@@ -182,6 +182,7 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   regularize: { icon: ICONS.ATTENDANCE.REGULARIZE, severity: 'warning' },
   'checked in': { icon: ICONS.ATTENDANCE.CHECK_IN, severity: 'info' },
   'checked out': { icon: ICONS.ATTENDANCE.CHECK_OUT, severity: 'info' },
+  'not marked': { icon: ICONS.ATTENDANCE.REGULARIZE, severity: 'warning' },
   'not checked in yet': { icon: ICONS.ATTENDANCE.CHECK_IN, severity: 'info' },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -463,6 +464,7 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
   offered: { icon: ICONS.COMMON.GIFT, severity: 'success' },
   hired: { icon: ICONS.COMMON.FORCE, severity: 'success' },
   withdrawn: { icon: ICONS.COMMON.UNDO, severity: 'warning' },
+  terminated: { icon: ICONS.EMPLOYEE.TERMINATE, severity: 'danger' },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // MCQ TEST STATUS (cancelled is shared above)
