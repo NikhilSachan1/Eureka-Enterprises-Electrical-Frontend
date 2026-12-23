@@ -67,22 +67,22 @@ export class GetProfitabilityComponent {
   protected readonly APP_CONFIG = APP_CONFIG;
   protected readonly isLoading = signal(false);
   protected readonly report = signal<IProjectProfitabilityReport | null>(null);
-  /** P&L on bank money (received / paid), invoice GST taken off first. */
+  /** P&L: money in − money out − govt dues. */
   protected readonly view = computed(() => {
     const report = this.report();
     return report ? buildProfitabilityView(report) : null;
   });
-  /** Headline ring: where each rupee of revenue went (costs only, on a loss). */
+  /** Headline ring: where the money in went (what went out only, on a loss). */
   protected readonly heroChart = computed(() => {
     const view = this.view();
     return view
-      ? buildDonutChart(view.costShares, { title: 'Revenue split' })
+      ? buildDonutChart(view.costShares, { title: 'Where the money went' })
       : null;
   });
   protected readonly netProfitCompact = computed(() =>
     compactInr(this.view()?.profit.netProfit ?? 0)
   );
-  /** Rings on the receivable / payable / advance / staff cards: settled against still due. */
+  /** Rings on the receivable / payable / staff cards: settled against still due. */
   protected readonly cashCharts = computed(() => {
     const view = this.view();
     if (!view) {
@@ -114,21 +114,6 @@ export class GetProfitabilityComponent {
           {
             label: 'Still to pay',
             amount: view.payable.outstanding,
-            color: '#cbd5e1',
-          },
-        ],
-        { cutout: '78%' }
-      ),
-      advance: buildDonutChart(
-        [
-          {
-            label: 'Closed',
-            amount: view.advanceFlow.settled,
-            color: PROFITABILITY_TONE_COLORS.advance,
-          },
-          {
-            label: 'Still with vendors',
-            amount: view.advanceFlow.outstanding,
             color: '#cbd5e1',
           },
         ],
