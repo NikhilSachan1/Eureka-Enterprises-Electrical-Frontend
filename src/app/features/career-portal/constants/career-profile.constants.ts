@@ -34,7 +34,9 @@ export const CAREER_ID_LENGTHS = {
   AADHAR: 12,
   PAN: 10,
   PASSPORT: 8,
-  DRIVING_LICENSE: 16,
+  /** 15 characters for most licences, 16 for some older ones. */
+  DRIVING_LICENSE_MIN: 15,
+  DRIVING_LICENSE_MAX: 16,
   ESIC: 10,
   UAN: 12,
   ACCOUNT_MIN: 9,

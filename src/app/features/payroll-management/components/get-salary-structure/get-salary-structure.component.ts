@@ -195,7 +195,9 @@ export class GetSalaryStructureComponent implements OnInit {
   }
 
   private prepareParamData(): ISalaryStructureGetFormDto {
-    const { endDate } = this.financialYearService.selectedFinancialYearRange();
+    // "All" picked: the structures in force today.
+    const endDate =
+      this.financialYearService.selectedFinancialYearRange()?.endDate;
     const today = new Date();
 
     return {
@@ -203,7 +205,7 @@ export class GetSalaryStructureComponent implements OnInit {
         this.tableFilterData,
         this.table.getHeaders()
       ),
-      asOfDate: endDate < today ? endDate : today,
+      asOfDate: endDate && endDate < today ? endDate : today,
     };
   }
 

@@ -386,11 +386,13 @@ export class GetInvoiceLedgerComponent implements OnInit {
         this.tableFilterData,
         this.table.getHeaders()
       );
-    // The FY comes from the page header, not the filter bar.
+    // The FY comes from the page header, not the filter bar (none when "All" is picked).
     return {
       ...base,
       partyType: this.sideConfig.side,
-      financialYear: this.financialYearService.selectedFinancialYear(),
+      financialYear: this.financialYearService.isAllFinancialYearsSelected()
+        ? undefined
+        : this.financialYearService.selectedFinancialYear(),
     };
   }
 

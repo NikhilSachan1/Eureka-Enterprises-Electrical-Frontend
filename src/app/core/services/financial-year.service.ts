@@ -1,5 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import {
+  ALL_FINANCIAL_YEARS,
   FIRST_FINANCIAL_YEAR_START,
   SELECTED_FINANCIAL_YEAR_STORAGE_KEY,
   SHORT_FINANCIAL_YEAR_PATTERN,
@@ -16,21 +17,36 @@ export class FinancialYearService {
   private readonly financialYearEndMonth: number = 2; // March (0-indexed would be 2)
 
   /**
-   * The FY picked in the sidebar switcher, as "2026-27". Kept across reloads.
-   * Lists and reports read this; it defaults to the current FY.
+   * The FY picked in the page-header switcher, as "2026-27", or ALL_FINANCIAL_YEARS for "All".
+   * Kept across reloads. Lists and reports read this; it defaults to the current FY.
    */
   readonly selectedFinancialYear = signal<string>(
     this.readStoredFinancialYear()
   );
 
-  /** The selected FY as the API expects it: "2026-2027". */
-  readonly selectedApiFinancialYear = computed(() =>
-    this.toApiFinancialYear(this.selectedFinancialYear())
+  /** "All" picked: lists show every record, whatever its date. */
+  readonly isAllFinancialYearsSelected = computed(
+    () => this.selectedFinancialYear() === ALL_FINANCIAL_YEARS
   );
 
-  /** 1 Apr – 31 Mar of the selected FY. */
-  readonly selectedFinancialYearRange = computed<IFinancialYearRange>(() =>
-    this.getRange(this.startYearOf(this.selectedFinancialYear()))
+  /** The selected FY as the API expects it: "2026-2027"; undefined for "All". */
+  readonly selectedApiFinancialYear = computed<string | undefined>(() =>
+    this.isAllFinancialYearsSelected()
+      ? undefined
+      : this.toApiFinancialYear(this.selectedFinancialYear())
+  );
+
+  /** 1 Apr – 31 Mar of the selected FY; null for "All" (no date limit). */
+  readonly selectedFinancialYearRange = computed<IFinancialYearRange | null>(
+    () =>
+      this.isAllFinancialYearsSelected()
+        ? null
+        : this.getRange(this.startYearOf(this.selectedFinancialYear()))
+  );
+
+  /** 1 Apr – 31 Mar of the current FY, for pages that need one FY even when "All" is picked. */
+  readonly currentFinancialYearRange = computed<IFinancialYearRange>(() =>
+    this.getRange(this.startYearOf(this.getCurrentShortFinancialYear()))
   );
 
   readonly isCurrentFinancialYearSelected = computed(
@@ -50,7 +66,10 @@ export class FinancialYearService {
     this.financialYear = financialYear;
   }
 
-  /** Switch the whole app to another FY ("2025-26"). Future FYs and ones before FY 2024-25 are ignored. */
+  /**
+   * Switch the whole app to another FY ("2025-26") or to ALL_FINANCIAL_YEARS.
+   * Future FYs and ones before FY 2024-25 are ignored.
+   */
   selectFinancialYear(value: string): void {
     if (!this.isSelectable(value) || value === this.selectedFinancialYear()) {
       return;
@@ -114,7 +133,8 @@ export class FinancialYearService {
     };
   }
 
-  private getCurrentShortFinancialYear(): string {
+  /** The current FY as "2026-27". */
+  getCurrentShortFinancialYear(): string {
     const [startYear] = this.getFinancialYearFromStartMonth()
       .split('-')
       .map(Number);
@@ -126,6 +146,9 @@ export class FinancialYearService {
   }
 
   private isSelectable(value: string): boolean {
+    if (value === ALL_FINANCIAL_YEARS) {
+      return true;
+    }
     const match = SHORT_FINANCIAL_YEAR_PATTERN.exec(value);
     if (!match) {
       return false;

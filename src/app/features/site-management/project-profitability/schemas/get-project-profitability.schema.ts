@@ -68,6 +68,18 @@ const FuelExpenseEmployeeWiseSummarySchema = z.looseObject({
   expenseAmount: z.number(),
 });
 
+/** Per employee: money given for expenses / fuel, and what they spent. */
+const StaffMoneySummarySchema = z.looseObject({
+  employeeName: z.string(),
+  employeeCode: z.string().nullable(),
+  expenseGiven: z.number(),
+  expenseSpent: z.number(),
+  fuelGiven: z.number(),
+  fuelSpent: z.number(),
+  /** Given − spent: still with the employee (negative: we still owe them). */
+  balance: z.number(),
+});
+
 const CategoryWiseSummarySchema = z.looseObject({
   categoryName: z.string(),
   amount: z.number(),
@@ -110,14 +122,27 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       employeeWiseSummary: z.array(EmployeeCostSummarySchema),
     }),
     operationalExpense: z.looseObject({
+      /** Money given to site staff for expenses and fuel — what counts in the P&L. */
       totalOperationalExpense: z.number(),
+      totalGiven: z.number().default(0),
+      /** Approved expenses and fuel fills (information). */
+      totalSpent: z.number().default(0),
+      /** Given − spent: still with site staff (negative: we still owe them). */
+      balanceWithStaff: z.number().default(0),
+      staffWiseSummary: z.array(StaffMoneySummarySchema).default([]),
       regularExpense: z.looseObject({
+        /** Spent: approved expenses. */
         totalRegularExpense: z.number(),
+        /** Given: settlement payments to site staff. */
+        totalGiven: z.number().default(0),
         employeeWiseSummary: z.array(RegularExpenseEmployeeWiseSummarySchema),
         categoryWiseSummary: z.array(CategoryWiseSummarySchema),
       }),
       fuelExpense: z.looseObject({
+        /** Spent: approved fuel fills. */
         totalFuelExpense: z.number(),
+        /** Given: fuel credits plus fills on the company petro card. */
+        totalGiven: z.number().default(0),
         employeeWiseSummary: z.array(FuelExpenseEmployeeWiseSummarySchema),
       }),
     }),
@@ -159,7 +184,12 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       /** Advance paid to vendors by bank less refunds received back. */
       vendorAdvanceCost: z.number(),
       employeeCost: z.number(),
+      /** expenseCost + fuelCost: money given to site staff. */
       operationalExpense: z.number(),
+      /** Expense money given to site staff (settlement payments). */
+      expenseCost: z.number().default(0),
+      /** Fuel money given: fuel credits plus company petro card fills. */
+      fuelCost: z.number().default(0),
       totalProjectCost: z.number(),
     }),
     gstSummary: z.looseObject({

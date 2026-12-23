@@ -540,7 +540,7 @@ export class GetPayslipComponent implements OnInit {
     this.showFlowMonth(this.latestFlowMonthInFinancialYear());
   }
 
-  private followFinancialYear(range: IFinancialYearRange): void {
+  private followFinancialYear(range: IFinancialYearRange | null): void {
     const target = this.latestFlowMonthInFinancialYear();
     const current = this.flowMonth();
     if (
@@ -557,13 +557,18 @@ export class GetPayslipComponent implements OnInit {
   /**
    * The latest payslip month for the current FY (early April that can still be March);
    * March for an earlier FY, unless the latest payslip month falls inside it.
+   * "All" picked: the latest payslip month too.
    */
   private latestFlowMonthInFinancialYear(): Date {
     const range = this.financialYearService.selectedFinancialYearRange();
-    return this.financialYearService.isCurrentFinancialYearSelected() ||
+    if (
+      !range ||
+      this.financialYearService.isCurrentFinancialYearSelected() ||
       isDateInFinancialYear(this.defaultFlowMonth, range)
-      ? this.defaultFlowMonth
-      : this.startOfMonth(range.endDate);
+    ) {
+      return this.defaultFlowMonth;
+    }
+    return this.startOfMonth(range.endDate);
   }
 
   /** Points the metrics and steps at a month (reloads only when it changes). */

@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FinancialYearService } from '@core/services/financial-year.service';
+import { IFinancialYearRange } from '@core/types/financial-year.interface';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   EMPTY,
@@ -82,9 +83,7 @@ export class AttendanceRegisterPanelComponent implements OnInit {
   protected readonly searchFilterConfig =
     SEARCH_FILTER_ATTENDANCE_REGISTER_FORM_CONFIG;
   protected readonly filterPrefillValues = {
-    monthYear: getDefaultRegisterMonth(
-      this.financialYearService.selectedFinancialYearRange()
-    ),
+    monthYear: getDefaultRegisterMonth(this.registerFinancialYearRange()),
   };
   protected readonly getSummaryTone = getRegisterSummaryTone;
   protected readonly pageHeaderConfig: IPageHeaderConfig = {
@@ -109,9 +108,7 @@ export class AttendanceRegisterPanelComponent implements OnInit {
         }
         this.loadedFinancialYear = financialYear;
         this.searchFilter()?.applyValues({
-          monthYear: getDefaultRegisterMonth(
-            this.financialYearService.selectedFinancialYearRange()
-          ),
+          monthYear: getDefaultRegisterMonth(this.registerFinancialYearRange()),
         });
       });
     });
@@ -209,6 +206,14 @@ export class AttendanceRegisterPanelComponent implements OnInit {
       }),
       map(response => response.records),
       reduce((all, records) => all.concat(records), [] as R[])
+    );
+  }
+
+  /** "All" picked: the register opens on a month of the current FY. */
+  private registerFinancialYearRange(): IFinancialYearRange {
+    return (
+      this.financialYearService.selectedFinancialYearRange() ??
+      this.financialYearService.currentFinancialYearRange()
     );
   }
 }

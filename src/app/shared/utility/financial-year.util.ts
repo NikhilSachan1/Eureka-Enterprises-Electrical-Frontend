@@ -7,13 +7,21 @@ const isValidDate = (value: unknown): value is Date =>
  * Keeps a date-range filter ([start, end?]) inside the selected FY.
  * No range, or one wholly outside the FY (left over from another FY): the whole FY.
  * Otherwise the part of the range that falls in the FY.
+ * No FY ("All" picked): the range as applied, or none, so every date shows.
  */
-export const clampDateRangeToFinancialYear = (
+export function clampDateRangeToFinancialYear(
   range: unknown,
-  financialYear: IFinancialYearRange
-): [Date, Date] => {
-  const { startDate, endDate } = financialYear;
+  financialYear: IFinancialYearRange | null
+): Date[] | undefined {
   const [rawStart, rawEnd] = Array.isArray(range) ? range : [];
+  if (!financialYear) {
+    if (!isValidDate(rawStart)) {
+      return undefined;
+    }
+    return isValidDate(rawEnd) ? [rawStart, rawEnd] : [rawStart];
+  }
+
+  const { startDate, endDate } = financialYear;
   if (!isValidDate(rawStart)) {
     return [startDate, endDate];
   }
@@ -27,13 +35,15 @@ export const clampDateRangeToFinancialYear = (
     rawStart < startDate ? startDate : rawStart,
     end > endDate ? endDate : end,
   ];
-};
+}
 
-/** True when a date falls inside the FY. */
+/** True when a date falls inside the FY; any date counts when there is no FY ("All"). */
 export const isDateInFinancialYear = (
   date: Date,
-  financialYear: IFinancialYearRange
-): boolean => date >= financialYear.startDate && date <= financialYear.endDate;
+  financialYear: IFinancialYearRange | null
+): boolean =>
+  !financialYear ||
+  (date >= financialYear.startDate && date <= financialYear.endDate);
 
 /** "2026-27" → "2627", the form payment sheets store. */
 export const toCompactFinancialYear = (shortFinancialYear: string): string =>

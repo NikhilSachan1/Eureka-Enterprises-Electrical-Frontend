@@ -55,7 +55,10 @@ export interface IProfitabilityCashStep {
 }
 
 export interface IProfitabilityCashFlow {
-  side: 'in' | 'out' | 'advance';
+  side: 'in' | 'out' | 'advance' | 'staff';
+  /** Card colour and icon. */
+  tone: TProfitabilityTone;
+  icon: string;
   title: string;
   subtitle: string;
   /** Received / paid so far, for the ring. */
@@ -93,5 +96,7 @@ export interface IProfitabilityView {
   payable: IProfitabilityCashFlow;
   /** Vendor advance: paid, adjusted, refunded, loss, still with vendors (already in cost). */
   advanceFlow: IProfitabilityCashFlow;
+  /** Money given to site staff for expenses / fuel, spent, and still with them (given is in cost). */
+  staffFlow: IProfitabilityCashFlow;
   billing: IProfitabilityBillingLine[];
 }
