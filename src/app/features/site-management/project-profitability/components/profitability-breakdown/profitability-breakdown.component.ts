@@ -36,7 +36,7 @@ import {
   compactInr,
 } from '../../utility/profitability-chart.util';
 
-type TExpenseView = 'category' | 'employee';
+type TExpenseView = 'category' | 'employee' | 'given';
 
 /** Colours handed out by rank, so the biggest piece always gets the first colour. */
 const PALETTE = [
@@ -88,18 +88,18 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     tone: 'fuel',
     title: 'Fuel expense',
     subtitle:
-      'Approved fuel filled by site staff while allocated to this site.',
+      'Money given to site staff for fuel, and the fuel they filled while allocated to this site.',
     formula:
-      'Sum of approved fuel entries. Pick an employee to see the vehicles behind their total.',
+      'In P&L = money given for fuel: fuel credits to staff, plus fuel filled on the company petro card. The list shows approved fuel fills — pick an employee to see the vehicles behind their total.',
   },
   'regular-expense-detail': {
     icon: 'pi pi-receipt',
     tone: 'expense',
     title: 'Site expenses',
     subtitle:
-      'Approved expenses tagged to this site or claimed by its staff while allocated here.',
+      'Money given to site staff for expenses, and where they spent it.',
     formula:
-      'Sum of approved expenses. Payroll items (gratuity, FnF, leave encashment, bonus) and asset recovery are left out.',
+      'In P&L = money given to staff for expenses (settlement payments by cash / bank / UPI) while they were allocated here. Food allowance and penalties are not money given. "By category" and "By employee" show approved expenses — where the money was spent; payroll items (gratuity, FnF, leave encashment, bonus) and asset recovery are left out. "Given vs spent" shows each employee’s balance.',
   },
 };
 
@@ -137,6 +137,7 @@ export class ProfitabilityBreakdownComponent {
   protected readonly expenseViews: { label: string; value: TExpenseView }[] = [
     { label: 'By category', value: 'category' },
     { label: 'By employee', value: 'employee' },
+    { label: 'Given vs spent', value: 'given' },
   ];
   /** Row picked in a master–detail list; null falls back to the first row. */
   protected readonly selectedKey = signal<string | null>(null);
@@ -147,13 +148,12 @@ export class ProfitabilityBreakdownComponent {
   protected readonly tabs = computed(() => {
     const report = this.report();
     const profit = report.profitabilitySummary;
-    const ops = report.expenseSummary.operationalExpense;
     const amounts: Record<ProfitabilityBreakdownType, number> = {
       'sales-invoices': profit.revenue,
       'vendor-invoices': profit.projectCost.vendorInvoiceCost,
       'employee-cost': profit.projectCost.employeeCost,
-      'fuel-employee': ops.fuelExpense.totalFuelExpense,
-      'regular-expense-detail': ops.regularExpense.totalRegularExpense,
+      'fuel-employee': profit.projectCost.fuelCost,
+      'regular-expense-detail': profit.projectCost.expenseCost,
     };
     return (Object.keys(META) as ProfitabilityBreakdownType[]).map(type => ({
       type,
@@ -196,9 +196,14 @@ export class ProfitabilityBreakdownComponent {
       case 'fuel-employee':
         return this.fuelRows();
       case 'regular-expense-detail':
-        return this.expenseView() === 'category'
-          ? this.expenseCategoryRows()
-          : this.expenseEmployeeRows();
+        switch (this.expenseView()) {
+          case 'category':
+            return this.expenseCategoryRows();
+          case 'employee':
+            return this.expenseEmployeeRows();
+          default:
+            return this.expenseGivenRows();
+        }
       default:
         return [];
     }
@@ -435,13 +440,22 @@ export class ProfitabilityBreakdownComponent {
   private fuelStats(): IProfitabilityDetailStat[] {
     const fuel = this.report().expenseSummary.operationalExpense.fuelExpense;
     const rows = fuel.employeeWiseSummary;
+    const given = this.report().profitabilitySummary.projectCost.fuelCost;
     return [
       {
-        label: 'Total fuel',
-        value: fuel.totalFuelExpense,
+        label: 'Given (in P&L)',
+        value: given,
         kind: 'money',
         tone: 'main',
+        hint: 'Fuel credits + petro card',
       },
+      {
+        label: 'Fuel filled',
+        value: fuel.totalFuelExpense,
+        kind: 'money',
+        hint: 'Approved fills',
+      },
+      ...this.balanceStat(given - fuel.totalFuelExpense),
       {
         label: 'Employees',
         value: new Set(rows.map(r => r.employeeCode)).size,
@@ -565,13 +579,22 @@ export class ProfitabilityBreakdownComponent {
   private expenseStats(): IProfitabilityDetailStat[] {
     const regular =
       this.report().expenseSummary.operationalExpense.regularExpense;
+    const given = this.report().profitabilitySummary.projectCost.expenseCost;
     return [
       {
-        label: 'Total expenses',
-        value: regular.totalRegularExpense,
+        label: 'Given (in P&L)',
+        value: given,
         kind: 'money',
         tone: 'main',
+        hint: 'Paid to staff',
       },
+      {
+        label: 'Spent',
+        value: regular.totalRegularExpense,
+        kind: 'money',
+        hint: 'Approved expenses',
+      },
+      ...this.balanceStat(given - regular.totalRegularExpense),
       {
         label: 'Categories',
         value: regular.categoryWiseSummary.length,
@@ -584,6 +607,75 @@ export class ProfitabilityBreakdownComponent {
         kind: 'count',
       },
     ];
+  }
+
+  /** Per employee: expense money given, what they spent, and what is still with them. */
+  private readonly expenseGivenRows = computed<IProfitabilityShareRow[]>(() => {
+    const ops = this.report().expenseSummary.operationalExpense;
+    const total = this.report().profitabilitySummary.projectCost.expenseCost;
+    const rows = ops.staffWiseSummary
+      .filter(row => row.expenseGiven !== 0 || row.expenseSpent !== 0)
+      .map((row, index) => {
+        const balance = row.expenseGiven - row.expenseSpent;
+        return {
+          key: `${row.employeeCode ?? row.employeeName}-${index}`,
+          title: row.employeeName,
+          subtitle: [
+            row.employeeCode,
+            `spent ${this.money(row.expenseSpent)}`,
+            this.balanceText(balance),
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          avatar: this.avatar(row.employeeName),
+          color: '',
+          amount: row.expenseGiven,
+          share: this.share(row.expenseGiven, total),
+        };
+      })
+      .sort((a, b) => b.amount - a.amount);
+    return this.colorByRank(rows);
+  });
+
+  /** Still with staff (given more than spent) or still to give them (spent more). */
+  private balanceStat(balance: number): IProfitabilityDetailStat[] {
+    if (Math.abs(balance) < 1) {
+      return [
+        {
+          label: 'Balance',
+          value: 0,
+          kind: 'money',
+          tone: 'good',
+          hint: 'All accounted for',
+        },
+      ];
+    }
+    return [
+      balance > 0
+        ? {
+            label: 'Still with staff',
+            value: balance,
+            kind: 'money',
+            tone: 'bad',
+            hint: 'Given, not spent yet',
+          }
+        : {
+            label: 'Still to give staff',
+            value: -balance,
+            kind: 'money',
+            tone: 'bad',
+            hint: 'Spent more than given',
+          },
+    ];
+  }
+
+  private balanceText(balance: number): string {
+    if (Math.abs(balance) < 1) {
+      return 'settled';
+    }
+    return balance > 0
+      ? `${this.money(balance)} still with them`
+      : `we owe ${this.money(-balance)}`;
   }
 
   // ── Invoices ──────────────────────────────────────────────────────────────

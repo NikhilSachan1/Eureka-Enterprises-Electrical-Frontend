@@ -309,7 +309,9 @@
               </button>
             }
           </div>
-          <span class="pdd-toolbar__hint">Pick a row to see its breakdown</span>
+          @if (hasDetail()) {
+            <span class="pdd-toolbar__hint">Pick a row to see its breakdown</span>
+          }
         </div>
       } @else if (hasDetail()) {
         <div class="pdd-toolbar">

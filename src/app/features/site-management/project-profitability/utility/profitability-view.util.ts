@@ -33,8 +33,9 @@ export function buildProfitabilityView(
   const cost = profit.projectCost;
   const bank = profit.bankSummary;
   const ops = report.expenseSummary.operationalExpense;
-  const fuel = ops.fuelExpense.totalFuelExpense;
-  const otherExpense = ops.regularExpense.totalRegularExpense;
+  // Expense and fuel count as money given to site staff, not as money spent.
+  const fuel = cost.fuelCost;
+  const otherExpense = cost.expenseCost;
   const isLoss = profit.netProfit < 0;
   const hasAdvance = cost.vendorAdvanceCost !== 0 || bank.advancePaidAmount > 0;
 
@@ -107,7 +108,7 @@ export function buildProfitabilityView(
       label: 'Fuel',
       icon: 'pi pi-car',
       tone: 'fuel',
-      hint: 'Approved fuel filled by site staff while allocated to this site.',
+      hint: `Money given to site staff for fuel (fuel credits) and fuel filled on the company petro card, while they were allocated here. They filled ${INR_FORMAT.format(ops.fuelExpense.totalFuelExpense)} of fuel.`,
       amount: fuel,
       share: share(fuel, profit.revenue),
       detail: { type: 'fuel-employee', title: 'Fuel expense' },
@@ -118,7 +119,7 @@ export function buildProfitabilityView(
       label: 'Site expenses',
       icon: 'pi pi-receipt',
       tone: 'expense',
-      hint: 'Approved expenses tagged to this site or claimed by its staff while allocated here.',
+      hint: `Money given to site staff for expenses (settlement payments by cash / bank / UPI) while they were allocated here. They spent ${INR_FORMAT.format(ops.regularExpense.totalRegularExpense)}${staffBalanceText(otherExpense - ops.regularExpense.totalRegularExpense)}.`,
       amount: otherExpense,
       share: share(otherExpense, profit.revenue),
       detail: { type: 'regular-expense-detail', title: 'Site expenses' },
@@ -129,7 +130,7 @@ export function buildProfitabilityView(
       label: isLoss ? 'Net loss' : 'Net profit',
       icon: isLoss ? 'pi pi-arrow-down-right' : 'pi pi-arrow-up-right',
       tone: isLoss ? 'loss' : 'profit',
-      hint: 'Gross profit − employee cost − fuel − site expenses.',
+      hint: 'Gross profit − employee cost − fuel given − site expense money given.',
       amount: profit.netProfit,
       margin: profit.profitMarginPercentage,
     },
@@ -144,6 +145,7 @@ export function buildProfitabilityView(
     receivable: buildReceivable(report),
     payable: buildPayable(report),
     advanceFlow: buildAdvanceFlow(report),
+    staffFlow: buildStaffFlow(report),
     billing: buildBilling(report),
   };
 }
@@ -210,6 +212,8 @@ function buildReceivable(
   const settled = pay.totalPaymentReceived + pay.advanceAdjustedAmount;
   return {
     side: 'in',
+    tone: 'revenue',
+    icon: 'pi pi-arrow-down-left',
     title: 'To receive from contractor',
     subtitle:
       'Money coming in against sales invoices. Only what is received counts in revenue.',
@@ -262,6 +266,8 @@ function buildPayable(
   const settled = pay.totalPaymentPaid + pay.advanceAdjustedAmount;
   return {
     side: 'out',
+    tone: 'vendor',
+    icon: 'pi pi-arrow-up-right',
     title: 'To pay vendors',
     subtitle:
       'Money going out against vendor invoices. Only what is paid counts in cost.',
@@ -320,6 +326,8 @@ function buildAdvanceFlow(
   const pending = advance.advanceAmount;
   return {
     side: 'advance',
+    tone: 'advance',
+    icon: 'pi pi-wallet',
     title: 'Vendor advance',
     subtitle:
       'Advance paid to vendors by bank, and where it stands now. The adjusted part counts on its invoice, the rest as vendor advance.',
@@ -355,6 +363,73 @@ function buildAdvanceFlow(
     progress: share(paid - pending, paid),
     note: null,
   };
+}
+
+/**
+ * Money given to site staff for expenses and fuel (this is what counts in the P&L), what they
+ * spent of it, and what is still with them.
+ */
+function buildStaffFlow(
+  report: IProjectProfitabilityReport
+): IProfitabilityCashFlow {
+  const ops = report.expenseSummary.operationalExpense;
+  const cost = report.profitabilitySummary.projectCost;
+  const given = ops.totalGiven;
+  const spent = ops.totalSpent;
+  const balance = ops.balanceWithStaff;
+  return {
+    side: 'staff',
+    tone: 'expense',
+    icon: 'pi pi-users',
+    title: 'Money given to site staff',
+    subtitle:
+      'For site expenses and fuel. What we gave counts in the P&L; what they spent shows where it went.',
+    settled: Math.min(spent, given),
+    settledLabel: 'spent',
+    steps: [
+      {
+        label: 'Given for expenses',
+        hint: 'Settlement payments to staff by cash / bank / UPI.',
+        amount: cost.expenseCost,
+      },
+      {
+        label: 'Given for fuel',
+        hint: 'Fuel credits, plus fuel filled on the company petro card.',
+        amount: cost.fuelCost,
+      },
+      {
+        label: 'Total given (in P&L)',
+        amount: given,
+        sign: 'equals',
+      },
+      {
+        label: 'Spent on expenses',
+        hint: 'Approved expenses, by category in the breakdown below.',
+        amount: ops.regularExpense.totalRegularExpense,
+        sign: 'minus',
+      },
+      {
+        label: 'Spent on fuel',
+        hint: 'Approved fuel fills.',
+        amount: ops.fuelExpense.totalFuelExpense,
+        sign: 'minus',
+      },
+    ],
+    outstandingLabel: balance < 0 ? 'Still to give staff' : 'Still with staff',
+    outstanding: Math.abs(balance),
+    progress: share(spent, given),
+    note: null,
+  };
+}
+
+/** " — ₹2,54,000 is still with them" / " — we still owe them ₹10,000". */
+function staffBalanceText(balance: number): string {
+  if (Math.abs(balance) < 1) {
+    return '';
+  }
+  return balance > 0
+    ? `; ${INR_FORMAT.format(balance)} is still with them`
+    : `; we still owe them ${INR_FORMAT.format(-balance)}`;
 }
 
 function buildBilling(

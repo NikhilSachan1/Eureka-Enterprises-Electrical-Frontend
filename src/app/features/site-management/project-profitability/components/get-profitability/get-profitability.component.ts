@@ -82,7 +82,7 @@ export class GetProfitabilityComponent {
   protected readonly netProfitCompact = computed(() =>
     compactInr(this.view()?.profit.netProfit ?? 0)
   );
-  /** Rings on the receivable / payable / advance cards: settled against still due. */
+  /** Rings on the receivable / payable / advance / staff cards: settled against still due. */
   protected readonly cashCharts = computed(() => {
     const view = this.view();
     if (!view) {
@@ -129,6 +129,21 @@ export class GetProfitabilityComponent {
           {
             label: 'Still with vendors',
             amount: view.advanceFlow.outstanding,
+            color: '#cbd5e1',
+          },
+        ],
+        { cutout: '78%' }
+      ),
+      staff: buildDonutChart(
+        [
+          {
+            label: 'Spent',
+            amount: view.staffFlow.settled,
+            color: PROFITABILITY_TONE_COLORS.expense,
+          },
+          {
+            label: view.staffFlow.outstandingLabel,
+            amount: view.staffFlow.outstanding,
             color: '#cbd5e1',
           },
         ],
