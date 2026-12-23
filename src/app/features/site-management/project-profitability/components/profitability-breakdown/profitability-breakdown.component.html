@@ -31,7 +31,7 @@
         </span>
         <span class="pdd-tab__text">
           <span class="pdd-tab__label">{{ tab.label }}</span>
-          <strong class="pdd-tab__amount">{{ tab.amount | currency: currency : 'symbol' : '1.0-0' : locale }}</strong>
+          <strong class="pdd-tab__amount">{{ tab.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</strong>
         </span>
       </button>
     }
@@ -97,7 +97,7 @@
               <dt>{{ stat.label }}</dt>
               <dd>
                 @if (stat.kind === 'money') {
-                  {{ stat.value | currency: currency : 'symbol' : '1.0-0' : locale }}
+                  {{ stat.value | currency: currency : 'symbol' : '1.2-2' : locale }}
                 } @else {
                   {{ stat.value | number: '1.0-0' : locale }}
                 }
@@ -343,7 +343,7 @@
                   <span class="pdd-row__top">
                     <span class="pdd-row__title">{{ row.title }}</span>
                     <strong class="pdd-row__amount">
-                      {{ row.amount | currency: currency : 'symbol' : '1.0-0' : locale }}
+                      {{ row.amount | currency: currency : 'symbol' : '1.2-2' : locale }}
                     </strong>
                   </span>
                   <!-- Stacked bar: the row's own mix (categories / vehicles), else its share of the total -->
@@ -448,7 +448,7 @@
                     ></span>
                   </span>
                   <span class="pdd-part__pct">{{ part.share | number: '1.0-0' : locale }}%</span>
-                  <b class="pdd-part__amount">{{ part.amount | currency: currency : 'symbol' : '1.0-0' : locale }}</b>
+                  <b class="pdd-part__amount">{{ part.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
                 </li>
               }
             </ul>
