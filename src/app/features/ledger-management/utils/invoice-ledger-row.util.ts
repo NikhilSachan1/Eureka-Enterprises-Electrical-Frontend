@@ -52,12 +52,26 @@ function shareOfNetPayable(
   return netPayable > 0 ? Math.round((amount / netPayable) * 1000) / 10 : null;
 }
 
-/** "64.2% due"; empty once nothing is due. */
+/** `amount` as a share of `base`, e.g. 64.2; null when there is no base to compare with. */
+function shareOf(amount: number, base: number): number | null {
+  return base > 0 ? Math.round((amount / base) * 1000) / 10 : null;
+}
+
+/**
+ * "49% of gross · 58% of taxable due"; empty once nothing is due. The taxable share can pass
+ * 100% while the outstanding still carries GST.
+ */
 function outstandingNote(record: IInvoiceLedgerRecordDto): string {
-  const share = record.outstandingAmount
-    ? shareOfNetPayable(record, record.outstandingAmount)
-    : null;
-  return share === null ? '' : `${share}% due`;
+  if (!record.outstandingAmount) {
+    return '';
+  }
+  const ofGross = shareOf(record.outstandingAmount, record.grossAmount);
+  const ofTaxable = shareOf(record.outstandingAmount, record.taxableAmount);
+  const parts = [
+    ofGross === null ? '' : `${ofGross}% of gross`,
+    ofTaxable === null ? '' : `${ofTaxable}% of taxable`,
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(' · ')} due` : '';
 }
 
 /**
