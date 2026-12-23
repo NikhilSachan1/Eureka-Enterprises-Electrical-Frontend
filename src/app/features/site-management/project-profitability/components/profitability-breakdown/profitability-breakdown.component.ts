@@ -64,7 +64,7 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     title: 'Sales invoices',
     subtitle: 'Approved invoices billed to the contractor for this project.',
     formula:
-      'In the P&L: money received in bank, plus the TDS the contractor deducted (our credit in Form 26AS). The GST on every invoice is owed to the government in full from the day it is raised — it is taken off under govt dues. Expected in bank = total − TDS. Outstanding = expected − received.',
+      'In the P&L: money received in bank, plus the TDS the contractor deducted (our credit in Form 26AS). The GST on every invoice is owed to the government in full from the day it is raised — it is taken off as "GST on sales invoices". Expected in bank = total − TDS. Outstanding = expected − received.',
   },
   'vendor-invoices': {
     icon: 'pi pi-file-import',
@@ -72,7 +72,7 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     title: 'Vendor invoices',
     subtitle: 'Approved invoices from vendors for this project.',
     formula:
-      'In the P&L: everything paid to vendors by bank — invoice payments, GST releases and advances — less refunds received back. The GST on vendor invoices comes back as credit (none from a freelancer), and the TDS we deduct is deposited with the government; both are under govt dues. Due to vendor = total − TDS. Outstanding = due − paid − advance adjusted.',
+      'In the P&L: the taxable value of every invoice, paid or not. The GST on vendor invoices comes back as credit, so it is left out (a freelancer gives no credit, so their GST counts as a cost). The TDS we deduct is part of the taxable value — we deposit it with the government. Due to vendor = total − TDS. Outstanding = due − paid − advance adjusted.',
   },
   'employee-cost': {
     icon: 'pi pi-users',
@@ -150,10 +150,10 @@ export class ProfitabilityBreakdownComponent {
     const profit = report.profitabilitySummary;
     const amounts: Record<ProfitabilityBreakdownType, number> = {
       'sales-invoices': profit.moneyIn.bankReceived,
-      'vendor-invoices': profit.moneyOut.vendorPaid,
-      'employee-cost': profit.moneyOut.employeeCost,
-      'fuel-employee': profit.moneyOut.fuelGiven,
-      'regular-expense-detail': profit.moneyOut.expenseGiven,
+      'vendor-invoices': profit.costs.purchaseTaxable,
+      'employee-cost': profit.costs.employeeCost,
+      'fuel-employee': profit.costs.fuelGiven,
+      'regular-expense-detail': profit.costs.expenseGiven,
     };
     return (Object.keys(META) as ProfitabilityBreakdownType[]).map(type => ({
       type,
@@ -432,7 +432,7 @@ export class ProfitabilityBreakdownComponent {
   private fuelStats(): IProfitabilityDetailStat[] {
     const fuel = this.report().expenseSummary.operationalExpense.fuelExpense;
     const rows = fuel.employeeWiseSummary;
-    const given = this.report().profitabilitySummary.moneyOut.fuelGiven;
+    const given = this.report().profitabilitySummary.costs.fuelGiven;
     return [
       {
         label: 'Given (in P&L)',
@@ -571,7 +571,7 @@ export class ProfitabilityBreakdownComponent {
   private expenseStats(): IProfitabilityDetailStat[] {
     const regular =
       this.report().expenseSummary.operationalExpense.regularExpense;
-    const given = this.report().profitabilitySummary.moneyOut.expenseGiven;
+    const given = this.report().profitabilitySummary.costs.expenseGiven;
     return [
       {
         label: 'Given (in P&L)',
@@ -604,7 +604,7 @@ export class ProfitabilityBreakdownComponent {
   /** Per employee: expense money given, what they spent, and what is still with them. */
   private readonly expenseGivenRows = computed<IProfitabilityShareRow[]>(() => {
     const ops = this.report().expenseSummary.operationalExpense;
-    const total = this.report().profitabilitySummary.moneyOut.expenseGiven;
+    const total = this.report().profitabilitySummary.costs.expenseGiven;
     const rows = ops.staffWiseSummary
       .filter(row => row.expenseGiven !== 0 || row.expenseSpent !== 0)
       .map((row, index) => {
@@ -750,12 +750,24 @@ export class ProfitabilityBreakdownComponent {
     side: 'sales' | 'vendor'
   ): IProfitabilityDetailStat[] {
     const sales = side === 'sales';
+    const taxable: IProfitabilityDetailStat[] = sales
+      ? []
+      : [
+          {
+            label: 'Taxable value',
+            value: totals.taxableAmount,
+            kind: 'money',
+            tone: 'main',
+            hint: 'In the P&L',
+          },
+        ];
     return [
+      ...taxable,
       {
         label: sales ? 'Received' : 'Paid',
         value: totals.settledAmount,
         kind: 'money',
-        tone: 'main',
+        tone: sales ? 'main' : undefined,
         hint: 'Against these invoices',
       },
       {
@@ -849,6 +861,6 @@ export class ProfitabilityBreakdownComponent {
   }
 
   private money(value: number): string {
-    return `₹${Math.round(value).toLocaleString('en-IN')}`;
+    return `₹${value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 }

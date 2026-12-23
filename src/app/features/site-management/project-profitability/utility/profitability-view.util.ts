@@ -4,6 +4,7 @@ import {
   IProfitabilityCostShare,
   IProfitabilityStatementLine,
   IProfitabilitySummary,
+  IProfitabilityVendorBank,
   IProfitabilityView,
   IProjectProfitabilityReport,
   TProfitabilityTone,
@@ -23,24 +24,17 @@ export const PROFITABILITY_TONE_COLORS: Record<TProfitabilityTone, string> = {
 
 /**
  * Turns the API report into what the page shows. One formula, line by line:
- *   money in (bank received + contractor TDS) − money out (vendors, salary, staff)
- *   − govt dues (GST on sales invoices − vendor GST credit + vendor TDS) = net.
+ *   money in (bank received + contractor TDS) − purchases at taxable value − salary
+ *   − given to staff − GST on sales invoices = net.
  */
 export function buildProfitabilityView(
   report: IProjectProfitabilityReport
 ): IProfitabilityView {
   const profit = report.profitabilitySummary;
-  const { moneyIn, moneyOut: out, govtDues: govt } = profit;
+  const { moneyIn, costs } = profit;
   const ops = report.expenseSummary.operationalExpense;
   const isLoss = profit.netProfit < 0;
   const ofIn = (amount: number): number => share(amount, moneyIn.total);
-
-  const refundText = out.vendorRefunded
-    ? ` Less ${INR_FORMAT.format(out.vendorRefunded)} refunded back to us.`
-    : '';
-  const freelancerText = profit.nonCreditableGst
-    ? ` (${INR_FORMAT.format(profit.nonCreditableGst)} GST on freelancer invoices gives no credit.)`
-    : '';
 
   const statement: IProfitabilityStatementLine[] = [
     {
@@ -75,17 +69,39 @@ export function buildProfitabilityView(
       amount: moneyIn.total,
     },
     {
-      key: 'vendor',
+      key: 'purchase',
       kind: 'cost',
       op: '−',
-      label: 'Paid to vendors',
-      icon: 'pi pi-arrow-up-right',
+      label: 'Purchases (taxable value)',
+      icon: 'pi pi-shopping-cart',
       tone: 'vendor',
-      hint: `By bank on ${countLabel(profit.paymentCount, 'payment')}: invoice payments, GST releases and advances, GST included.${refundText}`,
-      amount: out.vendorPaid,
-      share: ofIn(out.vendorPaid),
+      hint: `${countLabel(profit.purchaseInvoiceCount, 'vendor invoice')} before GST, paid or not. Vendor GST is left out: it comes back as credit against our sales GST.`,
+      amount: costs.purchaseTaxable,
+      share: ofIn(costs.purchaseTaxable),
       detail: { type: 'vendor-invoices', title: 'Vendor invoices' },
     },
+    ...optionalLine(costs.nonCreditableGst, {
+      key: 'freelancer-gst',
+      kind: 'cost',
+      op: '−',
+      label: 'GST with no credit',
+      icon: 'pi pi-percentage',
+      tone: 'vendor',
+      hint: 'GST on freelancer invoices. It does not come back as credit, so it is a cost.',
+      amount: costs.nonCreditableGst,
+      share: ofIn(costs.nonCreditableGst),
+    }),
+    ...optionalLine(costs.advanceLoss, {
+      key: 'advance-loss',
+      kind: 'cost',
+      op: '−',
+      label: 'Advance written off',
+      icon: 'pi pi-times-circle',
+      tone: 'vendor',
+      hint: 'Vendor advance that will not come back or be adjusted.',
+      amount: costs.advanceLoss,
+      share: ofIn(costs.advanceLoss),
+    }),
     {
       key: 'employee',
       kind: 'cost',
@@ -94,20 +110,20 @@ export function buildProfitabilityView(
       icon: 'pi pi-users',
       tone: 'employee',
       hint: 'Salary of staff allocated here, for their days on site, at company cost (gross − LOP + employer PF / ESIC).',
-      amount: out.employeeCost,
-      share: ofIn(out.employeeCost),
+      amount: costs.employeeCost,
+      share: ofIn(costs.employeeCost),
       detail: { type: 'employee-cost', title: 'Employee cost' },
     },
     {
       key: 'expense',
       kind: 'cost',
       op: '−',
-      label: 'Given to staff for expenses',
+      label: 'Reimbursements to staff',
       icon: 'pi pi-receipt',
       tone: 'expense',
-      hint: `Paid to site staff for expenses (cash / bank / UPI). They spent ${INR_FORMAT.format(ops.regularExpense.totalRegularExpense)}${staffBalanceText(out.expenseGiven - ops.regularExpense.totalRegularExpense)}.`,
-      amount: out.expenseGiven,
-      share: ofIn(out.expenseGiven),
+      hint: `Paid to site staff for expenses (cash / bank / UPI). They spent ${INR_FORMAT.format(ops.regularExpense.totalRegularExpense)}${staffBalanceText(costs.expenseGiven - ops.regularExpense.totalRegularExpense)}.`,
+      amount: costs.expenseGiven,
+      share: ofIn(costs.expenseGiven),
       detail: { type: 'regular-expense-detail', title: 'Site expenses' },
     },
     {
@@ -118,31 +134,20 @@ export function buildProfitabilityView(
       icon: 'pi pi-car',
       tone: 'fuel',
       hint: `Fuel credits to site staff plus fuel filled on the company petro card. They filled ${INR_FORMAT.format(ops.fuelExpense.totalFuelExpense)} of fuel.`,
-      amount: out.fuelGiven,
-      share: ofIn(out.fuelGiven),
+      amount: costs.fuelGiven,
+      share: ofIn(costs.fuelGiven),
       detail: { type: 'fuel-employee', title: 'Fuel expense' },
     },
     {
       key: 'gst',
       kind: 'cost',
       op: '−',
-      label: 'GST to pay government',
-      icon: 'pi pi-percentage',
-      tone: 'govt',
-      hint: `GST on our sales invoices ${INR_FORMAT.format(govt.outputGst)} − GST credit on vendor invoices ${INR_FORMAT.format(govt.inputGstCredit)}. Owed in full from the day an invoice is raised, paid by the contractor or not.${freelancerText}`,
-      amount: govt.gstPayable,
-      share: ofIn(govt.gstPayable),
-    },
-    {
-      key: 'vendor-tds',
-      kind: 'cost',
-      op: '−',
-      label: 'TDS to deposit',
+      label: 'GST on sales invoices',
       icon: 'pi pi-building-columns',
       tone: 'govt',
-      hint: 'Deducted from vendor invoices — not paid to the vendor, we deposit it with the government.',
-      amount: govt.vendorTds,
-      share: ofIn(govt.vendorTds),
+      hint: `Full GST on ${countLabel(profit.salesInvoiceCount, 'sales invoice')}. Owed to the government from the day an invoice is raised, paid by the contractor or not.`,
+      amount: profit.salesGst,
+      share: ofIn(profit.salesGst),
     },
     {
       key: 'net',
@@ -151,7 +156,7 @@ export function buildProfitabilityView(
       label: isLoss ? 'Net loss' : 'Net profit',
       icon: isLoss ? 'pi pi-arrow-down-right' : 'pi pi-arrow-up-right',
       tone: isLoss ? 'loss' : 'profit',
-      hint: 'Money in − paid to vendors − salary − given to staff − GST − TDS.',
+      hint: 'Money in − purchases (taxable value) − salary − reimbursements − fuel − sales GST.',
       amount: profit.netProfit,
       margin: profit.profitMarginPercentage,
     },
@@ -162,7 +167,8 @@ export function buildProfitabilityView(
     profit,
     statement,
     costShares: buildCostShares(profit),
-    govt,
+    gst: profit.gst,
+    vendorBank: buildVendorBank(profit),
     receivable: buildReceivable(report),
     payable: buildPayable(report),
     staffFlow: buildStaffFlow(report),
@@ -170,43 +176,51 @@ export function buildProfitabilityView(
   };
 }
 
-/** Where the money in went. On a loss the split spans what went out, with no profit slice. */
+/** A statement line shown only when it has an amount. */
+function optionalLine(
+  amount: number,
+  line: IProfitabilityStatementLine
+): IProfitabilityStatementLine[] {
+  return amount ? [line] : [];
+}
+
+/** Where the money in went. On a loss the split spans the costs, with no profit slice. */
 function buildCostShares(
   profit: IProfitabilitySummary
 ): IProfitabilityCostShare[] {
-  const out = profit.moneyOut;
-  const govtTotal = Math.max(profit.govtDues.total, 0);
-  const base = Math.max(profit.moneyIn.total, out.total + govtTotal);
+  const { costs } = profit;
+  const base = Math.max(profit.moneyIn.total, costs.total + profit.salesGst);
   const slices: Omit<IProfitabilityCostShare, 'percent'>[] = [
     {
       key: 'vendor',
-      label: 'Paid to vendors',
+      label: 'Purchases',
       color: PROFITABILITY_TONE_COLORS.vendor,
-      amount: out.vendorPaid,
+      amount:
+        costs.purchaseTaxable + costs.nonCreditableGst + costs.advanceLoss,
     },
     {
       key: 'employee',
       label: 'Salary',
       color: PROFITABILITY_TONE_COLORS.employee,
-      amount: out.employeeCost,
+      amount: costs.employeeCost,
     },
     {
       key: 'expense',
-      label: 'Staff expenses',
+      label: 'Reimbursements',
       color: PROFITABILITY_TONE_COLORS.expense,
-      amount: out.expenseGiven,
+      amount: costs.expenseGiven,
     },
     {
       key: 'fuel',
       label: 'Staff fuel',
       color: PROFITABILITY_TONE_COLORS.fuel,
-      amount: out.fuelGiven,
+      amount: costs.fuelGiven,
     },
     {
       key: 'govt',
-      label: 'Govt dues (GST + TDS)',
+      label: 'Sales GST',
       color: PROFITABILITY_TONE_COLORS.govt,
-      amount: govtTotal,
+      amount: profit.salesGst,
     },
     {
       key: 'profit',
@@ -222,6 +236,55 @@ function buildCostShares(
       ...slice,
       percent: base > 0 ? (slice.amount / base) * 100 : 0,
     }));
+}
+
+/**
+ * Why purchases in the P&L differ from what left the bank:
+ * invoiced − TDS − still to pay + advance with vendors + advance written off = paid by bank.
+ */
+function buildVendorBank(
+  profit: IProfitabilitySummary
+): IProfitabilityVendorBank {
+  const vb = profit.vendorBank;
+  const steps = [
+    {
+      label: 'Vendor invoices',
+      hint: 'Taxable value + GST.',
+      amount: vb.invoiced,
+    },
+    {
+      label: 'TDS we deducted',
+      hint: 'We deposit it with the government, not with the vendor.',
+      amount: vb.tdsDeducted,
+      sign: 'minus' as const,
+    },
+    {
+      label: 'Still to pay',
+      hint: 'Unpaid bills and GST held until it shows in the GST summary. Already in the P&L.',
+      amount: vb.stillToPay,
+      sign: 'minus' as const,
+    },
+    {
+      label: 'Advance with vendors',
+      hint: 'Paid ahead, no invoice adjusted yet. Not a cost until it is.',
+      amount: vb.advanceWithVendors,
+    },
+    ...(vb.advanceLoss
+      ? [{ label: 'Advance written off', amount: vb.advanceLoss }]
+      : []),
+  ];
+  const expected =
+    vb.invoiced -
+    vb.tdsDeducted -
+    vb.stillToPay +
+    vb.advanceWithVendors +
+    vb.advanceLoss;
+  return {
+    steps,
+    paidByBank: vb.paidByBank,
+    paymentCount: vb.paymentCount,
+    gap: Math.round((vb.paidByBank - expected) * 100) / 100,
+  };
 }
 
 function buildReceivable(
@@ -289,7 +352,7 @@ function buildPayable(
     icon: 'pi pi-arrow-up-right',
     title: 'To pay vendors',
     subtitle:
-      'Money going out against vendor invoices. What is paid counts in money out.',
+      'Money going out against vendor invoices. Purchases count in the P&L at taxable value.',
     settled,
     settledLabel: 'paid',
     steps: [
@@ -340,7 +403,7 @@ function buildStaffFlow(
   report: IProjectProfitabilityReport
 ): IProfitabilityCashFlow {
   const ops = report.expenseSummary.operationalExpense;
-  const out = report.profitabilitySummary.moneyOut;
+  const { costs } = report.profitabilitySummary;
   const given = ops.totalGiven;
   const spent = ops.totalSpent;
   const balance = ops.balanceWithStaff;
@@ -357,12 +420,12 @@ function buildStaffFlow(
       {
         label: 'Given for expenses',
         hint: 'Settlement payments to staff by cash / bank / UPI.',
-        amount: out.expenseGiven,
+        amount: costs.expenseGiven,
       },
       {
         label: 'Given for fuel',
         hint: 'Fuel credits, plus fuel filled on the company petro card.',
-        amount: out.fuelGiven,
+        amount: costs.fuelGiven,
       },
       {
         label: 'Total given (in P&L)',

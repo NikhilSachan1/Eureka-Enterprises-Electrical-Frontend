@@ -85,6 +85,15 @@ export interface IProfitabilityBillingLine {
   percent: number;
 }
 
+/** Vendor invoices reconciled to bank payments, step by step. */
+export interface IProfitabilityVendorBank {
+  steps: IProfitabilityCashStep[];
+  paidByBank: number;
+  paymentCount: number;
+  /** Bank payments not tied to these invoices or advances (shown when not zero). */
+  gap: number;
+}
+
 export type IProfitabilitySummary =
   IProjectProfitabilityReport['profitabilitySummary'];
 
@@ -93,7 +102,10 @@ export interface IProfitabilityView {
   profit: IProfitabilitySummary;
   statement: IProfitabilityStatementLine[];
   costShares: IProfitabilityCostShare[];
-  govt: IProjectProfitabilityReport['profitabilitySummary']['govtDues'];
+  /** GST return position (information). */
+  gst: IProfitabilitySummary['gst'];
+  /** Vendor bills vs what left the bank (information). */
+  vendorBank: IProfitabilityVendorBank;
   receivable: IProfitabilityCashFlow;
   payable: IProfitabilityCashFlow;
   /** Money given to site staff for expenses / fuel, spent, and still with them (given is in cost). */

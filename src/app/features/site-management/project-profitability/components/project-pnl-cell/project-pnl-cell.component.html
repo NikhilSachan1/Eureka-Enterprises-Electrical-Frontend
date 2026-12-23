@@ -31,7 +31,7 @@
       type="button"
       class="pnl"
       [attr.data-tone]="v.isLoss ? 'loss' : 'profit'"
-      [pTooltip]="'Money in ' + v.revenue + ' · Paid out + Govt dues ' + v.cost + ' · Net ' + v.net"
+      [pTooltip]="'Money in ' + v.revenue + ' · Costs + sales GST ' + v.cost + ' · Net ' + v.net"
       tooltipPosition="top"
       aria-label="Open profitability"
       (click)="openProfitability($event)"

@@ -15,7 +15,7 @@
       @let profit = v.profit;
       @let cur = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
       @let locale = APP_CONFIG.NUMBER_FORMATS.LOCALE;
-      @let money = '1.0-0';
+      @let money = '1.2-2';
 
       <!-- ── Headline: where the money went, and what is left ─────────────── -->
       <section
@@ -95,17 +95,17 @@
               class="pf-kpi"
               data-tone="vendor"
             >
-              <dt>Money out</dt>
-              <dd>{{ profit.moneyOut.total | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>Vendors, salary, site staff</small>
+              <dt>Costs</dt>
+              <dd>{{ profit.costs.total | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>Purchases (taxable), salary, staff</small>
             </div>
             <div
               class="pf-kpi"
               data-tone="govt"
             >
-              <dt>Govt dues</dt>
-              <dd>{{ profit.govtDues.total | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>GST to pay + TDS to deposit</small>
+              <dt>Sales GST</dt>
+              <dd>{{ profit.salesGst | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>On every sales invoice raised</small>
             </div>
             <div
               class="pf-kpi"
@@ -123,10 +123,10 @@
               aria-hidden="true"
             ></i>
             <span>
-              <strong>Net = money in − money out − govt dues.</strong>
-              Money in and out are what moved through the bank (plus the TDS the contractor kept for us). GST on a sales
-              invoice is owed to the government in full from the day the invoice is raised, paid or not; GST on vendor
-              invoices comes back as credit.
+              <strong>Net = money in − costs − sales GST.</strong>
+              Money in is what the contractor paid into the bank plus the TDS they kept for us. Purchases count at
+              taxable value as soon as the vendor invoice is booked, paid or not — vendor GST comes back as credit. GST
+              on a sales invoice is owed to the government in full from the day the invoice is raised.
             </span>
           </p>
         </div>
@@ -222,7 +222,54 @@
         </section>
 
         <aside class="pf-side">
-          <!-- ── Govt dues ───────────────────────────────────────────────────── -->
+          <!-- ── Vendor bills vs bank ─────────────────────────────────────────── -->
+          <section class="pf-card">
+            <header class="pf-card__head">
+              <span
+                class="pf-card__icon"
+                data-tone="vendor"
+                aria-hidden="true"
+              >
+                <i class="pi pi-arrow-right-arrow-left"></i>
+              </span>
+              <div>
+                <h2>Vendor bills vs bank</h2>
+                <p>Why the money paid to vendors differs from purchases in the P&amp;L.</p>
+              </div>
+            </header>
+
+            <div class="pf-gst">
+              @for (step of v.vendorBank.steps; track step.label) {
+                <div class="pf-gst__row">
+                  <span>
+                    {{ step.sign === 'minus' ? '−' : '+' }} {{ step.label }}
+                    @if (step.hint) {
+                      <small>{{ step.hint }}</small>
+                    }
+                  </span>
+                  <b>{{ step.amount | currency: cur : 'symbol' : money : locale }}</b>
+                </div>
+              }
+              @if (v.vendorBank.gap) {
+                <div class="pf-gst__row">
+                  <span>
+                    + Other bank payments
+                    <small>Not tied to these invoices or advances</small>
+                  </span>
+                  <b>{{ v.vendorBank.gap | currency: cur : 'symbol' : money : locale }}</b>
+                </div>
+              }
+              <div class="pf-gst__result">
+                <span>
+                  = Paid by bank
+                  <small>{{ v.vendorBank.paymentCount }} payments, less refunds</small>
+                </span>
+                <strong>{{ v.vendorBank.paidByBank | currency: cur : 'symbol' : money : locale }}</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── GST return ──────────────────────────────────────────────────── -->
           <section class="pf-card">
             <header class="pf-card__head">
               <span
@@ -233,8 +280,8 @@
                 <i class="pi pi-building-columns"></i>
               </span>
               <div>
-                <h2>Govt dues</h2>
-                <p>From invoices. GST counts as soon as a sales invoice is raised.</p>
+                <h2>GST to deposit</h2>
+                <p>What goes in the GST return. Same net effect as the P&amp;L.</p>
               </div>
             </header>
 
@@ -242,37 +289,23 @@
               <div class="pf-gst__row">
                 <span>
                   GST on our sales invoices
-                  <small>Owed to the government in full</small>
+                  <small>Taken off in full in the P&amp;L</small>
                 </span>
-                <b>{{ v.govt.outputGst | currency: cur : 'symbol' : money : locale }}</b>
+                <b>{{ v.gst.salesGst | currency: cur : 'symbol' : money : locale }}</b>
               </div>
               <div class="pf-gst__row">
                 <span>
                   − GST credit on vendor invoices
-                  <small>Comes back to us (none from freelancers)</small>
+                  <small>Why purchases count at taxable value (none from freelancers)</small>
                 </span>
-                <b>{{ v.govt.inputGstCredit | currency: cur : 'symbol' : money : locale }}</b>
-              </div>
-              <div class="pf-gst__row">
-                <span>
-                  = GST to pay
-                  <small>{{ v.govt.gstPayable < 0 ? 'Negative: credit left over' : 'Paid in GST returns' }}</small>
-                </span>
-                <b>{{ v.govt.gstPayable | currency: cur : 'symbol' : money : locale }}</b>
-              </div>
-              <div class="pf-gst__row">
-                <span>
-                  + TDS to deposit
-                  <small>Deducted from vendor invoices</small>
-                </span>
-                <b>{{ v.govt.vendorTds | currency: cur : 'symbol' : money : locale }}</b>
+                <b>{{ v.gst.inputGstCredit | currency: cur : 'symbol' : money : locale }}</b>
               </div>
               <div class="pf-gst__result">
                 <span>
-                  Total govt dues
-                  <small>Taken off in the P&amp;L</small>
+                  = GST to deposit
+                  <small>{{ v.gst.gstPayable < 0 ? 'Negative: credit left over' : 'Paid in GST returns' }}</small>
                 </span>
-                <strong>{{ v.govt.total | currency: cur : 'symbol' : money : locale }}</strong>
+                <strong>{{ v.gst.gstPayable | currency: cur : 'symbol' : money : locale }}</strong>
               </div>
             </div>
           </section>
