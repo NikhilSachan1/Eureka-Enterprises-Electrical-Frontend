@@ -59,7 +59,7 @@ export function buildProfitabilityView(
       label: 'Vendor payments',
       icon: 'pi pi-file-import',
       tone: 'vendor',
-      hint: 'Money paid to vendors by bank against their invoices, each invoice’s whole GST taken off first (it comes back as input credit). Freelancer payments count in full, as their GST gives no credit.',
+      hint: 'Money paid to vendors against their invoices — by bank or by adjusting an advance — with each invoice’s whole GST taken off first (it comes back as input credit). Freelancer payments count in full, as their GST gives no credit.',
       amount: cost.vendorInvoiceCost,
       share: share(cost.vendorInvoiceCost, profit.revenue),
       detail: { type: 'vendor-invoices', title: 'Vendor invoices' },
@@ -72,7 +72,7 @@ export function buildProfitabilityView(
             label: 'Vendor advance',
             icon: 'pi pi-wallet',
             tone: 'advance' as const,
-            hint: `Advance paid to vendors by bank, counted in full the day it is paid (an advance has no GST split).${refundHint}`,
+            hint: `Advance paid to vendors by bank and not yet adjusted against any invoice, counted in full (an advance has no GST split). Once adjusted, it moves to that invoice under vendor payments.${refundHint}`,
             amount: cost.vendorAdvanceCost,
             share: share(cost.vendorAdvanceCost, profit.revenue),
           },
@@ -322,7 +322,7 @@ function buildAdvanceFlow(
     side: 'advance',
     title: 'Vendor advance',
     subtitle:
-      'Advance paid to vendors by bank, and where it stands now. Already counted as cost when paid.',
+      'Advance paid to vendors by bank, and where it stands now. The adjusted part counts on its invoice, the rest as vendor advance.',
     settled: Math.max(paid - pending, 0),
     settledLabel: 'closed',
     steps: [
@@ -333,7 +333,7 @@ function buildAdvanceFlow(
       },
       {
         label: 'Adjusted in vendor invoices',
-        hint: 'Set off against approved vendor invoices. No new bank money, so nothing more is counted.',
+        hint: 'Set off against approved vendor invoices — counted on those invoices under vendor payments, GST taken off first.',
         amount: advance.adjustedAmount,
         sign: 'minus',
       },
@@ -345,7 +345,7 @@ function buildAdvanceFlow(
       },
       {
         label: 'Booked as loss',
-        hint: 'Will not come back. Already counted as cost when it was paid.',
+        hint: 'Will not come back — counted in full under vendor advance.',
         amount: advance.lossAmount,
         sign: 'minus',
       },
