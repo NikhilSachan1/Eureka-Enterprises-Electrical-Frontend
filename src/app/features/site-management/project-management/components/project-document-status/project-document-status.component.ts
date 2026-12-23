@@ -9,48 +9,25 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { IndianCurrencyPipe } from '@shared/pipes/indian-currency.pipe';
 import {
-  EMPTY_PROJECT_DOCUMENT_STATUS,
-  IDocStatusMetric,
-  IProjectDocumentStatus,
-} from '../../types/project-document-status.interface';
+  DOC_STATUS_AMOUNT_LABEL,
+  DOC_STATUS_BADGE_MAX,
+} from '../../constants/project-document-status.constants';
 import {
-  EDocStatusMetricFormat,
-  EDocStatusTone,
-} from '../../types/project-document-status.enum';
-
-export type TDocStatusLayoutMode =
-  | 'both'
-  | 'contractor'
-  | 'vendor'
-  | 'single'
-  | 'none';
-
-/** How a side stands overall: documents missing, approvals waiting, or nothing to do. */
-export type TDocStatusHealth = 'danger' | 'warn' | 'ok';
-
-/** One side (contractor / vendor), or the only side, as the component shows it. */
-export interface IDocStatusRow {
-  key: 'contractor' | 'vendor' | 'single';
-  label: string | null;
-  metrics: IDocStatusMetric[];
-  health: TDocStatusHealth;
-  summary: string;
-  /** The three columns of the grid; amount is absent where the surface hides it. */
-  missing: IDocStatusMetric | null;
-  pending: IDocStatusMetric | null;
-  amount: IDocStatusMetric | null;
-}
-
-const HEALTH_SUMMARY: Record<TDocStatusHealth, string> = {
-  danger: 'Needs documents',
-  warn: 'Waiting for approval',
-  ok: 'All in order',
-};
+  EMPTY_PROJECT_DOCUMENT_STATUS,
+  IDocStatusLine,
+  IDocStatusSide,
+  IDocStatusSideSource,
+  IProjectDocumentStatus,
+  TDocStatusLayoutMode,
+} from '../../types/project-document-status.interface';
+import { EDocStatusTone } from '../../types/project-document-status.enum';
 
 /**
- * Document status of a project / PO / JMC as a small grid: a row per side, with what is missing,
- * what waits for approval and what is left to invoice or pay. Used in the project
- * list, the workspace tile, the PO / JMC tables and the missing-documents dialog.
+ * Document status of a project / PO / JMC. Each side (contractor / vendor) is a round mark with a
+ * corner badge, like an app icon with a notification: the missing count in red, a clock for
+ * pending approvals, ₹ for money still to invoice or pay, a tick when done. Beside the marks, the
+ * most urgent thing in one line and the rest below it — or "All clear". Used in the project list,
+ * the workspace tile, the PO / JMC tables and the missing-documents dialog.
  */
 @Component({
   selector: 'app-project-document-status',
@@ -71,11 +48,13 @@ export class ProjectDocumentStatusComponent {
   readonly contextLabel = input<'Contractor' | 'Vendor' | null>(null);
   readonly metricContext = input<'sales' | 'purchase' | null>(null);
   readonly loading = input(false);
+  /** The status could not be loaded: never read as "all clear". */
+  readonly error = input(false);
   readonly showAction = input(true);
   readonly embedded = input(false);
-  /** Compact horizontal pipeline for dialog/detail surfaces. */
+  /** Dialog / detail surfaces: no side label of its own. */
   readonly compactStages = input(false);
-  /** When set and missing count > 0, shows e.g. "PO · Missing" instead of "Missing · 1". */
+  /** When set and something is missing, reads e.g. "PO missing" instead of "1 doc missing". */
   readonly missingStageLabel = input<string | null>(null);
   readonly showToInvoiceMetric = input(true);
   readonly viewDetails = output<void>();
@@ -97,206 +76,198 @@ export class ProjectDocumentStatusComponent {
       if (contractor && vendor) {
         return 'both';
       }
-
-      if (contractor) {
-        return 'contractor';
-      }
-
-      if (vendor) {
-        return 'vendor';
-      }
-
-      return 'none';
+      return contractor ? 'contractor' : 'vendor';
     }
 
     return 'single';
   });
 
-  protected readonly metrics = computed((): IDocStatusMetric[] =>
-    this.buildMetrics(
-      this.status() ?? EMPTY_PROJECT_DOCUMENT_STATUS,
-      this.metricContext() ?? false
-    )
-  );
+  /** Sides to draw, in order, with the status each is drawn from. */
+  private readonly sources = computed((): IDocStatusSideSource[] => {
+    const contractor: IDocStatusSideSource = {
+      key: 'contractor',
+      label: 'Contractor',
+      status:
+        this.salesStatus() ?? this.status() ?? EMPTY_PROJECT_DOCUMENT_STATUS,
+      context: 'sales',
+    };
+    const vendor: IDocStatusSideSource = {
+      key: 'vendor',
+      label: 'Vendor',
+      status: this.purchaseStatus() ?? EMPTY_PROJECT_DOCUMENT_STATUS,
+      context: 'purchase',
+    };
 
-  protected readonly contractorMetrics = computed((): IDocStatusMetric[] => {
-    if (!this.showContractor()) {
-      return [];
-    }
-
-    return this.buildMetrics(
-      this.salesStatus() ?? this.status() ?? EMPTY_PROJECT_DOCUMENT_STATUS,
-      'sales'
-    );
-  });
-
-  protected readonly vendorMetrics = computed((): IDocStatusMetric[] => {
-    if (!this.showVendor()) {
-      return [];
-    }
-
-    return this.buildMetrics(
-      this.purchaseStatus() ?? EMPTY_PROJECT_DOCUMENT_STATUS,
-      'purchase'
-    );
-  });
-
-  /** Sides to draw, in order; a single row when only one status is given. */
-  /** The amount column, when any row has one. */
-  protected readonly hasAmount = computed(() =>
-    this.rows().some(row => row.amount)
-  );
-
-  protected readonly rows = computed((): IDocStatusRow[] => {
     switch (this.layoutMode()) {
       case 'both':
-        return [
-          this.toRow('contractor', 'Contractor', this.contractorMetrics()),
-          this.toRow('vendor', 'Vendor', this.vendorMetrics()),
-        ];
+        return [contractor, vendor];
       case 'contractor':
-        return [
-          this.toRow('contractor', 'Contractor', this.contractorMetrics()),
-        ];
+        return [contractor];
       case 'vendor':
-        return [this.toRow('vendor', 'Vendor', this.vendorMetrics())];
+        return [vendor];
       case 'single': {
         const label = this.compactStages() ? null : this.contextLabel();
-        const key =
-          label === 'Contractor'
-            ? 'contractor'
-            : label === 'Vendor'
-              ? 'vendor'
-              : 'single';
-        return [this.toRow(key, label, this.metrics())];
+        return [
+          {
+            key:
+              label === 'Contractor'
+                ? 'contractor'
+                : label === 'Vendor'
+                  ? 'vendor'
+                  : 'single',
+            label,
+            status: this.status() ?? EMPTY_PROJECT_DOCUMENT_STATUS,
+            context: this.metricContext() ?? false,
+          },
+        ];
       }
       default:
         return [];
     }
   });
 
+  protected readonly sides = computed((): IDocStatusSide[] =>
+    this.sources().map(source => this.toSide(source))
+  );
+
+  /** Everything open, most urgent first: missing, then pending, then money. */
+  private readonly lines = computed((): IDocStatusLine[] => {
+    const sources = this.sources();
+    const lines: IDocStatusLine[] = [];
+
+    const missing = sources.reduce(
+      (sum, s) => sum + s.status.missingDocsCount,
+      0
+    );
+    if (missing > 0) {
+      const stage = this.missingStageLabel();
+      lines.push({
+        key: 'missing',
+        text: stage
+          ? `${stage} missing`
+          : `${missing} doc${missing === 1 ? '' : 's'} missing`,
+        tone: EDocStatusTone.DANGER,
+      });
+    }
+
+    const pending = sources.reduce(
+      (sum, s) => sum + s.status.pendingApprovalsCount,
+      0
+    );
+    if (pending > 0) {
+      lines.push({
+        key: 'pending',
+        text: `${pending} awaiting approval`,
+        tone: EDocStatusTone.INFO,
+      });
+    }
+
+    if (this.showToInvoiceMetric()) {
+      for (const source of sources) {
+        const amount = source.status.toBeInvoicedAmount;
+        if (amount > 0) {
+          lines.push({
+            key: `amount-${source.key}`,
+            text: `${this.formatAmount(amount, source.context !== false)} ${
+              DOC_STATUS_AMOUNT_LABEL[source.context || 'sales']
+            }`,
+            tone: EDocStatusTone.WARN,
+          });
+        }
+      }
+    }
+
+    return lines;
+  });
+
+  protected readonly headline = computed(() => this.lines()[0] ?? null);
+  protected readonly details = computed(() => this.lines().slice(1));
+
+  /** Nothing missing, pending or open on any side. */
+  protected readonly allClear = computed(
+    () => !this.error() && this.sides().length > 0 && !this.lines().length
+  );
+
+  /** Hover text: each side's state in words. */
+  protected readonly tooltip = computed(() =>
+    this.sides()
+      .map(side => side.title)
+      .join('\n')
+  );
+
   protected onViewDetails(event: Event): void {
     event.stopPropagation();
     this.viewDetails.emit();
   }
 
-  private toRow(
-    key: IDocStatusRow['key'],
-    label: string | null,
-    metrics: IDocStatusMetric[]
-  ): IDocStatusRow {
-    const health: TDocStatusHealth = metrics.some(
-      m => m.tone === EDocStatusTone.DANGER
-    )
-      ? 'danger'
-      : metrics.some(m => m.tone === EDocStatusTone.INFO)
-        ? 'warn'
-        : 'ok';
-    return {
-      key,
-      label,
-      metrics,
-      health,
-      summary: HEALTH_SUMMARY[health],
-      missing: metrics.find(m => m.label === 'Missing') ?? null,
-      pending: metrics.find(m => m.label === 'Pending') ?? null,
-      amount:
-        metrics.find(m => m.label === 'To invoice' || m.label === 'To pay') ??
-        null,
-    };
-  }
+  private toSide(source: IDocStatusSideSource): IDocStatusSide {
+    const { missingDocsCount, pendingApprovalsCount, toBeInvoicedAmount } =
+      source.status;
+    const amount = this.showToInvoiceMetric() ? toBeInvoicedAmount : 0;
+    const compact = source.context !== false;
 
-  private buildMetrics(
-    status: IProjectDocumentStatus,
-    context: 'sales' | 'purchase' | false = false
-  ): IDocStatusMetric[] {
-    const invoiceLabel =
-      context === 'sales'
-        ? 'To invoice'
-        : context === 'purchase'
-          ? 'To pay'
-          : 'To invoice';
-
-    const missingStageLabel = this.missingStageLabel();
-
-    const metrics: IDocStatusMetric[] = [
-      this.buildMissingMetric(status, missingStageLabel, context !== false),
-    ];
-
-    if (this.showToInvoiceMetric()) {
-      metrics.push(
-        this.buildMetric(
-          invoiceLabel,
-          status.toBeInvoicedAmount,
-          EDocStatusMetricFormat.CURRENCY,
-          EDocStatusTone.WARN,
-          context !== false
-        )
+    const parts: string[] = [];
+    if (missingDocsCount > 0) {
+      parts.push(`${missingDocsCount} missing`);
+    }
+    if (pendingApprovalsCount > 0) {
+      parts.push(`${pendingApprovalsCount} pending`);
+    }
+    if (amount > 0) {
+      parts.push(
+        `${this.formatAmount(amount, compact)} ${
+          DOC_STATUS_AMOUNT_LABEL[source.context || 'sales']
+        }`
       );
     }
+    const state = parts.length ? parts.join(', ') : 'all in order';
 
-    metrics.push(
-      this.buildMetric(
-        'Pending',
-        status.pendingApprovalsCount,
-        EDocStatusMetricFormat.COUNT,
-        EDocStatusTone.INFO,
-        context !== false
-      )
-    );
+    const base = {
+      key: source.key,
+      label: source.label,
+      mark: source.label ? source.label.charAt(0) : null,
+      title: source.label ? `${source.label}: ${state}` : state,
+    };
 
-    return metrics;
-  }
-
-  private buildMissingMetric(
-    status: IProjectDocumentStatus,
-    missingStageLabel: string | null,
-    compact: boolean
-  ): IDocStatusMetric {
-    if (missingStageLabel && status.missingDocsCount > 0) {
+    if (missingDocsCount > 0) {
       return {
-        // Reads "PO missing" on the chip.
-        label: 'Missing',
-        displayValue: missingStageLabel,
+        ...base,
         tone: EDocStatusTone.DANGER,
+        badgeText:
+          missingDocsCount > DOC_STATUS_BADGE_MAX
+            ? `${DOC_STATUS_BADGE_MAX}+`
+            : String(missingDocsCount),
+        badgeIcon: null,
       };
     }
-
-    return this.buildMetric(
-      'Missing',
-      status.missingDocsCount,
-      EDocStatusMetricFormat.COUNT,
-      EDocStatusTone.DANGER,
-      compact
-    );
-  }
-
-  private buildMetric(
-    label: string,
-    value: number,
-    format: EDocStatusMetricFormat,
-    activeTone: EDocStatusTone,
-    compact: boolean
-  ): IDocStatusMetric {
+    if (pendingApprovalsCount > 0) {
+      return {
+        ...base,
+        tone: EDocStatusTone.INFO,
+        badgeText: null,
+        badgeIcon: 'pi pi-clock',
+      };
+    }
+    if (amount > 0) {
+      return {
+        ...base,
+        tone: EDocStatusTone.WARN,
+        badgeText: '₹',
+        badgeIcon: null,
+      };
+    }
     return {
-      label,
-      displayValue: this.formatValue(value, format, compact),
-      tone: value > 0 ? activeTone : EDocStatusTone.OK,
+      ...base,
+      tone: EDocStatusTone.OK,
+      badgeText: null,
+      badgeIcon: 'pi pi-check',
     };
   }
 
-  private formatValue(
-    value: number,
-    format: EDocStatusMetricFormat,
-    compact: boolean
-  ): string {
-    if (format === EDocStatusMetricFormat.CURRENCY) {
-      return value > 0
-        ? this.currencyPipe.transform(value, compact ? 'short' : 'full') ||
-            String(value)
-        : '—';
-    }
-
-    return String(value);
+  private formatAmount(value: number, compact: boolean): string {
+    return (
+      this.currencyPipe.transform(value, compact ? 'short' : 'full') ||
+      String(value)
+    );
   }
 }

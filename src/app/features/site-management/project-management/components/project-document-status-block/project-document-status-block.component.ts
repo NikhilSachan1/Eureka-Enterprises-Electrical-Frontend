@@ -92,7 +92,8 @@ export class ProjectDocumentStatusBlockComponent {
         ? this.listInsights?.docStatusOf(project.id)
         : undefined;
       if (!project || !entry || entry.loading) {
-        return emptyDocumentBreakdownCell(!!entry?.loading);
+        // Not asked for yet counts as loading, so the row never flashes "all in order".
+        return emptyDocumentBreakdownCell(!entry || !!entry.loading);
       }
       if (entry.error || !entry.data) {
         return { ...emptyDocumentBreakdownCell(false), error: true };
