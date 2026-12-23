@@ -1,9 +1,7 @@
-import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { ROUTES } from '@shared/constants';
 import { permissionGuard } from '@core/guards';
 import { APP_PERMISSION } from '@core/constants';
-import { AppPermissionService } from '@core/services/app-permission.service';
 import {
   EInvoiceLedgerSide,
   EInvoiceLedgerView,
@@ -67,35 +65,35 @@ export const LEDGER_MANAGEMENT_ROUTES: Routes = [
   },
 ];
 
-/** Inside the project workspace a link to the ledger opens the first side the user may see. */
-const firstWorkspaceLedgerSide = (): string =>
-  inject(AppPermissionService).hasPermission(
-    APP_PERMISSION.LEDGER.CONTRACTOR_VIEW
-  )
-    ? ROUTES.LEDGER.CONTRACTOR
-    : ROUTES.LEDGER.VENDOR;
-
 /**
- * Ledger tab of the project workspace: the same contractor and vendor ledger pages as above, as
- * sub-tabs, narrowed to the project picked in the workspace filter bar.
+ * Contractor and vendor ledger tabs of the project workspace: the same pages as above, narrowed
+ * to the project picked in the workspace filter bar.
  */
 export const PROJECT_WORKSPACE_LEDGER_ROUTES: Routes = [
   {
-    path: ROUTES.SITE.PROJECT.LEDGER,
+    path: ROUTES.SITE.PROJECT.CONTRACTOR_LEDGER,
     loadComponent: () =>
       import(
-        './components/invoice-ledger-workspace-tabs/invoice-ledger-workspace-tabs.component'
-      ).then(m => m.InvoiceLedgerWorkspaceTabsComponent),
+        './components/get-invoice-ledger/get-invoice-ledger.component'
+      ).then(m => m.GetInvoiceLedgerComponent),
     canActivate: [permissionGuard],
     data: {
-      permissions: [
-        APP_PERMISSION.LEDGER.CONTRACTOR_VIEW,
-        APP_PERMISSION.LEDGER.VENDOR_VIEW,
-      ],
+      permissions: [APP_PERMISSION.LEDGER.CONTRACTOR_VIEW],
+      ledgerSide: EInvoiceLedgerSide.CONTRACTOR,
     },
-    children: [
-      { path: '', redirectTo: firstWorkspaceLedgerSide, pathMatch: 'full' },
-      ...LEDGER_MANAGEMENT_ROUTES.filter(route => route.path !== ''),
-    ],
+    children: LEDGER_VIEW_ROUTES,
+  },
+  {
+    path: ROUTES.SITE.PROJECT.VENDOR_LEDGER,
+    loadComponent: () =>
+      import(
+        './components/get-invoice-ledger/get-invoice-ledger.component'
+      ).then(m => m.GetInvoiceLedgerComponent),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.LEDGER.VENDOR_VIEW],
+      ledgerSide: EInvoiceLedgerSide.VENDOR,
+    },
+    children: LEDGER_VIEW_ROUTES,
   },
 ];

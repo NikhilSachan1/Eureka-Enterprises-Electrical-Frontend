@@ -559,7 +559,8 @@ export class GetProjectWorkspaceComponent {
       GST_SUMMARY,
       TDS_SUMMARY,
       ALLOCATION_HISTORY,
-      LEDGER,
+      CONTRACTOR_LEDGER,
+      VENDOR_LEDGER,
       WORKSPACE_DOC,
     } = ROUTES.SITE.PROJECT;
     // On the ledger only the project shows here; the ledger has its own filters below.
@@ -569,7 +570,8 @@ export class GetProjectWorkspaceComponent {
       GST_SUMMARY,
       TDS_SUMMARY,
       ALLOCATION_HISTORY,
-      LEDGER,
+      CONTRACTOR_LEDGER,
+      VENDOR_LEDGER,
       ...Object.values(WORKSPACE_DOC),
     ]);
     const segments = url.split('?')[0].split('/').filter(Boolean);
@@ -794,13 +796,18 @@ export class GetProjectWorkspaceComponent {
         ]),
       },
       {
-        route: ROUTES.SITE.PROJECT.LEDGER,
-        label: 'Ledger',
+        route: ROUTES.SITE.PROJECT.CONTRACTOR_LEDGER,
+        label: 'Contractor ledger',
         icon: this.icons.COMMON.BOOK,
-        visible: this.appPermissionService.hasAnyPermission([
-          LEDGER.CONTRACTOR_VIEW,
-          LEDGER.VENDOR_VIEW,
-        ]),
+        visible: this.appPermissionService.hasPermission(
+          LEDGER.CONTRACTOR_VIEW
+        ),
+      },
+      {
+        route: ROUTES.SITE.PROJECT.VENDOR_LEDGER,
+        label: 'Vendor ledger',
+        icon: this.icons.COMMON.BOOK,
+        visible: this.appPermissionService.hasPermission(LEDGER.VENDOR_VIEW),
       },
       {
         route: ROUTES.SITE.PROJECT.DAILY_PROGRESS,

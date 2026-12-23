@@ -266,24 +266,16 @@ export const PROJECT_WORKSPACE_SEARCH_TABS: MenuItem[] = [
     searchTabs: VENDOR_DOC_SEARCH_TABS,
   },
   {
-    label: 'Ledger',
+    label: 'Contractor ledger',
     icon: ICONS.COMMON.BOOK,
-    routerLink: ROUTES.SITE.PROJECT.LEDGER,
-    permission: [LEDGER.CONTRACTOR_VIEW, LEDGER.VENDOR_VIEW],
-    searchTabs: [
-      {
-        label: 'Contractor ledger',
-        icon: ICONS.COMMON.FILE,
-        routerLink: ROUTES.LEDGER.CONTRACTOR,
-        permission: [LEDGER.CONTRACTOR_VIEW],
-      },
-      {
-        label: 'Vendor ledger',
-        icon: ICONS.COMMON.FILE,
-        routerLink: ROUTES.LEDGER.VENDOR,
-        permission: [LEDGER.VENDOR_VIEW],
-      },
-    ],
+    routerLink: ROUTES.SITE.PROJECT.CONTRACTOR_LEDGER,
+    permission: [LEDGER.CONTRACTOR_VIEW],
+  },
+  {
+    label: 'Vendor ledger',
+    icon: ICONS.COMMON.BOOK,
+    routerLink: ROUTES.SITE.PROJECT.VENDOR_LEDGER,
+    permission: [LEDGER.VENDOR_VIEW],
   },
   {
     label: 'Daily Progress',
