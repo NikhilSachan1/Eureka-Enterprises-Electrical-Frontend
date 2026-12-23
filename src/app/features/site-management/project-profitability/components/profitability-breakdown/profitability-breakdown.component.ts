@@ -72,7 +72,7 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     title: 'Vendor invoices',
     subtitle: 'Approved invoices from vendors for this project.',
     formula:
-      'Vendor payments count only money paid by bank, with each invoice’s whole GST taken off first ("In P&L" column; freelancer payments in full, as their GST gives no credit). Advance paid by bank is its own line, less refunds. Due to vendor = total − TDS we deduct. Outstanding = due − paid − advance adjusted.',
+      'Vendor payments count money paid by bank and advance adjusted against the invoice, with each invoice’s whole GST taken off first ("In P&L" column; freelancer payments in full, as their GST gives no credit). Advance not yet adjusted is its own line, less refunds. Due to vendor = total − TDS we deduct. Outstanding = due − paid − advance adjusted.',
   },
   'employee-cost': {
     icon: 'pi pi-users',
