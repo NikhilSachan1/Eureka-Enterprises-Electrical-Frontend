@@ -19,7 +19,7 @@ export const candidatePhoneValidator: ValidatorFn = (
 ) =>
   !control.value || CANDIDATE_PHONE_PATTERN.test(String(control.value))
     ? null
-    : fail('Enter a valid 10-digit mobile number');
+    : fail('Mobile number must be 10 digits');
 
 /** For a "confirm password" field: must equal the sibling `passwordField`. */
 export const matchesFieldValidator =

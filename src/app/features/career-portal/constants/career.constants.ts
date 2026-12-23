@@ -30,8 +30,8 @@ export const CANDIDATE_PASSWORD_MIN_LENGTH = 8;
 /** At least one letter and one digit; the API checks the same. */
 export const CANDIDATE_PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).+$/;
 
-/** Indian mobile number, 10 digits. */
-export const CANDIDATE_PHONE_PATTERN = /^[6-9]\d{9}$/;
+/** Mobile number: exactly 10 digits, no other format check; the API checks the same. */
+export const CANDIDATE_PHONE_PATTERN = /^\d{10}$/;
 
 /** Path of the careers page on the public site. */
 export const CAREER_SITE_PATH = '/careers';

@@ -67,13 +67,13 @@ export const CANDIDATE_IDENTITY_FORM_FIELDS: IFormConfig<ICandidateIdentityFormD
       label: 'Driving Licence Number (optional)',
       textConfig: {
         textCase: ETextCase.UPPERCASE,
-        minimumInputLength: CAREER_ID_LENGTHS.DRIVING_LICENSE,
-        maximumInputLength: CAREER_ID_LENGTHS.DRIVING_LICENSE,
+        minimumInputLength: CAREER_ID_LENGTHS.DRIVING_LICENSE_MIN,
+        maximumInputLength: CAREER_ID_LENGTHS.DRIVING_LICENSE_MAX,
         regex: TEXT_INPUT_ACCEPT_STRIP.ALPHANUMERIC,
       },
       validators: [
-        Validators.minLength(CAREER_ID_LENGTHS.DRIVING_LICENSE),
-        Validators.maxLength(CAREER_ID_LENGTHS.DRIVING_LICENSE),
+        Validators.minLength(CAREER_ID_LENGTHS.DRIVING_LICENSE_MIN),
+        Validators.maxLength(CAREER_ID_LENGTHS.DRIVING_LICENSE_MAX),
       ],
     },
     esicNumber: {
