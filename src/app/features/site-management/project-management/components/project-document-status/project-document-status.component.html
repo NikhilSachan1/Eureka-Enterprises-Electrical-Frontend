@@ -1,93 +1,100 @@
 @let interactive = showAction() && !embedded();
 
-<ng-template
-  #cell
-  let-metric
-  let-amount="amount"
->
-  <span
-    class="ds-cell"
-    role="cell"
-    [attr.data-tone]="metric?.tone ?? 'ok'"
-  >
-    @if (!metric || metric.tone === 'ok') {
-      <span class="ds-cell__none">–</span>
-    } @else {
-      <b>{{ metric.displayValue }}</b>
-      @if (amount) {
-        <small>{{ metric.label.toLowerCase() }}</small>
-      }
-    }
-  </span>
-</ng-template>
-
 <ng-template #body>
   @if (loading()) {
-    <div class="ds-loading">
+    <span class="ds-state">
       <span
-        class="ds-loading__spinner"
+        class="ds-state__spinner"
         aria-hidden="true"
       ></span>
-      <span>Checking documents…</span>
-    </div>
-  } @else if (rows().length) {
-    @let labelled = !!rows()[0].label;
-    <div
-      class="ds-grid"
-      [class.ds-grid--labelled]="labelled"
-      [class.ds-grid--no-amount]="!hasAmount()"
-      role="table"
-      aria-label="Document status"
+      Checking documents…
+    </span>
+  } @else if (error()) {
+    <span class="ds-state ds-state--error">
+      <i
+        class="pi pi-exclamation-triangle"
+        aria-hidden="true"
+      ></i>
+      Couldn't check documents
+    </span>
+  } @else if (sides().length) {
+    <span
+      class="ds-view"
+      [class.ds-view--clear]="allClear()"
     >
-      <div
-        class="ds-grid__head"
-        role="row"
+      <span
+        class="ds-marks"
+        aria-hidden="true"
       >
-        @if (labelled) {
-          <span role="columnheader"></span>
-        }
-        <span role="columnheader">Missing</span>
-        <span role="columnheader">Pending</span>
-        @if (hasAmount()) {
-          <span role="columnheader">Open ₹</span>
-        }
-      </div>
-
-      @for (row of rows(); track row.key) {
-        <div
-          class="ds-grid__row"
-          role="row"
-          [attr.data-side]="row.key"
-          [attr.title]="(row.label ? row.label + ' · ' : '') + row.summary"
-        >
-          @if (labelled) {
-            <span
-              class="ds-side"
-              role="rowheader"
-            >
-              <span
-                class="ds-side__dot"
-                aria-hidden="true"
-              ></span>
-              {{ row.label }}
+        @for (side of sides(); track side.key) {
+          <span
+            class="ds-mark"
+            [attr.data-side]="side.key"
+            [attr.data-tone]="side.tone"
+          >
+            <span class="ds-mark__face">
+              @if (side.mark) {
+                {{ side.mark }}
+              } @else {
+                <i class="pi pi-file"></i>
+              }
             </span>
+            <span class="ds-mark__badge">
+              @if (side.badgeIcon) {
+                <i [class]="side.badgeIcon"></i>
+              } @else {
+                {{ side.badgeText }}
+              }
+            </span>
+          </span>
+        }
+      </span>
+
+      <span
+        class="ds-text"
+        role="status"
+      >
+        @if (allClear()) {
+          <b
+            class="ds-headline"
+            data-tone="ok"
+          >
+            All clear
+          </b>
+          <small class="ds-details">
+            {{ sides().length > 1 ? 'Both sides complete' : 'Documents complete' }}
+          </small>
+        } @else {
+          @let top = headline()!;
+          <b
+            class="ds-headline"
+            [attr.data-tone]="top.tone"
+          >
+            {{ top.text }}
+          </b>
+          @if (details().length) {
+            <small class="ds-details">
+              @for (line of details(); track line.key) {
+                <span
+                  class="ds-detail"
+                  [attr.data-tone]="line.tone"
+                >
+                  {{ line.text }}
+                </span>
+              }
+            </small>
           }
-          <ng-container *ngTemplateOutlet="cell; context: { $implicit: row.missing }" />
-          <ng-container *ngTemplateOutlet="cell; context: { $implicit: row.pending }" />
-          @if (hasAmount()) {
-            <ng-container *ngTemplateOutlet="cell; context: { $implicit: row.amount, amount: true }" />
-          }
-        </div>
-      }
-    </div>
+        }
+      </span>
+    </span>
   } @else {
-    <div class="ds-empty">
+    <span class="ds-state">
       <i
         class="pi pi-link"
         aria-hidden="true"
       ></i>
       No contractor or vendor linked
-    </div>
+    </span>
   }
 </ng-template>
 
@@ -95,8 +102,8 @@
   <button
     type="button"
     class="ds ds--interactive"
-    [class.ds--dual]="rows().length > 1"
     [disabled]="loading() || layoutMode() === 'none'"
+    [attr.title]="tooltip() || null"
     aria-label="View document status breakdown"
     (click)="onViewDetails($event)"
   >
@@ -111,9 +118,7 @@
 } @else {
   <div
     class="ds"
-    [class.ds--dual]="rows().length > 1"
-    [class.ds--embedded]="embedded()"
-    [class.ds--flat]="compactStages()"
+    [attr.title]="tooltip() || null"
   >
     <ng-container *ngTemplateOutlet="body" />
   </div>

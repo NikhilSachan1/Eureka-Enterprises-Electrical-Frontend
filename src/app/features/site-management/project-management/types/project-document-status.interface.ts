@@ -46,14 +46,48 @@ export const EMPTY_PROJECT_DOCUMENT_STATUS: IProjectDocumentStatus = {
 };
 
 export const EMPTY_PROJECT_PO_BREAKDOWN_CONTEXT: IProjectPoBreakdownContextSnapshot =
-{
-  records: [],
-  totalRecords: 0,
-  summary: EMPTY_PROJECT_DOCUMENT_STATUS,
-};
+  {
+    records: [],
+    totalRecords: 0,
+    summary: EMPTY_PROJECT_DOCUMENT_STATUS,
+  };
 
-export interface IDocStatusMetric {
-  label: string;
-  displayValue: string;
+/** Which sides the document status shows. */
+export type TDocStatusLayoutMode =
+  | 'both'
+  | 'contractor'
+  | 'vendor'
+  | 'single'
+  | 'none';
+
+export type TDocStatusSideKey = 'contractor' | 'vendor' | 'single';
+
+/** One side (contractor / vendor), or the only side, with the status it is drawn from. */
+export interface IDocStatusSideSource {
+  key: TDocStatusSideKey;
+  label: string | null;
+  status: IProjectDocumentStatus;
+  context: 'sales' | 'purchase' | false;
+}
+
+/**
+ * A side as a small round mark: its initial, a ring in the colour of its worst open item, and a
+ * corner badge — the missing count, a clock for pending approvals, ₹ for money open, or a tick.
+ */
+export interface IDocStatusSide {
+  key: TDocStatusSideKey;
+  label: string | null;
+  /** C / V; null draws a document icon instead. */
+  mark: string | null;
+  tone: EDocStatusTone;
+  badgeText: string | null;
+  badgeIcon: string | null;
+  title: string;
+}
+
+/** One line of text beside the marks: "3 docs missing", "₹4.2L to invoice". */
+export interface IDocStatusLine {
+  key: string;
+  text: string;
   tone: EDocStatusTone;
 }
