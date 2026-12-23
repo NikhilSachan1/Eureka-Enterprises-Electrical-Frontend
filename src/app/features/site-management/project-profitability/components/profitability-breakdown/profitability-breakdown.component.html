@@ -159,17 +159,6 @@
                 </th>
                 <th
                   scope="col"
-                  class="num num--key"
-                >
-                  <span
-                    pTooltip="Bank money against this invoice after its whole GST is taken off first — what counts in the P&L"
-                    tooltipPosition="top"
-                  >
-                    In P&amp;L
-                  </span>
-                </th>
-                <th
-                  scope="col"
                   class="num"
                 >
                   Outstanding
@@ -233,9 +222,6 @@
                   <td class="num">{{ row.invoiceAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                   <td class="num">{{ row.tdsAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                   <td class="num">{{ row.settledAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
-                  <td class="num num--key">
-                    {{ row.countedAmount | currency: currency : 'symbol' : '1.2-2' : locale }}
-                  </td>
                   <td class="num">
                     <div class="pdd-cell-stack pdd-cell-stack--end">
                       <span
@@ -268,9 +254,6 @@
                 <td class="num">{{ inv.totals.invoiceAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                 <td class="num">{{ inv.totals.tdsAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
                 <td class="num">{{ inv.totals.settledAmount | currency: currency : 'symbol' : '1.2-2' : locale }}</td>
-                <td class="num num--key">
-                  {{ inv.totals.countedAmount | currency: currency : 'symbol' : '1.2-2' : locale }}
-                </td>
                 <td
                   class="num"
                   [class.pdd-bad]="inv.totals.outstandingAmount > 0"

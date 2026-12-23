@@ -10,6 +10,7 @@ import {
 import { DSR_MANAGEMENT_DAILY_PROGRESS_ROUTES } from '@features/site-management/dsr-management/dsr.routes';
 import { PROJECT_WORKSPACE_PROFITABILITY_ROUTES } from '@features/site-management/project-profitability/profitability.routes';
 import { PROJECT_WORKSPACE_SITE_ALLOCATION_ROUTES } from './site-allocation.routes';
+import { PROJECT_WORKSPACE_LEDGER_ROUTES } from '@features/ledger-management/ledger.routes';
 import { ProjectWorkspaceContextService } from './services/project-workspace-context.service';
 import { ProjectWorkspaceDocumentStatusService } from './services/project-workspace-document-status.service';
 
@@ -86,6 +87,7 @@ export const PROJECT_MANAGEMENT_ROUTES: Routes = [
       ...DOC_MANAGEMENT_VENDOR_DOC_ROUTES,
       ...DSR_MANAGEMENT_DAILY_PROGRESS_ROUTES,
       ...PROJECT_WORKSPACE_SITE_ALLOCATION_ROUTES,
+      ...PROJECT_WORKSPACE_LEDGER_ROUTES,
     ],
   },
 ];

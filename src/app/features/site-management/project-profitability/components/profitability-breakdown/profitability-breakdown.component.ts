@@ -64,7 +64,7 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     title: 'Sales invoices',
     subtitle: 'Approved invoices billed to the contractor for this project.',
     formula:
-      'Revenue counts only money received in bank, with each invoice’s whole GST taken off first ("In P&L" column): nothing counts until the GST is covered, every rupee after that counts in full. Expected in bank = total − TDS deducted by the contractor. Outstanding = expected − received.',
+      'In the P&L: money received in bank, plus the TDS the contractor deducted (our credit in Form 26AS). The GST on every invoice is owed to the government in full from the day it is raised — it is taken off under govt dues. Expected in bank = total − TDS. Outstanding = expected − received.',
   },
   'vendor-invoices': {
     icon: 'pi pi-file-import',
@@ -72,7 +72,7 @@ const META: Record<ProfitabilityBreakdownType, IProfitabilityDetailMeta> = {
     title: 'Vendor invoices',
     subtitle: 'Approved invoices from vendors for this project.',
     formula:
-      'Vendor payments count money paid by bank and advance adjusted against the invoice, with each invoice’s whole GST taken off first ("In P&L" column; freelancer payments in full, as their GST gives no credit). Advance not yet adjusted is its own line, less refunds. Due to vendor = total − TDS we deduct. Outstanding = due − paid − advance adjusted.',
+      'In the P&L: everything paid to vendors by bank — invoice payments, GST releases and advances — less refunds received back. The GST on vendor invoices comes back as credit (none from a freelancer), and the TDS we deduct is deposited with the government; both are under govt dues. Due to vendor = total − TDS. Outstanding = due − paid − advance adjusted.',
   },
   'employee-cost': {
     icon: 'pi pi-users',
@@ -149,11 +149,11 @@ export class ProfitabilityBreakdownComponent {
     const report = this.report();
     const profit = report.profitabilitySummary;
     const amounts: Record<ProfitabilityBreakdownType, number> = {
-      'sales-invoices': profit.revenue,
-      'vendor-invoices': profit.projectCost.vendorInvoiceCost,
-      'employee-cost': profit.projectCost.employeeCost,
-      'fuel-employee': profit.projectCost.fuelCost,
-      'regular-expense-detail': profit.projectCost.expenseCost,
+      'sales-invoices': profit.moneyIn.bankReceived,
+      'vendor-invoices': profit.moneyOut.vendorPaid,
+      'employee-cost': profit.moneyOut.employeeCost,
+      'fuel-employee': profit.moneyOut.fuelGiven,
+      'regular-expense-detail': profit.moneyOut.expenseGiven,
     };
     return (Object.keys(META) as ProfitabilityBreakdownType[]).map(type => ({
       type,
@@ -173,17 +173,9 @@ export class ProfitabilityBreakdownComponent {
       case 'regular-expense-detail':
         return this.expenseStats();
       case 'sales-invoices':
-        return this.invoiceStats(
-          this.salesInvoices().totals,
-          'Received',
-          'To receive'
-        );
+        return this.invoiceStats(this.salesInvoices().totals, 'sales');
       case 'vendor-invoices':
-        return this.invoiceStats(
-          this.vendorInvoices().totals,
-          'Paid',
-          'To pay'
-        );
+        return this.invoiceStats(this.vendorInvoices().totals, 'vendor');
       default:
         return [];
     }
@@ -440,7 +432,7 @@ export class ProfitabilityBreakdownComponent {
   private fuelStats(): IProfitabilityDetailStat[] {
     const fuel = this.report().expenseSummary.operationalExpense.fuelExpense;
     const rows = fuel.employeeWiseSummary;
-    const given = this.report().profitabilitySummary.projectCost.fuelCost;
+    const given = this.report().profitabilitySummary.moneyOut.fuelGiven;
     return [
       {
         label: 'Given (in P&L)',
@@ -579,7 +571,7 @@ export class ProfitabilityBreakdownComponent {
   private expenseStats(): IProfitabilityDetailStat[] {
     const regular =
       this.report().expenseSummary.operationalExpense.regularExpense;
-    const given = this.report().profitabilitySummary.projectCost.expenseCost;
+    const given = this.report().profitabilitySummary.moneyOut.expenseGiven;
     return [
       {
         label: 'Given (in P&L)',
@@ -612,7 +604,7 @@ export class ProfitabilityBreakdownComponent {
   /** Per employee: expense money given, what they spent, and what is still with them. */
   private readonly expenseGivenRows = computed<IProfitabilityShareRow[]>(() => {
     const ops = this.report().expenseSummary.operationalExpense;
-    const total = this.report().profitabilitySummary.projectCost.expenseCost;
+    const total = this.report().profitabilitySummary.moneyOut.expenseGiven;
     const rows = ops.staffWiseSummary
       .filter(row => row.expenseGiven !== 0 || row.expenseSpent !== 0)
       .map((row, index) => {
@@ -717,7 +709,6 @@ export class ProfitabilityBreakdownComponent {
       invoiceAmount: number;
       settledAmount: number;
       outstandingAmount: number;
-      countedAmount: number;
       isGstHold: boolean;
       partyTags: string[];
     }[]
@@ -735,7 +726,6 @@ export class ProfitabilityBreakdownComponent {
       invoiceAmount: row.invoiceAmount,
       settledAmount: row.settledAmount,
       outstandingAmount: row.outstandingAmount,
-      countedAmount: row.countedAmount,
       status: this.settlement(row.outstandingAmount, row.settledAmount),
       isGstHold: row.isGstHold,
       partyTags: row.partyTags,
@@ -751,50 +741,43 @@ export class ProfitabilityBreakdownComponent {
         invoiceAmount: sum('invoiceAmount'),
         settledAmount: sum('settledAmount'),
         outstandingAmount: sum('outstandingAmount'),
-        countedAmount: sum('countedAmount'),
       },
     };
   }
 
   private invoiceStats(
     totals: IProfitabilityInvoiceTotals,
-    settledLabel: string,
-    outstandingLabel: string
+    side: 'sales' | 'vendor'
   ): IProfitabilityDetailStat[] {
+    const sales = side === 'sales';
     return [
       {
-        label: 'In P&L',
-        value: totals.countedAmount,
+        label: sales ? 'Received' : 'Paid',
+        value: totals.settledAmount,
         kind: 'money',
         tone: 'main',
-        hint: 'Bank money, GST off first',
+        hint: 'Against these invoices',
       },
       {
-        label: 'Taxable value',
-        value: totals.taxableAmount,
+        label: 'Invoiced',
+        value: totals.invoiceAmount,
         kind: 'money',
-        hint: 'Billed on invoices',
+        hint: 'GST included',
       },
       {
         label: 'GST',
         value: totals.gstAmount,
         kind: 'money',
-        hint: 'Kept out of P&L',
+        hint: sales ? 'Owed to Govt in full' : 'Comes back as credit',
       },
       {
         label: 'TDS',
         value: totals.tdsAmount,
         kind: 'money',
-        hint: 'Goes to the government',
+        hint: sales ? 'Our credit (26AS)' : 'We deposit with Govt',
       },
       {
-        label: settledLabel,
-        value: totals.settledAmount,
-        kind: 'money',
-        tone: 'good',
-      },
-      {
-        label: outstandingLabel,
+        label: sales ? 'To receive' : 'To pay',
         value: totals.outstandingAmount,
         kind: 'money',
         tone: totals.outstandingAmount > 0 ? 'bad' : 'good',

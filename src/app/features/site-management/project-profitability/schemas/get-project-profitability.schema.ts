@@ -32,8 +32,6 @@ const InvoiceFinancialsSchema = z.looseObject({
   invoiceAmount: z.number(),
   settledAmount: z.number(),
   outstandingAmount: z.number(),
-  /** Bank money against the invoice that counts in the P&L (invoice GST taken off first). */
-  countedAmount: z.number().default(0),
   isGstHold: z.boolean(),
 });
 
@@ -171,63 +169,47 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       outstandingPayableAmount: z.number(),
     }),
   }),
+  /**
+   * net = money in − money out − govt dues. GST counts in full as soon as a sales invoice is
+   * raised; vendor GST comes back as credit.
+   */
   profitabilitySummary: z.looseObject({
-    /** BANK_EXCLUDING_GST: revenue and vendor cost are bank money with GST taken out. */
     basis: z.string(),
-    /** Received in bank from the contractor, invoice GST taken off first. */
-    revenue: z.number(),
-    projectCost: z.looseObject({
-      /** vendorInvoiceCost + vendorAdvanceCost. */
-      vendorCost: z.number(),
-      /** Paid to vendors by bank against invoices, invoice GST taken off first. */
-      vendorInvoiceCost: z.number(),
-      /** Advance paid to vendors by bank less refunds received back. */
-      vendorAdvanceCost: z.number(),
+    moneyIn: z.looseObject({
+      /** Received in bank from the contractor, GST included. */
+      bankReceived: z.number(),
+      /** TDS the contractor deducted on our invoices — our credit in Form 26AS. */
+      contractorTds: z.number(),
+      total: z.number(),
+    }),
+    moneyOut: z.looseObject({
+      /** Paid to vendors by bank (invoices, GST releases, advances) less refunds. */
+      vendorPaid: z.number(),
+      vendorRefunded: z.number(),
       employeeCost: z.number(),
-      /** expenseCost + fuelCost: money given to site staff. */
-      operationalExpense: z.number(),
-      /** Expense money given to site staff (settlement payments). */
-      expenseCost: z.number().default(0),
-      /** Fuel money given: fuel credits plus company petro card fills. */
-      fuelCost: z.number().default(0),
-      totalProjectCost: z.number(),
+      /** Given to site staff for expenses (settlement payments). */
+      expenseGiven: z.number(),
+      /** Given for fuel: fuel credits plus company petro card fills. */
+      fuelGiven: z.number(),
+      total: z.number(),
     }),
-    gstSummary: z.looseObject({
+    govtDues: z.looseObject({
+      /** GST on our sales invoices. */
       outputGst: z.number(),
+      /** GST on vendor invoices we claim back (none from a freelancer). */
       inputGstCredit: z.number(),
-      nonCreditableGst: z.number(),
-      netGstPayable: z.number(),
+      /** outputGst − inputGstCredit; negative when vendor credit is more. */
+      gstPayable: z.number(),
+      /** TDS we deducted from vendors and deposit. */
+      vendorTds: z.number(),
+      total: z.number(),
     }),
-    grossProfit: z.number(),
-    grossMarginPercentage: z.number(),
     netProfit: z.number(),
+    /** Net on money in. */
     profitMarginPercentage: z.number(),
-    expenseRatioPercentage: z.number(),
-    /** Bank money behind revenue and vendor cost, as it is in the bank (GST included). */
-    bankSummary: z.looseObject({
-      receivedAmount: z.number(),
-      receiptCount: z.number(),
-      /** GST part of the receipts, kept out of revenue. */
-      receivedGstAmount: z.number(),
-      paidAmount: z.number(),
-      advancePaidAmount: z.number(),
-      refundReceivedAmount: z.number(),
-      paymentCount: z.number(),
-      /** Creditable GST part of the payments, kept out of vendor cost. */
-      paidGstAmount: z.number(),
-    }),
-    /**
-     * Where the advance paid by bank stands now (already in vendor cost):
-     * paidAmount − adjustedAmount − refundedAmount − lossAmount = advanceAmount.
-     */
-    vendorAdvance: z.looseObject({
-      paidAmount: z.number(),
-      adjustedAmount: z.number(),
-      refundedAmount: z.number(),
-      lossAmount: z.number(),
-      /** Still lying with vendors. */
-      advanceAmount: z.number(),
-      advanceCount: z.number(),
-    }),
+    receiptCount: z.number(),
+    paymentCount: z.number(),
+    /** GST on freelancer invoices: no credit, stays in what we paid them. */
+    nonCreditableGst: z.number(),
   }),
 });

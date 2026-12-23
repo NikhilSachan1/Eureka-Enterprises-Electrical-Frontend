@@ -218,13 +218,18 @@
   </span>
 </ng-template>
 
-<app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+<!-- In the project workspace its own header (title, FY) is on top already. -->
+@if (!isInWorkspace) {
+  <app-page-header [pageHeaderConfig]="pageHeaderConfig" />
+}
 
 <div class="search-filter-wrapper">
   <app-search-filter
     [limitDatesToFinancialYear]="true"
     [tableRef]="dataTable.dt()"
     [searchFilterConfig]="searchFilterConfig"
+    [visibleFieldNames]="visibleFilterFieldNames"
+    [syncToUrl]="!isInWorkspace"
   />
 </div>
 

@@ -15,7 +15,7 @@ export type ProfitabilityBreakdownType =
 export type TProfitabilityTone =
   | 'revenue'
   | 'vendor'
-  | 'advance'
+  | 'govt'
   | 'employee'
   | 'fuel'
   | 'expense'
@@ -25,15 +25,17 @@ export type TProfitabilityTone =
 export interface IProfitabilityStatementLine {
   key: string;
   kind: 'revenue' | 'cost' | 'subtotal' | 'total';
+  /** Sign shown before the label. */
+  op: '+' | '−' | '=';
   label: string;
   icon: string;
   tone: TProfitabilityTone;
   /** How the figure is worked out, in one sentence. */
   hint: string;
   amount: number;
-  /** Share of revenue, for cost lines. */
+  /** Share of money in, for cost lines. */
   share?: number;
-  /** Margin on revenue, for profit lines. */
+  /** Margin on money in, for the net line. */
   margin?: number;
   detail?: { type: ProfitabilityBreakdownType; title: string };
 }
@@ -55,7 +57,7 @@ export interface IProfitabilityCashStep {
 }
 
 export interface IProfitabilityCashFlow {
-  side: 'in' | 'out' | 'advance' | 'staff';
+  side: 'in' | 'out' | 'staff';
   /** Card colour and icon. */
   tone: TProfitabilityTone;
   icon: string;
@@ -91,11 +93,9 @@ export interface IProfitabilityView {
   profit: IProfitabilitySummary;
   statement: IProfitabilityStatementLine[];
   costShares: IProfitabilityCostShare[];
-  gst: IProjectProfitabilityReport['profitabilitySummary']['gstSummary'];
+  govt: IProjectProfitabilityReport['profitabilitySummary']['govtDues'];
   receivable: IProfitabilityCashFlow;
   payable: IProfitabilityCashFlow;
-  /** Vendor advance: paid, adjusted, refunded, loss, still with vendors (already in cost). */
-  advanceFlow: IProfitabilityCashFlow;
   /** Money given to site staff for expenses / fuel, spent, and still with them (given is in cost). */
   staffFlow: IProfitabilityCashFlow;
   billing: IProfitabilityBillingLine[];

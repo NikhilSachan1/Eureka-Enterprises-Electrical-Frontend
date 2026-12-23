@@ -173,6 +173,8 @@ export const ROUTES = {
       GST_SUMMARY: `gst-summary`,
       TDS_SUMMARY: `tds-summary`,
       DAILY_PROGRESS: `daily-progress`,
+      /** Contractor and vendor ledger of the picked project (sub-tabs: ROUTES.LEDGER.CONTRACTOR / VENDOR). */
+      LEDGER: `ledger`,
       /** Sub-tabs of the workspace daily progress (DSR). */
       DAILY_PROGRESS_TAB: {
         ENTRIES: `entries`,

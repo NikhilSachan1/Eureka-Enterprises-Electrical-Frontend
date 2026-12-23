@@ -4,9 +4,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   OnInit,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,6 +22,7 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { InvoiceLedgerSummaryComponent } from '../invoice-ledger-summary/invoice-ledger-summary.component';
 import { InvoiceLedgerBalanceComponent } from '../invoice-ledger-balance/invoice-ledger-balance.component';
 import { buildInvoiceLedgerBalanceView } from '../../utils/invoice-ledger-balance.util';
+import { ProjectWorkspaceContextService } from '@features/site-management/project-management/services/project-workspace-context.service';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -49,6 +52,7 @@ import {
   createInvoiceLedgerStatementTableEnhancedConfig,
   INVOICE_LEDGER_STATEMENT_BAR,
   INVOICE_LEDGER_VIEW_TABS,
+  INVOICE_LEDGER_WORKSPACE_HIDDEN_FILTER_FIELDS,
 } from '../../config';
 import { InvoiceLedgerService } from '../../services/invoice-ledger.service';
 import {
@@ -112,6 +116,16 @@ export class GetInvoiceLedgerComponent implements OnInit {
   private readonly loadingService = inject(LoadingService);
   private readonly galleryService = inject(GalleryService);
   private readonly appPermissionService = inject(AppPermissionService);
+  /** Set only inside the project workspace's Ledger tab, which provides it. */
+  private readonly workspaceContext = inject(ProjectWorkspaceContextService, {
+    optional: true,
+  });
+  /**
+   * In the workspace the project comes from the workspace filter bar (and the FY from its
+   * header), so the page header and the project / company filters are left out here.
+   */
+  protected readonly isInWorkspace = !!this.workspaceContext;
+  private loadedWorkspaceProjectId = this.workspaceContext?.selectedProjectId();
 
   protected readonly currencyCode = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
   protected readonly dateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
@@ -145,6 +159,14 @@ export class GetInvoiceLedgerComponent implements OnInit {
   }
   protected readonly searchFilterConfig: ITableSearchFilterFormConfig =
     createInvoiceLedgerSearchFilterConfig(this.sideConfig);
+  /** Filter fields shown; undefined shows all (the standalone ledger). */
+  protected readonly visibleFilterFieldNames: string[] | undefined = this
+    .isInWorkspace
+    ? Object.keys(this.searchFilterConfig.fields).filter(
+        fieldName =>
+          !INVOICE_LEDGER_WORKSPACE_HIDDEN_FILTER_FIELDS.includes(fieldName)
+      )
+    : undefined;
 
   private readonly summarySource = signal<IInvoiceLedgerSummarySource | null>(
     null
@@ -228,6 +250,29 @@ export class GetInvoiceLedgerComponent implements OnInit {
           this.logger.logUserAction('Failed to export invoice ledger', error);
         },
       });
+  }
+
+  constructor() {
+    // Another project picked in the workspace filter bar: load again from page 1. An FY change
+    // is left to the table, which already reloads on it.
+    effect(() => {
+      const projectId = this.workspaceContext?.selectedProjectId();
+      untracked(() => {
+        if (projectId === this.loadedWorkspaceProjectId) {
+          return;
+        }
+        this.loadedWorkspaceProjectId = projectId;
+        if (!this.tableFilterData) {
+          return;
+        }
+        this.tableFilterData = { ...this.tableFilterData, first: 0 };
+        const dt = this.dataTable()?.dt();
+        if (dt) {
+          dt.first = 0;
+        }
+        this.loadCurrentView();
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -387,8 +432,12 @@ export class GetInvoiceLedgerComponent implements OnInit {
         this.table.getHeaders()
       );
     // The FY comes from the page header, not the filter bar (none when "All" is picked).
+    const workspaceProjectId = this.workspaceContext?.selectedProjectId();
     return {
       ...base,
+      ...(this.isInWorkspace
+        ? { projectName: workspaceProjectId ? [workspaceProjectId] : undefined }
+        : {}),
       partyType: this.sideConfig.side,
       financialYear: this.financialYearService.isAllFinancialYearsSelected()
         ? undefined

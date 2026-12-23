@@ -17,7 +17,7 @@
       @let locale = APP_CONFIG.NUMBER_FORMATS.LOCALE;
       @let money = '1.0-0';
 
-      <!-- ── Headline: where the revenue went, and what is left ───────────── -->
+      <!-- ── Headline: where the money went, and what is left ─────────────── -->
       <section
         class="pf-hero"
         [attr.data-tone]="v.isLoss ? 'loss' : 'profit'"
@@ -73,7 +73,11 @@
                 {{ profit.netProfit | currency: cur : 'symbol' : money : locale }}
               </strong>
               <span class="pf-hero__sub">
-                {{ v.isLoss ? 'Costs are higher than revenue on this project.' : 'Left after every project cost.' }}
+                {{
+                  v.isLoss
+                    ? 'More has gone out than has come in on this project.'
+                    : 'Left after everything paid out and owed to the government.'
+                }}
               </span>
             </div>
           </div>
@@ -83,25 +87,25 @@
               class="pf-kpi pf-kpi--fill"
               data-tone="revenue"
             >
-              <dt>Revenue</dt>
-              <dd>{{ profit.revenue | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>Received in bank, GST excluded</small>
+              <dt>Money in</dt>
+              <dd>{{ profit.moneyIn.total | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>Received in bank + contractor TDS</small>
             </div>
             <div
               class="pf-kpi"
               data-tone="vendor"
             >
-              <dt>Total cost</dt>
-              <dd>{{ profit.projectCost.totalProjectCost | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>{{ profit.expenseRatioPercentage | number: '1.0-1' : locale }}% of revenue</small>
+              <dt>Money out</dt>
+              <dd>{{ profit.moneyOut.total | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>Vendors, salary, site staff</small>
             </div>
             <div
               class="pf-kpi"
-              [attr.data-tone]="profit.grossProfit < 0 ? 'loss' : 'profit'"
+              data-tone="govt"
             >
-              <dt>Gross profit</dt>
-              <dd>{{ profit.grossProfit | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>{{ profit.grossMarginPercentage | number: '1.0-1' : locale }}% after vendor cost</small>
+              <dt>Govt dues</dt>
+              <dd>{{ profit.govtDues.total | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>GST to pay + TDS to deposit</small>
             </div>
             <div
               class="pf-kpi"
@@ -109,7 +113,7 @@
             >
               <dt>{{ v.isLoss ? 'Net loss' : 'Net profit' }}</dt>
               <dd>{{ profit.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>{{ profit.profitMarginPercentage | number: '1.0-1' : locale }}% margin</small>
+              <small>{{ profit.profitMarginPercentage | number: '1.0-1' : locale }}% of money in</small>
             </div>
           </dl>
 
@@ -119,12 +123,10 @@
               aria-hidden="true"
             ></i>
             <span>
-              Revenue and vendor cost count
-              <strong>only money received or paid through the bank</strong>
-              — an invoice adds nothing until it is paid. Each invoice's whole GST is taken off first: money against it
-              counts only after its GST is covered, then in full. GST collected from the contractor is paid to the
-              government, and GST paid to vendors comes back as input credit. Advance adjusted against a vendor invoice
-              counts on that invoice; advance not yet adjusted counts in full as vendor advance.
+              <strong>Net = money in − money out − govt dues.</strong>
+              Money in and out are what moved through the bank (plus the TDS the contractor kept for us). GST on a sales
+              invoice is owed to the government in full from the day the invoice is raised, paid or not; GST on vendor
+              invoices comes back as credit.
             </span>
           </p>
         </div>
@@ -143,7 +145,7 @@
             </span>
             <div>
               <h2>Profit &amp; loss statement</h2>
-              <p>How revenue becomes profit. Click a line to see its entries in the breakdown below.</p>
+              <p>The whole calculation, line by line. Click a line to see its entries in the breakdown below.</p>
             </div>
           </header>
 
@@ -164,21 +166,12 @@
 
                 <div class="pf-line__text">
                   <span class="pf-line__label">
-                    @if (line.kind === 'cost') {
-                      <span
-                        class="pf-line__op"
-                        aria-hidden="true"
-                      >
-                        −
-                      </span>
-                    } @else if (line.kind !== 'revenue') {
-                      <span
-                        class="pf-line__op"
-                        aria-hidden="true"
-                      >
-                        =
-                      </span>
-                    }
+                    <span
+                      class="pf-line__op"
+                      aria-hidden="true"
+                    >
+                      {{ line.op }}
+                    </span>
                     {{ line.label }}
                   </span>
                   <span class="pf-line__hint">{{ line.hint }}</span>
@@ -195,10 +188,10 @@
                 <div class="pf-line__figure">
                   <strong>{{ line.amount | currency: cur : 'symbol' : money : locale }}</strong>
                   @if (line.share !== undefined) {
-                    <small>{{ line.share | number: '1.0-1' : locale }}% of revenue</small>
+                    <small>{{ line.share | number: '1.0-1' : locale }}% of money in</small>
                   }
                   @if (line.margin !== undefined) {
-                    <small class="pf-line__margin">{{ line.margin | number: '1.0-1' : locale }}% margin</small>
+                    <small class="pf-line__margin">{{ line.margin | number: '1.0-1' : locale }}% of money in</small>
                   }
                 </div>
 
@@ -229,56 +222,58 @@
         </section>
 
         <aside class="pf-side">
-          <!-- ── GST position ─────────────────────────────────────────────── -->
+          <!-- ── Govt dues ───────────────────────────────────────────────────── -->
           <section class="pf-card">
             <header class="pf-card__head">
               <span
                 class="pf-card__icon"
-                data-tone="fuel"
+                data-tone="govt"
                 aria-hidden="true"
               >
-                <i class="pi pi-percentage"></i>
+                <i class="pi pi-building-columns"></i>
               </span>
               <div>
-                <h2>GST position</h2>
-                <p>From invoices. Not part of profit — collected and paid on behalf of the government.</p>
+                <h2>Govt dues</h2>
+                <p>From invoices. GST counts as soon as a sales invoice is raised.</p>
               </div>
             </header>
 
             <div class="pf-gst">
               <div class="pf-gst__row">
                 <span>
-                  GST charged to contractor
-                  <small>On sales invoices</small>
+                  GST on our sales invoices
+                  <small>Owed to the government in full</small>
                 </span>
-                <b>{{ v.gst.outputGst | currency: cur : 'symbol' : money : locale }}</b>
+                <b>{{ v.govt.outputGst | currency: cur : 'symbol' : money : locale }}</b>
               </div>
               <div class="pf-gst__row">
                 <span>
-                  − Input credit on vendor GST
-                  <small>GST on vendor invoices we claim back</small>
+                  − GST credit on vendor invoices
+                  <small>Comes back to us (none from freelancers)</small>
                 </span>
-                <b>{{ v.gst.inputGstCredit | currency: cur : 'symbol' : money : locale }}</b>
+                <b>{{ v.govt.inputGstCredit | currency: cur : 'symbol' : money : locale }}</b>
+              </div>
+              <div class="pf-gst__row">
+                <span>
+                  = GST to pay
+                  <small>{{ v.govt.gstPayable < 0 ? 'Negative: credit left over' : 'Paid in GST returns' }}</small>
+                </span>
+                <b>{{ v.govt.gstPayable | currency: cur : 'symbol' : money : locale }}</b>
+              </div>
+              <div class="pf-gst__row">
+                <span>
+                  + TDS to deposit
+                  <small>Deducted from vendor invoices</small>
+                </span>
+                <b>{{ v.govt.vendorTds | currency: cur : 'symbol' : money : locale }}</b>
               </div>
               <div class="pf-gst__result">
                 <span>
-                  Net GST to deposit
-                  <small>Paid to the government in GST returns</small>
+                  Total govt dues
+                  <small>Taken off in the P&amp;L</small>
                 </span>
-                <strong>{{ v.gst.netGstPayable | currency: cur : 'symbol' : money : locale }}</strong>
+                <strong>{{ v.govt.total | currency: cur : 'symbol' : money : locale }}</strong>
               </div>
-              @if (v.gst.nonCreditableGst) {
-                <p class="pf-note">
-                  <i
-                    class="pi pi-info-circle"
-                    aria-hidden="true"
-                  ></i>
-                  <span>
-                    <strong>{{ v.gst.nonCreditableGst | currency: cur : 'symbol' : money : locale }}</strong>
-                    GST on freelancer invoices gives no credit, so what is paid of it counts in vendor cost.
-                  </span>
-                </p>
-              }
             </div>
           </section>
 
@@ -332,7 +327,7 @@
 
       <!-- ── Money still to move ────────────────────────────────────────────── -->
       <div class="pf-cash">
-        @for (flow of [v.receivable, v.payable, v.advanceFlow, v.staffFlow]; track flow.side) {
+        @for (flow of [v.receivable, v.payable, v.staffFlow]; track flow.side) {
           @let ring = cashCharts()?.[flow.side];
           <section
             class="pf-card pf-flow"

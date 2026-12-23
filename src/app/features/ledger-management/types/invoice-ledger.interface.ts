@@ -68,7 +68,7 @@ export interface IInvoiceLedgerTableRow extends Record<string, unknown> {
   /** Share of the net payable received / paid and how many transfers, e.g. "50.8% received · 2 transfers". */
   paidAmountNote: string;
   outstandingAmount: number;
-  /** Share of the net payable still due, e.g. "64.2% due". */
+  /** Outstanding as a share of the gross and of the taxable amount, e.g. "49% of gross · 58% of taxable due". */
   outstandingAmountNote: string;
   /** "Cleared later": still due at the period end, fully paid since. */
   outstandingAmountTag: IInvoiceLedgerRowTag | null;

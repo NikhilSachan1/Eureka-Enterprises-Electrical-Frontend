@@ -27,6 +27,7 @@ const {
   GST,
   TDS,
   DSR,
+  LEDGER,
 } = APP_PERMISSION;
 
 const { WORKSPACE_DOC, DAILY_PROGRESS_TAB, ALLOCATION_HISTORY_TAB } =
@@ -263,6 +264,26 @@ export const PROJECT_WORKSPACE_SEARCH_TABS: MenuItem[] = [
       TDS.TABLE_VIEW,
     ],
     searchTabs: VENDOR_DOC_SEARCH_TABS,
+  },
+  {
+    label: 'Ledger',
+    icon: ICONS.COMMON.BOOK,
+    routerLink: ROUTES.SITE.PROJECT.LEDGER,
+    permission: [LEDGER.CONTRACTOR_VIEW, LEDGER.VENDOR_VIEW],
+    searchTabs: [
+      {
+        label: 'Contractor ledger',
+        icon: ICONS.COMMON.FILE,
+        routerLink: ROUTES.LEDGER.CONTRACTOR,
+        permission: [LEDGER.CONTRACTOR_VIEW],
+      },
+      {
+        label: 'Vendor ledger',
+        icon: ICONS.COMMON.FILE,
+        routerLink: ROUTES.LEDGER.VENDOR,
+        permission: [LEDGER.VENDOR_VIEW],
+      },
+    ],
   },
   {
     label: 'Daily Progress',

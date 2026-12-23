@@ -559,14 +559,17 @@ export class GetProjectWorkspaceComponent {
       GST_SUMMARY,
       TDS_SUMMARY,
       ALLOCATION_HISTORY,
+      LEDGER,
       WORKSPACE_DOC,
     } = ROUTES.SITE.PROJECT;
+    // On the ledger only the project shows here; the ledger has its own filters below.
     const filterTabKeys = new Set<string>([
       PROFITABILITY,
       DAILY_PROGRESS,
       GST_SUMMARY,
       TDS_SUMMARY,
       ALLOCATION_HISTORY,
+      LEDGER,
       ...Object.values(WORKSPACE_DOC),
     ]);
     const segments = url.split('?')[0].split('/').filter(Boolean);
@@ -749,6 +752,7 @@ export class GetProjectWorkspaceComponent {
       GST,
       TDS,
       DSR,
+      LEDGER,
     } = APP_PERMISSION;
 
     return [
@@ -790,6 +794,15 @@ export class GetProjectWorkspaceComponent {
         ]),
       },
       {
+        route: ROUTES.SITE.PROJECT.LEDGER,
+        label: 'Ledger',
+        icon: this.icons.COMMON.BOOK,
+        visible: this.appPermissionService.hasAnyPermission([
+          LEDGER.CONTRACTOR_VIEW,
+          LEDGER.VENDOR_VIEW,
+        ]),
+      },
+      {
         route: ROUTES.SITE.PROJECT.DAILY_PROGRESS,
         label: 'Daily Progress',
         icon: this.icons.COMMON.CALENDAR,
@@ -809,7 +822,7 @@ export class GetProjectWorkspaceComponent {
   private buildPageHeaderConfig(): IPageHeaderConfig {
     return {
       title: 'Project workspace',
-      subtitle: 'Profitability, documents, and daily site progress',
+      subtitle: 'Profitability, documents, daily site progress and ledgers',
       showFinancialYear: true,
       showHeaderButton: false,
     };
