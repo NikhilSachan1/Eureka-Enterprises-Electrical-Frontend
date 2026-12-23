@@ -269,14 +269,17 @@ export class PayrollRulesComponent implements OnInit {
 
   /**
    * Versions in force during the selected FY. For the current FY there is no end, so versions
-   * already set up for a later date (e.g. next April) still show.
+   * already set up for a later date (e.g. next April) still show. "All" picked: every version.
    */
   private financialYearPeriod(): Pick<
     IPayrollRulesVersionsGetRequestDto,
     'fromDate' | 'toDate'
   > {
-    const { startDate, endDate } =
-      this.financialYearService.selectedFinancialYearRange();
+    const range = this.financialYearService.selectedFinancialYearRange();
+    if (!range) {
+      return {};
+    }
+    const { startDate, endDate } = range;
     return {
       fromDate: transformDateFormat(startDate),
       ...(this.financialYearService.isCurrentFinancialYearSelected()

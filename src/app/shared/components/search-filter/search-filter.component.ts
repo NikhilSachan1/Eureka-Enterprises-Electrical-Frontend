@@ -668,8 +668,13 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
     };
   }
 
-  /** Date pickers open only on days of the selected FY (and no later than their own limit). */
-  private applyFinancialYearDateLimits(range: IFinancialYearRange): void {
+  /**
+   * Date pickers open only on days of the selected FY (and no later than their own limit).
+   * "All" picked: only their own limits.
+   */
+  private applyFinancialYearDateLimits(
+    range: IFinancialYearRange | null
+  ): void {
     if (!this.form) {
       return;
     }
@@ -684,12 +689,14 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
 
     for (const [fieldName, config] of dateFields) {
       const base = baseFields[fieldName]?.dateConfig;
-      const minDate =
-        base?.minDate && base.minDate > range.startDate
+      const minDate = !range
+        ? base?.minDate
+        : base?.minDate && base.minDate > range.startDate
           ? base.minDate
           : range.startDate;
-      const maxDate =
-        base?.maxDate && base.maxDate < range.endDate
+      const maxDate = !range
+        ? base?.maxDate
+        : base?.maxDate && base.maxDate < range.endDate
           ? base.maxDate
           : range.endDate;
       this.form.fieldConfigs[fieldName] = {
@@ -709,8 +716,10 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
    * and the applied-filter chips: clear it, and drop it from the table's filters too. The
    * table reloads by itself for the new FY, so this does not load anything.
    */
-  private clearDatesOutsideFinancialYear(range: IFinancialYearRange): void {
-    if (!this.form) {
+  private clearDatesOutsideFinancialYear(
+    range: IFinancialYearRange | null
+  ): void {
+    if (!this.form || !range) {
       return;
     }
 

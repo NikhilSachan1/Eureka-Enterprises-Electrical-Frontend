@@ -119,8 +119,11 @@ export class LeaveLedgerComponent implements OnInit {
         this.tableFilterData,
         this.table.getHeaders()
       ),
-      // The FY comes from the page header, not the filter bar.
-      financialYear: this.financialYearService.selectedFinancialYear(),
+      // The FY comes from the page header, not the filter bar. A passbook is kept per FY,
+      // so "All" shows the current FY's.
+      financialYear: this.financialYearService.isAllFinancialYearsSelected()
+        ? this.financialYearService.getCurrentShortFinancialYear()
+        : this.financialYearService.selectedFinancialYear(),
     };
     if (this.readsOwnLedger) {
       delete params.employeeName;

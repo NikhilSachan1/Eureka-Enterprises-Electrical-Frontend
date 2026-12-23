@@ -353,9 +353,12 @@ export class GetPaymentSheetComponent implements OnInit {
         this.tableFilterData,
         this.table.getHeaders()
       ),
-      financialYear: toCompactFinancialYear(
-        this.financialYearService.selectedFinancialYear()
-      ),
+      // "All" picked: no FY, so sheets of every year show.
+      financialYear: this.financialYearService.isAllFinancialYearsSelected()
+        ? undefined
+        : toCompactFinancialYear(
+            this.financialYearService.selectedFinancialYear()
+          ),
     };
   }
 

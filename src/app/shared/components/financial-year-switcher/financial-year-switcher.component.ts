@@ -6,6 +6,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import {
+  ALL_FINANCIAL_YEARS,
+  ALL_FINANCIAL_YEARS_LABEL,
+} from '@core/constants/financial-year.constants';
 import { FinancialYearService } from '@core/services/financial-year.service';
 import { FINANCIAL_YEAR_DATA } from '@shared/config/static-data.config';
 import { ICONS } from '@shared/constants';
@@ -23,6 +27,8 @@ export class FinancialYearSwitcherComponent {
   protected readonly financialYearService = inject(FinancialYearService);
   protected readonly ICONS = ICONS;
   protected readonly financialYears = FINANCIAL_YEAR_DATA;
+  protected readonly ALL_FINANCIAL_YEARS = ALL_FINANCIAL_YEARS;
+  protected readonly allLabel = ALL_FINANCIAL_YEARS_LABEL;
   protected readonly menuOpen = signal(false);
 
   private readonly popover = viewChild<Popover>('fyPopover');
