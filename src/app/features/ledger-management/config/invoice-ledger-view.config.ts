@@ -23,4 +23,7 @@ export const INVOICE_LEDGER_STATEMENT_BAR = {
   title: 'Account statement',
   subtitle:
     'Bills at gross value, TDS, payments and GST transfers in date order. Payment status and search do not apply to an account.',
+  /** Added to the subtitle only for those who can export. */
+  exportHint:
+    'Export it as a PDF, or as an interactive file that can be filtered again offline.',
 };

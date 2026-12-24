@@ -1,13 +1,21 @@
-import { EInvoiceLedgerExportFormat } from '../types/invoice-ledger.enum';
+import {
+  EInvoiceLedgerExportFormat,
+  EInvoiceLedgerView,
+} from '../types/invoice-ledger.enum';
 
-/** "vendor-ledger-2026-11-26.html" — same name the server gives the file. */
+/**
+ * "vendor-ledger-2026-11-26.html" / "vendor-statement-2026-11-26.pdf" — same name the server
+ * gives the file.
+ */
 export function ledgerExportFileName(
   partyLabel: string,
-  format: EInvoiceLedgerExportFormat
+  format: EInvoiceLedgerExportFormat,
+  view: EInvoiceLedgerView = EInvoiceLedgerView.INVOICES
 ): string {
   const extension = format === EInvoiceLedgerExportFormat.PDF ? 'pdf' : 'html';
+  const kind = view === EInvoiceLedgerView.STATEMENT ? 'statement' : 'ledger';
   const today = new Date().toISOString().slice(0, 10);
-  return `${partyLabel.toLowerCase()}-ledger-${today}.${extension}`;
+  return `${partyLabel.toLowerCase()}-${kind}-${today}.${extension}`;
 }
 
 /** Saves a file the API sent back to the user's downloads, under the given name. */

@@ -261,8 +261,23 @@
           </span>
         }
       </h2>
-      <p>{{ statementBar.subtitle }}</p>
+      <p>
+        {{ statementBar.subtitle }}
+        @if (canExport) {
+          {{ statementBar.exportHint }}
+        }
+      </p>
     </div>
+    @if (canExport) {
+      <div class="ledger-table-bar__actions">
+        @for (item of exportButtons(); track item.format) {
+          <app-button
+            [buttonConfig]="item.button"
+            (onButtonClick)="exportLedger(item.format)"
+          />
+        }
+      </div>
+    }
   </div>
 } @else if (canExport) {
   <div class="ledger-table-bar">
