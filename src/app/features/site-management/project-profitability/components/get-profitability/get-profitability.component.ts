@@ -21,7 +21,6 @@ import { SectionLoaderComponent } from '@shared/components/section-loader/sectio
 import { ICONS } from '@shared/constants';
 import { TooltipModule } from 'primeng/tooltip';
 import { finalize } from 'rxjs';
-import { PROFITABILITY_WORKING_STATUS_LABEL } from '../../constants/profitability-working.constants';
 import { ProjectProfitabilityService } from '../../services/project-profitability.service';
 import {
   IProjectProfitabilityGetFormDto,
@@ -40,6 +39,7 @@ import {
   PROFITABILITY_TONE_COLORS,
 } from '../../utility/profitability-view.util';
 import { ProfitabilityBreakdownComponent } from '../profitability-breakdown/profitability-breakdown.component';
+import { ProfitabilityWorkingComponent } from '../profitability-working/profitability-working.component';
 
 @Component({
   selector: 'app-get-profitability',
@@ -49,6 +49,7 @@ import { ProfitabilityBreakdownComponent } from '../profitability-breakdown/prof
     DecimalPipe,
     EmptyMessagesComponent,
     ProfitabilityBreakdownComponent,
+    ProfitabilityWorkingComponent,
     SectionLoaderComponent,
     TooltipModule,
   ],
@@ -68,7 +69,6 @@ export class GetProfitabilityComponent {
   protected readonly APP_CONFIG = APP_CONFIG;
   protected readonly isLoading = signal(false);
   protected readonly report = signal<IProjectProfitabilityReport | null>(null);
-  protected readonly workingStatusLabel = PROFITABILITY_WORKING_STATUS_LABEL;
   /** Statement lines whose working is open. */
   protected readonly openWorking = signal<ReadonlySet<string>>(new Set());
   /** Every statement line that has a working. */
