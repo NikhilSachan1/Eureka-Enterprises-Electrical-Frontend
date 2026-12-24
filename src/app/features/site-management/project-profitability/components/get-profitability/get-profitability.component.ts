@@ -21,6 +21,7 @@ import { SectionLoaderComponent } from '@shared/components/section-loader/sectio
 import { ICONS } from '@shared/constants';
 import { TooltipModule } from 'primeng/tooltip';
 import { finalize } from 'rxjs';
+import { PROFITABILITY_WORKING_STATUS_LABEL } from '../../constants/profitability-working.constants';
 import { ProjectProfitabilityService } from '../../services/project-profitability.service';
 import {
   IProjectProfitabilityGetFormDto,
@@ -67,7 +68,22 @@ export class GetProfitabilityComponent {
   protected readonly APP_CONFIG = APP_CONFIG;
   protected readonly isLoading = signal(false);
   protected readonly report = signal<IProjectProfitabilityReport | null>(null);
-  /** P&L: money in − money out − govt dues. */
+  protected readonly workingStatusLabel = PROFITABILITY_WORKING_STATUS_LABEL;
+  /** Statement lines whose working is open. */
+  protected readonly openWorking = signal<ReadonlySet<string>>(new Set());
+  /** Every statement line that has a working. */
+  private readonly workingKeys = computed(
+    () =>
+      this.view()
+        ?.statement.filter(line => line.working?.length)
+        .map(line => line.key) ?? []
+  );
+  protected readonly allWorkingOpen = computed(() => {
+    const keys = this.workingKeys();
+    const open = this.openWorking();
+    return keys.length > 0 && keys.every(key => open.has(key));
+  });
+  /** P&L: money in − costs − sales GST. */
   protected readonly view = computed(() => {
     const report = this.report();
     return report ? buildProfitabilityView(report) : null;
@@ -157,6 +173,26 @@ export class GetProfitabilityComponent {
     });
   }
 
+  /** Shows or hides the working under one statement line. */
+  protected toggleWorking(key: string): void {
+    this.openWorking.update(open => {
+      const next = new Set(open);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
+  /** Opens every line's working, or closes them all when all are open. */
+  protected toggleAllWorking(): void {
+    this.openWorking.set(
+      this.allWorkingOpen() ? new Set() : new Set(this.workingKeys())
+    );
+  }
+
   /** Opens a statement line's tab in the breakdown and brings it into view. */
   protected showBreakdown(type: ProfitabilityBreakdownType): void {
     this.breakdownType.set(type);
@@ -171,6 +207,7 @@ export class GetProfitabilityComponent {
   private loadProjectProfitability(projectId: string): void {
     this.isLoading.set(true);
     this.report.set(null);
+    this.openWorking.set(new Set());
     this.breakdownType.set('sales-invoices');
 
     const paramData: IProjectProfitabilityGetFormDto = {

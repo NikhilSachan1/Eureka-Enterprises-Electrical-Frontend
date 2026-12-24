@@ -143,10 +143,24 @@
             >
               <i class="pi pi-list"></i>
             </span>
-            <div>
+            <div class="pf-card__title">
               <h2>Profit &amp; loss statement</h2>
-              <p>The whole calculation, line by line. Click a line to see its entries in the breakdown below.</p>
+              <p>
+                The whole calculation, line by line. Open "Show working" to see what is counted and what is left out.
+              </p>
             </div>
+            <button
+              type="button"
+              class="pf-work-all"
+              [attr.aria-pressed]="allWorkingOpen()"
+              (click)="toggleAllWorking()"
+            >
+              <i
+                [class]="allWorkingOpen() ? 'pi pi-minus' : 'pi pi-list-check'"
+                aria-hidden="true"
+              ></i>
+              {{ allWorkingOpen() ? 'Hide all working' : 'Show all working' }}
+            </button>
           </header>
 
           <ol class="pf-lines">
@@ -175,6 +189,22 @@
                     {{ line.label }}
                   </span>
                   <span class="pf-line__hint">{{ line.hint }}</span>
+                  @if (line.working?.length) {
+                    @let workingOpen = openWorking().has(line.key);
+                    <button
+                      type="button"
+                      class="pf-line__work"
+                      [attr.aria-expanded]="workingOpen"
+                      [attr.aria-controls]="'pf-work-' + line.key"
+                      (click)="toggleWorking(line.key)"
+                    >
+                      <i
+                        [class]="workingOpen ? 'pi pi-chevron-up' : 'pi pi-calculator'"
+                        aria-hidden="true"
+                      ></i>
+                      {{ workingOpen ? 'Hide working' : 'Show working' }}
+                    </button>
+                  }
                   @if (line.share !== undefined) {
                     <span
                       class="pf-line__bar"
@@ -215,6 +245,91 @@
                     class="pf-line__more pf-line__more--blank"
                     aria-hidden="true"
                   ></span>
+                }
+
+                @if (line.working && openWorking().has(line.key)) {
+                  <div
+                    class="pfw"
+                    [id]="'pf-work-' + line.key"
+                  >
+                    @if (line.split; as split) {
+                      <div class="pfw-flow">
+                        <div class="pfw-flow__top">
+                          <span>{{ split.label }}</span>
+                          <b>{{ split.amount | currency: cur : 'symbol' : money : locale }}</b>
+                        </div>
+                        <ul class="pfw-legend">
+                          @for (seg of split.segments; track seg.label) {
+                            <li [attr.data-status]="seg.status">
+                              <i aria-hidden="true"></i>
+                              {{ seg.label }}
+                              <b>{{ seg.amount | currency: cur : 'symbol' : money : locale }}</b>
+                              <small>{{ seg.note }}</small>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                    }
+
+                    <div class="pfw-grid">
+                      @for (group of line.working; track $index) {
+                        <section
+                          class="pfw-card"
+                          [class.pfw-card--list]="group.kind === 'list'"
+                        >
+                          @if (group.title) {
+                            <h3 class="pfw-card__title">
+                              <i aria-hidden="true"></i>
+                              {{ group.title }}
+                            </h3>
+                          }
+                          @if (group.kind === 'list') {
+                            @for (row of group.rows; track $index) {
+                              <div class="pfw-item">
+                                <span class="pfw-item__label">{{ row.label }}</span>
+                                <b class="pfw-item__amt">
+                                  {{ row.amount | currency: cur : 'symbol' : money : locale }}
+                                </b>
+                                @if (row.note || row.alert) {
+                                  <span class="pfw-item__note">
+                                    {{ row.note }}
+                                    @if (row.alert) {
+                                      ·
+                                      <em>{{ row.alert }}</em>
+                                    }
+                                  </span>
+                                }
+                              </div>
+                            }
+                          } @else {
+                            @for (row of group.rows; track $index) {
+                              <div
+                                class="pfw-row"
+                                [attr.data-status]="row.status"
+                                [class.pfw-row--sub]="row.sub"
+                                [class.pfw-row--result]="row.op === '='"
+                              >
+                                <span
+                                  class="pfw-row__op"
+                                  aria-hidden="true"
+                                >
+                                  {{ row.op }}
+                                </span>
+                                <span class="pfw-row__label">{{ row.label }}</span>
+                                <b class="pfw-row__amt">{{ row.amount | currency: cur : 'symbol' : money : locale }}</b>
+                                <span class="pfw-row__meta">
+                                  <span class="pfw-chip">{{ workingStatusLabel[row.status] }}</span>
+                                  @if (row.note) {
+                                    {{ row.note }}
+                                  }
+                                </span>
+                              </div>
+                            }
+                          }
+                        </section>
+                      }
+                    </div>
+                  </div>
                 }
               </li>
             }
