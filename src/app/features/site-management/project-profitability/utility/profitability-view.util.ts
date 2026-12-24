@@ -9,6 +9,10 @@ import {
   IProjectProfitabilityReport,
   TProfitabilityTone,
 } from '../types/project-profitability.interface';
+import {
+  buildStatementSplits,
+  buildStatementWorking,
+} from './profitability-working.util';
 
 /** One colour per figure, the same in the statement, the charts and the breakdown tabs. */
 export const PROFITABILITY_TONE_COLORS: Record<TProfitabilityTone, string> = {
@@ -162,10 +166,16 @@ export function buildProfitabilityView(
     },
   ];
 
+  const working = buildStatementWorking(report);
+  const splits = buildStatementSplits(report);
   return {
     isLoss,
     profit,
-    statement,
+    statement: statement.map(line => ({
+      ...line,
+      working: working[line.key],
+      split: splits[line.key],
+    })),
     costShares: buildCostShares(profit),
     gst: profit.gst,
     vendorBank: buildVendorBank(profit),

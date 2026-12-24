@@ -38,6 +38,60 @@ export interface IProfitabilityStatementLine {
   /** Margin on money in, for the net line. */
   margin?: number;
   detail?: { type: ProfitabilityBreakdownType; title: string };
+  /** Step-by-step working behind the figure: what is counted, left out or for reference. */
+  working?: IProfitabilityWorkingGroup[];
+  /** On top of the working: the starting amount split into counted / left out. */
+  split?: IProfitabilityWorkingSplit;
+}
+
+export interface IProfitabilityWorkingSegment {
+  label: string;
+  amount: number;
+  status: TProfitabilityWorkingStatus;
+  note: string;
+}
+
+export interface IProfitabilityWorkingSplit {
+  label: string;
+  amount: number;
+  segments: IProfitabilityWorkingSegment[];
+}
+
+/** in: counted in this line · out: left out of it · info: for reference only. */
+export type TProfitabilityWorkingStatus = 'in' | 'out' | 'info';
+
+export interface IProfitabilityWorkingRow {
+  label: string;
+  amount: number;
+  op: '+' | '−' | '=' | '';
+  status: TProfitabilityWorkingStatus;
+  note?: string;
+  /** Part of the row above (shown indented). */
+  sub?: boolean;
+  /** Highlighted part of the note (something left out). */
+  alert?: string;
+}
+
+export type TProfitabilitySalesInvoice =
+  IProjectProfitabilityReport['metaSummary']['salesSummary']['salesInvoiceSummary']['invoiceSummary'][number];
+
+export type TProfitabilityVendorInvoice =
+  IProjectProfitabilityReport['metaSummary']['purchaseSummary']['vendorInvoiceSummary']['invoiceSummary'][number];
+
+/** Vendor invoices added up per vendor, for the purchases working. */
+export interface IProfitabilityVendorTotal {
+  name: string;
+  taxable: number;
+  gst: number;
+  count: number;
+  freelancer: boolean;
+}
+
+export interface IProfitabilityWorkingGroup {
+  /** steps: a calculation · list: items with bars (by vendor, by employee…). */
+  kind: 'steps' | 'list';
+  title?: string;
+  rows: IProfitabilityWorkingRow[];
 }
 
 export interface IProfitabilityCostShare {

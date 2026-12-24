@@ -227,5 +227,24 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       refunded: z.number(),
       paymentCount: z.number(),
     }),
+    /** Where the vendor advance paid by bank stands: paid − adjusted − refunded − loss = open. */
+    vendorAdvance: z
+      .looseObject({
+        paidAmount: z.number(),
+        adjustedAmount: z.number(),
+        refundedAmount: z.number(),
+        lossAmount: z.number(),
+        /** Still with vendors: not a cost until an invoice adjusts it. */
+        advanceAmount: z.number(),
+        advanceCount: z.number(),
+      })
+      .default({
+        paidAmount: 0,
+        adjustedAmount: 0,
+        refundedAmount: 0,
+        lossAmount: 0,
+        advanceAmount: 0,
+        advanceCount: 0,
+      }),
   }),
 });
