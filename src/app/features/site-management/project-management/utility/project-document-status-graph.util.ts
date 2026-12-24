@@ -1,4 +1,8 @@
 import { APP_CONFIG } from '@core/config';
+import {
+  PO_BALANCE_PURCHASE_TEXT,
+  PO_BALANCE_SALES_TEXT,
+} from '../constants/project-document-status.constants';
 import { transformDateFormat } from '@shared/utility/date-time.util';
 import {
   IDocChainNodeVm,
@@ -82,7 +86,10 @@ export function buildPoDocumentGraph(
       EDocChainStage.INVOICE,
       ctx,
       {
-        statusLabel: 'Missing',
+        statusLabel: 'Not billed',
+        placeholderText: ctx.isSales
+          ? PO_BALANCE_SALES_TEXT
+          : PO_BALANCE_PURCHASE_TEXT,
         amount: positiveAmount(getPoUninvoicedAmount(po)),
       }
     );
@@ -168,7 +175,10 @@ function graphPrimaryText(data: IDocChainNodeVm): string {
   }
 
   if (data.isExpectedMissing) {
-    return expectedMissingPrimaryText(data.stage, data.docName);
+    return (
+      data.placeholderText ??
+      expectedMissingPrimaryText(data.stage, data.docName)
+    );
   }
 
   if (data.stage === EDocChainStage.REPORT) {

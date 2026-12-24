@@ -529,6 +529,13 @@ export const API_ROUTES = {
           VENDOR_INTERACTIVE: 'site-invoices/ledger/vendor/interactive',
           CONTRACTOR_STATEMENT: 'site-invoices/ledger/contractor/statement',
           VENDOR_STATEMENT: 'site-invoices/ledger/vendor/statement',
+          CONTRACTOR_STATEMENT_PDF:
+            'site-invoices/ledger/contractor/statement/pdf',
+          VENDOR_STATEMENT_PDF: 'site-invoices/ledger/vendor/statement/pdf',
+          CONTRACTOR_STATEMENT_INTERACTIVE:
+            'site-invoices/ledger/contractor/statement/interactive',
+          VENDOR_STATEMENT_INTERACTIVE:
+            'site-invoices/ledger/vendor/statement/interactive',
         },
         DROPDOWN: 'site-invoices/dropdown',
         GET_INVOICE_BY_ID: (invoiceId: string) => `site-invoices/${invoiceId}`,

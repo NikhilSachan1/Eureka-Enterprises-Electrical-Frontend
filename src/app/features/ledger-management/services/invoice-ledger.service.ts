@@ -15,6 +15,7 @@ import {
 import {
   EInvoiceLedgerExportFormat,
   EInvoiceLedgerSide,
+  EInvoiceLedgerView,
 } from '../types/invoice-ledger.enum';
 
 @Injectable({
@@ -112,25 +113,40 @@ export class InvoiceLedgerService {
   }
 
   /**
-   * The ledger for the same filters as the page, exported as a PDF or as an interactive file;
-   * the file itself comes back (nothing is stored on the server).
+   * The ledger for the same filters as the page — invoice-wise or the account statement —
+   * exported as a PDF or as an interactive file; the file itself comes back (nothing is stored
+   * on the server).
    */
   exportInvoiceLedger(
     params: IInvoiceLedgerGetFormDto,
-    format: EInvoiceLedgerExportFormat
+    format: EInvoiceLedgerExportFormat,
+    view: EInvoiceLedgerView = EInvoiceLedgerView.INVOICES
   ): Observable<Blob> {
-    this.logger.logUserAction('Export Invoice Ledger Request', { format });
+    this.logger.logUserAction('Export Invoice Ledger Request', {
+      format,
+      view,
+    });
 
     const { LEDGER } = API_ROUTES.SITE.DOCUMENT.INVOICE;
     const isContractor = params.partyType === EInvoiceLedgerSide.CONTRACTOR;
-    const endpoint =
-      format === EInvoiceLedgerExportFormat.INTERACTIVE
-        ? isContractor
-          ? LEDGER.CONTRACTOR_INTERACTIVE
-          : LEDGER.VENDOR_INTERACTIVE
-        : isContractor
-          ? LEDGER.CONTRACTOR_PDF
-          : LEDGER.VENDOR_PDF;
+    const isInteractive = format === EInvoiceLedgerExportFormat.INTERACTIVE;
+    const endpoints =
+      view === EInvoiceLedgerView.STATEMENT
+        ? {
+            interactive: isContractor
+              ? LEDGER.CONTRACTOR_STATEMENT_INTERACTIVE
+              : LEDGER.VENDOR_STATEMENT_INTERACTIVE,
+            pdf: isContractor
+              ? LEDGER.CONTRACTOR_STATEMENT_PDF
+              : LEDGER.VENDOR_STATEMENT_PDF,
+          }
+        : {
+            interactive: isContractor
+              ? LEDGER.CONTRACTOR_INTERACTIVE
+              : LEDGER.VENDOR_INTERACTIVE,
+            pdf: isContractor ? LEDGER.CONTRACTOR_PDF : LEDGER.VENDOR_PDF,
+          };
+    const endpoint = isInteractive ? endpoints.interactive : endpoints.pdf;
 
     // The file comes back as the response body, so the query is built with the same request
     // schema the list uses, and the response is read as a blob.

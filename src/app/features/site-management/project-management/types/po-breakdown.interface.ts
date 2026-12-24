@@ -178,6 +178,8 @@ export interface IDocChainNodeVm {
   isNotApplicable?: boolean;
   /** Placeholder for the next document expected in the chain but not yet created. */
   isExpectedMissing?: boolean;
+  /** Text shown instead of the default "… not created yet" for a placeholder. */
+  placeholderText?: string;
   /** Monetary amount for invoice, book payment, or bank transfer nodes. */
   amount?: number | null;
   /** The document exists but its file is not uploaded — shown as a badge. */

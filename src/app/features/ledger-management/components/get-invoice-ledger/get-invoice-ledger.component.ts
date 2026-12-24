@@ -208,21 +208,30 @@ export class GetInvoiceLedgerComponent implements OnInit {
     this.sideConfig.exportPermission
   );
 
-  /** PDF and interactive file; offered once the filters match at least one invoice. */
-  protected readonly exportButtons = computed(() =>
-    createInvoiceLedgerExportButtonConfigs((this.matchingCount() ?? 0) > 0)
-  );
+  /**
+   * PDF and interactive file of the open view; offered once the filters match at least one
+   * invoice (invoice-wise) or the account has at least one entry (statement).
+   */
+  protected readonly exportButtons = computed(() => {
+    const view = this.view();
+    const count =
+      view === EInvoiceLedgerView.STATEMENT
+        ? this.statementCount()
+        : this.matchingCount();
+    return createInvoiceLedgerExportButtonConfigs((count ?? 0) > 0, view);
+  });
 
   /**
-   * Same filters and order as the table, every matching invoice (not just this page). The file
-   * comes straight back from the API: the PDF opens in the viewer, the interactive file is saved
-   * to downloads.
+   * Same filters as the table, everything that matches (not just this page): every invoice, or
+   * every account statement entry oldest first. The file comes straight back from the API: the
+   * PDF opens in the viewer, the interactive file is saved to downloads.
    */
   protected exportLedger(format: EInvoiceLedgerExportFormat): void {
-    this.loadingService.show(INVOICE_LEDGER_EXPORT_LOADING[format]);
+    const view = this.view();
+    this.loadingService.show(INVOICE_LEDGER_EXPORT_LOADING[view][format]);
 
     this.invoiceLedgerService
-      .exportInvoiceLedger(this.prepareParamData(), format)
+      .exportInvoiceLedger(this.prepareParamData(), format, view)
       .pipe(
         finalize(() => this.loadingService.hide()),
         takeUntilDestroyed(this.destroyRef)
@@ -231,7 +240,8 @@ export class GetInvoiceLedgerComponent implements OnInit {
         next: (blob: Blob) => {
           const fileName = ledgerExportFileName(
             this.sideConfig.partyLabel,
-            format
+            format,
+            view
           );
           if (format === EInvoiceLedgerExportFormat.INTERACTIVE) {
             saveLedgerExport(blob, fileName);
@@ -243,6 +253,7 @@ export class GetInvoiceLedgerComponent implements OnInit {
           this.logger.logUserAction('Invoice ledger exported', {
             side: this.sideConfig.side,
             format,
+            view,
           });
         },
         error: error => {
