@@ -1,0 +1,79 @@
+<div class="pfw">
+  @if (split(); as split) {
+    <div class="pfw-flow">
+      <div class="pfw-flow__top">
+        <span>{{ split.label }}</span>
+        <b>{{ split.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+      </div>
+      <ul class="pfw-legend">
+        @for (seg of split.segments; track seg.label) {
+          <li [attr.data-status]="seg.status">
+            <i aria-hidden="true"></i>
+            {{ seg.label }}
+            <b>{{ seg.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+            <small>{{ seg.note }}</small>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div class="pfw-grid">
+    @for (group of working(); track $index) {
+      <section
+        class="pfw-card"
+        [class.pfw-card--list]="group.kind === 'list'"
+      >
+        @if (group.title) {
+          <h3 class="pfw-card__title">
+            <i aria-hidden="true"></i>
+            {{ group.title }}
+          </h3>
+        }
+        @if (group.kind === 'list') {
+          @for (row of group.rows; track $index) {
+            <div class="pfw-item">
+              <span class="pfw-item__label">{{ row.label }}</span>
+              <b class="pfw-item__amt">
+                {{ row.amount | currency: currency : 'symbol' : '1.2-2' : locale }}
+              </b>
+              @if (row.note || row.alert) {
+                <span class="pfw-item__note">
+                  {{ row.note }}
+                  @if (row.alert) {
+                    ·
+                    <em>{{ row.alert }}</em>
+                  }
+                </span>
+              }
+            </div>
+          }
+        } @else {
+          @for (row of group.rows; track $index) {
+            <div
+              class="pfw-row"
+              [attr.data-status]="row.status"
+              [class.pfw-row--sub]="row.sub"
+              [class.pfw-row--result]="row.op === '='"
+            >
+              <span
+                class="pfw-row__op"
+                aria-hidden="true"
+              >
+                {{ row.op }}
+              </span>
+              <span class="pfw-row__label">{{ row.label }}</span>
+              <b class="pfw-row__amt">{{ row.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+              <span class="pfw-row__meta">
+                <span class="pfw-chip">{{ statusLabel[row.status] }}</span>
+                @if (row.note) {
+                  {{ row.note }}
+                }
+              </span>
+            </div>
+          }
+        }
+      </section>
+    }
+  </div>
+</div>
