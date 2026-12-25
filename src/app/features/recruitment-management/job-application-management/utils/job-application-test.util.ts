@@ -107,6 +107,7 @@ const toReviewItem = (
     ? optionLabel(item.options, item.chosenIndexes)
     : null,
   correctLabel: optionLabel(item.options, item.correctIndexes),
+  explanation: item.explanation?.trim() ? item.explanation.trim() : null,
 });
 
 /** Passed or failed as first decided: a later correction must not relabel the note written then. */

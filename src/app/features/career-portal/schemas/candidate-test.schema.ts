@@ -60,6 +60,8 @@ export const CandidateTestReviewSchema = z.looseObject({
   /** Empty when not answered. */
   chosenIndexes: z.array(z.number().int()),
   isCorrect: z.boolean(),
+  /** Why the answer is correct, when HR added one. */
+  explanation: z.string().nullable().optional(),
 });
 
 export const CandidateTestViewSchema = z.looseObject({

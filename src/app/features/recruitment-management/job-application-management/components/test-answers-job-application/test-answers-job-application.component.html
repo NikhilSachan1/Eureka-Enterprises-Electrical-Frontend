@@ -83,6 +83,15 @@
               <dd class="font-semibold text-green-700">{{ item.correctLabel }}</dd>
             }
           </dl>
+          @if (item.explanation) {
+            <div class="mt-2 flex gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs">
+              <i class="pi pi-lightbulb mt-0.5 shrink-0 text-blue-600"></i>
+              <div class="min-w-0">
+                <p class="font-semibold text-blue-700">{{ messages.REVIEW.EXPLANATION }}</p>
+                <p class="mt-0.5 whitespace-pre-line text-content">{{ item.explanation }}</p>
+              </div>
+            </div>
+          }
         </div>
       </li>
     } @empty {

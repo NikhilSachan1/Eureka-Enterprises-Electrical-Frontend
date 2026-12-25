@@ -58,6 +58,18 @@ const MCQ_QUESTION_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IMcqQuestionUpsert
       },
       validators: [Validators.required],
     },
+    explanation: {
+      fieldType: EDataType.TEXT_AREA,
+      id: 'mcqExplanation',
+      fieldName: 'explanation',
+      label: 'Why This Is Correct',
+      placeholder:
+        'Optional. Shown to the candidate with the answers after the test',
+      textAreaConfig: { rows: 3, autoResize: true },
+      validators: [
+        Validators.maxLength(MCQ_QUESTION_LIMITS.EXPLANATION_MAX_LENGTH),
+      ],
+    },
   };
 
 const ADD_MCQ_QUESTION_FORM_BUTTONS_CONFIG: IFormButtonConfig = {

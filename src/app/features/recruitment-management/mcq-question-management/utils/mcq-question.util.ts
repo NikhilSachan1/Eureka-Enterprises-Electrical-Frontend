@@ -59,6 +59,7 @@ export const toMcqQuestionPayload = (
   question: data.question,
   options: filledOptions(data),
   correctIndexes: toIndexes(data.correctOptions),
+  explanation: data.explanation?.trim() ? data.explanation.trim() : null,
 });
 
 /** What the form's own validators cannot see: rules across the option boxes. */
@@ -93,6 +94,7 @@ export const toMcqQuestionFormValues = (
   correctOptions: record.correctIndexes
     .map(index => MCQ_OPTION_LETTERS[index])
     .filter((letter): letter is EMcqOptionLetter => !!letter),
+  explanation: record.explanation ?? null,
 });
 
 export const toMcqQuestionRow = (
@@ -140,6 +142,14 @@ export const toMcqQuestionDetails = (
         record.correctIndexes.length > 1 ? 'Correct Answers' : 'Correct Answer',
       value: formatMcqAnswers(toAnswers(record)),
       detailTemplateFullRow: record.correctIndexes.length > 1,
+    },
+    {
+      label: 'Why This Is Correct',
+      value: record.explanation?.trim()
+        ? record.explanation.trim()
+        : MCQ_QUESTION_MESSAGES.NO_EXPLANATION,
+      customTemplateKey: MCQ_QUESTION_DETAIL_TEMPLATES.QUESTION,
+      detailTemplateFullRow: true,
     },
     {
       label: 'Added On',

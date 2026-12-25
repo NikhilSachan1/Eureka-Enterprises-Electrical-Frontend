@@ -20,6 +20,8 @@ export const JobApplicationTestReviewSchema = z.looseObject({
   /** Empty when not answered. */
   chosenIndexes: z.array(z.number().int()),
   isCorrect: z.boolean(),
+  /** Why the answer is correct, when the question has one. */
+  explanation: z.string().nullable().optional(),
 });
 
 /** GET job-applications/:id/tests, one item. */

@@ -6,6 +6,8 @@ export interface IMcqQuestionPayload {
   options: string[];
   /** One or more, sorted. */
   correctIndexes: number[];
+  /** Why the answer is correct; null clears it. */
+  explanation: string | null;
 }
 
 /** A row in the question bank table. */

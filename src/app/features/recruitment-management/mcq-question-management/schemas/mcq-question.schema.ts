@@ -33,6 +33,8 @@ export const McqQuestionBaseSchema = z.looseObject({
   question: z.string().min(1),
   options: z.array(z.string()),
   correctIndexes: z.array(z.number().int().nonnegative()).min(1),
+  /** Why the correct option is correct; shown with the answers after a test. */
+  explanation: z.string().nullable().optional(),
   isActive: z.boolean(),
 });
 
@@ -59,6 +61,7 @@ export const McqQuestionUpsertShapeSchema = z
     optionC: optionalOption,
     optionD: optionalOption,
     correctOptions: z.array(z.enum(EMcqOptionLetter)).min(1),
+    explanation: z.string().nullable().optional(),
   })
   .strict();
 

@@ -174,6 +174,7 @@ export const JOB_APPLICATION_TEST_MESSAGES = {
     CANDIDATE_ANSWER: 'Candidate’s answer',
     NOT_ANSWERED: 'Not answered',
     MULTIPLE: 'Multiple answers',
+    EXPLANATION: 'Why this is correct',
   },
   LIST_NO_TEST: 'No Test',
 } as const;
