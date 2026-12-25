@@ -26,6 +26,17 @@ export {
   ECheckBoxAndRadioAlign,
 } from './form/form-input.types';
 export { EEditorToolbarOption } from './editor/editor.enum';
+export {
+  EDropdownOptionKind,
+  EDropdownCreatePresentation,
+} from './dropdown-option/dropdown-option.types';
+export type {
+  IDropdownOptionAddFormDto,
+  IDropdownOptionAddRequestDto,
+  IDropdownOptionAddResponseDto,
+  IDropdownCreateContext,
+  IDropdownOptionKindCopy,
+} from './dropdown-option/dropdown-option.interface';
 export { ESeverity } from './common/severity.types';
 export type {
   EPrimeNGSeverity,

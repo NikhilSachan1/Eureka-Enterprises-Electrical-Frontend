@@ -52,6 +52,7 @@ import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import {
   AppConfigurationService,
+  ConfirmationDialogService,
   DrawerService,
   GalleryService,
   InputFieldConfigService,
@@ -68,6 +69,7 @@ import {
   EDateSelectionMode,
   EDataType,
   EDrawerSize,
+  EDropdownCreatePresentation,
   EEditorToolbarOption,
   EFileMode,
   EHourFormat,
@@ -76,6 +78,7 @@ import {
   ETextCase,
   IEditorFieldConfig,
   IInputFieldsConfig,
+  IDropdownCreateContext,
   IDropdownCreateSpec,
   IMultiSelectFieldConfig,
   ITextFieldConfig,
@@ -97,6 +100,7 @@ import {
   MODULE_NAMES,
 } from '@shared/constants';
 import {
+  buildAddDropdownOptionDialogConfig,
   COMMON_ROW_ACTIONS,
   DEFAULT_BUTTON_CONFIG,
   DEFAULT_MULTI_SELECT_MAX_VISIBLE_LABELS,
@@ -165,6 +169,9 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
   private paginatedScrollCleanup?: () => void;
   private paginatedFilterReady = false;
   private readonly drawerService = inject(DrawerService);
+  private readonly confirmationDialogService = inject(
+    ConfirmationDialogService
+  );
   private readonly appPermissionService = inject(AppPermissionService);
   private readonly logger = inject(LoggerService);
   private readonly authService = inject(AuthService);
@@ -425,11 +432,29 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
   private readonly autocompleteSearchQuery$ = new Subject<string>();
   private autocompleteRemoteSearchInitialized = false;
 
-  // Signal for dependent dropdown options (e.g., cities based on state)
-  private dependentDropdownOptions = signal<IOptionDropdown[]>([]);
-
   /** Tracks parent field value for dependent SELECT/MULTI_SELECT so empty-state label updates (not a signal on the form control). */
   private dependentDropdownParentValue = signal<unknown>(undefined);
+
+  /** `optionsProviderMethod` bound to AppConfigurationService (e.g. getCitiesByState). */
+  private readonly dependentOptionsProvider = signal<
+    ((parentValue: string) => IOptionDropdown[]) | null
+  >(null);
+
+  /**
+   * Dependent dropdown options (e.g. cities of the selected state). Computed, so they follow the
+   * provider's signals too: a state prefilled before the location list loads, or a city just added
+   * from the dropdown, shows without the parent field changing.
+   */
+  private readonly dependentDropdownOptions = computed<IOptionDropdown[]>(
+    () => {
+      const provider = this.dependentOptionsProvider();
+      const parentValue = this.dependentDropdownParentValue();
+      if (!provider || this.isDependentParentValueEmpty(parentValue)) {
+        return [];
+      }
+      return provider(parentValue as string);
+    }
+  );
 
   constructor() {
     effect(() => {
@@ -589,10 +614,6 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
 
     this.dependentDropdownParentValue.set(parentControl.value);
 
-    let serviceMethod:
-      | ((this: unknown, value: string) => IOptionDropdown[])
-      | undefined;
-
     if (optionsProviderMethod) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const method = (this.appConfigurationService as any)[
@@ -604,19 +625,22 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
         );
         return;
       }
-      serviceMethod = method;
+      const serviceMethod = method as (
+        this: unknown,
+        value: string
+      ) => IOptionDropdown[];
+      this.dependentOptionsProvider.set(parentValue =>
+        serviceMethod.call(this.appConfigurationService, parentValue)
+      );
     }
 
     const initialParentValue = parentControl.value;
-    if (serviceMethod && initialParentValue) {
-      const initialOptions = serviceMethod.call(
-        this.appConfigurationService,
-        initialParentValue as string
-      );
-      this.dependentDropdownOptions.set(initialOptions);
-      if (config.fieldType === EDataType.AUTOCOMPLETE) {
-        this.autocompleteSuggestions.set(this.getAutocompleteOptions());
-      }
+    if (
+      this.dependentOptionsProvider() &&
+      initialParentValue &&
+      config.fieldType === EDataType.AUTOCOMPLETE
+    ) {
+      this.autocompleteSuggestions.set(this.getAutocompleteOptions());
     }
 
     let previousParentValue: unknown = initialParentValue ?? null;
@@ -625,16 +649,6 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((parentValue: unknown) => {
         this.dependentDropdownParentValue.set(parentValue);
-
-        if (serviceMethod) {
-          const newOptions = parentValue
-            ? serviceMethod.call(
-                this.appConfigurationService,
-                parentValue as string
-              )
-            : [];
-          this.dependentDropdownOptions.set(newOptions);
-        }
 
         const parentValueChanged = previousParentValue !== parentValue;
         previousParentValue = parentValue;
@@ -1040,10 +1054,34 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       }
     }
 
-    return this.getOptionsFromDropdownLikeConfig(
+    const options = this.getOptionsFromDropdownLikeConfig(
       dropdownConfig,
       this.dependentDropdownOptions()
     );
+
+    return config.fieldType === EDataType.SELECT &&
+      dependentConfig?.optionsProviderMethod
+      ? this.withSavedSelectValue(options, config.selectConfig?.optionValue)
+      : options;
+  }
+
+  /**
+   * A saved value the parent's list no longer has (e.g. a city typed freely before the city field
+   * became a dropdown) stays visible on edit instead of showing an empty select.
+   */
+  private withSavedSelectValue(
+    options: IOptionDropdown[],
+    optionValueKey = 'value'
+  ): IOptionDropdown[] {
+    const saved = this.effectiveValue();
+    if (typeof saved !== 'string' || !saved.trim()) {
+      return options;
+    }
+    const isListed = options.some(
+      option =>
+        (option as unknown as Record<string, unknown>)[optionValueKey] === saved
+    );
+    return isListed ? options : [...options, { label: saved, value: saved }];
   }
 
   private isDynamicDropdownLoading(): boolean {
@@ -1144,8 +1182,18 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       icon: ICONS.COMMON.PLUS,
       variant: EButtonVariant.OUTLINED,
       severity: EButtonSeverity.PRIMARY,
+      disabled: this.isDropdownCreateBlocked(spec),
+      disabledTooltip: spec.parentRequiredReason,
     } satisfies Partial<IButtonConfig>;
   });
+
+  /** A city can only be added under a chosen state. */
+  private isDropdownCreateBlocked(spec: IDropdownCreateSpec): boolean {
+    return (
+      !!spec.parentRequiredReason &&
+      this.isDependentParentValueEmpty(this.dependentDropdownParentValue())
+    );
+  }
 
   private getDropdownCreateSpec(): IDropdownCreateSpec | undefined {
     const config = this.inputFieldConfig();
@@ -1166,12 +1214,17 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
 
   protected onDropdownCreateAction(): void {
     const spec = this.getDropdownCreateSpec();
-    if (!spec) {
+    if (!spec || this.isDropdownCreateBlocked(spec)) {
       return;
     }
 
     this.selectRef?.hide();
     this.multiSelectRef?.hide();
+
+    if (spec.presentation === EDropdownCreatePresentation.DIALOG) {
+      this.openDropdownCreateDialog(spec);
+      return;
+    }
 
     this.drawerService.showDrawer(spec.component, {
       header: spec.header ?? spec.actionLabel ?? 'Add',
@@ -1180,6 +1233,53 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       baseZIndex: 4000,
       componentData: { fromDropdown: true },
     });
+  }
+
+  /** Opens over the current page or drawer, so the form being filled stays as it is. */
+  private openDropdownCreateDialog(spec: IDropdownCreateSpec): void {
+    const context: IDropdownCreateContext = {
+      parentValue: this.dependentDropdownParentValue(),
+      onCreated: option => this.selectCreatedDropdownOption(option),
+    };
+
+    this.confirmationDialogService.showConfirmationDialog(
+      EButtonActionType.ADD,
+      buildAddDropdownOptionDialogConfig(
+        spec.header ?? spec.actionLabel ?? 'Add',
+        spec.component
+      ),
+      null,
+      false,
+      false,
+      { ...spec.componentInputs, context }
+    );
+  }
+
+  /** Picks the option the create dialog added (or found), as the field's options carry it. */
+  private selectCreatedDropdownOption(option: IOptionDropdown): void {
+    const config = this.inputFieldConfig();
+    const optionValueKey =
+      (config.fieldType === EDataType.MULTI_SELECT
+        ? config.multiSelectConfig?.optionValue
+        : config.selectConfig?.optionValue) ?? 'value';
+    const value = (option as unknown as Record<string, unknown>)[
+      optionValueKey
+    ];
+
+    const control = this.formGroup()?.get(config.fieldName);
+    if (!control) {
+      this.onValueChange(value);
+      return;
+    }
+
+    if (config.fieldType === EDataType.MULTI_SELECT) {
+      const current = Array.isArray(control.value) ? control.value : [];
+      control.setValue(current.includes(value) ? current : [...current, value]);
+    } else {
+      control.setValue(value);
+    }
+    control.markAsDirty();
+    control.markAsTouched();
   }
 
   shouldShowMultiSelectToggleAll(

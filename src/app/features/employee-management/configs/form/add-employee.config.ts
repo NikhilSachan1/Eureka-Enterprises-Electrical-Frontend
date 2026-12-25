@@ -1,4 +1,9 @@
 import { Validators } from '@angular/forms';
+import {
+  ADD_BANK_NAME_CREATE_SPEC,
+  ADD_CITY_CREATE_SPEC,
+  CITY_BY_STATE_SELECT_CONFIG,
+} from '@shared/config/dropdown-create.config';
 import { APP_CONFIG } from '@core/config';
 import {
   IEmployeeAddFormDto,
@@ -203,17 +208,9 @@ export const PERSONAL_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfi
     id: 'city',
     fieldName: 'city',
     label: 'City',
-    fieldType: EDataType.AUTOCOMPLETE,
-    autocompleteConfig: {
-      dynamicDropdown: {
-        moduleName: MODULE_NAMES.COMMON,
-        dropdownName: CONFIGURATION_KEYS.COMMON.CITIES,
-      },
-      optionLabel: 'label',
-      optionValue: 'label',
-      filterBy: 'label',
-      showClearButton: true,
-    },
+    fieldType: EDataType.SELECT,
+    allowCreate: ADD_CITY_CREATE_SPEC,
+    selectConfig: CITY_BY_STATE_SELECT_CONFIG,
     validators: [Validators.required],
   },
   pinCode: {
@@ -455,6 +452,7 @@ export const BANK_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
     fieldName: 'bankName',
     label: 'Bank Name',
     fieldType: EDataType.SELECT,
+    allowCreate: ADD_BANK_NAME_CREATE_SPEC,
     selectConfig: {
       dynamicDropdown: {
         moduleName: MODULE_NAMES.EMPLOYEE,

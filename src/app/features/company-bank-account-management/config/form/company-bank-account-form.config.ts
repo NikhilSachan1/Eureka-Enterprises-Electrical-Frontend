@@ -1,4 +1,5 @@
 import { Validators } from '@angular/forms';
+import { ADD_BANK_NAME_CREATE_SPEC } from '@shared/config/dropdown-create.config';
 import { COMMON_FORM_ACTIONS } from '@shared/config';
 import {
   CONFIGURATION_KEYS,
@@ -22,6 +23,7 @@ const COMPANY_BANK_ACCOUNT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<ICompanyBa
       fieldName: 'bankName',
       label: 'Bank Name',
       fieldType: EDataType.SELECT,
+      allowCreate: ADD_BANK_NAME_CREATE_SPEC,
       selectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.EMPLOYEE,

@@ -14,6 +14,7 @@ import {
   ETextCase,
   IFormInputFieldsConfig,
 } from '@shared/types';
+import { CITY_BY_STATE_SELECT_CONFIG } from '@shared/config/dropdown-create.config';
 
 /** Every field the four forms use. Each action below picks its own, in the order shown. */
 const OFFSITE_ASSET_FIELDS: Required<
@@ -40,21 +41,13 @@ const OFFSITE_ASSET_FIELDS: Required<
     },
     validators: [Validators.required],
   },
+  // No "Add city" here: this form is itself a dialog, and the add-city dialog would replace it.
   city: {
-    fieldType: EDataType.AUTOCOMPLETE,
+    fieldType: EDataType.SELECT,
     id: 'city',
     fieldName: 'city',
     label: 'City',
-    autocompleteConfig: {
-      dynamicDropdown: {
-        moduleName: MODULE_NAMES.COMMON,
-        dropdownName: CONFIGURATION_KEYS.COMMON.CITIES,
-      },
-      optionLabel: 'label',
-      optionValue: 'label',
-      filterBy: 'label',
-      showClearButton: true,
-    },
+    selectConfig: CITY_BY_STATE_SELECT_CONFIG,
     validators: [Validators.required],
   },
   issueDescription: {

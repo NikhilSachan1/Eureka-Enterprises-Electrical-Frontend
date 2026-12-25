@@ -86,3 +86,10 @@ export {
   DEFAULT_TIMELINE_CONFIG,
   buildCompactTimelineConfig,
 } from './timeline.config';
+export {
+  DROPDOWN_OPTION_CONFIGURATION_KEY,
+  DROPDOWN_OPTION_KIND_COPY,
+  DROPDOWN_OPTION_LABEL_LIMITS,
+  buildAddDropdownOptionFormConfig,
+  buildAddDropdownOptionDialogConfig,
+} from './dropdown-option.config';

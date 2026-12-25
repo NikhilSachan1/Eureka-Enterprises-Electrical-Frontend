@@ -379,6 +379,8 @@ export const API_ROUTES = {
       SETTING: {
         ADD: 'config-settings',
         EDIT: (configSettingId: string) => `config-settings/${configSettingId}`,
+        /** Appends a missing bank name or city from a form's dropdown. */
+        ADD_OPTION: 'config-settings/options',
       },
     },
   },
