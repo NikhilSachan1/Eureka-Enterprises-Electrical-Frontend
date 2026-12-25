@@ -1,3 +1,4 @@
+import { ADD_DESIGNATION_CREATE_SPEC } from '@shared/config/dropdown-create.config';
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import { COMMON_FORM_ACTIONS } from '@shared/config';
@@ -84,6 +85,7 @@ export const buildSendOfferJobApplicationFormConfig = (
           id: 'offerDesignation',
           fieldName: 'designation',
           label: 'Designation',
+          allowCreate: ADD_DESIGNATION_CREATE_SPEC,
           selectConfig: {
             dynamicDropdown: {
               moduleName: MODULE_NAMES.EMPLOYEE,

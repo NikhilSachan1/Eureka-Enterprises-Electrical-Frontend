@@ -1,5 +1,10 @@
 import { COMMON_FORM_ACTIONS } from '@shared/config';
 import {
+  ADD_BANK_NAME_CREATE_SPEC,
+  ADD_CITY_CREATE_SPEC,
+  CITY_BY_STATE_SELECT_CONFIG,
+} from '@shared/config/dropdown-create.config';
+import {
   EDataType,
   ETextCase,
   IFormButtonConfig,
@@ -153,17 +158,9 @@ const ADD_VENDOR_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IVendorAddFormDto> =
       id: 'city',
       fieldName: 'city',
       label: 'City',
-      fieldType: EDataType.AUTOCOMPLETE,
-      autocompleteConfig: {
-        dynamicDropdown: {
-          moduleName: MODULE_NAMES.COMMON,
-          dropdownName: CONFIGURATION_KEYS.COMMON.CITIES,
-        },
-        optionLabel: 'label',
-        optionValue: 'label',
-        filterBy: 'label',
-        showClearButton: true,
-      },
+      fieldType: EDataType.SELECT,
+      allowCreate: ADD_CITY_CREATE_SPEC,
+      selectConfig: CITY_BY_STATE_SELECT_CONFIG,
       validators: [Validators.required],
     },
     pincode: {
@@ -183,6 +180,7 @@ const ADD_VENDOR_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IVendorAddFormDto> =
       fieldName: 'bankName',
       label: 'Bank Name',
       fieldType: EDataType.SELECT,
+      allowCreate: ADD_BANK_NAME_CREATE_SPEC,
       selectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.EMPLOYEE,

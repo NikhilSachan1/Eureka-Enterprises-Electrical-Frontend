@@ -1,3 +1,4 @@
+import { ADD_VEHICLE_SERVICE_TYPE_CREATE_SPEC } from '@shared/config/dropdown-create.config';
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import { COMMON_FORM_ACTIONS } from '@shared/config';
@@ -52,6 +53,7 @@ const ADD_VEHICLE_SERVICE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IvehicleSer
       id: 'serviceType',
       fieldName: 'serviceType',
       label: 'Service Type',
+      allowCreate: ADD_VEHICLE_SERVICE_TYPE_CREATE_SPEC,
       selectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.VEHICLE,

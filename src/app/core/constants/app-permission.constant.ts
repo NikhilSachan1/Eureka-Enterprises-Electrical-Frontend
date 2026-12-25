@@ -276,6 +276,8 @@ export const APP_PERMISSION = {
     ADD: 'configuration.add',
     EDIT: 'configuration.edit',
     DELETE: 'configuration.delete',
+    /** "Add …" inside configuration-list dropdowns of forms (bank, city, designation, unit…). */
+    ADD_OPTION: 'configuration.add-option',
   },
   PROJECT: {
     VIEW_DETAIL: 'project.view-detail',

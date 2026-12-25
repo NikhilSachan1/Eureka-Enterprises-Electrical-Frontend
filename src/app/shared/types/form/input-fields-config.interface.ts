@@ -21,6 +21,7 @@ import {
 } from '@shared/types';
 import { EEditorToolbarOption } from '@shared/types/editor/editor.enum';
 import type { ILineItemsTableConfig } from '../line-items-table/line-items-table.interface';
+import { EDropdownCreatePresentation } from '../dropdown-option/dropdown-option.types';
 
 export interface IInputFieldsConfig {
   fieldType: EDataType;
@@ -61,8 +62,8 @@ export interface IInputFieldsConfig {
   validators?: ValidatorFn[];
   conditionalValidators?: IConditionalValidator[];
   /**
-   * Select / multi-select footer that opens `component` in a drawer.
-   * Pass the add form from the field config that enables this.
+   * Select / multi-select footer that opens `component` in a drawer (or a dialog, see
+   * `presentation`). Pass the add form from the field config that enables this.
    */
   allowCreate?: IDropdownCreateSpec;
 }
@@ -73,6 +74,15 @@ export interface IDropdownCreateSpec {
   actionLabel?: string;
   header?: string;
   subtitle?: string;
+  /** Default DRAWER. DIALOG opens over the current form, so it also works inside a drawer. */
+  presentation?: EDropdownCreatePresentation;
+  /** DIALOG only: inputs for `component` besides the `context` the field adds. */
+  componentInputs?: Record<string, unknown>;
+  /**
+   * The create needs the dependent dropdown's parent value (a city needs its state): the footer
+   * stays disabled with this reason until the parent field has a value.
+   */
+  parentRequiredReason?: string;
 }
 
 export interface IInputNumberFieldConfig {

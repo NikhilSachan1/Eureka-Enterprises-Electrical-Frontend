@@ -1,0 +1,23 @@
+<form
+  [formGroup]="form.formGroup"
+  class="form"
+  (ngSubmit)="onDialogAccept()"
+>
+  @if (isCity()) {
+    <p class="text-sm text-content-secondary">
+      @if (stateValue()) {
+        State:
+        <strong>{{ stateLabel() }}</strong>
+      } @else {
+        {{ copy().parentMissingMessage }}
+      }
+    </p>
+  }
+
+  <app-input-field
+    [formGroup]="form.formGroup"
+    [inputFieldConfig]="form.fieldConfigs.label"
+  />
+
+  <p class="text-xs text-content-secondary -mt-2">{{ copy().placeholderHint }}</p>
+</form>

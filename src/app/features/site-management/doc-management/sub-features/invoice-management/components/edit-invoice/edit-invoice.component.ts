@@ -26,6 +26,7 @@ import {
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
 import { roundCurrencyAmount } from '@shared/utility';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import {
   applyProjectDateRangeFromSite,
   IProjectSiteDateRange,
@@ -76,6 +77,11 @@ export class EditInvoiceComponent
     input.required<IInvoiceGetBaseResponseDto[]>();
   protected readonly onSuccess = input.required<() => void>();
 
+  /** GST hold applies to purchase invoices only; a sale invoice keeps its stored value. */
+  protected readonly showGstHold = computed(
+    () => this.selectedRecord()?.[0]?.partyType !== EDocContext.SALES
+  );
+
   constructor() {
     super();
     effect(() => {
@@ -125,7 +131,7 @@ export class EditInvoiceComponent
           projectName: record.siteId,
           jmcNumber: record.jmcId,
           isNoInvoice: !record.invoiceNumber || !record.fileKey,
-          isGstHold: record.isGstHold ?? true,
+          isGstHold: record.isGstHold ?? record.partyType !== EDocContext.SALES,
           invoiceNumber: record.invoiceNumber ?? null,
           invoiceDate,
           taxableAmount: Number(record.taxableAmount),

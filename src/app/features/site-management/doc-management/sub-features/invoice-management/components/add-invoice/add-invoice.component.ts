@@ -81,6 +81,11 @@ export class AddInvoiceComponent
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
 
+  /** GST hold applies to purchase invoices only; a sale invoice is never held. */
+  protected readonly showGstHold = computed(
+    () => this.docContext() !== EDocContext.SALES
+  );
+
   constructor() {
     super();
     effect(() => {
@@ -114,6 +119,7 @@ export class AddInvoiceComponent
         destroyRef: this.destroyRef,
         defaultValues: {
           projectName: this.projectName(),
+          ...(this.showGstHold() ? {} : { isGstHold: false }),
         },
       }
     );
