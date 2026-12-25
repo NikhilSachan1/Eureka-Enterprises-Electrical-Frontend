@@ -69,6 +69,7 @@ import { getBankTransferTypeLabel } from '@features/site-management/doc-manageme
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
 import { EBankTransferDirection } from '../../types/bank-transfer.enum';
 import { isAdvanceRefundTransfer } from '../../utils/bank-transfer-direction.util';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-bank-transfer',
@@ -357,9 +358,9 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
         docWorkspaceContext: {
           companyName: record.site.company.name,
           partyName:
-            record.partyType === EDocContext.SALES
-              ? (record.contractor?.name ?? '—')
-              : (record.vendor?.name ?? '—'),
+            (record.partyType === EDocContext.SALES
+              ? formatDocParty(record.contractor)
+              : formatDocParty(record.vendor)) ?? '—',
           projectName: record.site.name,
           siteLocationSubtitle: `${record.site.city}, ${record.site.state}`,
         },

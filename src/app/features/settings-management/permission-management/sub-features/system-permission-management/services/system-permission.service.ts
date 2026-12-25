@@ -192,109 +192,128 @@ export class SystemPermissionService {
       .pipe(
         switchMap(() => this.getSystemPermissionList()),
         map((response: ISystemPermissionGetResponseDto) => {
-        const moduleNames = this.appConfigurationService.moduleNames();
+          const moduleNames = this.appConfigurationService.moduleNames();
 
-        const normalizeModuleKey = (value: string): string =>
-          replaceTextWithSeparator(
-            replaceTextWithSeparator(value.toLowerCase(), ' ', '_'),
-            '-',
-            '_'
-          );
+          const normalizeModuleKey = (value: string): string =>
+            replaceTextWithSeparator(
+              replaceTextWithSeparator(value.toLowerCase(), ' ', '_'),
+              '-',
+              '_'
+            );
 
-        const moduleMap = moduleNames.reduce((acc, module) => {
-          const moduleKey = normalizeModuleKey(module.value);
-          acc.set(moduleKey, {
-            id: `module-${moduleKey}`,
-            moduleName: module.label,
-            permissions: [],
-          });
-          return acc;
-        }, new Map<string, IModulePermission>());
+          const moduleMap = moduleNames.reduce((acc, module) => {
+            const moduleKey = normalizeModuleKey(module.value);
+            acc.set(moduleKey, {
+              id: `module-${moduleKey}`,
+              moduleName: module.label,
+              permissions: [],
+            });
+            return acc;
+          }, new Map<string, IModulePermission>());
 
-        const financialSubmodules = new Map<string, IModulePermission>();
+          const financialSubmodules = new Map<string, IModulePermission>();
+          const unconfiguredModules = new Set<string>();
 
-        response.records.forEach(
-          (permission: ISystemPermissionGetBaseResponseDto) => {
-            const moduleKey = normalizeModuleKey(permission.module);
-            const permissionEntry = {
-              id: permission.id,
-              name: permission.name,
-              label: permission.label,
-              description: permission.description,
-            };
+          response.records.forEach(
+            (permission: ISystemPermissionGetBaseResponseDto) => {
+              const moduleKey = normalizeModuleKey(permission.module);
+              const permissionEntry = {
+                id: permission.id,
+                name: permission.name,
+                label: permission.label,
+                description: permission.description,
+              };
 
-            if (moduleKey === FINANCIALS_MODULE_KEY) {
-              const submoduleKey = this.extractFinancialSubmoduleKey(
-                permission.name,
-                normalizeModuleKey
-              );
+              if (moduleKey === FINANCIALS_MODULE_KEY) {
+                const submoduleKey = this.extractFinancialSubmoduleKey(
+                  permission.name,
+                  normalizeModuleKey
+                );
 
-              if (submoduleKey) {
-                const submoduleMapKey = `${FINANCIALS_MODULE_KEY}_${normalizeModuleKey(submoduleKey)}`;
+                if (submoduleKey) {
+                  const submoduleMapKey = `${FINANCIALS_MODULE_KEY}_${normalizeModuleKey(submoduleKey)}`;
 
-                if (!financialSubmodules.has(submoduleMapKey)) {
-                  financialSubmodules.set(submoduleMapKey, {
-                    id: `module-${submoduleMapKey}`,
-                    moduleName: this.formatFinancialSubmoduleLabel(submoduleKey),
-                    permissions: [],
-                  });
+                  if (!financialSubmodules.has(submoduleMapKey)) {
+                    financialSubmodules.set(submoduleMapKey, {
+                      id: `module-${submoduleMapKey}`,
+                      moduleName: this.formatModuleKeyLabel(submoduleKey),
+                      permissions: [],
+                    });
+                  }
+
+                  financialSubmodules
+                    .get(submoduleMapKey)
+                    ?.permissions.push(permissionEntry);
+                  return;
                 }
-
-                financialSubmodules
-                  .get(submoduleMapKey)
-                  ?.permissions.push(permissionEntry);
-                return;
               }
-            }
 
-            if (moduleMap.has(moduleKey)) {
+              // A permission seeded for a module that was never added to the
+              // permission/modules config still gets a tab, so it can be granted.
+              if (!moduleMap.has(moduleKey)) {
+                unconfiguredModules.add(permission.module);
+                moduleMap.set(moduleKey, {
+                  id: `module-${moduleKey}`,
+                  moduleName: this.formatModuleKeyLabel(permission.module),
+                  permissions: [],
+                });
+              }
+
               moduleMap.get(moduleKey)?.permissions.push(permissionEntry);
             }
-          }
-        );
-
-        const modules: IModulePermission[] = [];
-
-        moduleMap.forEach((module, key) => {
-          if (key === FINANCIALS_MODULE_KEY) {
-            const sortedSubmodules = Array.from(financialSubmodules.values()).sort(
-              (a, b) => a.moduleName.localeCompare(b.moduleName)
-            );
-            modules.push(...sortedSubmodules);
-
-            if (module.permissions.length > 0) {
-              modules.push(module);
-            }
-            return;
-          }
-
-          modules.push(module);
-        });
-
-        if (
-          !moduleMap.has(FINANCIALS_MODULE_KEY) &&
-          financialSubmodules.size > 0
-        ) {
-          modules.push(
-            ...Array.from(financialSubmodules.values()).sort((a, b) =>
-              a.moduleName.localeCompare(b.moduleName)
-            )
           );
-        }
 
-        return modules;
-      }),
-      tap(() => {
-        this.logger.logUserAction('Get System Permission Module Wise Success');
-      }),
-      catchError(error => {
-        this.logger.logUserAction(
-          'Get System Permission Module Wise Error',
-          error
-        );
-        return throwError(() => error);
-      })
-    );
+          if (unconfiguredModules.size > 0) {
+            this.logger.warn(
+              'Permissions found for modules missing from the permission/modules config',
+              Array.from(unconfiguredModules)
+            );
+          }
+
+          const modules: IModulePermission[] = [];
+
+          moduleMap.forEach((module, key) => {
+            if (key === FINANCIALS_MODULE_KEY) {
+              const sortedSubmodules = Array.from(
+                financialSubmodules.values()
+              ).sort((a, b) => a.moduleName.localeCompare(b.moduleName));
+              modules.push(...sortedSubmodules);
+
+              if (module.permissions.length > 0) {
+                modules.push(module);
+              }
+              return;
+            }
+
+            modules.push(module);
+          });
+
+          if (
+            !moduleMap.has(FINANCIALS_MODULE_KEY) &&
+            financialSubmodules.size > 0
+          ) {
+            modules.push(
+              ...Array.from(financialSubmodules.values()).sort((a, b) =>
+                a.moduleName.localeCompare(b.moduleName)
+              )
+            );
+          }
+
+          return modules;
+        }),
+        tap(() => {
+          this.logger.logUserAction(
+            'Get System Permission Module Wise Success'
+          );
+        }),
+        catchError(error => {
+          this.logger.logUserAction(
+            'Get System Permission Module Wise Error',
+            error
+          );
+          return throwError(() => error);
+        })
+      );
   }
 
   /**
@@ -328,10 +347,10 @@ export class SystemPermissionService {
     return null;
   }
 
-  private formatFinancialSubmoduleLabel(submoduleKey: string): string {
+  private formatModuleKeyLabel(key: string): string {
     return toTitleCase(
       replaceTextWithSeparator(
-        replaceTextWithSeparator(submoduleKey, '-', ' '),
+        replaceTextWithSeparator(key, '-', ' '),
         '_',
         ' '
       )

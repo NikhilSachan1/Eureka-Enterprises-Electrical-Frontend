@@ -25,6 +25,7 @@ import { APP_CONFIG } from '@core/config';
 import { DocReferenceComponent } from '@features/site-management/doc-management/shared/components/doc-reference/doc-reference.component';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
 import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
+import { formatDocParties } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-report-detail',
@@ -94,9 +95,7 @@ export class GetReportDetailComponent extends DrawerDetailBase {
         label: 'Workspace overview',
         value: {
           companyName: record.site.company.name,
-          partyName: [record.contractor?.name, record.vendor?.name]
-            .filter((n): n is string => Boolean(n))
-            .join(' · '),
+          partyName: formatDocParties(record.contractor, record.vendor),
           projectName: record.site.name,
           siteLocationSubtitle: `${record.site.city}, ${record.site.state}`,
         },

@@ -12,6 +12,7 @@ import {
   ADVANCE_CLOSURE_TYPE_LABEL,
 } from '../constants/advance-closure.constants';
 import { EAdvanceClosureType } from '../types/advance-payment.enum';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 export interface IAdvancePaymentLinkedDocView {
   kind: EDocReferenceHierarchyKind;
@@ -67,7 +68,8 @@ export function buildAdvancePaymentWorkspaceContext(
 ): IDocWorkspaceContextView {
   return {
     companyName: record.company?.name ?? '',
-    partyName: resolveAdvancePaymentVendorName(record),
+    partyName:
+      formatDocParty(record.vendor) ?? resolveAdvancePaymentVendorName(record),
     projectName: resolveAdvancePaymentSiteName(record),
     siteLocationSubtitle: locationSubtitle(
       record.site?.city,

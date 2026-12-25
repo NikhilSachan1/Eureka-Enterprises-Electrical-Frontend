@@ -34,6 +34,7 @@ import {
   bankTransferDirectionLabel,
   isAdvanceRefundTransfer,
 } from '../../utils/bank-transfer-direction.util';
+import { formatDocParties } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-bank-transfer-detail',
@@ -101,9 +102,7 @@ export class GetBankTransferDetailComponent extends DrawerDetailBase {
         label: 'Workspace overview',
         value: {
           companyName: record.site.company.name,
-          partyName: [record.contractor?.name, record.vendor?.name]
-            .filter((n): n is string => Boolean(n))
-            .join(' · '),
+          partyName: formatDocParties(record.contractor, record.vendor),
           projectName: record.site.name,
           siteLocationSubtitle: `${record.site.city}, ${record.site.state}`,
         },

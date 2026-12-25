@@ -22,6 +22,7 @@ import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { APP_CONFIG } from '@core/config';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-payment-request-detail',
@@ -80,7 +81,7 @@ export class GetPaymentRequestDetailComponent extends DrawerDetailBase {
         label: 'Workspace overview',
         value: {
           companyName: record.site?.company?.name ?? '',
-          partyName: record.vendor?.name ?? '',
+          partyName: formatDocParty(record.vendor) ?? '',
           projectName: record.site?.name ?? '',
           siteLocationSubtitle: [record.site?.city, record.site?.state]
             .filter((part): part is string => Boolean(part))
