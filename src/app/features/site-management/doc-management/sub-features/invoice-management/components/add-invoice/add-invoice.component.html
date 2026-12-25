@@ -55,10 +55,12 @@
       />
     </div>
 
-    <app-input-field
-      [formGroup]="form.formGroup"
-      [inputFieldConfig]="form.fieldConfigs.isGstHold"
-    />
+    @if (showGstHold()) {
+      <app-input-field
+        [formGroup]="form.formGroup"
+        [inputFieldConfig]="form.fieldConfigs.isGstHold"
+      />
+    }
 
     <app-input-field
       [formGroup]="form.formGroup"
