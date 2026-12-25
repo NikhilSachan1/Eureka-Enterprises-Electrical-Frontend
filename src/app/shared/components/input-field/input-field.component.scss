@@ -471,3 +471,11 @@
     display: none;
   }
 }
+
+// Auto-resize measures the textarea's content height; when that runs before the form is laid
+// out it measures 0 and leaves the box squashed until the user types or leaves it. Never go
+// below the configured rows (a line is ~1.5em, plus the padding).
+textarea[pTextarea],
+textarea.p-textarea {
+  min-height: calc(var(--textarea-rows, 3) * 1.5em + 1.5rem);
+}
