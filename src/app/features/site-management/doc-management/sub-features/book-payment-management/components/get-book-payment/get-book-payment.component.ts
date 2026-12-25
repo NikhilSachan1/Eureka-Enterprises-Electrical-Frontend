@@ -70,6 +70,7 @@ import { FormsModule } from '@angular/forms';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-book-payment',
@@ -269,7 +270,7 @@ export class GetBookPaymentComponent implements OnInit {
       unlockReason: record.unlockReason,
       docWorkspaceContext: {
         companyName: record.site.company.name,
-        partyName: record.vendor.name,
+        partyName: formatDocParty(record.vendor) ?? '',
         projectName: record.site.name,
         siteLocationSubtitle: `${record.site.city}, ${record.site.state}`,
       },

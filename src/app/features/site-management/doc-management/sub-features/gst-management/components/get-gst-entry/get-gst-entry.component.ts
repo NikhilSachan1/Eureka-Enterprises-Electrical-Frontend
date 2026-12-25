@@ -71,6 +71,7 @@ import { GetGstEntryDetailComponent } from '../get-gst-entry-detail/get-gst-entr
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-gst-entry',
@@ -264,9 +265,9 @@ export class GetGstEntryComponent implements OnInit {
           docWorkspaceContext: {
             companyName: record.site.company.name,
             partyName:
-              record.partyType === EDocContext.SALES
-                ? (record.contractor?.name ?? '—')
-                : (record.vendor?.name ?? '—'),
+              (record.partyType === EDocContext.SALES
+                ? formatDocParty(record.contractor)
+                : formatDocParty(record.vendor)) ?? '—',
             partyType:
               record.partyType === EDocContext.SALES ? 'Contractor' : 'Vendor',
             projectName: record.site.name,

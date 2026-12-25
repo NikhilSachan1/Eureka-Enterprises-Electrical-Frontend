@@ -156,11 +156,15 @@ export const InvoiceGetBaseResponseSchema = z.looseObject({
   contractor: z
     .looseObject({
       name: z.string(),
+      city: z.string().nullable().optional(),
+      state: z.string().nullable().optional(),
     })
     .nullable(),
   vendor: z
     .looseObject({
       name: z.string(),
+      city: z.string().nullable().optional(),
+      state: z.string().nullable().optional(),
     })
     .nullable(),
 });

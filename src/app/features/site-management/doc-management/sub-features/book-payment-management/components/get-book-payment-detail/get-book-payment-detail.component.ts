@@ -26,6 +26,7 @@ import { DocReferenceComponent } from '@features/site-management/doc-management/
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
 import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
 import { getBookPaymentTypeLabel } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-book-payment-detail',
@@ -86,7 +87,7 @@ export class GetBookPaymentDetailComponent extends DrawerDetailBase {
         label: 'Workspace overview',
         value: {
           companyName: record.site.company.name,
-          partyName: record.vendor.name,
+          partyName: formatDocParty(record.vendor) ?? '',
           projectName: record.site.name,
           siteLocationSubtitle: `${record.site.city}, ${record.site.state}`,
         },

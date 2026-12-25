@@ -55,6 +55,7 @@ import {
   buildPaymentRequestPoDoc,
 } from '../../utils/payment-request-table-row.util';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-payment-request',
@@ -193,7 +194,7 @@ export class GetPaymentRequestComponent implements OnInit {
         poDoc: buildPaymentRequestPoDoc(record),
         docWorkspaceContext: {
           companyName: record.site?.company?.name ?? '',
-          partyName: record.vendor?.name ?? '',
+          partyName: formatDocParty(record.vendor) ?? '',
           projectName: record.site?.name ?? '',
           siteLocationSubtitle: [record.site?.city, record.site?.state]
             .filter((part): part is string => Boolean(part))

@@ -34,6 +34,7 @@ import {
   getVerificationLabel,
 } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-gst-entry-detail',
@@ -92,9 +93,9 @@ export class GetGstEntryDetailComponent extends DrawerDetailBase {
         value: {
           companyName: record.site.company.name,
           partyName:
-            record.partyType === EDocContext.SALES
-              ? (record.contractor?.name ?? '—')
-              : (record.vendor?.name ?? '—'),
+            (record.partyType === EDocContext.SALES
+              ? formatDocParty(record.contractor)
+              : formatDocParty(record.vendor)) ?? '—',
           partyType:
             record.partyType === EDocContext.SALES ? 'Contractor' : 'Vendor',
           projectName: record.site.name,

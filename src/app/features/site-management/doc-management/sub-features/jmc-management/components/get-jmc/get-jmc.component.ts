@@ -65,6 +65,7 @@ import { DocReferenceComponent } from '@features/site-management/doc-management/
 import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
+import { formatDocParties } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-jmc',
@@ -208,9 +209,7 @@ export class GetJmcComponent implements OnInit {
         id: record.id,
         docWorkspaceContext: {
           companyName: record.site.company.name,
-          partyName: [record.contractor?.name, record.vendor?.name]
-            .filter((n): n is string => Boolean(n))
-            .join(' · '),
+          partyName: formatDocParties(record.contractor, record.vendor),
           projectName: record.site.name,
           siteLocationSubtitle: `${record.site.city}, ${record.site.state}`,
         },

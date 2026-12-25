@@ -5,6 +5,7 @@ import { EDataType } from '@shared/types';
 import { ADVANCE_LOSS_ROW_ACTION_DISABLE_REASON } from '../constants';
 import { IAdvanceLossGetBaseResponseDto } from '../types/advance-loss.dto';
 import { IAdvanceLoss } from '../types/advance-loss.interface';
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 const statusOf = (row: IAdvanceLossGetBaseResponseDto): string =>
   (row.approvalStatus ?? '').trim().toUpperCase();
@@ -14,7 +15,7 @@ function workspaceContextOf(
 ): IDocWorkspaceContextView {
   return {
     companyName: row.company?.name ?? '',
-    partyName: row.vendor?.name ?? '',
+    partyName: formatDocParty(row.vendor) ?? '',
     projectName: row.site?.name ?? '',
     siteLocationSubtitle: [row.site?.city, row.site?.state]
       .filter((part): part is string => Boolean(part?.trim()))
