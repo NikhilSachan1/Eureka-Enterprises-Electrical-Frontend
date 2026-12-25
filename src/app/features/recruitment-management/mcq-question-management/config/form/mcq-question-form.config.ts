@@ -13,6 +13,7 @@ import {
 } from '../../constants/mcq-question.constants';
 import { IMcqQuestionUpsertFormDto } from '../../types/mcq-question.dto';
 import { EMcqOptionLetter } from '../../types/mcq-question.enum';
+import { MCQ_LEVEL_DROPDOWN_DATA } from '@features/recruitment-shared/constants/mcq-level.constants';
 
 const optionField = (
   letter: EMcqOptionLetter,
@@ -57,6 +58,27 @@ const MCQ_QUESTION_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IMcqQuestionUpsert
         showToggleAll: false,
       },
       validators: [Validators.required],
+    },
+    level: {
+      fieldType: EDataType.SELECT,
+      id: 'mcqLevel',
+      fieldName: 'level',
+      label: 'Level',
+      placeholder: 'Basic, Intermediate or Advanced',
+      selectConfig: { optionsDropdown: MCQ_LEVEL_DROPDOWN_DATA },
+      validators: [Validators.required],
+    },
+    explanation: {
+      fieldType: EDataType.TEXT_AREA,
+      id: 'mcqExplanation',
+      fieldName: 'explanation',
+      label: 'Why This Is Correct',
+      placeholder:
+        'Optional. Shown to the candidate with the answers after the test',
+      textAreaConfig: { rows: 3, autoResize: true },
+      validators: [
+        Validators.maxLength(MCQ_QUESTION_LIMITS.EXPLANATION_MAX_LENGTH),
+      ],
     },
   };
 

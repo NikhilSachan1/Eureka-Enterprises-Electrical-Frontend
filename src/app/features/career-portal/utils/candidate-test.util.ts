@@ -122,6 +122,7 @@ export const toTestReviewItems = (
     isCorrect: item.isCorrect,
     isSkipped: item.chosenIndexes.length === 0,
     isMultiple: item.correctIndexes.length > 1,
+    explanation: item.explanation?.trim() ? item.explanation.trim() : null,
   }));
 
 export const matchesReviewFilter = (

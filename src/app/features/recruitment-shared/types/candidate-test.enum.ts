@@ -28,3 +28,10 @@ export enum ETestDecision {
   PASSED = 'PASSED',
   FAILED = 'FAILED',
 }
+
+/** How hard an MCQ question is; matches the API. HR picks one or more when sending a test. */
+export enum EMcqLevel {
+  BASIC = 'BASIC',
+  INTERMEDIATE = 'INTERMEDIATE',
+  ADVANCED = 'ADVANCED',
+}

@@ -115,6 +115,11 @@ export const JOB_APPLICATION_TEST_MESSAGES = {
   /** "Changed from Test Passed to Test Failed" */
   CHANGED: (from: string, to: string) => `Changed from ${from} to ${to}`,
   BANK_SIZE: (count: number) => `${count} in bank`,
+  LEVEL_BANK_SIZE: (count: number) => `${count} at chosen levels`,
+  LEVEL_OPTION: (label: string, count: number) =>
+    `${label} (${count} question${count === 1 ? '' : 's'})`,
+  LEVELS_HINT: 'Questions are picked only from these levels, mixed at random.',
+  PICK_LEVEL: 'Choose at least one question level.',
   BANK_SPLIT: (single: number, multiple: number) =>
     `${single} single-answer · ${multiple} multiple-answer`,
   SECTION: {
@@ -133,7 +138,7 @@ export const JOB_APPLICATION_TEST_MESSAGES = {
   },
   EMPTY_BANK: 'The question bank is empty. Add or import questions first.',
   NOT_ENOUGH_QUESTIONS: (needed: number, available: number) =>
-    `The bank has only ${available} active questions; this test needs ${needed}.`,
+    `Only ${available} active questions at the chosen levels; this test needs ${needed}. Choose more levels or fewer questions.`,
   PASS_MARKS_TOO_HIGH: (pass: number, total: number) =>
     `Pass marks (${pass}) cannot be more than the total marks (${total}).`,
   FILL_ALL: 'Fill in all the fields.',
@@ -174,6 +179,7 @@ export const JOB_APPLICATION_TEST_MESSAGES = {
     CANDIDATE_ANSWER: 'Candidate’s answer',
     NOT_ANSWERED: 'Not answered',
     MULTIPLE: 'Multiple answers',
+    EXPLANATION: 'Why this is correct',
   },
   LIST_NO_TEST: 'No Test',
 } as const;

@@ -143,6 +143,7 @@ export const CAREER_TEST_MESSAGES = {
     WRONG: 'Wrong: the right option is in green',
     NOT_ANSWERED: 'Not answered',
     MULTIPLE: 'Select all that apply',
+    EXPLANATION: 'Why this is correct',
     EMPTY: 'No question in this group.',
   },
   READY_TO_SUBMIT:

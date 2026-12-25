@@ -49,6 +49,7 @@ export const RECRUITMENT_TEST_CARD = {
     CORRECT: { label: 'Answers', icon: 'pi pi-check-square' },
     QUESTIONS: { label: 'Questions', icon: 'pi pi-list' },
     TIME: { label: 'Time limit', icon: 'pi pi-stopwatch' },
+    LEVELS: { label: 'Level', icon: 'pi pi-chart-bar' },
   },
   STEP: {
     SENT: { label: 'Sent', icon: 'pi pi-send' },

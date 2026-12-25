@@ -93,6 +93,9 @@ const testFields = (
       ...CARD.FIELD.QUESTIONS,
       value: CARD.QUESTIONS(facts.questionCount, facts.marksPerQuestion),
     },
+    ...(facts.levelsLabel
+      ? [{ ...CARD.FIELD.LEVELS, value: facts.levelsLabel }]
+      : []),
     { ...CARD.FIELD.TIME, value: CARD.MINUTES(facts.durationMinutes) },
   ];
 };

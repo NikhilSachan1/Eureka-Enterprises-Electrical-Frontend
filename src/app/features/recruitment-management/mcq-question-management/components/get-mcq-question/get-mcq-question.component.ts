@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -52,7 +53,12 @@ import { GetMcqQuestionDetailComponent } from '../get-mcq-question-detail/get-mc
 /** The question bank. Tests pick their questions at random from the active ones. */
 @Component({
   selector: 'app-get-mcq-question',
-  imports: [PageHeaderComponent, SearchFilterComponent, DataTableComponent],
+  imports: [
+    NgClass,
+    PageHeaderComponent,
+    SearchFilterComponent,
+    DataTableComponent,
+  ],
   templateUrl: './get-mcq-question.component.html',
   styleUrl: './get-mcq-question.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

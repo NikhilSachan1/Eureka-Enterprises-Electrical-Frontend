@@ -310,6 +310,8 @@ export interface ICareerTestReviewItem {
   isCorrect: boolean;
   isSkipped: boolean;
   isMultiple: boolean;
+  /** Why the answer is correct; null when HR did not add one. */
+  explanation: string | null;
 }
 
 /** A tab over the answer sheet, with how many questions it holds. */

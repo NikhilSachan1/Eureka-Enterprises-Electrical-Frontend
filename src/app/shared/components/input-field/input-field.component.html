@@ -791,6 +791,7 @@
         [rows]="textAreaConfig?.rows"
         [cols]="textAreaConfig?.cols"
         [autoResize]="textAreaConfig?.autoResize"
+        [style.--textarea-rows]="textAreaConfig?.rows ?? 3"
         [attr.minlength]="textConfig.minimumInputLength ?? null"
         [attr.maxlength]="textConfig.maximumInputLength ?? null"
         [readonly]="config.readonlyInput || false"

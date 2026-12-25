@@ -58,12 +58,24 @@
         </span>
         <div class="min-w-0 flex-1">
           <p class="whitespace-pre-line text-sm font-medium text-content">{{ item.question }}</p>
-          @if (item.isMultiple) {
-            <span
-              class="mt-1 inline-block rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-semibold text-primary-700"
-            >
-              {{ messages.REVIEW.MULTIPLE }}
-            </span>
+          @if (item.levelLabel || item.isMultiple) {
+            <div class="mt-1 flex flex-wrap gap-1.5">
+              @if (item.levelLabel) {
+                <span
+                  class="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1"
+                  [ngClass]="item.levelClass"
+                >
+                  {{ item.levelLabel }}
+                </span>
+              }
+              @if (item.isMultiple) {
+                <span
+                  class="inline-block rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-semibold text-primary-700"
+                >
+                  {{ messages.REVIEW.MULTIPLE }}
+                </span>
+              }
+            </div>
           }
           <dl class="mt-2 grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
             <dt class="text-content-secondary">{{ messages.REVIEW.CANDIDATE_ANSWER }}</dt>
@@ -83,6 +95,15 @@
               <dd class="font-semibold text-green-700">{{ item.correctLabel }}</dd>
             }
           </dl>
+          @if (item.explanation) {
+            <div class="mt-2 flex gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs">
+              <i class="pi pi-lightbulb mt-0.5 shrink-0 text-blue-600"></i>
+              <div class="min-w-0">
+                <p class="font-semibold text-blue-700">{{ messages.REVIEW.EXPLANATION }}</p>
+                <p class="mt-0.5 whitespace-pre-line text-content">{{ item.explanation }}</p>
+              </div>
+            </div>
+          }
         </div>
       </li>
     } @empty {

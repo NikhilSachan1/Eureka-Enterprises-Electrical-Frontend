@@ -27,6 +27,11 @@ export interface IJobApplicationTestReviewItem {
   /** "B. Ampere" or "A. Copper, C. Aluminium"; null when not answered. */
   chosenLabel: string | null;
   correctLabel: string;
+  /** Why the answer is correct; null when the question has none. */
+  explanation: string | null;
+  /** "Basic" etc.; null on tests sent before levels existed. */
+  levelLabel: string | null;
+  levelClass: string | null;
 }
 
 /** A tab in the answers drawer. */

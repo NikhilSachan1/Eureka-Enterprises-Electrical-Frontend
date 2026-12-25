@@ -29,9 +29,22 @@
   </span>
 </ng-template>
 
+<ng-template
+  #questionLevel
+  let-row
+>
+  @let question = asRow(row);
+  <span
+    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1"
+    [ngClass]="question.levelClass"
+  >
+    {{ question.level }}
+  </span>
+</ng-template>
+
 <app-data-table
   #dataTable
-  [customBodyTemplates]="{ mcqCorrectAnswer: correctAnswer }"
+  [customBodyTemplates]="{ mcqCorrectAnswer: correctAnswer, mcqLevel: questionLevel }"
   [tableConfig]="table.tableConfig()"
   [tableHeader]="table.headers()"
   [tableData]="table.data()"
