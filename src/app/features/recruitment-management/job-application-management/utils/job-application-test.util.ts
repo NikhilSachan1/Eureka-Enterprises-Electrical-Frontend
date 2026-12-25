@@ -2,6 +2,7 @@ import { toActionByLine } from '@features/recruitment-shared/utils/recruitment-f
 import {
   ECandidateAutoSubmitReason,
   ECandidateTestStatus,
+  EMcqLevel,
 } from '@features/recruitment-shared/types/candidate-test.enum';
 import {
   JOB_APPLICATION_CANCELLABLE_TEST_STATUSES,
@@ -12,7 +13,13 @@ import {
   JOB_APPLICATION_TEST_SINGLE_SHARE,
   JOB_APPLICATION_TEST_STATUS_LABELS,
 } from '../constants/job-application-test.constants';
+import { MCQ_LEVEL_BADGE_CLASS } from '@features/recruitment-shared/constants/mcq-level.constants';
 import {
+  formatMcqLevels,
+  mcqLevelLabel,
+} from '@features/recruitment-shared/utils/mcq-level.util';
+import {
+  IJobApplicationBankCountDto,
   IJobApplicationBankSizeResponseDto,
   IJobApplicationSendTestFormDto,
   IJobApplicationSendTestRequestDto,
@@ -107,6 +114,8 @@ const toReviewItem = (
     ? optionLabel(item.options, item.chosenIndexes)
     : null,
   correctLabel: optionLabel(item.options, item.correctIndexes),
+  levelLabel: item.level ? mcqLevelLabel(item.level) : null,
+  levelClass: item.level ? MCQ_LEVEL_BADGE_CLASS[item.level] : null,
   explanation: item.explanation?.trim() ? item.explanation.trim() : null,
 });
 
@@ -127,6 +136,7 @@ const toTestFacts = (test: IJobApplicationTestDto): IRecruitmentTestFacts => ({
   totalMarks: test.totalMarks,
   passMarks: test.passMarks,
   durationMinutes: test.durationMinutes,
+  levelsLabel: formatMcqLevels(test.levels),
   score: test.score,
   correctCount: test.correctCount,
   answeredCount: test.answeredCount,
@@ -174,7 +184,7 @@ export const toJobApplicationTestView = (
     status: test.status,
     statusLabel: JOB_APPLICATION_TEST_STAGE[test.status].label,
     statusTone: JOB_APPLICATION_TEST_STAGE[test.status].tone,
-    setupLabel: `${test.questionCount} questions · ${test.marksPerQuestion} mark${test.marksPerQuestion === 1 ? '' : 's'} each · ${test.durationMinutes} min`,
+    setupLabel: `${test.questionCount} questions · ${test.marksPerQuestion} mark${test.marksPerQuestion === 1 ? '' : 's'} each · ${test.durationMinutes} min${test.levels?.length ? ` · ${formatMcqLevels(test.levels)}` : ''}`,
     scoreLabel: isScored ? `${score} / ${test.totalMarks}` : null,
     scorePercent:
       isScored && test.totalMarks
@@ -275,12 +285,39 @@ export const testStatusLabel = (status: string | null): string =>
     ? JOB_APPLICATION_TEST_STATUS_LABELS[status as ECandidateTestStatus]
     : JOB_APPLICATION_TEST_MESSAGES.LIST_NO_TEST;
 
+/** Active questions at the chosen levels; nothing chosen counts nothing. */
+export const toLevelBankCount = (
+  bank: IJobApplicationBankSizeResponseDto,
+  levels: EMcqLevel[] | null | undefined
+): IJobApplicationBankCountDto => {
+  const picked = bank.levels.filter(item => levels?.includes(item.level));
+  const singleCount = picked.reduce((sum, item) => sum + item.singleCount, 0);
+  const multipleCount = picked.reduce(
+    (sum, item) => sum + item.multipleCount,
+    0
+  );
+  return {
+    activeQuestionCount: singleCount + multipleCount,
+    singleCount,
+    multipleCount,
+  };
+};
+
 /** The send-test request, or why it cannot be sent. */
 export const toSendTestRequest = (
   form: IJobApplicationSendTestFormDto,
   bankSize: number
 ): { request: IJobApplicationSendTestRequestDto } | { problem: string } => {
-  const { questionCount, marksPerQuestion, passMarks, durationMinutes } = form;
+  const {
+    levels,
+    questionCount,
+    marksPerQuestion,
+    passMarks,
+    durationMinutes,
+  } = form;
+  if (!levels?.length) {
+    return { problem: JOB_APPLICATION_TEST_MESSAGES.PICK_LEVEL };
+  }
   if (
     questionCount === null ||
     marksPerQuestion === null ||
@@ -307,7 +344,13 @@ export const toSendTestRequest = (
     };
   }
   return {
-    request: { questionCount, marksPerQuestion, passMarks, durationMinutes },
+    request: {
+      questionCount,
+      levels,
+      marksPerQuestion,
+      passMarks,
+      durationMinutes,
+    },
   };
 };
 
@@ -317,7 +360,7 @@ export const toSendTestRequest = (
  */
 export const splitTestQuestions = (
   total: number,
-  bank: IJobApplicationBankSizeResponseDto
+  bank: IJobApplicationBankCountDto
 ): { single: number; multiple: number } => {
   const { singleCount, multipleCount } = bank;
   const singleTarget =
@@ -333,14 +376,19 @@ export const splitTestQuestions = (
   return { single: Math.min(total - multiple, singleCount), multiple };
 };
 
-/** The live summary under the send-test form; null until the numbers make a test. */
+/** The live summary under the send-test form; null until a level is chosen and the numbers make a test. */
 export const toSendTestSummary = (
   values: Partial<IJobApplicationSendTestFormDto>,
-  bank: IJobApplicationBankSizeResponseDto
+  bank: IJobApplicationBankCountDto
 ): IJobApplicationSendTestSummary | null => {
-  const { questionCount, marksPerQuestion, passMarks, durationMinutes } =
-    values;
-  if (!questionCount || !marksPerQuestion) {
+  const {
+    levels,
+    questionCount,
+    marksPerQuestion,
+    passMarks,
+    durationMinutes,
+  } = values;
+  if (!levels?.length || !questionCount || !marksPerQuestion) {
     return null;
   }
   const totalMarks = questionCount * marksPerQuestion;

@@ -23,6 +23,7 @@ import {
 } from '../../types/job-application-test.dto';
 import { IJobApplicationTestTarget } from '../../types/job-application-test.interface';
 import {
+  toLevelBankCount,
   toSendTestRequest,
   toSendTestSummary,
 } from '../../utils/job-application-test.util';
@@ -56,12 +57,18 @@ export class SendTestJobApplicationComponent
     activeQuestionCount: 0,
     singleCount: 0,
     multipleCount: 0,
+    levels: [],
   });
   protected readonly bankSize = computed(() => this.bank().activeQuestionCount);
   private readonly values = signal<Partial<IJobApplicationSendTestFormDto>>({});
+  protected readonly hasLevels = computed(() => !!this.values().levels?.length);
+  /** Active questions at the levels HR chose. */
+  protected readonly levelBank = computed(() =>
+    toLevelBankCount(this.bank(), this.values().levels)
+  );
   /** Total marks, pass percentage, time and the question mix, live as HR types. */
   protected readonly summary = computed(() =>
-    toSendTestSummary(this.values(), this.bank())
+    toSendTestSummary(this.values(), this.levelBank())
   );
   protected readonly isPassTooHigh = computed(() => {
     const summary = this.summary();
@@ -91,7 +98,7 @@ export class SendTestJobApplicationComponent
           }
           this.form =
             this.formService.createForm<IJobApplicationSendTestFormDto>(
-              buildSendTestJobApplicationFormConfig(activeQuestionCount),
+              buildSendTestJobApplicationFormConfig(bank),
               { destroyRef: this.destroyRef }
             );
           this.form.formGroup.valueChanges
@@ -121,7 +128,10 @@ export class SendTestJobApplicationComponent
   }
 
   protected override handleSubmit(): void {
-    const result = toSendTestRequest(this.form.getData(), this.bankSize());
+    const result = toSendTestRequest(
+      this.form.getData(),
+      this.levelBank().activeQuestionCount
+    );
     if ('problem' in result) {
       this.notificationService.error(result.problem);
       this.isSubmitting.set(false);

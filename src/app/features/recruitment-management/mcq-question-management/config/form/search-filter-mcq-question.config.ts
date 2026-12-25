@@ -12,6 +12,7 @@ import {
   MCQ_ANSWER_TYPE_FILTER_DATA,
 } from '../../constants/mcq-question.constants';
 import { IMcqQuestionGetFormDto } from '../../types/mcq-question.dto';
+import { MCQ_LEVEL_DROPDOWN_DATA } from '@features/recruitment-shared/constants/mcq-level.constants';
 
 const SEARCH_FILTER_MCQ_QUESTION_FORM_FIELDS_CONFIG: ITableSearchFilterInputFieldsConfig<
   IMcqQuestionGetFormDto & { globalSearch?: string }
@@ -34,6 +35,17 @@ const SEARCH_FILTER_MCQ_QUESTION_FORM_FIELDS_CONFIG: ITableSearchFilterInputFiel
     label: 'Answer Type',
     selectConfig: {
       optionsDropdown: MCQ_ANSWER_TYPE_FILTER_DATA,
+      showClearButton: true,
+    },
+    matchmode: ETableFilterMatchMode.EQUALS,
+  },
+  level: {
+    fieldType: EDataType.SELECT,
+    id: 'level',
+    fieldName: 'level',
+    label: 'Level',
+    selectConfig: {
+      optionsDropdown: MCQ_LEVEL_DROPDOWN_DATA,
       showClearButton: true,
     },
     matchmode: ETableFilterMatchMode.EQUALS,

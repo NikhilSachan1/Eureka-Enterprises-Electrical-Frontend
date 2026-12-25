@@ -42,6 +42,8 @@ export interface IRecruitmentTestFacts {
   totalMarks: number;
   passMarks: number | null;
   durationMinutes: number;
+  /** "Basic, Intermediate"; only HR's card shows it, and only on tests sent with levels. */
+  levelsLabel?: string | null;
   score: number | null;
   correctCount: number | null;
   answeredCount: number | null;

@@ -3,6 +3,7 @@ import {
   JobApplicationCancelTestRequestSchema,
   JobApplicationChangeTestResultRequestSchema,
   JobApplicationDecideTestRequestSchema,
+  JobApplicationBankCountSchema,
   JobApplicationBankSizeResponseSchema,
   JobApplicationSendTestFormSchema,
   JobApplicationSendTestRequestSchema,
@@ -22,6 +23,10 @@ export type IJobApplicationTestListResponseDto = z.infer<
 >;
 export type IJobApplicationBankSizeResponseDto = z.infer<
   typeof JobApplicationBankSizeResponseSchema
+>;
+/** Active questions at the levels HR picked (or in the whole bank). */
+export type IJobApplicationBankCountDto = z.infer<
+  typeof JobApplicationBankCountSchema
 >;
 export type IJobApplicationSendTestRequestDto = z.input<
   typeof JobApplicationSendTestRequestSchema

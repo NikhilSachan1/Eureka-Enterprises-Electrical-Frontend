@@ -20,6 +20,8 @@ import {
   IMcqQuestionPayload,
 } from '../types/mcq-question.interface';
 import { APP_CONFIG } from '@core/config';
+import { MCQ_LEVEL_BADGE_CLASS } from '@features/recruitment-shared/constants/mcq-level.constants';
+import { mcqLevelLabel } from '@features/recruitment-shared/utils/mcq-level.util';
 import {
   EDataType,
   IDataViewDetails,
@@ -60,6 +62,7 @@ export const toMcqQuestionPayload = (
   options: filledOptions(data),
   correctIndexes: toIndexes(data.correctOptions),
   explanation: data.explanation?.trim() ? data.explanation.trim() : null,
+  level: data.level,
 });
 
 /** What the form's own validators cannot see: rules across the option boxes. */
@@ -95,6 +98,7 @@ export const toMcqQuestionFormValues = (
     .map(index => MCQ_OPTION_LETTERS[index])
     .filter((letter): letter is EMcqOptionLetter => !!letter),
   explanation: record.explanation ?? null,
+  level: record.level,
 });
 
 export const toMcqQuestionRow = (
@@ -103,6 +107,8 @@ export const toMcqQuestionRow = (
   id: record.id,
   question: record.question,
   answers: toAnswers(record),
+  level: mcqLevelLabel(record.level),
+  levelClass: MCQ_LEVEL_BADGE_CLASS[record.level],
   status: record.isActive
     ? MCQ_QUESTION_ACTIVE_LABELS.ACTIVE
     : MCQ_QUESTION_ACTIVE_LABELS.INACTIVE,
@@ -142,6 +148,10 @@ export const toMcqQuestionDetails = (
         record.correctIndexes.length > 1 ? 'Correct Answers' : 'Correct Answer',
       value: formatMcqAnswers(toAnswers(record)),
       detailTemplateFullRow: record.correctIndexes.length > 1,
+    },
+    {
+      label: 'Level',
+      value: mcqLevelLabel(record.level),
     },
     {
       label: 'Why This Is Correct',

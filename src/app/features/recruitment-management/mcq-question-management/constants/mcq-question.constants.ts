@@ -47,6 +47,7 @@ export const MCQ_CSV_COLUMNS = [
   'option_d',
   'correct_option',
   'explanation',
+  'level',
 ] as const;
 
 /** Rows in the template file HR downloads. */
@@ -59,6 +60,7 @@ export const MCQ_CSV_TEMPLATE_ROWS: string[][] = [
     'Watt',
     'B',
     'The ampere is the SI base unit of electric current. Volt is for voltage, ohm for resistance and watt for power.',
+    'Basic',
   ],
   [
     'An MCB protects a circuit against which fault?',
@@ -68,8 +70,18 @@ export const MCQ_CSV_TEMPLATE_ROWS: string[][] = [
     '',
     'A',
     'An MCB trips on overload (thermal) and short circuit (magnetic). Earth leakage needs an RCCB.',
+    'Intermediate',
   ],
-  ['Is copper a good conductor of electricity?', 'Yes', 'No', '', '', 'A', ''],
+  [
+    'Is copper a good conductor of electricity?',
+    'Yes',
+    'No',
+    '',
+    '',
+    'A',
+    '',
+    '',
+  ],
   [
     'Which of these are good conductors?',
     'Copper',
@@ -78,6 +90,7 @@ export const MCQ_CSV_TEMPLATE_ROWS: string[][] = [
     'Glass',
     'A;C',
     'Copper and aluminium are metals with free electrons; rubber and glass are insulators.',
+    'Advanced',
   ],
 ];
 
@@ -86,6 +99,7 @@ export const MCQ_CSV_TEMPLATE_FILE_NAME = 'mcq-questions-template.csv';
 /** Custom cell template keys in the question bank table. */
 export const MCQ_QUESTION_TABLE_TEMPLATES = {
   ANSWER: 'mcqCorrectAnswer',
+  LEVEL: 'mcqLevel',
 } as const;
 
 /** Custom template keys in the question detail drawer. */

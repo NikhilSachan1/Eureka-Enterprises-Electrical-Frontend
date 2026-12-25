@@ -3,18 +3,50 @@ import { EDataType, IFormConfig, IFormInputFieldsConfig } from '@shared/types';
 import {
   JOB_APPLICATION_TEST_DEFAULTS,
   JOB_APPLICATION_TEST_LIMITS,
+  JOB_APPLICATION_TEST_MESSAGES,
 } from '../../constants/job-application-test.constants';
-import { IJobApplicationSendTestFormDto } from '../../types/job-application-test.dto';
+import {
+  IJobApplicationBankSizeResponseDto,
+  IJobApplicationSendTestFormDto,
+} from '../../types/job-application-test.dto';
+import { mcqLevelLabel } from '@features/recruitment-shared/utils/mcq-level.util';
 
-/** HR sets the test up each time; the most questions is what the bank holds. */
+/**
+ * HR sets the test up each time: the levels to draw from first, then the numbers. The most
+ * questions is what the whole bank holds; the levels chosen are checked on send.
+ */
 export const buildSendTestJobApplicationFormConfig = (
-  bankSize: number
+  bank: IJobApplicationBankSizeResponseDto
 ): IFormConfig<IJobApplicationSendTestFormDto> => {
   const maxQuestions = Math.max(
     1,
-    Math.min(bankSize, JOB_APPLICATION_TEST_LIMITS.MAX_QUESTIONS)
+    Math.min(
+      bank.activeQuestionCount,
+      JOB_APPLICATION_TEST_LIMITS.MAX_QUESTIONS
+    )
   );
   const fields: IFormInputFieldsConfig<IJobApplicationSendTestFormDto> = {
+    levels: {
+      fieldType: EDataType.MULTI_SELECT,
+      id: 'jobApplicationTestLevels',
+      fieldName: 'levels',
+      label: 'Question Level(s)',
+      placeholder: 'Basic, Intermediate or Advanced',
+      hint: JOB_APPLICATION_TEST_MESSAGES.LEVELS_HINT,
+      multiSelectConfig: {
+        optionsDropdown: bank.levels
+          .filter(item => item.activeQuestionCount > 0)
+          .map(item => ({
+            label: JOB_APPLICATION_TEST_MESSAGES.LEVEL_OPTION(
+              mcqLevelLabel(item.level),
+              item.activeQuestionCount
+            ),
+            value: item.level,
+          })),
+        showToggleAll: false,
+      },
+      validators: [Validators.required],
+    },
     questionCount: {
       fieldType: EDataType.NUMBER,
       id: 'jobApplicationTestQuestionCount',

@@ -30,6 +30,12 @@ export const MCQ_QUESTION_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[]
       showSort: false,
     },
     {
+      field: 'level',
+      header: 'Level',
+      customTemplateKey: MCQ_QUESTION_TABLE_TEMPLATES.LEVEL,
+      showSort: false,
+    },
+    {
       field: 'status',
       header: 'Status',
       bodyTemplate: EDataType.STATUS,
