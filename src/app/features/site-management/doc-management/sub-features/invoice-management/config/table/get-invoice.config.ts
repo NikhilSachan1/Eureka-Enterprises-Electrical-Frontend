@@ -52,7 +52,8 @@ export const INVOICE_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     field: 'invoiceNumber',
     header: 'Invoice Number',
     bodyTemplate: EDataType.TEXT,
-    showSort: false,
+    showSort: true,
+    serverSideFilterAndSortConfig: { sortField: 'invoiceNumber' },
   },
   {
     field: 'documentReferenceHierarchy',
