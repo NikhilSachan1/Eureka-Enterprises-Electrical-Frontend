@@ -1,3 +1,7 @@
+import {
+  ADD_DEGREE_CREATE_SPEC,
+  ADD_DESIGNATION_CREATE_SPEC,
+} from '@shared/config/dropdown-create.config';
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import { COMMON_FORM_ACTIONS } from '@shared/config';
@@ -32,6 +36,7 @@ const JOB_OPENING_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IJobOpeningAddFormD
       id: 'designation',
       fieldName: 'designation',
       label: 'Hiring For (Designation)',
+      allowCreate: ADD_DESIGNATION_CREATE_SPEC,
       selectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.EMPLOYEE,
@@ -146,6 +151,7 @@ const JOB_OPENING_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IJobOpeningAddFormD
       id: 'qualifications',
       fieldName: 'qualifications',
       label: 'Qualifications (Degrees)',
+      allowCreate: ADD_DEGREE_CREATE_SPEC,
       placeholder: 'Select all degrees that can apply',
       multiSelectConfig: {
         dynamicDropdown: {

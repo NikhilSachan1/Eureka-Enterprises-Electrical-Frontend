@@ -1,3 +1,4 @@
+import { ADD_ASSET_CATEGORY_CREATE_SPEC } from '@shared/config/dropdown-create.config';
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import { IAssetAddFormDto } from '@features/asset-management/types/asset.dto';
@@ -47,10 +48,7 @@ const ADD_ASSET_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IAssetAddFormDto> = {
     fieldName: 'assetModel',
     label: 'Asset Model',
     textConfig: {
-      regex: allowChars(
-        TEXT_INPUT_ACCEPT_STRIP.ALPHANUMERIC_WITH_SPACES,
-        '-+'
-      ),
+      regex: allowChars(TEXT_INPUT_ACCEPT_STRIP.ALPHANUMERIC_WITH_SPACES, '-+'),
     },
   },
   assetSerialNumber: {
@@ -68,6 +66,7 @@ const ADD_ASSET_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IAssetAddFormDto> = {
     id: 'assetCategory',
     fieldName: 'assetCategory',
     label: 'Asset Category',
+    allowCreate: ADD_ASSET_CATEGORY_CREATE_SPEC,
     selectConfig: {
       dynamicDropdown: {
         moduleName: MODULE_NAMES.ASSET,

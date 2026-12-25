@@ -10,12 +10,14 @@ import { ICompanyAddFormDto } from '../../types/company.dto';
 import { CompanyService } from '../../services/company.service';
 import {
   AppConfigurationService,
+  DrawerService,
   RouterNavigationService,
 } from '@shared/services';
 import { ADD_COMPANY_FORM_CONFIG } from '../../config';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ROUTE_BASE_PATHS, ROUTES } from '@shared/constants';
+import { DRAWER_DATA } from '@shared/constants/drawer.constants';
 import { IPageHeaderConfig } from '@shared/types';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
@@ -41,6 +43,9 @@ export class AddCompanyComponent
   private readonly companyService = inject(CompanyService);
   private readonly routerNavigationService = inject(RouterNavigationService);
   private readonly appConfigurationService = inject(AppConfigurationService);
+  private readonly drawerService = inject(DrawerService);
+  /** Set when opened from the project form's "Add company" footer. */
+  private readonly drawerData = inject(DRAWER_DATA, { optional: true });
 
   protected pageHeaderConfig = computed(() => this.getPageHeaderConfig());
 
@@ -84,6 +89,10 @@ export class AddCompanyComponent
         next: () => {
           this.notificationService.success('Company added successfully');
           this.appConfigurationService.refreshCompanyDropdowns();
+          if (this.drawerData) {
+            this.drawerService.hideDrawer();
+            return;
+          }
           const routeSegments = [
             ROUTE_BASE_PATHS.SITE.BASE,
             ROUTE_BASE_PATHS.SITE.COMPANY,

@@ -35,6 +35,8 @@ export interface IDropdownCreateContext {
 
 export interface IDropdownOptionKindCopy {
   header: string;
+  /** Lower-case name of one item, for messages: "bank", "unit". */
+  itemName: string;
   fieldLabel: string;
   placeholderHint: string;
   /** City: shown when no state is chosen. */

@@ -14,7 +14,7 @@ import {
 } from '@shared/schemas/dropdown-option.schema';
 import { AppConfigurationService } from './app-configuration/app-configuration.service';
 
-/** Adds a missing bank name or city to its dropdown, then reloads that dropdown everywhere. */
+/** Adds a missing option (bank, city, designation, unit…) to its dropdown, then reloads that dropdown everywhere. */
 @Injectable({
   providedIn: 'root',
 })

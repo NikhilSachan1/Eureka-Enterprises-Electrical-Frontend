@@ -1,7 +1,10 @@
 import { Validators } from '@angular/forms';
 import {
   ADD_BANK_NAME_CREATE_SPEC,
+  ADD_BRANCH_CREATE_SPEC,
   ADD_CITY_CREATE_SPEC,
+  ADD_DEGREE_CREATE_SPEC,
+  ADD_DESIGNATION_CREATE_SPEC,
   CITY_BY_STATE_SELECT_CONFIG,
 } from '@shared/config/dropdown-create.config';
 import { APP_CONFIG } from '@core/config';
@@ -298,6 +301,7 @@ export const EMPLOYMENT_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsCon
     fieldName: 'designation',
     label: 'Designation',
     fieldType: EDataType.SELECT,
+    allowCreate: ADD_DESIGNATION_CREATE_SPEC,
     selectConfig: {
       dynamicDropdown: {
         moduleName: MODULE_NAMES.EMPLOYEE,
@@ -363,6 +367,7 @@ const EDUCATION_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
     fieldName: 'degree',
     label: 'Degree',
     fieldType: EDataType.SELECT,
+    allowCreate: ADD_DEGREE_CREATE_SPEC,
     selectConfig: {
       dynamicDropdown: {
         moduleName: MODULE_NAMES.EMPLOYEE,
@@ -384,6 +389,7 @@ const EDUCATION_DETAILS_EMPLOYEE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<
     fieldName: 'branch',
     label: 'Branch',
     fieldType: EDataType.SELECT,
+    allowCreate: ADD_BRANCH_CREATE_SPEC,
     selectConfig: {
       dynamicDropdown: {
         moduleName: MODULE_NAMES.EMPLOYEE,

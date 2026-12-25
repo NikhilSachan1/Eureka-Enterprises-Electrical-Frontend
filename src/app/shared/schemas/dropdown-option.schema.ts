@@ -3,7 +3,7 @@ import { EDropdownOptionKind } from '@shared/types';
 
 export const DropdownOptionAddRequestSchema = z.object({
   kind: z.enum(EDropdownOptionKind),
-  label: z.string().trim().min(2).max(80),
+  label: z.string().trim().min(1).max(80),
   state: z.string().trim().min(1).optional(),
 });
 

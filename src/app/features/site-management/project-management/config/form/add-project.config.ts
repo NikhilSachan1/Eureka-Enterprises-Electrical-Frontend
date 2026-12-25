@@ -1,6 +1,8 @@
 import { COMMON_FORM_ACTIONS } from '@shared/config';
 import {
   ADD_CITY_CREATE_SPEC,
+  ADD_PROJECT_TYPE_CREATE_SPEC,
+  ADD_PROJECT_WORK_TYPE_CREATE_SPEC,
   CITY_BY_STATE_SELECT_CONFIG,
 } from '@shared/config/dropdown-create.config';
 import {
@@ -20,6 +22,7 @@ import {
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { IProjectAddFormDto } from '../../types/project.dto';
 import { AddContractorComponent } from '@features/site-management/contractor-management/components/add-contractor/add-contractor.component';
+import { AddCompanyComponent } from '@features/site-management/company-management/components/add-company/add-company.component';
 
 const ADD_PROJECT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IProjectAddFormDto> =
   {
@@ -38,6 +41,7 @@ const ADD_PROJECT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IProjectAddFormDto>
       fieldName: 'projectType',
       label: 'Project Type',
       fieldType: EDataType.MULTI_SELECT,
+      allowCreate: ADD_PROJECT_TYPE_CREATE_SPEC,
       multiSelectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.PROJECT,
@@ -51,6 +55,13 @@ const ADD_PROJECT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IProjectAddFormDto>
       fieldName: 'companyName',
       label: 'Company Name',
       fieldType: EDataType.SELECT,
+      allowCreate: {
+        component: AddCompanyComponent,
+        actionLabel: 'Add company',
+        header: 'Add Company',
+        subtitle: 'Add a new company',
+        permission: APP_PERMISSION.COMPANY.ADD,
+      },
       selectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.COMPANY,
@@ -170,6 +181,7 @@ const ADD_PROJECT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IProjectAddFormDto>
       fieldName: 'workTypes',
       label: 'Work Types',
       fieldType: EDataType.MULTI_SELECT,
+      allowCreate: ADD_PROJECT_WORK_TYPE_CREATE_SPEC,
       multiSelectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.PROJECT,

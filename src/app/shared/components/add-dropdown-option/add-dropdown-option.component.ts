@@ -30,7 +30,7 @@ import {
 import { toTitleCase } from '@shared/utility';
 
 /**
- * Dialog body behind a dropdown's "Add bank" / "Add city": one name field, saved straight into
+ * Dialog body behind a dropdown's "Add …" footer (bank, city, designation…): one name field, saved straight into
  * the configuration list, then selected in the field that opened it.
  */
 @Component({
@@ -115,7 +115,7 @@ export class AddDropdownOptionComponent
         },
         error: () => {
           this.notificationService.error(
-            `Could not add the ${this.isCity() ? 'city' : 'bank'}`
+            `Could not add the ${this.copy().itemName}`
           );
         },
       });
