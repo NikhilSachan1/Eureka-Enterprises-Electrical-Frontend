@@ -410,18 +410,24 @@ export class GetJobApplicationDetailComponent implements OnInit {
       )
       .subscribe({
         next: detail => {
-          const view = toJobApplicationDetailView(detail, {
-            degrees: this.appConfigurationService.degrees(),
-            branches: this.appConfigurationService.branches(),
-            genders: this.appConfigurationService.genders(),
-            bloodGroups: this.appConfigurationService.bloodGroups(),
-            bankNames: this.appConfigurationService.bankNames(),
-          });
-          this.detail.set(view);
-          if (!this.activeTab()) {
-            this.activeTab.set(JOB_APPLICATION_DEFAULT_TAB[view.status]);
-          }
-          this.loadPhoto(view.photoDocumentId);
+          // Build once the gender, blood group, degree… lists have loaded, so labels show, not keys.
+          this.appConfigurationService.runAfterTouchedConfiguration(
+            () =>
+              toJobApplicationDetailView(detail, {
+                degrees: this.appConfigurationService.degrees(),
+                branches: this.appConfigurationService.branches(),
+                genders: this.appConfigurationService.genders(),
+                bloodGroups: this.appConfigurationService.bloodGroups(),
+                bankNames: this.appConfigurationService.bankNames(),
+              }),
+            view => {
+              this.detail.set(view);
+              if (!this.activeTab()) {
+                this.activeTab.set(JOB_APPLICATION_DEFAULT_TAB[view.status]);
+              }
+              this.loadPhoto(view.photoDocumentId);
+            }
+          );
         },
         error: error => {
           this.hasLoadFailed.set(true);
