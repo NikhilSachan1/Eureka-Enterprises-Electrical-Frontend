@@ -7,7 +7,10 @@ import {
   ECandidateDocumentType,
   ECandidateIdNumberField,
   ECandidateProfileSection,
+  ECtcPeriod,
 } from '../types/candidate-profile.enum';
+
+const MONTHS_PER_YEAR = 12;
 
 /** Postgres decimals can arrive as strings. */
 const decimalField = z.union([z.number(), z.string()]).transform(Number);
@@ -212,8 +215,13 @@ export const CandidateEducationExperienceRequestSchema = z.object({
   skills: z.array(z.string().trim().min(1)).min(1),
 });
 
+/** Monthly amounts go to the API as yearly ones. */
+const toYearlyCtc = (amount: number, period?: ECtcPeriod | null): number =>
+  period === ECtcPeriod.MONTH ? amount * MONTHS_PER_YEAR : amount;
+
 export const CandidateSalaryNoticeRequestSchema = z
   .object({
+    ctcPeriod: z.enum(ECtcPeriod).nullable().optional(),
     currentCtc: z.number().min(0).nullable().optional(),
     expectedCtc: z.number().min(0),
     noticePeriodDays: z.coerce.number().int().min(0),
@@ -221,8 +229,11 @@ export const CandidateSalaryNoticeRequestSchema = z
     lastWorkingDay: dateField.nullable().optional(),
   })
   .transform(data => ({
-    currentCtc: data.currentCtc ?? null,
-    expectedCtc: data.expectedCtc,
+    currentCtc:
+      data.currentCtc === null || data.currentCtc === undefined
+        ? null
+        : toYearlyCtc(data.currentCtc, data.ctcPeriod),
+    expectedCtc: toYearlyCtc(data.expectedCtc, data.ctcPeriod),
     noticePeriodDays: data.noticePeriodDays,
     isServingNotice: data.isServingNotice ?? false,
     lastWorkingDay:

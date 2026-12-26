@@ -4,6 +4,13 @@
   class="form"
 >
   <div class="field-grid grid grid-cols-1 gap-x-4 md:grid-cols-2">
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.ctcPeriod"
+    />
+    <p class="flex items-center text-xs text-content-secondary md:mt-6">
+      {{ yearlyNote() }}
+    </p>
     @if (!isFresher()) {
       <app-input-field
         [formGroup]="form.formGroup"

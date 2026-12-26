@@ -8,11 +8,13 @@ import {
   OnInit,
   output,
   signal,
+  WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { LoggerService } from '@core/services';
+import { ECtcPeriod } from '@features/recruitment-shared/types/candidate-profile.enum';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { FormService, NotificationService } from '@shared/services';
 import { IEnhancedForm } from '@shared/types';
@@ -26,6 +28,7 @@ import {
 import {
   toNoticeOptions,
   toSalaryFormValues,
+  toYearlyCtcNote,
 } from '../../utils/candidate-profile.util';
 
 /** Profile step: current and expected salary, and when the candidate can join. */
@@ -52,6 +55,13 @@ export class ProfileSalaryStepComponent implements OnInit {
   );
   protected readonly isServingNotice = signal(false);
   protected readonly isSaving = signal(false);
+  private readonly ctcPeriod = signal<ECtcPeriod | null>(null);
+  private readonly expectedCtc = signal<number | null>(null);
+
+  /** A monthly amount, shown as the yearly one HR will see. */
+  protected readonly yearlyNote = computed(() =>
+    toYearlyCtcNote(this.ctcPeriod(), this.expectedCtc())
+  );
 
   protected form!: IEnhancedForm<ICandidateSalaryNoticeFormDto>;
 
@@ -69,6 +79,19 @@ export class ProfileSalaryStepComponent implements OnInit {
       .get('isServingNotice')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(isServing => this.isServingNotice.set(Boolean(isServing)));
+    this.trackValue('ctcPeriod', this.ctcPeriod);
+    this.trackValue('expectedCtc', this.expectedCtc);
+  }
+
+  private trackValue<T>(
+    field: 'ctcPeriod' | 'expectedCtc',
+    target: WritableSignal<T | null>
+  ): void {
+    const control = this.form.formGroup.get(field);
+    target.set((control?.value as T) ?? null);
+    control?.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(value => target.set((value as T) ?? null));
   }
 
   protected onSave(): void {
