@@ -1,8 +1,20 @@
 import {
   ECandidateDocumentField,
   ECandidateDocumentType,
+  ECtcPeriod,
 } from '@features/recruitment-shared/types/candidate-profile.enum';
+import { IOptionDropdown } from '@shared/types';
 import { ICareerDocumentSection } from '../types/candidate.interface';
+
+/** The salary step's "Salary per" choice. Saved amounts are always yearly. */
+export const CAREER_CTC_PERIOD_OPTIONS: IOptionDropdown[] = [
+  { label: 'Per month', value: ECtcPeriod.MONTH },
+  { label: 'Per year', value: ECtcPeriod.YEAR },
+];
+
+/** Next to "Salary amounts are": what HR will see for a monthly expected CTC. */
+export const CAREER_CTC_YEARLY_NOTE = (yearly: string): string =>
+  `HR will see ${yearly} (12 months).`;
 
 /** `?step=` on the profile page picks the part to open. */
 export const CAREER_PROFILE_STEP_QUERY_PARAM = 'step';

@@ -7,7 +7,10 @@ import {
   IFormConfig,
   IOptionDropdown,
 } from '@shared/types';
-import { CAREER_PROFILE_LIMITS } from '../../constants/career-profile.constants';
+import {
+  CAREER_CTC_PERIOD_OPTIONS,
+  CAREER_PROFILE_LIMITS,
+} from '../../constants/career-profile.constants';
 import { ICandidateSalaryNoticeFormDto } from '../../types/candidate-profile.dto';
 
 const ctcField = (
@@ -36,11 +39,20 @@ export const buildCandidateSalaryFormConfig = (
   noticeOptions: IOptionDropdown[]
 ): IFormConfig<ICandidateSalaryNoticeFormDto> => ({
   fields: {
+    ctcPeriod: {
+      fieldType: EDataType.SELECT,
+      id: 'career-salary-period',
+      fieldName: 'ctcPeriod',
+      label: 'Salary amounts are',
+      hint: 'Pick per month if you are typing your monthly salary.',
+      selectConfig: { optionsDropdown: CAREER_CTC_PERIOD_OPTIONS },
+      validators: [Validators.required],
+    },
     currentCtc: {
       ...ctcField(
         'career-salary-current',
         'currentCtc',
-        'Current CTC (per year)',
+        'Current CTC',
         'Fixed pay plus any variable, before tax.'
       ),
       validators: isFresher ? [] : [Validators.required, Validators.min(0)],
@@ -49,7 +61,7 @@ export const buildCandidateSalaryFormConfig = (
       ...ctcField(
         'career-salary-expected',
         'expectedCtc',
-        'Expected CTC (per year)',
+        'Expected CTC',
         isFresher
           ? 'What you hope to earn in your first job.'
           : 'What you would like in your next job.'

@@ -1,7 +1,14 @@
-import { noticePeriodLabel } from '@features/recruitment-shared/utils/recruitment-format.util';
+import { ECtcPeriod } from '@features/recruitment-shared/types/candidate-profile.enum';
+import {
+  formatCtc,
+  noticePeriodLabel,
+} from '@features/recruitment-shared/utils/recruitment-format.util';
 import { IOptionDropdown } from '@shared/types';
 import { ECareerApplyStepState } from '../types/candidate-auth.enum';
-import { CAREER_MIME_EXTENSIONS } from '../constants/career-profile.constants';
+import {
+  CAREER_CTC_YEARLY_NOTE,
+  CAREER_MIME_EXTENSIONS,
+} from '../constants/career-profile.constants';
 import {
   ICandidateBankFormDto,
   ICandidateDocumentRuleDto,
@@ -170,10 +177,23 @@ export const toExperienceFormValues = (
     totalExperienceYears === null ? null : String(totalExperienceYears),
 });
 
-/** Saved salary and notice as form values; the notice select holds strings. */
+/** "HR will see ₹1,80,000 / year (12 months)." for a monthly expected CTC; else empty. */
+export const toYearlyCtcNote = (
+  period: ECtcPeriod | null,
+  amount: number | null
+): string =>
+  period === ECtcPeriod.MONTH && amount
+    ? CAREER_CTC_YEARLY_NOTE(formatCtc(amount * MONTHS_PER_YEAR))
+    : '';
+
+/**
+ * Saved salary and notice as form values; the notice select holds strings.
+ * Saved amounts are yearly; a first fill starts on per month, how most candidates think of pay.
+ */
 export const toSalaryFormValues = (
   salary: ICandidateProfileDto['salaryNotice']
 ): Partial<ICandidateSalaryNoticeFormDto> => ({
+  ctcPeriod: salary.expectedCtc === null ? ECtcPeriod.MONTH : ECtcPeriod.YEAR,
   currentCtc: salary.currentCtc,
   expectedCtc: salary.expectedCtc ?? undefined,
   noticePeriodDays:

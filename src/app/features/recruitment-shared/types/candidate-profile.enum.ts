@@ -43,6 +43,12 @@ export enum ECandidateProfileSection {
   BANK = 'BANK',
 }
 
+/** How the candidate typed the salary amounts. The API always gets the yearly amount. */
+export enum ECtcPeriod {
+  MONTH = 'MONTH',
+  YEAR = 'YEAR',
+}
+
 /** The documents form's file field for each document type. */
 export enum ECandidateDocumentField {
   RESUME = 'resume',

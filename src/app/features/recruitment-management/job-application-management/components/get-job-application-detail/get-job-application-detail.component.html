@@ -1,6 +1,6 @@
 <app-page-header [pageHeaderConfig]="pageHeaderConfig" />
 
-@if (isLoading() && !view()) {
+@if (!view() && !hasLoadFailed()) {
   <div
     class="flex flex-col gap-4"
     aria-busy="true"
