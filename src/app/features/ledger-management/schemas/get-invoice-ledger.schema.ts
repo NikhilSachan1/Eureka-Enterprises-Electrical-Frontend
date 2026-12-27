@@ -172,14 +172,14 @@ export const InvoiceLedgerBalanceSchema = z.looseObject({
   from: z.string().nullable(),
   to: z.string().nullable(),
   opening: z.number(),
-  /** Gross billing: basic + GST (held or not). */
+  /** Net billing: basic + GST (held or not) − TDS (TDS runs through the TDS Bank Account). */
   billed: z.number(),
   billedBasic: z.number().default(0),
   billedGst: z.number().default(0),
-  /** Settled: bank transfers + TDS deducted on the period's invoices. */
+  billedTds: z.number().default(0),
+  /** Settled: bank transfers only. */
   paid: z.number(),
   paidTransfers: z.number().default(0),
-  paidTds: z.number().default(0),
   /** Vendor advance refunds / losses: they reduce what counts as paid. */
   recovered: z.number().default(0),
   closing: z.number(),

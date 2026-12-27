@@ -9,6 +9,8 @@ export const CompanyBankAccountBaseSchema = z.looseObject({
   ifscCode: z.string().min(1),
   branchName: z.string().nullable(),
   isActive: z.boolean(),
+  /** The system TDS Bank Account: TDS only, locked (no edit, status change or delete). */
+  isTdsAccount: z.boolean().default(false),
 });
 
 export const CompanyBankAccountUpsertShapeSchema = z

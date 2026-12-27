@@ -9,6 +9,8 @@ export const CompanyBankAccountGetRequestSchema = z
     bankStatus: z
       .union([z.boolean(), z.literal('true'), z.literal('false')])
       .optional(),
+    /** The master list shows the system TDS Bank Account; pickers leave it out. */
+    includeTdsAccount: z.boolean().optional(),
     sortOrder,
     sortField,
     pageSize,

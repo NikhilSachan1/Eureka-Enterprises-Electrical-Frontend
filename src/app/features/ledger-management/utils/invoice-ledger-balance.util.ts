@@ -27,8 +27,8 @@ const INR = new Intl.NumberFormat('en-IN', {
 /**
  * The account strip above the ledger, Tally style: opening + billed − paid = closing for the
  * party / company / project / period chosen. Payment status never changes these figures.
- * Billed is the gross bill (basic + GST, held or not); paid is the bank transfers plus the TDS
- * deducted on the period's invoices, since TDS settles the party's account like a payment.
+ * Billed is the net bill (basic + GST, held or not, − TDS); paid is the bank transfers. TDS never
+ * reaches the party's bank: it runs through the TDS Bank Account and is tracked in 26AS / 26Q.
  */
 export const buildInvoiceLedgerBalanceView = (
   balance: IInvoiceLedgerBalanceDto,
@@ -53,14 +53,18 @@ export const buildInvoiceLedgerBalanceView = (
       {
         label: isVendor ? 'Purchases' : 'Sales',
         value: balance.billed,
-        hint: `Basic ${INR.format(balance.billedBasic)} + GST ${INR.format(balance.billedGst)}`,
+        hint: `Basic ${INR.format(balance.billedBasic)} + GST ${INR.format(balance.billedGst)}${balance.billedTds ? ` − TDS ${INR.format(balance.billedTds)} (TDS Bank Account)` : ''}`,
         sign: '+',
         tone: 'billed',
       },
       {
-        label: `${sideConfig.paidLabel} + TDS`,
+        label: sideConfig.paidLabel,
         value: balance.paid,
-        hint: `Transfers ${INR.format(balance.paidTransfers)} + TDS ${INR.format(balance.paidTds)}${balance.recovered ? ` − Advance refund / loss ${INR.format(balance.recovered)}` : ''}`,
+        // Paid is the transfers alone, so the line only says something when a refund / loss
+        // takes off it.
+        hint: balance.recovered
+          ? `Transfers ${INR.format(balance.paidTransfers)} − Advance refund / loss ${INR.format(balance.recovered)}`
+          : '',
         sign: '−',
         tone: 'paid',
       },
