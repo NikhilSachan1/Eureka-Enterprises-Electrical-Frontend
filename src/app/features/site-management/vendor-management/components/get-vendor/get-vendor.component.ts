@@ -328,7 +328,11 @@ export class GetVendorComponent implements OnInit {
   /** Vendor ledger, filtered to this vendor. */
   private navigateToLedger(vendorId: string): void {
     void this.routerNavigationService.navigateWithQueryParams(
-      [ROUTE_BASE_PATHS.LEDGER, ROUTES.LEDGER.VENDOR],
+      [
+        ROUTE_BASE_PATHS.SITE.BASE,
+        ROUTE_BASE_PATHS.SITE.LEDGER,
+        ROUTES.LEDGER.VENDOR,
+      ],
       { partyName: vendorId }
     );
   }

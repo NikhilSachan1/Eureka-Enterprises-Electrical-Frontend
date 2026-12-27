@@ -53,7 +53,7 @@ function allocationsOf(
 }
 
 /**
- * Client and project, as on the invoice-wise table: one for a bill, one per project
+ * Client and project, as on the invoice-wise table: one for a bill or TDS line, one per project
  * (each with its own client) for a payment that paid bills of several projects.
  */
 function workspacesOf(
@@ -110,7 +110,7 @@ function gstLines(
   ];
 }
 
-/** Invoice number for a bill, UTR for a payment. */
+/** Invoice number for a bill, UTR for a payment, the challan for a released TDS journal. */
 function voucherNoOf(entry: IInvoiceLedgerStatementEntryDto): string {
   const ref = entry.ref ?? '—';
   switch (entry.kind) {
@@ -120,6 +120,8 @@ function voucherNoOf(entry: IInvoiceLedgerStatementEntryDto): string {
       return `UTR ${ref}`;
     case EInvoiceLedgerStatementKind.LOSS:
       return `Advance ${ref}`;
+    case EInvoiceLedgerStatementKind.TDS:
+      return entry.info.released ? `Challan ${ref}` : ref;
     default:
       return ref;
   }
@@ -144,37 +146,44 @@ function describe(
     case EInvoiceLedgerStatementKind.BILL: {
       const basic = info.basic ?? 0;
       const gst = info.gst ?? 0;
-      const tds = info.tds ?? 0;
-      const gross = Math.round((basic + gst) * 100) / 100;
-      // No TDS journal: TDS runs through the TDS Bank Account (26AS / 26Q), so the bill counts
-      // at its net value.
-      const tdsLines: IInvoiceLedgerStatementFigure[] = tds
-        ? [
-            { label: 'Gross bill', amount: gross, sign: '=' },
-            {
-              label: `TDS${info.tdsPercentage ? ` @ ${info.tdsPercentage}%` : ''} (TDS Bank Account)`,
-              amount: tds,
-              sign: '−',
-            },
-            {
-              label: 'Net bill',
-              amount: Math.round((gross - tds) * 100) / 100,
-              sign: '=',
-            },
-          ]
-        : [{ label: 'Gross bill', amount: gross, sign: '=' }];
       return {
         particulars: isVendor ? 'Purchase bill' : 'Sales bill',
         particularsIcon: ICONS.COMMON.FILE,
         figures: [
           { label: 'Basic value', amount: basic, sign: '' },
           ...gstLines(entry),
-          ...tdsLines,
+          { label: 'Gross bill', amount: basic + gst, sign: '=' },
         ],
         allocations: [],
         notes: info.isGstHold && gst ? ['GST on hold'] : [],
         voucherType: isVendor ? 'Purchase' : 'Sales',
         voucherTone: 'bill',
+      };
+    }
+    case EInvoiceLedgerStatementKind.TDS: {
+      // One journal per date: a single bill shows its basic and TDS, several are listed by bill.
+      const bills = info.against ?? [];
+      const [only] = bills;
+      return {
+        particulars: info.released ? 'TDS released' : 'TDS deducted',
+        particularsIcon: ICONS.PAYMENT.TAX,
+        figures:
+          bills.length === 1
+            ? [
+                { label: 'On basic value', amount: only.basic ?? 0, sign: '' },
+                {
+                  label: only.tdsPercentage
+                    ? `TDS @ ${only.tdsPercentage}%`
+                    : 'TDS',
+                  amount: entry.amountOut,
+                  sign: '=',
+                },
+              ]
+            : [],
+        allocations: bills.length > 1 ? allocationsOf(entry) : [],
+        notes: info.released ? [] : ['Not released yet: on the bill date'],
+        voucherType: 'TDS journal',
+        voucherTone: 'tds',
       };
     }
     case EInvoiceLedgerStatementKind.GST:
@@ -222,7 +231,7 @@ function describe(
 
 /**
  * Account statement rows, Marg / Tally style. A vendor is a creditor: bills credit the account,
- * payments debit it, and a balance still owed is Cr. A contractor is a debtor: the other
+ * payments and TDS debit it, and a balance still owed is Cr. A contractor is a debtor: the other
  * way round, and a balance still owed is Dr. Opening and closing are not rows: the account
  * balance strip above the table shows them.
  */
@@ -245,7 +254,7 @@ export function buildLedgerStatementRows(
       date: entry.date,
       partyName: entry.party ?? '—',
       workspaces: workspacesOf(entry),
-      // A bill's PO; a one-bill payment takes its bill's (several are shown per bill).
+      // A bill's PO; a one-bill TDS journal takes its bill's (several are shown per bill).
       poNumber:
         entry.info.poNumber ??
         (entry.info.against?.length === 1

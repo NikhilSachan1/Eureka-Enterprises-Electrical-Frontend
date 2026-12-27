@@ -403,6 +403,25 @@ export const appMenu: ApplicationMenu = {
                 },
               ],
             },
+            {
+              label: 'Ledger',
+              icon: ICONS.COMMON.BOOK,
+              basePath: ROUTE_BASE_PATHS.SITE.LEDGER,
+              children: [
+                {
+                  label: 'Contractor Ledger',
+                  icon: ICONS.COMMON.FILE,
+                  routerLink: ROUTES.LEDGER.CONTRACTOR,
+                  permission: [APP_PERMISSION.LEDGER.CONTRACTOR_VIEW],
+                },
+                {
+                  label: 'Vendor Ledger',
+                  icon: ICONS.COMMON.FILE,
+                  routerLink: ROUTES.LEDGER.VENDOR,
+                  permission: [APP_PERMISSION.LEDGER.VENDOR_VIEW],
+                },
+              ],
+            },
           ],
         },
         {
@@ -563,25 +582,6 @@ export const appMenu: ApplicationMenu = {
               icon: ICONS.COMMON.PLUS,
               routerLink: ROUTES.COMPANY_BANK_ACCOUNT.ADD,
               permission: [APP_PERMISSION.COMPANY_BANK_ACCOUNT.ADD],
-            },
-          ],
-        },
-        {
-          label: 'Ledger',
-          icon: ICONS.COMMON.BOOK,
-          basePath: ROUTE_BASE_PATHS.LEDGER,
-          children: [
-            {
-              label: 'Contractor Ledger',
-              icon: ICONS.COMMON.FILE,
-              routerLink: ROUTES.LEDGER.CONTRACTOR,
-              permission: [APP_PERMISSION.LEDGER.CONTRACTOR_VIEW],
-            },
-            {
-              label: 'Vendor Ledger',
-              icon: ICONS.COMMON.FILE,
-              routerLink: ROUTES.LEDGER.VENDOR,
-              permission: [APP_PERMISSION.LEDGER.VENDOR_VIEW],
             },
           ],
         },

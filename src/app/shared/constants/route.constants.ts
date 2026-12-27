@@ -42,13 +42,14 @@ export const ROUTE_BASE_PATHS = {
     JOB_APPLICATION: 'applications',
     MCQ_QUESTION: 'mcq-questions',
   },
-  LEDGER: 'ledger',
   SITE: {
     BASE: 'project',
     COMPANY: 'company',
     CONTRACTOR: 'contractor',
     VENDOR: 'vendor',
     PROJECT: 'project',
+    /** Contractor / vendor ledgers, under Project Management (`/project/ledger/…`). */
+    LEDGER: 'ledger',
     DSR: 'dsr',
     DOC: 'doc',
   },
@@ -173,9 +174,6 @@ export const ROUTES = {
       GST_SUMMARY: `gst-summary`,
       TDS_SUMMARY: `tds-summary`,
       DAILY_PROGRESS: `daily-progress`,
-      /** Contractor and vendor ledger of the picked project. */
-      CONTRACTOR_LEDGER: `contractor-ledger`,
-      VENDOR_LEDGER: `vendor-ledger`,
       /** Sub-tabs of the workspace daily progress (DSR). */
       DAILY_PROGRESS_TAB: {
         ENTRIES: `entries`,

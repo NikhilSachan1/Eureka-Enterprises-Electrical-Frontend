@@ -212,7 +212,7 @@ export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
   notes: string[];
   voucherType: string;
   /** Badge colour of the voucher type. */
-  voucherTone: 'bill' | 'payment' | 'gst' | '';
+  voucherTone: 'bill' | 'tds' | 'payment' | 'gst' | '';
   voucherNo: string;
   debit: number;
   credit: number;
@@ -227,11 +227,8 @@ export interface IInvoiceLedgerStatementFigure {
   amount: number;
   /** A payment's part: the PO it was paid against. */
   po?: string | null;
-  /**
-   * How the line adds up in a breakdown: added (+), taken off (−) or the total (=); none for the
-   * first line.
-   */
-  sign?: '' | '+' | '−' | '=';
+  /** How the line adds up in a breakdown: added (+) or the total (=); none for the first line. */
+  sign?: '' | '+' | '=';
 }
 
 /** A small labelled tag on an invoice-wise row, with its meaning on hover. */

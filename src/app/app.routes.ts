@@ -164,11 +164,9 @@ export const routes: Routes = [
           ),
       },
       {
-        path: ROUTE_BASE_PATHS.LEDGER,
-        loadChildren: () =>
-          import('./features/ledger-management/ledger.routes').then(
-            m => m.LEDGER_MANAGEMENT_ROUTES
-          ),
+        // The ledgers moved under Project Management: old `/ledger/…` links still open them.
+        path: ROUTE_BASE_PATHS.SITE.LEDGER,
+        redirectTo: `${ROUTE_BASE_PATHS.SITE.BASE}/${ROUTE_BASE_PATHS.SITE.LEDGER}`,
       },
       {
         path: ROUTE_BASE_PATHS.ANNOUNCEMENT,

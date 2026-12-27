@@ -311,7 +311,11 @@ export class GetContractorComponent implements OnInit {
   /** Contractor ledger, filtered to this contractor. */
   private navigateToLedger(contractorId: string): void {
     void this.routerNavigationService.navigateWithQueryParams(
-      [ROUTE_BASE_PATHS.LEDGER, ROUTES.LEDGER.CONTRACTOR],
+      [
+        ROUTE_BASE_PATHS.SITE.BASE,
+        ROUTE_BASE_PATHS.SITE.LEDGER,
+        ROUTES.LEDGER.CONTRACTOR,
+      ],
       { partyName: contractorId }
     );
   }
