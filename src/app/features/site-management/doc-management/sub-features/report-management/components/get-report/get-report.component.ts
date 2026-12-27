@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { readDocTabSearch } from '@shared/constants';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { LoggerService } from '@core/services';
@@ -112,6 +113,8 @@ export class GetReportComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Opened from a document chain link: search that document.
+    this.searchTerm.set(readDocTabSearch(this.route.snapshot.queryParamMap));
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;

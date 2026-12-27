@@ -6,7 +6,7 @@ import {
   TEXT_INPUT_ACCEPT_STRIP,
   ICONS,
 } from '@shared/constants';
-import { DEFAULT_BUTTON_CONFIG } from '@shared/config';
+import { COMMON_FORM_ACTIONS, DEFAULT_BUTTON_CONFIG } from '@shared/config';
 import {
   EButtonActionType,
   EButtonSeverity,
@@ -14,6 +14,7 @@ import {
   EDataType,
   EInputNumberMode,
   ETextCase,
+  IFormButtonConfig,
   IFormConfig,
   IFormInputFieldsConfig,
 } from '@shared/types';
@@ -380,6 +381,22 @@ const ADD_PO_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IAddPoUIFormDto> = {
   },
 };
 
+/** Shown only when Add PO opens in a drawer from another form's PO dropdown (the dialog has its own). */
+const ADD_PO_FORM_BUTTONS_CONFIG: IFormButtonConfig = {
+  cancel: {
+    id: EButtonActionType.CANCEL,
+    label: 'Cancel',
+    severity: EButtonSeverity.DANGER,
+    tooltip: 'Close without adding the PO',
+  },
+  submit: {
+    ...COMMON_FORM_ACTIONS.SUBMIT,
+    label: 'Add PO',
+    tooltip: 'Add the PO and pick it in the form',
+  },
+};
+
 export const ADD_PO_FORM_CONFIG: IFormConfig<IAddPoUIFormDto> = {
   fields: ADD_PO_FORM_FIELDS_CONFIG,
+  buttons: ADD_PO_FORM_BUTTONS_CONFIG,
 };

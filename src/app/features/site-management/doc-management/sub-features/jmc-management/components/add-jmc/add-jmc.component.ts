@@ -30,6 +30,7 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 import { ADD_JMC_FORM_CONFIG } from '../../config';
+import { buildAddJmcPoCreateSpec } from '../../config/form/add-jmc-po-create.config';
 import { JmcService } from '../../services/jmc.service';
 import {
   IAddJmcFormDto,
@@ -95,6 +96,12 @@ export class AddJmcComponent
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
   protected readonly isSystemGenerated = input(false);
+  /** Picks this PO once the project's POs load (the bills list opens the form on a PO). */
+  protected readonly poId = input<string>();
+
+  /** PO to pick after the next PO load: the preset id, or the number of a PO just added. */
+  private pendingPo: { id?: string; poNumber?: string } | null = null;
+  private isDestroyed = false;
 
   constructor() {
     super();
@@ -102,6 +109,7 @@ export class AddJmcComponent
       if (this.trackedJmcUiFields && this.trackedJmcUiFields.projectName) {
         const siteId = this.trackedJmcUiFields.projectName();
         if (siteId && typeof siteId === 'string') {
+          this.applyPoCreateSpec(siteId);
           this.loadProjectDateRange(siteId);
           this.loadPoOptions(siteId);
           return;
@@ -124,6 +132,10 @@ export class AddJmcComponent
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => (this.isDestroyed = true));
+    const presetPoId = this.poId();
+    this.pendingPo = presetPoId ? { id: presetPoId } : null;
+
     this.form = this.formService.createForm<IAddJmcUIFormDto>(
       ADD_JMC_FORM_CONFIG,
       {
@@ -248,6 +260,7 @@ export class AddJmcComponent
         next: response => {
           const poOptionDropdown = this.mapPoRecordToOption(response.records);
           this.applyPoOptions(poOptionDropdown, false);
+          this.pickPendingPo(poOptionDropdown);
         },
         error: error => {
           this.logger.error('Failed to load PO dropdown', error);
@@ -295,6 +308,52 @@ export class AddJmcComponent
       },
     } as IInputFieldsConfig;
 
+    queueMicrotask(() => this.changeDetectorRef.detectChanges());
+  }
+
+  /** "Add PO" under the PO dropdown: the PO opens in a drawer and is picked here once saved. */
+  private applyPoCreateSpec(siteId: string): void {
+    this.form.fieldConfigs.poNumber = {
+      ...this.form.fieldConfigs.poNumber,
+      allowCreate: buildAddJmcPoCreateSpec({
+        docContext: this.docContext(),
+        projectName: siteId,
+        onPoCreated: poNumber => this.onPoCreated(siteId, poNumber),
+      }),
+    } as IInputFieldsConfig;
+  }
+
+  private onPoCreated(siteId: string, poNumber: string): void {
+    // The JMC dialog may have been closed while the PO drawer was open.
+    if (this.isDestroyed) {
+      return;
+    }
+
+    this.pendingPo = { poNumber };
+    this.loadPoOptions(siteId);
+  }
+
+  private pickPendingPo(
+    options: IOptionDropdown<IPoDropdownRecordDto['meta']>[]
+  ): void {
+    const pending = this.pendingPo;
+    this.pendingPo = null;
+    if (!pending) {
+      return;
+    }
+
+    const match = options.find(option =>
+      pending.id
+        ? option.value === pending.id
+        : option.data?.poNumber === pending.poNumber
+    );
+    if (!match || match.disabled) {
+      return;
+    }
+
+    const control = this.form.formGroup.get('poNumber');
+    control?.setValue(match.value);
+    control?.markAsDirty();
     queueMicrotask(() => this.changeDetectorRef.detectChanges());
   }
 

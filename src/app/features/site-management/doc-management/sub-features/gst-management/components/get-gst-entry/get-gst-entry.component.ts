@@ -20,8 +20,6 @@ import {
 import {
   EButtonActionType,
   EDataType,
-  IDataViewDetails,
-  IDataViewDetailsWithEntity,
   IEnhancedTable,
   IInputFieldsConfig,
   IPageHeaderConfig,
@@ -29,7 +27,6 @@ import {
 } from '@shared/types';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
 import { TableLazyLoadEvent } from 'primeng/table';
-import { APP_CONFIG } from '@core/config';
 import {
   createGstEntryTableEnhancedConfig,
   getGstActionConfig,
@@ -59,11 +56,9 @@ import { ProjectWorkspaceContextService } from '@features/site-management/projec
 import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import {
-  formatTaxRateLabel,
   formatTaxRateSuffix,
   getBulkSelectionMismatchReason,
   getGstSettlementLabel,
-  getGstVerifyPortalName,
   getVerificationLabel,
 } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
@@ -72,6 +67,7 @@ import { GetGstEntryDetailComponent } from '../get-gst-entry-detail/get-gst-entr
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
 import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
+import { buildGstEntryRecordDetail } from '../../utils/gst-entry-record-detail.util';
 
 @Component({
   selector: 'app-get-gst-entry',
@@ -332,7 +328,7 @@ export class GetGstEntryComponent implements OnInit {
       onSuccess: () => this.loadGstEntryList(),
     };
 
-    const recordDetail = this.prepareGstEntryRecordDetail(selectedFirstRow);
+    const recordDetail = buildGstEntryRecordDetail(selectedFirstRow);
 
     this.confirmationDialogService.showConfirmationDialog(
       actionType,
@@ -342,71 +338,6 @@ export class GetGstEntryComponent implements OnInit {
       !isBulk,
       dynamicComponentInputs
     );
-  }
-
-  private prepareGstEntryRecordDetail(
-    row: IGstEntryGetBaseResponseDto
-  ): IDataViewDetailsWithEntity {
-    const partyName =
-      row.partyType === EDocContext.SALES
-        ? (formatDocParty(row.contractor) ?? '—')
-        : (formatDocParty(row.vendor) ?? '—');
-
-    const entryData: IDataViewDetails['entryData'] = [
-      {
-        label: 'Invoice date',
-        value: row.invoice.invoiceDate,
-        type: EDataType.DATE,
-        format: APP_CONFIG.DATE_FORMATS.DEFAULT,
-      },
-      {
-        label: 'Taxable amount',
-        value: row.taxableAmount,
-        type: EDataType.CURRENCY,
-        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-      },
-      {
-        label: 'GST amount',
-        value: row.gstAmount,
-        type: EDataType.CURRENCY,
-        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-      },
-      {
-        label: 'GST %',
-        value: formatTaxRateLabel(
-          row.invoice.gstPercentage,
-          row.gstAmount,
-          row.taxableAmount
-        ),
-        type: EDataType.TEXT,
-      },
-      {
-        label: `Verified in ${getGstVerifyPortalName(row.partyType)}`,
-        value: getVerificationLabel(row.isVerified),
-        type: EDataType.STATUS,
-      },
-      {
-        label: 'Held GST',
-        value: getGstSettlementLabel(row),
-        type: EDataType.STATUS,
-      },
-    ];
-
-    return {
-      details: [
-        {
-          status: {
-            entryType: row.partyType,
-            approvalStatus: row.isVerified ? 'approved' : 'pending',
-          },
-          entryData,
-        },
-      ],
-      entity: {
-        name: partyName.trim(),
-        subtitle: row.invoice.invoiceNumber,
-      },
-    };
   }
 
   private showGstEntryDetailsDrawer(row: IGstEntryGetBaseResponseDto): void {

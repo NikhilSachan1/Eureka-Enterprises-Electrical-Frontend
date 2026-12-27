@@ -116,6 +116,20 @@ $tones: (
   }
 }
 
+// A document of another list: opens it, searched for its number.
+.doc-ref__val--link {
+  cursor: pointer;
+  text-decoration: underline dotted color-mix(in srgb, var(--tone) 60%, transparent);
+  text-underline-offset: 2px;
+
+  &:hover,
+  &:focus-visible {
+    color: color-mix(in srgb, var(--tone) 80%, var(--text-primary-color, #0f172a));
+    text-decoration-style: solid;
+    outline: none;
+  }
+}
+
 :host-context(.dark-theme) .doc-ref__label {
   color: color-mix(in srgb, var(--tone) 75%, #fff);
 }

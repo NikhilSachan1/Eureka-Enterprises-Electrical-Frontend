@@ -1,28 +1,42 @@
-@let nodes = flatNodes();
-@if (!nodes.length) {
+@let items = steps();
+@if (!items.length) {
   <span class="doc-ref__empty">—</span>
 } @else {
   <ol
     class="doc-ref"
     aria-label="Document reference chain"
   >
-    @for (node of nodes; track node.kind; let last = $last) {
+    @for (step of items; track step.node.kind; let last = $last) {
       <li
         class="doc-ref__step"
         [class.doc-ref__step--current]="last"
-        [attr.data-tone]="tone(node.kind)"
+        [attr.data-tone]="tone(step.node.kind)"
       >
         <span
           class="doc-ref__dot"
           aria-hidden="true"
         ></span>
-        <span class="doc-ref__label">{{ label(node) }}</span>
-        <span
-          class="doc-ref__val"
-          [attr.title]="node.value"
-        >
-          {{ node.value }}
-        </span>
+        <span class="doc-ref__label">{{ label(step.node) }}</span>
+        @if (step.link; as link) {
+          <a
+            class="doc-ref__val doc-ref__val--link"
+            [attr.href]="null"
+            role="link"
+            tabindex="0"
+            [attr.title]="'Open ' + step.node.value + ' in its list'"
+            (click)="open($event, link)"
+            (keydown.enter)="open($event, link)"
+          >
+            {{ step.node.value }}
+          </a>
+        } @else {
+          <span
+            class="doc-ref__val"
+            [attr.title]="step.node.value"
+          >
+            {{ step.node.value }}
+          </span>
+        }
       </li>
     }
   </ol>

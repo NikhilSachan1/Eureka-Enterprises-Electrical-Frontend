@@ -28,6 +28,9 @@ export const DOC_REFERENCE_KIND_LABELS: Record<
   [EDocReferenceHierarchyKind.BankTransfer]: 'Bank transfer',
 };
 
+/** Shown for a "No JMC" entry: a marker, not a document number. */
+export const DOC_REFERENCE_NO_JMC = 'No JMC';
+
 type HierarchyLinkPart = Readonly<{
   kind: EDocReferenceHierarchyKind;
   value: string | null | undefined;
@@ -48,7 +51,7 @@ export class DocReferenceHierarchy {
     for (const p of parts) {
       const value =
         p.kind === EDocReferenceHierarchyKind.Jmc && p.value === null
-          ? 'No JMC'
+          ? DOC_REFERENCE_NO_JMC
           : DocReferenceHierarchy.normalize(p.value);
       if (value) {
         const node: IDocReferenceHierarchyNode = {
@@ -103,6 +106,27 @@ export class DocReferenceHierarchy {
     jmcNumber?: string | null;
   }): IDocReferenceHierarchyNode | null {
     return DocReferenceHierarchy.forReportRow(context);
+  }
+
+  /**
+   * Project workspace bills: **PO → JMC → Report → Invoice**, as far as the bill has got.
+   * Pass `jmcNumber: undefined` for a PO without a JMC (`null` is a "No JMC" entry).
+   */
+  static forBill(context: {
+    poNumber?: string | null;
+    jmcNumber?: string | null;
+    reportNumber?: string | null;
+    invoiceNumber?: string | null;
+  }): IDocReferenceHierarchyNode | null {
+    return DocReferenceHierarchy.link([
+      { kind: EDocReferenceHierarchyKind.Po, value: context.poNumber },
+      { kind: EDocReferenceHierarchyKind.Jmc, value: context.jmcNumber },
+      { kind: EDocReferenceHierarchyKind.Report, value: context.reportNumber },
+      {
+        kind: EDocReferenceHierarchyKind.Invoice,
+        value: context.invoiceNumber,
+      },
+    ]);
   }
 
   /** Invoice detail drawer: PO → JMC → Invoice. */

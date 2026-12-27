@@ -20,8 +20,6 @@ import {
 import {
   EButtonActionType,
   EDataType,
-  IDataViewDetails,
-  IDataViewDetailsWithEntity,
   IEnhancedTable,
   IInputFieldsConfig,
   IPageHeaderConfig,
@@ -29,7 +27,6 @@ import {
 } from '@shared/types';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
 import { TableLazyLoadEvent } from 'primeng/table';
-import { APP_CONFIG } from '@core/config';
 import {
   createTdsEntryTableEnhancedConfig,
   getTdsActionConfig,
@@ -58,11 +55,9 @@ import { DocWorkspaceContextComponent } from '@features/site-management/doc-mana
 import { ProjectWorkspaceContextService } from '@features/site-management/project-management/services/project-workspace-context.service';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import {
-  formatTaxRateLabel,
   formatTaxRateSuffix,
   getBulkSelectionMismatchReason,
   getTdsDepositLabel,
-  getTdsVerifyPortalName,
   getVerificationLabel,
 } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
 import {
@@ -75,6 +70,7 @@ import { GetTdsEntryDetailComponent } from '../get-tds-entry-detail/get-tds-entr
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
 import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
+import { buildTdsEntryRecordDetail } from '../../utils/tds-entry-record-detail.util';
 
 @Component({
   selector: 'app-get-tds-entry',
@@ -336,7 +332,7 @@ export class GetTdsEntryComponent implements OnInit {
       onSuccess: () => this.loadTdsEntryList(),
     };
 
-    const recordDetail = this.prepareTdsEntryRecordDetail(selectedFirstRow);
+    const recordDetail = buildTdsEntryRecordDetail(selectedFirstRow);
 
     this.confirmationDialogService.showConfirmationDialog(
       actionType,
@@ -346,73 +342,6 @@ export class GetTdsEntryComponent implements OnInit {
       !isBulk,
       dynamicComponentInputs
     );
-  }
-
-  private prepareTdsEntryRecordDetail(
-    row: ITdsEntryGetBaseResponseDto
-  ): IDataViewDetailsWithEntity {
-    const partyName =
-      row.partyType === EDocContext.SALES
-        ? (formatDocParty(row.contractor) ?? '—')
-        : (formatDocParty(row.vendor) ?? '—');
-
-    const invoiceRef = resolveTdsInvoiceReference(row);
-
-    const entryData: IDataViewDetails['entryData'] = [
-      {
-        label: 'Invoice date',
-        value: invoiceRef.invoiceDate ?? '',
-        type: EDataType.DATE,
-        format: APP_CONFIG.DATE_FORMATS.DEFAULT,
-      },
-      {
-        label: 'Taxable amount',
-        value: row.taxableAmount,
-        type: EDataType.CURRENCY,
-        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-      },
-      {
-        label: 'TDS amount',
-        value: row.tdsAmount,
-        type: EDataType.CURRENCY,
-        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-      },
-      {
-        label: 'TDS %',
-        value: formatTaxRateLabel(
-          invoiceRef.tdsPercentage,
-          row.tdsAmount,
-          row.taxableAmount
-        ),
-        type: EDataType.TEXT,
-      },
-      {
-        label: 'Deposit',
-        value: getTdsDepositLabel(row),
-        type: EDataType.STATUS,
-      },
-      {
-        label: `Verified in ${getTdsVerifyPortalName(row.partyType)}`,
-        value: getVerificationLabel(row.isVerified),
-        type: EDataType.STATUS,
-      },
-    ];
-
-    return {
-      details: [
-        {
-          status: {
-            entryType: row.partyType,
-            approvalStatus: row.isVerified ? 'approved' : 'pending',
-          },
-          entryData,
-        },
-      ],
-      entity: {
-        name: partyName.trim(),
-        subtitle: invoiceRef.invoiceNumber ?? '—',
-      },
-    };
   }
 
   private showTdsEntryDetailsDrawer(row: ITdsEntryGetBaseResponseDto): void {

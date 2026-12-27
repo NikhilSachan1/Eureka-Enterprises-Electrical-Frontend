@@ -14,6 +14,8 @@ const { sortOrder, sortField, pageSize, page } = FilterSchema.shape;
 export const GstEntryGetRequestSchema = z
   .object({
     projectName: uuidField.nullable().optional(),
+    /** The entries of one invoice (the bills list). */
+    invoiceId: uuidField.optional(),
     contractorName: z.array(uuidField).nullable().optional(),
     vendorName: z.array(uuidField).nullable().optional(),
     partyType: z.enum(EDocContext).optional(),

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { readDocTabSearch } from '@shared/constants';
 import { getPaymentTypeFilterFieldConfig } from '@features/site-management/doc-management/shared/config/payment-filter.config';
 import { injectHeaderFilterQueryParams } from '@features/site-management/doc-management/shared/utils/header-filter-query-params.util';
 import { APP_CONFIG } from '@core/config';
@@ -197,6 +198,9 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Opened from a document chain link: search that document.
+    this.searchInput = readDocTabSearch(this.route.snapshot.queryParamMap);
+    this.searchTerm.set(this.searchInput);
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;

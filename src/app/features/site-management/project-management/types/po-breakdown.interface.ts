@@ -1,3 +1,4 @@
+import type { IInvoicePaymentSummary } from '@features/site-management/doc-management/sub-features/invoice-management/types/invoice.interface';
 import {
   EDocChainNodeState,
   EDocChainStage,
@@ -90,12 +91,20 @@ export interface IPoBreakdownInvoice {
   status: string;
   /** A real invoice without its document uploaded. */
   fileMissing: boolean;
+  taxableAmount: number;
+  gstAmount: number;
+  gstPercentage: number | null;
+  tdsAmount: number;
+  tdsPercentage: number | null;
+  isGstHold: boolean;
   totalAmount: number;
   paidTotal: number;
   /** Net payable less advance settled and paid — what is still to pay / receive. */
   remaining: number;
   gst: IPoBreakdownInvoiceGst | null;
   tds: IPoBreakdownInvoiceTds | null;
+  /** Same figures as the invoice list's payment summary; null for a "No invoice" marker. */
+  paymentSummary: IInvoicePaymentSummary | null;
   /** Invoice payments (GST releases are kept apart in `gstReleases`). */
   bookPayments: IPoBreakdownBookPayment[];
   /** Vendor: held GST paid out through a GST book payment. */
@@ -146,9 +155,20 @@ export interface IPoBreakdownRecord {
   poNumber: string;
   poDate: string | null;
   partyName: string | null;
+  /** The PO's project; set when the response came with it (lists across projects). */
+  projectId?: string | null;
+  projectName?: string | null;
+  /** "City, State". */
+  projectLocation?: string | null;
+  projectCompany?: string | null;
+  /** The project's status code (e.g. ONGOING). */
+  projectStatus?: string | null;
   status: string;
   /** Signed PO not uploaded (system-generated POs need none). */
   fileMissing: boolean;
+  taxableAmount: number;
+  gstAmount: number;
+  gstPercentage: number | null;
   totalAmount: number;
   counts: IPoBreakdownCounts;
   /** Vendor POs: advances paid before any invoice. */

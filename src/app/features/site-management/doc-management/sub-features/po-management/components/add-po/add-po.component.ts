@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -31,7 +32,10 @@ import { PoService } from '../../services/po.service';
 import {
   AttachmentsService,
   ConfirmationDialogService,
+  DrawerService,
 } from '@shared/services';
+import { DRAWER_DATA } from '@shared/constants/drawer.constants';
+import { ButtonComponent } from '@shared/components/button/button.component';
 import { ADD_PO_FORM_CONFIG } from '../../config';
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -51,13 +55,19 @@ import {
   mapPoLineItemsForRequest,
 } from '../../utils/po-line-item.util';
 import { joinPoTerms, mapPoTermsForForm } from '../../utils/po-terms.util';
+import { IAddPoDrawerData } from '../../types/po.interface';
 
 type AddPoStakeholderField = 'contractorName' | 'vendorName';
 
 @Component({
   selector: 'app-add-po',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [InputFieldComponent, PoTermsEditorComponent, ReactiveFormsModule],
+  imports: [
+    ButtonComponent,
+    InputFieldComponent,
+    PoTermsEditorComponent,
+    ReactiveFormsModule,
+  ],
   templateUrl: './add-po.component.html',
   styleUrl: './add-po.component.scss',
 })
@@ -73,12 +83,27 @@ export class AddPoComponent
   );
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly drawerService = inject(DrawerService);
+  /** Set when another form's PO dropdown opened this in a drawer ("Add PO" footer). */
+  private readonly drawerData = inject<IAddPoDrawerData | null>(DRAWER_DATA, {
+    optional: true,
+  });
+  protected readonly inDrawer = !!this.drawerData?.fromDropdown;
 
   private trackedPoInputs!: ITrackedFields<IAddPoUIFormDto>;
 
-  protected readonly onSuccess = input.required<() => void>();
-  protected readonly docContext = input.required<EDocContext>();
+  // Inputs come from the dialog; in a drawer the same values come from DRAWER_DATA.
+  protected readonly onSuccess = input<() => void>();
+  protected readonly docContext = input<EDocContext>();
   protected readonly projectName = input<string>();
+  // Both openers pass the side; Sales is only the type's fallback.
+  protected readonly side = computed(
+    (): EDocContext =>
+      this.docContext() ?? this.drawerData?.docContext ?? EDocContext.SALES
+  );
+  protected readonly projectId = computed(
+    () => this.projectName() ?? this.drawerData?.projectName
+  );
   protected readonly isSystemGenerated = input(false);
 
   readonly EDocContext = EDocContext;
@@ -110,11 +135,11 @@ export class AddPoComponent
       {
         destroyRef: this.destroyRef,
         context: {
-          docContext: this.docContext(),
+          docContext: this.side(),
           isSystemGenerated: this.isSystemGenerated(),
         },
         defaultValues: {
-          projectName: this.projectName(),
+          projectName: this.projectId(),
           terms: [],
         },
       }
@@ -252,10 +277,10 @@ export class AddPoComponent
     setProjectDateFieldLoading(this.form, 'poDate', true);
     queueMicrotask(() => this.changeDetectorRef.detectChanges());
 
-    if (this.docContext() === EDocContext.SALES) {
+    if (this.side() === EDocContext.SALES) {
       this.applyStakeholderOptions('contractorName', [], true);
     }
-    if (this.docContext() === EDocContext.PURCHASE) {
+    if (this.side() === EDocContext.PURCHASE) {
       this.applyStakeholderOptions('vendorName', [], true);
     }
 
@@ -271,14 +296,14 @@ export class AddPoComponent
             .map(vendor => vendor?.id)
             .filter((id): id is string => !!id);
 
-          if (this.docContext() === EDocContext.SALES) {
+          if (this.side() === EDocContext.SALES) {
             this.applyStakeholderOptions(
               'contractorName',
               contractorIds,
               false
             );
           }
-          if (this.docContext() === EDocContext.PURCHASE) {
+          if (this.side() === EDocContext.PURCHASE) {
             this.applyStakeholderOptions('vendorName', vendorIds, false);
           }
 
@@ -295,10 +320,10 @@ export class AddPoComponent
           this.notificationService.error(
             'Could not load project details. Please try again.'
           );
-          if (this.docContext() === EDocContext.SALES) {
+          if (this.side() === EDocContext.SALES) {
             this.applyStakeholderOptions('contractorName', [], false);
           }
-          if (this.docContext() === EDocContext.PURCHASE) {
+          if (this.side() === EDocContext.PURCHASE) {
             this.applyStakeholderOptions('vendorName', [], false);
           }
           this.resetPoDateField();
@@ -387,6 +412,17 @@ export class AddPoComponent
     super.onSubmit();
   }
 
+  /** The drawer has no dialog buttons: its own Add PO button submits the form. */
+  protected onDrawerSubmit(): void {
+    if (this.inDrawer) {
+      super.onSubmit();
+    }
+  }
+
+  protected onDrawerCancel(): void {
+    this.drawerService.hideDrawer();
+  }
+
   protected override handleSubmit(): void {
     this.executeAddPoAction();
   }
@@ -424,7 +460,15 @@ export class AddPoComponent
       .subscribe({
         next: (response: IAddPoResponseDto) => {
           this.notificationService.success(response.message);
-          this.onSuccess()();
+          this.onSuccess()?.();
+          if (this.inDrawer) {
+            const poNumber = this.form.getFieldData('poNumber');
+            if (poNumber) {
+              this.drawerData?.onPoCreated?.(poNumber);
+            }
+            this.drawerService.hideDrawer();
+            return;
+          }
           this.confirmationDialogService.closeDialog();
         },
         error: error => {
@@ -455,7 +499,7 @@ export class AddPoComponent
         ...record,
         poFileName: null,
         poFileKey: null,
-        docType: this.docContext(),
+        docType: this.side(),
         items: mapPoLineItemsForRequest(record.items),
         termsAndConditions: joinPoTerms(terms),
       };
@@ -466,7 +510,7 @@ export class AddPoComponent
       taxableAmount: roundCurrencyAmount(Number(record.taxableAmount)),
       gstAmount: roundCurrencyAmount(Number(record.gstAmount)),
       totalAmount: roundCurrencyAmount(Number(record.totalAmount)),
-      docType: this.docContext(),
+      docType: this.side(),
       poFileKey: attachmentResponse?.fileKey ?? null,
       poFileName: attachmentResponse?.fileName ?? null,
     };

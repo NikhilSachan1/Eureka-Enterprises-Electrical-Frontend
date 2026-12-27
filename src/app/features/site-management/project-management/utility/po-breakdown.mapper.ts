@@ -72,13 +72,31 @@ function mapPoBreakdownRecord(
     poNumber: record.poNumber,
     poDate: record.poDate ?? null,
     partyName: record.partyName,
+    projectId: record.site?.id ?? null,
+    projectName: record.site?.name?.trim() ? record.site.name.trim() : null,
+    projectLocation: joinLocation(record.site?.city, record.site?.state),
+    projectCompany: record.site?.companyName ?? null,
+    projectStatus: record.site?.status ?? null,
     status: record.status,
     fileMissing: !record.isSystemGenerated && record.hasUpload === false,
+    taxableAmount: record.taxableAmount ?? 0,
+    gstAmount: record.gstAmount ?? 0,
+    gstPercentage: record.gstPercentage ?? null,
     totalAmount: record.totalAmount ?? 0,
     counts: buildPoBreakdownCounts(jmcs),
     advances: (record.advances ?? []).map(mapAdvance),
     jmcs,
   };
+}
+
+function joinLocation(
+  city: string | null | undefined,
+  state: string | null | undefined
+): string | null {
+  const parts = [city, state]
+    .map(part => part?.trim())
+    .filter((part): part is string => !!part);
+  return parts.length ? parts.join(', ') : null;
 }
 
 function mapAdvance(
@@ -158,6 +176,12 @@ function mapInvoice(
     status: invoice.status,
     // A "No invoice / bill later" marker has no number and no document to upload.
     fileMissing: invoice.invoiceNumber !== null && invoice.hasUpload === false,
+    taxableAmount: invoice.taxableAmount ?? 0,
+    gstAmount: invoice.gstAmount ?? 0,
+    gstPercentage: invoice.gstPercentage ?? null,
+    tdsAmount: invoice.tdsAmount ?? 0,
+    tdsPercentage: invoice.tdsPercentage ?? null,
+    isGstHold: invoice.isGstHold ?? false,
     totalAmount,
     paidTotal,
     remaining: invoice.remaining ?? Math.max(totalAmount - paidTotal, 0),
@@ -178,6 +202,7 @@ function mapInvoice(
           lastDepositedAt: invoice.tds.lastDepositedAt ?? null,
         }
       : null,
+    paymentSummary: invoice.paymentSummary ?? null,
     // Held GST moves on its own rail — kept out of the invoice's payment rail and counts.
     bookPayments: bookPayments
       .filter(bp => !isGstBooking(bp))

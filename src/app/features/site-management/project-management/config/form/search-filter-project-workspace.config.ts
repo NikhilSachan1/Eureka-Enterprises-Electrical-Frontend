@@ -26,7 +26,10 @@ const {
   DAILY_PROGRESS,
   ALLOCATION_HISTORY,
 } = ROUTES.SITE.PROJECT;
-const ALL_DOC_TABS = Object.values(WORKSPACE_DOC);
+// PO tracker has its own search and step filters below the project; only the project shows here.
+const ALL_DOC_TABS = Object.values(WORKSPACE_DOC).filter(
+  tab => tab !== WORKSPACE_DOC.PO_TRACKER
+);
 const GST_TDS_AND_DOC_TABS = [GST_SUMMARY, TDS_SUMMARY, ...ALL_DOC_TABS];
 const WORKSPACE_TABS_EXCEPT_PROFITABILITY = [
   DAILY_PROGRESS,

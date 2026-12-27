@@ -1,0 +1,99 @@
+<ng-template
+  #billDocuments
+  let-row
+>
+  <app-doc-reference [root]="row.documentReferenceHierarchy" />
+</ng-template>
+
+<ng-template
+  #docWorkspaceContext
+  let-row
+>
+  <app-doc-workspace-context [view]="row.docWorkspaceContext" />
+</ng-template>
+
+<ng-template
+  #billPoAmounts
+  let-row
+>
+  <app-doc-amount [segments]="row.poAmountSegments" />
+</ng-template>
+
+<ng-template
+  #billInvoiceAmounts
+  let-row
+>
+  <app-doc-amount [segments]="row.invoiceAmountSegments" />
+</ng-template>
+
+<ng-template
+  #billPaymentSummary
+  let-row
+>
+  @if (row.paymentSummary) {
+    <app-invoice-payment-summary
+      [summary]="row.paymentSummary"
+      [isSales]="isSales"
+    />
+  } @else {
+    <app-doc-amount [segments]="emptyAmount" />
+  }
+</ng-template>
+
+<ng-template
+  #billStage
+  let-row
+>
+  <div class="bill-stage">
+    <app-status-tag
+      [value]="row.stageLabel"
+      [config]="{ severity: row.stageSeverity, rounded: true }"
+    />
+    @if (row.stageHint) {
+      <span class="bill-stage__hint">{{ row.stageHint }}</span>
+    }
+  </div>
+</ng-template>
+
+<app-page-header
+  [pageHeaderConfig]="pageHeaderConfig"
+  [initialSearch]="searchTerm()"
+  (headerButtonClick)="onHeaderButtonClick($event)"
+  (onSearch)="onSearchChange($event)"
+/>
+
+<app-metrics-card
+  [metricGroups]="metricGroups()"
+  [filterTarget]="stageFilterTarget"
+/>
+
+<app-data-table
+  [tableConfig]="table.tableConfig()"
+  [tableHeader]="table.headers()"
+  [tableData]="filteredRows()"
+  [loading]="loading()"
+  [rowActions]="table.rowActions()"
+  [customBodyTemplates]="{
+    billDocuments: billDocuments,
+    docWorkspaceContext: docWorkspaceContext,
+    billPoAmounts: billPoAmounts,
+    billInvoiceAmounts: billInvoiceAmounts,
+    billPaymentSummary: billPaymentSummary,
+    billStage: billStage,
+  }"
+  (rowActionClick)="onRowActionClick($event)"
+/>
+
+@if (detailPoId()) {
+  @if (detailTarget(); as target) {
+    <app-project-document-status-detail
+      [visible]="true"
+      (visibleChange)="onDetailVisibleChange($event)"
+      [project]="target"
+      [breakdownSnapshot]="detailSnapshot()"
+      [initialDocContext]="side"
+      [autoExpandPoId]="detailPoId()"
+      workspaceScope="po"
+    />
+  }
+}

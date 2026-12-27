@@ -1231,7 +1231,7 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       subtitle: spec.subtitle ?? '',
       size: EDrawerSize.LARGE,
       baseZIndex: 4000,
-      componentData: { fromDropdown: true },
+      componentData: { ...spec.componentInputs, fromDropdown: true },
     });
   }
 
