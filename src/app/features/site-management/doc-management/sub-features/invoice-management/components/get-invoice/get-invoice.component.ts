@@ -408,7 +408,7 @@ export class GetInvoiceComponent implements OnInit {
         },
       ],
       entity: {
-        name: `${selectedRow.contractor?.name ?? ''} ${selectedRow.vendor?.name ?? ''}`.trim(),
+        name: formatDocParties(selectedRow.contractor, selectedRow.vendor),
         subtitle: selectedRow.invoiceNumber ?? 'No Invoice',
       },
     };

@@ -383,7 +383,7 @@ export class GetBookPaymentComponent implements OnInit {
         },
       ],
       entity: {
-        name: `${row.vendor?.name ?? ''}`.trim() || 'Book payment',
+        name: formatDocParty(row.vendor) ?? 'Book payment',
         subtitle:
           row.invoice?.invoiceNumber ??
           row.advancePayment?.advanceNumber ??

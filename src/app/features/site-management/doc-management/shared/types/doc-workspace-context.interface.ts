@@ -1,3 +1,5 @@
+import type { TPartyNameParts } from '@shared/types';
+
 export interface IDocWorkspaceContextView {
   companyName?: string;
   partyName?: string;
@@ -7,7 +9,4 @@ export interface IDocWorkspaceContextView {
 }
 
 /** A contractor or vendor as a document API returns it; city and state may be absent. */
-export type TDocParty =
-  | { name?: string | null; city?: unknown; state?: unknown }
-  | null
-  | undefined;
+export type TDocParty = TPartyNameParts;

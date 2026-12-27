@@ -207,9 +207,8 @@ export class GetInvoiceDetailComponent extends DrawerDetailBase {
 
   protected getInvoiceDetails(): IEntityViewDetails {
     const { contractor, vendor, invoiceNumber } = this.drawerData.invoice;
-    const parts = [contractor?.name, vendor?.name].filter(Boolean);
     return {
-      name: parts.length > 0 ? parts.join(' · ') : 'Invoice',
+      name: formatDocParties(contractor, vendor) || 'Invoice',
       subtitle: invoiceNumber ?? 'No Invoice',
     };
   }

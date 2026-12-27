@@ -30,6 +30,7 @@ import {
   IPageHeaderConfig,
   ITableActionClickEvent,
   ITableSearchFilterFormConfig,
+  TPartyNameParts,
 } from '@shared/types';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
@@ -57,6 +58,7 @@ import { PopoverModule } from 'primeng/popover';
 import {
   applyGroupMetricValueLoading,
   formatLocation,
+  formatPartyName,
   getMappedValueFromArrayOfObjects,
 } from '@shared/utility';
 import { SEARCH_FILTER_PROJECT_FORM_CONFIG } from '../../config/form/search-filter-project.config';
@@ -130,6 +132,11 @@ export class GetProjectComponent implements OnInit {
   ): string {
     const seed = projectName?.trim() ?? '';
     return `#${this.avatarService.getConsistentColor(seed)}`;
+  }
+
+  /** Contractor / vendor as "Name (City, State)". */
+  protected partyDisplayName(party: TPartyNameParts): string {
+    return formatPartyName(party) ?? '';
   }
 
   protected stakeholderInitials(value: string | null | undefined): string {

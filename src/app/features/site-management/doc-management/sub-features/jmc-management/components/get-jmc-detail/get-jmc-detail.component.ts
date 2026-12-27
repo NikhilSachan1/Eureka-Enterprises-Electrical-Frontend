@@ -197,9 +197,8 @@ export class GetJmcDetailComponent extends DrawerDetailBase {
 
   protected getJmcDetails(): IEntityViewDetails {
     const { contractor, vendor, jmcNumber } = this.drawerData.jmc;
-    const parts = [contractor?.name, vendor?.name].filter(Boolean);
     return {
-      name: parts.length > 0 ? parts.join(' · ') : 'Job material certificate',
+      name: formatDocParties(contractor, vendor) || 'Job material certificate',
       subtitle: jmcNumber ?? 'No JMC',
     };
   }

@@ -243,3 +243,4 @@ export type {
 export { ESkeletonVariant } from './skeleton/skeleton.types';
 export type { IPaymentReceipt } from './payment-receipt/payment-receipt.interface';
 export { EPaymentReceiptVariant } from './payment-receipt/payment-receipt.types';
+export type { TPartyNameParts } from './common/party-name.types';

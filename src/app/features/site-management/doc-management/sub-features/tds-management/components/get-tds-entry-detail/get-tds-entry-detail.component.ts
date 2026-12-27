@@ -208,8 +208,8 @@ export class GetTdsEntryDetailComponent extends DrawerDetailBase {
     return {
       name:
         record.partyType === EDocContext.SALES
-          ? (record.contractor?.name ?? '').trim()
-          : (record.vendor?.name ?? '').trim(),
+          ? (formatDocParty(record.contractor) ?? '')
+          : (formatDocParty(record.vendor) ?? ''),
       subtitle: invoiceRef.invoiceNumber ?? '—',
     };
   }

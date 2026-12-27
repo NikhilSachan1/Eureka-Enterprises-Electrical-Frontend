@@ -55,6 +55,7 @@ import {
   formatFullAddress,
   formatLocation,
   getMappedValueFromArrayOfObjects,
+  formatPartyName,
 } from '@shared/utility';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 // address formatting is centralized in shared utility
@@ -145,7 +146,7 @@ export class GetContractorComponent implements OnInit {
     return response.map((record: IContractorGetBaseResponseDto) => {
       return {
         id: record.id,
-        name: record.name,
+        name: formatPartyName(record) ?? record.name,
         gstNumber: record.gstNumber,
         contactNumber: record.contactNumber,
         email: record.email,

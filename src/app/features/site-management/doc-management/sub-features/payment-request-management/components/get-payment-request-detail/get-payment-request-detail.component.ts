@@ -139,7 +139,7 @@ export class GetPaymentRequestDetailComponent extends DrawerDetailBase {
     record: IPaymentRequestDetailGetResponseDto
   ): IEntityViewDetails {
     return {
-      name: record.vendor?.name?.trim() || 'Payment request',
+      name: formatDocParty(record.vendor) ?? 'Payment request',
       subtitle: record.invoice?.invoiceNumber ?? record.id,
     };
   }

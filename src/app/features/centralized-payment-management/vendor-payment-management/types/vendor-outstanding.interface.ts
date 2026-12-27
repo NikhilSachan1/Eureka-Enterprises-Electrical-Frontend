@@ -40,7 +40,6 @@ export interface IVendorInvoiceOutstandingGroup {
 export interface IVendorOutstandingVendorGroup {
   id: string;
   vendorName: string;
-  location: string;
   vendorSummary: IVendorOutstandingGetBaseResponseDto['vendorSummary'];
   invoiceGroups: IVendorInvoiceOutstandingGroup[];
 }
@@ -73,7 +72,6 @@ export interface IVendorOutstandingVendorTableRow
   extends Record<string, unknown> {
   id: string;
   vendorName: string;
-  location: string;
   toBeBooked: number;
   bookedAmount: number;
   paidAmount: number;

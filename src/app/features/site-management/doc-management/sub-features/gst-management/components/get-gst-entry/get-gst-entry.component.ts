@@ -349,8 +349,8 @@ export class GetGstEntryComponent implements OnInit {
   ): IDataViewDetailsWithEntity {
     const partyName =
       row.partyType === EDocContext.SALES
-        ? (row.contractor?.name ?? '—')
-        : (row.vendor?.name ?? '—');
+        ? (formatDocParty(row.contractor) ?? '—')
+        : (formatDocParty(row.vendor) ?? '—');
 
     const entryData: IDataViewDetails['entryData'] = [
       {

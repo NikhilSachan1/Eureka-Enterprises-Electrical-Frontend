@@ -167,7 +167,7 @@ export class GetBookPaymentDetailComponent extends DrawerDetailBase {
   ): IEntityViewDetails {
     const { vendor } = record;
     return {
-      name: vendor?.name?.trim() || 'Book payment',
+      name: formatDocParty(vendor) ?? 'Book payment',
       subtitle:
         record.invoice?.invoiceNumber ??
         record.advancePayment?.advanceNumber ??

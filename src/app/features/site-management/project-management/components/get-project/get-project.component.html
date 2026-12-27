@@ -350,7 +350,7 @@
               {{ stakeholderInitials(c.contractor.name) }}
             </span>
             <div class="project-stakeholders-popover__row-body">
-              <div class="project-stakeholders-popover__name">{{ c.contractor.name }}</div>
+              <div class="project-stakeholders-popover__name">{{ partyDisplayName(c.contractor) }}</div>
               @if (stakeholderContactSubtitle(c.contractor.email, c.contractor.gstNumber); as subtitle) {
                 <div class="project-stakeholders-popover__meta">{{ subtitle }}</div>
               }
@@ -388,7 +388,7 @@
               {{ stakeholderInitials(v.name) }}
             </span>
             <div class="project-stakeholders-popover__row-body">
-              <div class="project-stakeholders-popover__name">{{ v.name }}</div>
+              <div class="project-stakeholders-popover__name">{{ partyDisplayName(v) }}</div>
               @if (stakeholderContactSubtitle(v.email, v.gstNumber, v.vendorType); as subtitle) {
                 <div class="project-stakeholders-popover__meta">{{ subtitle }}</div>
               }

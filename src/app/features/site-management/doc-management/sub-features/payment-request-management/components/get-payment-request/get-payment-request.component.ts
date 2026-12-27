@@ -331,7 +331,7 @@ export class GetPaymentRequestComponent implements OnInit {
         },
       ],
       entity: {
-        name: selectedRow.vendor?.name?.trim() || 'Payment request',
+        name: formatDocParty(selectedRow.vendor) ?? 'Payment request',
         subtitle: selectedRow.invoice?.invoiceNumber ?? selectedRow.id,
       },
     };

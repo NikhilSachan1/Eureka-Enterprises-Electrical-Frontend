@@ -1,3 +1,4 @@
+import { formatPartyName } from '@shared/utility';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -441,7 +442,6 @@ export class GetVendorOutstandingComponent implements OnInit {
     return {
       id: group.id,
       vendorName: group.vendorName,
-      location: group.location,
       toBeBooked: group.invoiceGroups.reduce(
         (total, invoice) => total + Number(invoice.invoice?.pendingToBook ?? 0),
         0
@@ -539,8 +539,7 @@ export class GetVendorOutstandingComponent implements OnInit {
 
     return {
       id: vendor.id,
-      vendorName: vendor.name,
-      location: [vendor.city, vendor.state].filter(Boolean).join(', '),
+      vendorName: formatPartyName(vendor) ?? vendor.name,
       vendorSummary,
       invoiceGroups: this.buildVendorOutstandingInvoiceViews(
         bookedGroups,

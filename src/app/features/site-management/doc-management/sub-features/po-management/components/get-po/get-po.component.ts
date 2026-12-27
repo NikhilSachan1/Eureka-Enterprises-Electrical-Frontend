@@ -571,7 +571,7 @@ export class GetPoComponent implements OnInit {
         },
       ],
       entity: {
-        name: `${selectedRow.contractor?.name} ${selectedRow.vendor?.name}`,
+        name: formatDocParties(selectedRow.contractor, selectedRow.vendor),
         subtitle: `${selectedRow.poNumber}`,
       },
     };

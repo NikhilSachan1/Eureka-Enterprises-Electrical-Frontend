@@ -12,6 +12,8 @@ import { SectionLoaderComponent } from '@shared/components/section-loader/sectio
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { ICONS } from '@shared/constants';
 import { AvatarService } from '@shared/services';
+import type { TPartyNameParts } from '@shared/types';
+import { formatPartyName } from '@shared/utility';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import { ProjectSiteTypeChipsComponent } from '../project-site-type-chips/project-site-type-chips.component';
@@ -229,9 +231,10 @@ export class ProjectWorkspaceInfoCardComponent {
     });
   }
 
-  private partyItems(rows: ({ name?: string | null } | null)[]): IPeopleItem[] {
+  /** Contractors / vendors, each named "Name (City, State)". */
+  private partyItems(rows: TPartyNameParts[]): IPeopleItem[] {
     return rows
-      .map(row => row?.name)
+      .map(row => formatPartyName(row))
       .filter((name): name is string => !!name)
       .map(name => ({
         name,

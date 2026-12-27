@@ -108,3 +108,9 @@ export {
   toCompactFinancialYear,
 } from './financial-year.util';
 export { toLabelMap } from './option.util';
+export {
+  formatPartyLocation,
+  formatPartyName,
+  formatPartyNames,
+  withPartyLocation,
+} from './party-name.util';

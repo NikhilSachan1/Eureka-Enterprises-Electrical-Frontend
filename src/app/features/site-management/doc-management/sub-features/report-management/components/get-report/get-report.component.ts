@@ -290,7 +290,7 @@ export class GetReportComponent implements OnInit {
         },
       ],
       entity: {
-        name: `${selectedRow.contractor?.name ?? ''} ${selectedRow.vendor?.name ?? ''}`.trim(),
+        name: formatDocParties(selectedRow.contractor, selectedRow.vendor),
         subtitle: selectedRow.jmc?.jmcNumber ?? 'No JMC',
       },
     };
