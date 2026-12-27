@@ -54,6 +54,7 @@ import {
   applyGroupMetricValueLoading,
   formatFullAddress,
   getMappedValueFromArrayOfObjects,
+  formatPartyName,
 } from '@shared/utility';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 
@@ -144,7 +145,7 @@ export class GetVendorComponent implements OnInit {
       vendorCode ??= '—';
       return {
         id: record.id,
-        name: record.name,
+        name: formatPartyName(record) ?? record.name,
         vendorCode,
         vendorType:
           record.vendorType !== null && record.vendorType !== ''

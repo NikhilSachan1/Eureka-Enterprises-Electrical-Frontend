@@ -249,9 +249,8 @@ export class GetPoDetailComponent extends DrawerDetailBase {
 
   protected getPoDetails(): IEntityViewDetails {
     const { contractor, vendor, poNumber } = this.drawerData.po;
-    const parts = [contractor?.name, vendor?.name].filter(Boolean);
     return {
-      name: parts.length > 0 ? parts.join(' · ') : 'Purchase order',
+      name: formatDocParties(contractor, vendor) || 'Purchase order',
       subtitle: poNumber,
     };
   }

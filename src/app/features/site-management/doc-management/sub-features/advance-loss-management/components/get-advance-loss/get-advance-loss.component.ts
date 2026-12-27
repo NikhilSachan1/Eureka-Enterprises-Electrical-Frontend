@@ -1,3 +1,4 @@
+import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -226,9 +227,7 @@ export class GetAdvanceLossComponent implements OnInit {
         },
       ],
       entity: {
-        name: row.vendor?.name?.trim().length
-          ? row.vendor.name.trim()
-          : 'Advance loss',
+        name: formatDocParty(row.vendor) ?? 'Advance loss',
         subtitle: row.advance?.advanceNumber ?? row.id,
       },
     };

@@ -32,7 +32,6 @@ export const VENDOR_OUTSTANDING_VENDOR_TABLE_HEADER_CONFIG: Partial<IDataTableHe
       field: 'vendorName',
       header: 'Vendor',
       bodyTemplate: EDataType.TEXT_WITH_SUBTITLE,
-      subtitle: { field: 'location' },
       showImage: true,
       dummyImageField: 'vendorName',
       primaryFieldHighlight: true,

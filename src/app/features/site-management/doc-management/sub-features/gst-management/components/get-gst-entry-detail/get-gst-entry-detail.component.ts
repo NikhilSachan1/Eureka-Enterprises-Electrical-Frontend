@@ -260,8 +260,8 @@ export class GetGstEntryDetailComponent extends DrawerDetailBase {
   ): IEntityViewDetails {
     const partyName =
       record.partyType === EDocContext.SALES
-        ? (record.contractor?.name ?? '')
-        : (record.vendor?.name ?? '');
+        ? (formatDocParty(record.contractor) ?? '')
+        : (formatDocParty(record.vendor) ?? '');
 
     return {
       name: partyName.trim(),

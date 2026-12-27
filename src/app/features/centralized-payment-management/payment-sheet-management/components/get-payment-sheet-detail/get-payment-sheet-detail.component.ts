@@ -40,7 +40,10 @@ import {
   GalleryService,
   TableService,
 } from '@shared/services';
-import { mapPaidFromAccountToBankDetails } from '@shared/utility';
+import {
+  mapPaidFromAccountToBankDetails,
+  formatPartyName,
+} from '@shared/utility';
 import {
   EBankDetailsDisplayMode,
   EButtonActionType,
@@ -792,8 +795,8 @@ export class GetPaymentSheetDetailComponent implements OnInit {
           id: item.id,
           bookPaymentId: allocation.bookPaymentId,
           beneficiaryId: item.vendorId ?? '',
-          beneficiaryName: item.vendor?.name ?? '-',
-          beneficiaryCode: this.formatVendorLocation(item.vendor),
+          beneficiaryName: formatPartyName(item.vendor) ?? '-',
+          beneficiaryCode: this.formatVendorContact(item.vendor),
           documentKind,
           companyName: invoice?.companyName ?? advance?.companyName ?? '-',
           projectName: invoice?.projectName ?? advance?.projectName ?? '-',
@@ -836,8 +839,9 @@ export class GetPaymentSheetDetailComponent implements OnInit {
       return `${item.user.firstName} ${item.user.lastName}`.trim();
     }
 
-    if (item.vendor?.name) {
-      return item.vendor.name;
+    const vendorName = formatPartyName(item.vendor);
+    if (vendorName) {
+      return vendorName;
     }
 
     return item.sourceType === EPaymentSheetSourceType.PETRO_CARD_WALLET
@@ -852,15 +856,17 @@ export class GetPaymentSheetDetailComponent implements OnInit {
 
     return item.sourceType === EPaymentSheetSourceType.PETRO_CARD_WALLET
       ? 'Wallet recharge'
-      : this.formatVendorLocation(item.vendor);
+      : this.formatVendorContact(item.vendor);
   }
 
-  private formatVendorLocation(
+  /** City and state are already in the vendor name, so the line under it carries the contact. */
+  private formatVendorContact(
     vendor: IPaymentSheetItemDetailDto['vendor']
   ): string {
-    const location = [vendor?.city, vendor?.state].filter(Boolean).join(', ');
-
-    return location || '-';
+    const contact = [vendor?.contactNumber, vendor?.email]
+      .map(value => value?.trim())
+      .find(value => !!value);
+    return contact ?? '-';
   }
 
   private mapPaymentAdvice(

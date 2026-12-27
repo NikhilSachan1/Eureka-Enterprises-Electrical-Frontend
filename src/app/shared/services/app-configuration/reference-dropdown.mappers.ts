@@ -10,7 +10,7 @@ import type { IPetroCardGetResponseDto } from '@features/transport-management/pe
 import type { IVehicleGetResponseDto } from '@features/transport-management/vehicle-management/types/vehicle.dto';
 import type { IPayrollRulesVersion } from '@features/payroll-management/types/payroll.dto';
 import { IOptionDropdown } from '@shared/types';
-import { toTitleCase } from '@shared/utility';
+import { toTitleCase, withPartyLocation } from '@shared/utility';
 
 /** Initials for rich dropdown rows (company / contractor / asset). */
 export function initialsForDropdownLabel(rawLabel: string): string | undefined {
@@ -25,18 +25,13 @@ export function initialsForDropdownLabel(rawLabel: string): string | undefined {
   return t.slice(0, 2).toUpperCase();
 }
 
-/** Rich dropdown subtitle: GST (if any) + city/state for contractor & vendor lists. */
+/** Rich dropdown subtitle for contractor & vendor lists: code and GST (city/state are in the label). */
 export function buildContractorVendorDropdownSubtitle(entity: {
   code?: string | null;
   gstNumber?: string | null;
-  city?: string | null;
-  state?: string | null;
   email?: string | null;
   id: string;
 }): string {
-  const location = [entity.city?.trim(), entity.state?.trim()]
-    .filter(Boolean)
-    .join(', ');
   const gst = entity.gstNumber?.trim();
   const code = entity.code?.trim();
   const parts: string[] = [];
@@ -45,9 +40,6 @@ export function buildContractorVendorDropdownSubtitle(entity: {
   }
   if (gst) {
     parts.push(`GST ${gst}`);
-  }
-  if (location) {
-    parts.push(location);
   }
   if (parts.length > 0) {
     return parts.join(' | ');
@@ -163,11 +155,14 @@ export function toContractorDropdownOption(
 ): IOptionDropdown {
   const rawName = contractor.name?.trim() ?? '';
   return {
-    label: toTitleCase(rawName),
+    label:
+      withPartyLocation(
+        toTitleCase(rawName),
+        contractor.city,
+        contractor.state
+      ) ?? '',
     subtitle: buildContractorVendorDropdownSubtitle({
       gstNumber: contractor.gstNumber,
-      city: contractor.city,
-      state: contractor.state,
       email: contractor.email,
       id: contractor.id,
     }),
@@ -182,12 +177,11 @@ export function toVendorDropdownOption(
 ): IOptionDropdown {
   const rawName = vendor.name?.trim() ?? '';
   return {
-    label: toTitleCase(rawName),
+    label:
+      withPartyLocation(toTitleCase(rawName), vendor.city, vendor.state) ?? '',
     subtitle: buildContractorVendorDropdownSubtitle({
       code: vendor.vendorCode,
       gstNumber: vendor.gstNumber,
-      city: vendor.city,
-      state: vendor.state,
       email: vendor.email,
       id: vendor.id,
     }),

@@ -79,6 +79,8 @@ export const ProjectGetBaseResponseSchema = ProjectBaseSchema.extend({
         fullAddress: z.string().nullable(),
         email: z.string().nullable(),
         gstNumber: z.string().nullable(),
+        city: z.string().nullable().optional(),
+        state: z.string().nullable().optional(),
       }),
     })
   ),
@@ -90,6 +92,9 @@ export const ProjectGetBaseResponseSchema = ProjectBaseSchema.extend({
         email: true,
         vendorType: true,
         gstNumber: true,
+      }).extend({
+        city: z.string().nullable().optional(),
+        state: z.string().nullable().optional(),
       })
     )
     .nullable(),

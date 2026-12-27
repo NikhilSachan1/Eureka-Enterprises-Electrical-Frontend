@@ -54,7 +54,7 @@ export function resolveAdvancePaymentFileKeys(
 export function resolveAdvancePaymentVendorName(
   record: IAdvancePaymentGetBaseResponseDto
 ): string {
-  return record.vendor?.name ?? record.vendorName ?? '';
+  return formatDocParty(record.vendor) ?? record.vendorName ?? '';
 }
 
 export function resolveAdvancePaymentSiteName(
@@ -68,8 +68,7 @@ export function buildAdvancePaymentWorkspaceContext(
 ): IDocWorkspaceContextView {
   return {
     companyName: record.company?.name ?? '',
-    partyName:
-      formatDocParty(record.vendor) ?? resolveAdvancePaymentVendorName(record),
+    partyName: resolveAdvancePaymentVendorName(record),
     projectName: resolveAdvancePaymentSiteName(record),
     siteLocationSubtitle: locationSubtitle(
       record.site?.city,

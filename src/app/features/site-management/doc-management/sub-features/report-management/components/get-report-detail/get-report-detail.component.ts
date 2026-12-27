@@ -154,9 +154,8 @@ export class GetReportDetailComponent extends DrawerDetailBase {
 
   protected getReportEntityHeader(): IEntityViewDetails {
     const { contractor, vendor } = this.drawerData.report;
-    const parts = [contractor?.name, vendor?.name].filter(Boolean);
     return {
-      name: parts.length > 0 ? parts.join(' · ') : 'Report',
+      name: formatDocParties(contractor, vendor) || 'Report',
     };
   }
 }
