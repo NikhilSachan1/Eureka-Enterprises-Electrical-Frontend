@@ -396,6 +396,10 @@ export const APP_PERMISSION = {
     /** Checked by the server on `POST bank-transfers/:id/regenerate-advice`. */
     REGENERATE_ADVICE: 'financials.payment-advices.regenerate',
   },
+  /** PO breakdown / document status (the PO tracker tab reads it). */
+  DOCUMENT_STATUS: {
+    TABLE_VIEW: 'financials.document-status.view-list',
+  },
   DSR: {
     VIEW_DETAIL: 'project.dsr.view-detail',
     TABLE_VIEW: 'project.dsr.view-list',

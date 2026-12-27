@@ -46,7 +46,7 @@ export class DocIntegrationComponent {
       BANK_TRANSFER_DOC,
       GST,
       TDS,
-      UI,
+      DOCUMENT_STATUS,
     } = APP_PERMISSION;
 
     return [
@@ -55,8 +55,9 @@ export class DocIntegrationComponent {
         route: ROUTES.SITE.PROJECT.WORKSPACE_DOC.PO_TRACKER,
         label: 'PO tracker',
         icon: ICONS.COMMON.LIST,
+        // Backend permission: the same one its API (po-breakdown) checks.
         visible: this.appPermissionService.hasPermission(
-          UI.PROJECT.DOCUMENT_STATUS
+          DOCUMENT_STATUS.TABLE_VIEW
         ),
       },
       {
