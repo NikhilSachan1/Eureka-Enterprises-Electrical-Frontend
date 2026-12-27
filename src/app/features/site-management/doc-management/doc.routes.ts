@@ -16,7 +16,7 @@ const {
   PAYMENT_REQUEST_DOC,
   BOOK_PAYMENT_DOC,
   BANK_TRANSFER_DOC,
-  UI,
+  DOCUMENT_STATUS,
 } = APP_PERMISSION;
 
 /** Sales (contractor): PO tracker, PO, JMC, Report, Invoice, Bank Transfer, GST, TDS. */
@@ -28,7 +28,7 @@ const DOC_WORKSPACE_SALES_CHILDREN: Routes = [
         './sub-features/bill-management/components/get-bill/get-bill.component'
       ).then(m => m.GetBillComponent),
     canActivate: [permissionGuard],
-    data: { permissions: [UI.PROJECT.DOCUMENT_STATUS] },
+    data: { permissions: [DOCUMENT_STATUS.TABLE_VIEW] },
   },
   {
     path: WORKSPACE_DOC.PO,
@@ -88,7 +88,7 @@ const DOC_WORKSPACE_PURCHASE_CHILDREN: Routes = [
         './sub-features/bill-management/components/get-bill/get-bill.component'
       ).then(m => m.GetBillComponent),
     canActivate: [permissionGuard],
-    data: { permissions: [UI.PROJECT.DOCUMENT_STATUS] },
+    data: { permissions: [DOCUMENT_STATUS.TABLE_VIEW] },
   },
   {
     path: WORKSPACE_DOC.PO,
