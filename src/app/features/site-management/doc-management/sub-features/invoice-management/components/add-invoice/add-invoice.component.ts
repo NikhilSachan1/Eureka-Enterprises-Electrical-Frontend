@@ -26,6 +26,7 @@ import {
   ConfirmationDialogService,
 } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { selectPresetOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 import { ADD_INVOICE_FORM_CONFIG } from '../../config';
@@ -80,6 +81,9 @@ export class AddInvoiceComponent
   protected readonly onSuccess = input.required<() => void>();
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
+  /** Picks this JMC once the project's JMCs load (the bills list opens the form on a JMC). */
+  protected readonly jmcId = input<string>();
+  private presetJmcPending = true;
 
   /** GST hold applies to purchase invoices only; a sale invoice is never held. */
   protected readonly showGstHold = computed(
@@ -183,6 +187,7 @@ export class AddInvoiceComponent
         next: response => {
           const jmcOptionDropdown = this.mapJmcRecordToOption(response.records);
           this.applyJmcOptions(jmcOptionDropdown, false);
+          this.pickPresetJmc(jmcOptionDropdown);
         },
         error: error => {
           this.logger.error('Failed to load JMC dropdown', error);
@@ -213,6 +218,19 @@ export class AddInvoiceComponent
       disabled: !record.eligible,
       disabledReason: record.reason ?? undefined,
     }));
+  }
+
+  /** The first JMC load picks the preset JMC; later loads (another project) do not. */
+  private pickPresetJmc(options: IOptionDropdown[]): void {
+    if (!this.presetJmcPending) {
+      return;
+    }
+    this.presetJmcPending = false;
+    selectPresetOption(
+      this.form.formGroup.get('jmcNumber'),
+      options,
+      this.jmcId()
+    );
   }
 
   private applyJmcOptions(options: IOptionDropdown[], loading: boolean): void {

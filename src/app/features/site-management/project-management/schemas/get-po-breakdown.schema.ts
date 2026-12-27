@@ -1,3 +1,4 @@
+import { InvoicePaymentSummarySchema } from '@features/site-management/doc-management/sub-features/invoice-management/schemas/get-invoice.schema';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { FilterSchema, uuidField } from '@shared/schemas';
 import * as z from 'zod';
@@ -6,7 +7,8 @@ const { pageSize, page } = FilterSchema.shape;
 
 export const PoBreakdownGetRequestSchema = z
   .object({
-    siteId: z.array(uuidField).min(1),
+    /** Omitted: every project the user can read. */
+    siteId: z.array(uuidField).min(1).optional(),
     partyType: z.nativeEnum(EDocContext).optional(),
     page,
     pageSize,
@@ -67,6 +69,12 @@ const PoBreakdownInvoiceSchema = z.looseObject({
   invoiceDate: z.string().nullable().optional(),
   status: z.string(),
   hasUpload: z.coerce.boolean().optional(),
+  taxableAmount: z.coerce.number().optional(),
+  gstAmount: z.coerce.number().optional(),
+  gstPercentage: z.coerce.number().nullable().optional(),
+  tdsAmount: z.coerce.number().optional(),
+  tdsPercentage: z.coerce.number().nullable().optional(),
+  isGstHold: z.coerce.boolean().optional(),
   totalAmount: z.coerce.number(),
   paidTotal: z.coerce.number(),
   /** What the payment covers: taxable − TDS (GST held) / taxable + GST − TDS. */
@@ -76,6 +84,8 @@ const PoBreakdownInvoiceSchema = z.looseObject({
   remaining: z.coerce.number().optional(),
   gst: PoBreakdownInvoiceGstSchema.nullable().optional(),
   tds: PoBreakdownInvoiceTdsSchema.nullable().optional(),
+  /** Same figures as the invoice list's payment summary (null for a "No invoice" marker). */
+  paymentSummary: InvoicePaymentSummarySchema.nullable().optional(),
   bookPayments: z.array(PoBreakdownBookPaymentSchema).default([]),
   bankTransfers: z.array(PoBreakdownBankTransferSchema).default([]),
 });
@@ -125,11 +135,21 @@ export const PoBreakdownRecordSchema = z.looseObject({
   status: z.string(),
   hasUpload: z.coerce.boolean().optional(),
   isSystemGenerated: z.coerce.boolean().optional(),
+  taxableAmount: z.coerce.number().optional(),
+  gstAmount: z.coerce.number().optional(),
+  gstPercentage: z.coerce.number().nullable().optional(),
   totalAmount: z.coerce.number(),
   partyName: z.string().nullable(),
   /** The project (site) of the PO — the key for grouping a multi-site response. */
   site: z
-    .looseObject({ id: uuidField, name: z.string().nullable().optional() })
+    .looseObject({
+      id: uuidField,
+      name: z.string().nullable().optional(),
+      city: z.string().nullable().optional(),
+      state: z.string().nullable().optional(),
+      status: z.string().nullable().optional(),
+      companyName: z.string().nullable().optional(),
+    })
     .nullable()
     .optional(),
   advances: z.array(PoBreakdownAdvanceSchema).default([]),

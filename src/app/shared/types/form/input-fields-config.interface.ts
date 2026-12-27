@@ -76,7 +76,10 @@ export interface IDropdownCreateSpec {
   subtitle?: string;
   /** Default DRAWER. DIALOG opens over the current form, so it also works inside a drawer. */
   presentation?: EDropdownCreatePresentation;
-  /** DIALOG only: inputs for `component` besides the `context` the field adds. */
+  /**
+   * DIALOG: inputs for `component` besides the `context` the field adds.
+   * DRAWER: added to the drawer's DRAWER_DATA, next to `fromDropdown: true`.
+   */
   componentInputs?: Record<string, unknown>;
   /**
    * The create needs the dependent dropdown's parent value (a city needs its state): the footer

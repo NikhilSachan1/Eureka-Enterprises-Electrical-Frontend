@@ -1,20 +1,21 @@
 <form
   [formGroup]="form.formGroup"
   class="form"
+  (ngSubmit)="onDrawerSubmit()"
 >
   <app-input-field
     [formGroup]="form.formGroup"
     [inputFieldConfig]="form.fieldConfigs.projectName"
   />
 
-  @if (docContext() === EDocContext.PURCHASE) {
+  @if (side() === EDocContext.PURCHASE) {
     <app-input-field
       [formGroup]="form.formGroup"
       [inputFieldConfig]="form.fieldConfigs.vendorName"
     />
   }
 
-  @if (docContext() === EDocContext.SALES) {
+  @if (side() === EDocContext.SALES) {
     <app-input-field
       [formGroup]="form.formGroup"
       [inputFieldConfig]="form.fieldConfigs.contractorName"
@@ -87,5 +88,18 @@
 
   @if (isSystemGenerated()) {
     <app-po-terms-editor [formGroup]="form.formGroup" />
+  }
+
+  @if (inDrawer) {
+    <div class="button-container">
+      <app-button
+        [buttonConfig]="form.buttonConfigs['cancel']"
+        (onButtonClick)="onDrawerCancel()"
+      />
+      <app-button
+        [buttonConfig]="form.buttonConfigs['submit']"
+        [showButtonLoader]="isSubmitting()"
+      />
+    </div>
   }
 </form>

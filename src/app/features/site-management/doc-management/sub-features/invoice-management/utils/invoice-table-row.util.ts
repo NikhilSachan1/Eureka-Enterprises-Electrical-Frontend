@@ -79,7 +79,7 @@ export function invoiceRejectDisableReason(
 export function buildInvoiceGstAmountSuffix(
   gstPercentagePart: string,
   isGstHold: boolean | undefined | null,
-  gstStatus?: IInvoiceGetBaseResponseDto['gstStatus'],
+  gstStatus?: IInvoiceGstTagStatus,
   isSales?: boolean
 ): string {
   let holdStatus = isGstHold === false ? 'No Hold' : 'Hold';
@@ -111,6 +111,12 @@ function buildInvoiceAmountEmptyPlaceholderSegment(): IDocAmountSegment {
     value: null,
   };
 }
+
+/** Enough of the GST status to tag the GST line (the invoice list or the PO breakdown). */
+type IInvoiceGstTagStatus = Pick<
+  NonNullable<IInvoiceGetBaseResponseDto['gstStatus']>,
+  'isGstHold' | 'settlementStatus'
+> | null;
 
 function sourceInvoiceRow(
   row: IInvoiceGetBaseResponseDto
@@ -334,7 +340,7 @@ export function buildInvoiceTaxGstAmountSegments(input: {
   totalAmount: string;
   isGstHold?: boolean | null;
   /** When given, the "Hold" tag turns into Released / Received once the held GST has moved. */
-  gstStatus?: IInvoiceGetBaseResponseDto['gstStatus'];
+  gstStatus?: IInvoiceGstTagStatus;
   isSales?: boolean;
 }): IDocAmountSegment[] {
   if (input.invoiceNumber === null) {

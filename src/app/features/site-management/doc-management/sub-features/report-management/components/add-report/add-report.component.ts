@@ -26,6 +26,7 @@ import {
   ConfirmationDialogService,
 } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { selectPresetOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 import { ADD_REPORT_FORM_CONFIG } from '../../config';
@@ -79,6 +80,9 @@ export class AddReportComponent
   protected readonly onSuccess = input.required<() => void>();
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
+  /** Picks this JMC once the project's JMCs load (the bills list opens the form on a JMC). */
+  protected readonly jmcId = input<string>();
+  private presetJmcPending = true;
 
   constructor() {
     super();
@@ -168,6 +172,7 @@ export class AddReportComponent
         next: response => {
           const opts = this.mapJmcRecordsToOption(response.records);
           this.applyJmcOptions(opts, false);
+          this.pickPresetJmc(opts);
         },
         error: error => {
           this.logger.error('Failed to load JMC dropdown', error);
@@ -198,6 +203,19 @@ export class AddReportComponent
       disabled: !record.eligible,
       disabledReason: record.reason ?? undefined,
     }));
+  }
+
+  /** The first JMC load picks the preset JMC; later loads (another project) do not. */
+  private pickPresetJmc(options: IOptionDropdown[]): void {
+    if (!this.presetJmcPending) {
+      return;
+    }
+    this.presetJmcPending = false;
+    selectPresetOption(
+      this.form.formGroup.get('jmcNumber'),
+      options,
+      this.jmcId()
+    );
   }
 
   private applyJmcOptions(options: IOptionDropdown[], loading: boolean): void {

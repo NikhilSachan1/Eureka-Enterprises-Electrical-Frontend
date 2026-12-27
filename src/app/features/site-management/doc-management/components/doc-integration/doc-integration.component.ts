@@ -46,9 +46,19 @@ export class DocIntegrationComponent {
       BANK_TRANSFER_DOC,
       GST,
       TDS,
+      UI,
     } = APP_PERMISSION;
 
     return [
+      {
+        // PO tracker: one row per JMC with its next step, the place to start.
+        route: ROUTES.SITE.PROJECT.WORKSPACE_DOC.PO_TRACKER,
+        label: 'PO tracker',
+        icon: ICONS.COMMON.LIST,
+        visible: this.appPermissionService.hasPermission(
+          UI.PROJECT.DOCUMENT_STATUS
+        ),
+      },
       {
         route: ROUTES.SITE.PROJECT.WORKSPACE_DOC.PO,
         label: 'PO',

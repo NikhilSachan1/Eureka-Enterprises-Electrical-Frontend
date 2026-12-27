@@ -127,4 +127,15 @@ export enum EButtonActionType {
   VENDOR_LEDGER = 'vendorLedger',
   EDIT_PAYMENT = 'editPayment',
   APPLY_PAYROLL_RULES = 'applyPayrollRules',
+  /** Project workspace bills: the next document of a PO → JMC → report → invoice → payment row. */
+  ADD_JMC = 'addJmc',
+  ADD_REPORT = 'addReport',
+  ADD_INVOICE = 'addInvoice',
+  BOOK_PAYMENT = 'bookPayment',
+  RECORD_RECEIPT = 'recordReceipt',
+  /** Bills: the invoice's GST / TDS register steps, from the bill row. */
+  VERIFY_GST = 'verifyGst',
+  SETTLE_GST = 'settleGst',
+  RECORD_TDS_CHALLAN = 'recordTdsChallan',
+  VERIFY_TDS = 'verifyTds',
 }

@@ -62,6 +62,12 @@ export class ProjectWorkspaceDocumentStatusService {
   readonly breakdown = signal<IProjectDocumentBreakdownCell>(
     emptyDocumentBreakdownCell()
   );
+  /** Every project the user can read: for lists shown with no project picked (Bills). */
+  readonly allProjectsBreakdown = signal<IProjectDocumentBreakdownCell>(
+    emptyDocumentBreakdownCell()
+  );
+  private allProjectsLoadVersion = 0;
+  private allProjectsRequested = false;
   readonly tableBreakdownTick = signal(0);
   readonly tableBreakdownLoading = signal(false);
 
@@ -138,6 +144,62 @@ export class ProjectWorkspaceDocumentStatusService {
     return this.appPermissionService.hasPermission(
       APP_PERMISSION.UI.PROJECT.DOCUMENT_STATUS
     );
+  }
+
+  /** Loads the project's breakdown again, after a document was added or changed. */
+  refresh(): void {
+    const siteId = this.resolveWorkspaceProjectId();
+    if (!this.canViewDocumentStatus()) {
+      return;
+    }
+    if (this.allProjectsRequested) {
+      this.loadAllProjectsBreakdown();
+    }
+    if (!siteId) {
+      return;
+    }
+
+    this.loadedPrimarySiteId = undefined;
+    this.loadPrimaryBreakdownForSite(siteId);
+  }
+
+  /** Loads the breakdown of every project the user can read (kept while it reloads). */
+  loadAllProjectsBreakdown(): void {
+    if (!this.canViewDocumentStatus()) {
+      return;
+    }
+
+    this.allProjectsRequested = true;
+    const version = ++this.allProjectsLoadVersion;
+    this.allProjectsBreakdown.update(cell => ({
+      ...cell,
+      loading: true,
+      error: false,
+    }));
+
+    this.documentStatusService
+      .getPoBreakdown({ page: 1, pageSize: PO_BREAKDOWN_PAGE_SIZE })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: response => {
+          if (version === this.allProjectsLoadVersion) {
+            this.allProjectsBreakdown.set(mapBreakdownResponse(response, null));
+          }
+        },
+        error: error => {
+          if (version !== this.allProjectsLoadVersion) {
+            return;
+          }
+          this.allProjectsBreakdown.set({
+            ...emptyDocumentBreakdownCell(false),
+            error: true,
+          });
+          this.logger.error(
+            'Failed to load the document breakdown of all projects',
+            error
+          );
+        },
+      });
   }
 
   ensureBreakdownForSiteIds(siteIds: readonly string[]): void {

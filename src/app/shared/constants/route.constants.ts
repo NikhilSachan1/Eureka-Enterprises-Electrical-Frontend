@@ -182,6 +182,8 @@ export const ROUTES = {
         PROJECT_WISE: `project-wise`,
       },
       WORKSPACE_DOC: {
+        /** PO tracker: one row per JMC (PO → JMC → report → invoice → payment) with its next step. */
+        PO_TRACKER: `po-tracker`,
         PO: `po`,
         ADVANCE_PAYMENT: `advance-payment`,
         JMC: `jmc`,

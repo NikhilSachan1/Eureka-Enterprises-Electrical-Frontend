@@ -25,6 +25,7 @@ import {
   ConfirmationDialogService,
 } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { selectPresetOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { InvoiceService } from '@features/site-management/doc-management/sub-features/invoice-management/services/invoice.service';
 import {
@@ -97,6 +98,11 @@ export class AddBankTransferComponent
   protected readonly onSuccess = input.required<() => void>();
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
+  /** Picks this invoice once the project's invoices load (the bills list opens the form on one). */
+  protected readonly invoiceId = input<string>();
+  /** Sales: the received amount to start with (the invoice balance). */
+  protected readonly presetTransferAmount = input<number | null>(null);
+  private presetInvoicePending = true;
 
   protected transferAmount: number | null = null;
   private bookPaymentOptions: IOptionDropdown<IBookPaymentOptionData>[] = [];
@@ -201,6 +207,7 @@ export class AddBankTransferComponent
           invoiceNumber: null,
           bookPaymentNumber: null,
           remarks: null,
+          ...this.buildPresetTransferAmount(),
         },
         context: { docContext: this.docContext() },
       }
@@ -307,6 +314,7 @@ export class AddBankTransferComponent
         next: response => {
           const opts = this.mapInvoiceRecordToOption(response.records);
           this.applySelectOptions('invoiceNumber', opts, false);
+          this.pickPresetInvoice(opts);
         },
         error: error => {
           this.logger.error('Failed to load invoice dropdown', error);
@@ -316,6 +324,28 @@ export class AddBankTransferComponent
           this.applySelectOptions('invoiceNumber', [], false);
         },
       });
+  }
+
+  /** The first invoice load picks the preset invoice; later loads (another project) do not. */
+  private pickPresetInvoice(options: IOptionDropdown[]): void {
+    if (!this.presetInvoicePending) {
+      return;
+    }
+    this.presetInvoicePending = false;
+    selectPresetOption(
+      this.form.formGroup.get('invoiceNumber'),
+      options,
+      this.invoiceId()
+    );
+  }
+
+  private buildPresetTransferAmount(): Partial<IAddBankTransferUIFormDto> {
+    const amount = this.presetTransferAmount();
+    // A vendor transfer takes its amount from the booking it pays.
+    if (this.docContext() !== EDocContext.SALES || !amount || amount <= 0) {
+      return {};
+    }
+    return { transferAmount: amount };
   }
 
   private loadBookPaymentOptions(invoiceId: string | null | undefined): void {
