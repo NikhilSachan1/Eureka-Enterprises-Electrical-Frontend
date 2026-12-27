@@ -40,6 +40,11 @@ export {
   format24hClockTimesInTextTo12h,
 } from './date-time.util';
 export {
+  getDatePeriodRange,
+  getDatePeriodPresetRange,
+  clampDateRange,
+} from './date-period.util';
+export {
   getMediaTypeFromUrl,
   getFileExtension,
   getOfficeViewerUrl,

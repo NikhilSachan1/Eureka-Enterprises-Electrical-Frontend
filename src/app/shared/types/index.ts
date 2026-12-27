@@ -24,6 +24,7 @@ export {
   EDateIconDisplay,
   EDateSelectionMode,
   ECheckBoxAndRadioAlign,
+  EDatePeriodPreset,
 } from './form/form-input.types';
 export { EEditorToolbarOption } from './editor/editor.enum';
 export {
@@ -104,6 +105,8 @@ export type {
   IAutocompleteFieldConfig,
   IMultiSelectFieldConfig,
   IDateFieldConfig,
+  IDatePeriodViewOption,
+  IDatePeriodPresetOption,
   IPasswordFieldConfig,
   ICheckboxFieldConfig,
   IRadioFieldConfig,

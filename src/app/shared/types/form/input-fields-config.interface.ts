@@ -9,6 +9,7 @@ import {
   EDataType,
   EDateIconDisplay,
   EDateSelectionMode,
+  EDatePeriodPreset,
   EFieldSize,
   EFileMode,
   EFloatLabelVariant,
@@ -261,6 +262,24 @@ export interface IDateFieldConfig {
   rangeAutoCompleteEndWithStart?: boolean;
   /** Days that cannot be picked (e.g. holidays in the leave date picker). */
   disabledDates?: Date[];
+  /**
+   * Range only: adds Dates / Month / Year tabs and one-click presets to the calendar,
+   * so a whole month or year is picked with one click (used by list filters).
+   */
+  periodPicker?: boolean;
+}
+
+/** A Dates / Month / Year tab of the period picker. */
+export interface IDatePeriodViewOption {
+  value: ECalendarView;
+  label: string;
+  hint: string;
+}
+
+/** A one-click range button of the period picker. */
+export interface IDatePeriodPresetOption {
+  value: EDatePeriodPreset;
+  label: string;
 }
 
 export interface IPasswordFieldConfig {

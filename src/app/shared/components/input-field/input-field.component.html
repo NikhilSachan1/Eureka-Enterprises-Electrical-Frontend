@@ -480,7 +480,7 @@
           [selectionMode]="dateConfig?.selectionMode || ALL_DATE_SELECTION_MODES.Single"
           [showTime]="dateConfig?.showTime || false"
           [hourFormat]="dateConfig?.hourFormat || ALL_HOUR_FORMATS.Twelve"
-          [view]="dateConfig?.calendarView || ALL_CALENDAR_VIEWS.Date"
+          [view]="datePickerView(dateConfig)"
           [numberOfMonths]="dateConfig?.numberOfMonths || 1"
           [touchUI]="touchDatePicker"
           [appendTo]="'body'"
@@ -490,10 +490,54 @@
           [ngModel]="effectiveValue()"
           [ngModelOptions]="{ standalone: true }"
           [class]="invalidClass"
-          (ngModelChange)="onValueChange($event)"
+          (ngModelChange)="onDateModelChange($event)"
+          (onSelect)="onDatePeriodSelect($event, datePicker)"
           (onBlur)="onBlur()"
-          (onClose)="onDateRangePanelClose()"
-        />
+          (onClose)="onDatePickerClose()"
+          #datePicker
+        >
+          <ng-template #header>
+            @if (isDatePeriodPicker(dateConfig)) {
+              @let activePeriodView = datePeriodView();
+              <div class="date-period-picker">
+                <div
+                  class="date-period-picker__tabs"
+                  role="tablist"
+                >
+                  @for (option of DATE_PERIOD_VIEWS; track option.value) {
+                    <button
+                      type="button"
+                      role="tab"
+                      class="date-period-picker__tab"
+                      [class.date-period-picker__tab--active]="activePeriodView === option.value"
+                      [attr.aria-selected]="activePeriodView === option.value"
+                      (click)="setDatePeriodView(option.value)"
+                    >
+                      {{ option.label }}
+                    </button>
+                  }
+                </div>
+                <div class="date-period-picker__presets">
+                  @for (preset of DATE_PERIOD_PRESETS; track preset.value) {
+                    <button
+                      type="button"
+                      class="date-period-picker__preset"
+                      [disabled]="isDatePeriodPresetDisabled(preset.value, dateConfig)"
+                      (click)="onDatePeriodPreset(preset.value, datePicker)"
+                    >
+                      {{ preset.label }}
+                    </button>
+                  }
+                </div>
+                @for (option of DATE_PERIOD_VIEWS; track option.value) {
+                  @if (activePeriodView === option.value) {
+                    <p class="date-period-picker__hint">{{ option.hint }}</p>
+                  }
+                }
+              </div>
+            }
+          </ng-template>
+        </p-datepicker>
         @if (isDateLoading) {
           <i
             class="pi pi-spin pi-spinner input-field-date-wrapper__loader"

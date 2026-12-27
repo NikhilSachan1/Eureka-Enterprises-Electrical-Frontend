@@ -37,3 +37,7 @@ export {
   API_ERROR_TOAST_MERGE_DELAY_MS,
 } from './api-error.constants';
 export { MS_PER_DAY } from './calendar-day.constants';
+export {
+  DATE_PERIOD_VIEW_OPTIONS,
+  DATE_PERIOD_PRESET_OPTIONS,
+} from './date-period.constants';
