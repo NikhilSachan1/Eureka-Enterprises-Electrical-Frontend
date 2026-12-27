@@ -212,7 +212,7 @@ export interface IInvoiceLedgerStatementRow extends Record<string, unknown> {
   notes: string[];
   voucherType: string;
   /** Badge colour of the voucher type. */
-  voucherTone: 'bill' | 'tds' | 'payment' | 'gst' | '';
+  voucherTone: 'bill' | 'payment' | 'gst' | '';
   voucherNo: string;
   debit: number;
   credit: number;

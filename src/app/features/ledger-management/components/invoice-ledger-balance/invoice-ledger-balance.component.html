@@ -31,7 +31,9 @@
             >
               {{ figure.value | currency: currencyCode }}
             </span>
-            <span class="ledger-balance__hint">{{ figure.hint }}</span>
+            @if (figure.hint) {
+              <span class="ledger-balance__hint">{{ figure.hint }}</span>
+            }
           </div>
         </div>
       }
