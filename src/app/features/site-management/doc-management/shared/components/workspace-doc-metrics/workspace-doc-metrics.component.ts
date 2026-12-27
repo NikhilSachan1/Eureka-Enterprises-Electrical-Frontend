@@ -121,7 +121,11 @@ export class WorkspaceDocMetricsComponent {
     const groups: IMetricGroup[] = [
       {
         id: 'total',
-        title: TITLES[kind],
+        // Contractor side: the Loss tab lists advance we kept (retained), not money lost.
+        title:
+          kind === 'loss' && this.side() === EDocContext.SALES
+            ? 'Total retained'
+            : TITLES[kind],
         icon: ICONS.COMMON.FILE,
         layout: 'kpi',
         metrics: [
@@ -287,14 +291,17 @@ export class WorkspaceDocMetricsComponent {
       }
       case 'loss': {
         const loss = all?.loss;
+        const isRetained = this.side() === EDocContext.SALES;
         return [
           {
             id: 'lossAmounts',
-            title: 'Advance booked as loss',
+            title: isRetained
+              ? 'Contractor advance retained'
+              : 'Advance booked as loss',
             icon: ICONS.EXPENSE.MONEY,
             metrics: [
               {
-                label: 'Approved loss',
+                label: isRetained ? 'Approved retained' : 'Approved loss',
                 value: this.money(loss?.lossAmount),
                 subtitle: `${loss?.approved ?? 0} entries`,
               },

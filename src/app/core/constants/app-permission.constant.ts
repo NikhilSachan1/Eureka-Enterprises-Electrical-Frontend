@@ -324,6 +324,8 @@ export const APP_PERMISSION = {
     SETTLE: 'financials.advance-payments.settle',
     /** Close Balance → Refund: money the vendor paid back (saved as a bank transfer received). */
     REFUND: 'financials.advance-payments.refund',
+    /** Record Receipt: money a contractor paid against an approved contractor advance (bank received). */
+    RECEIVE: 'financials.advance-payments.receive',
     /** Close Balance → Loss, and the Loss tab actions. Reject also reverses an approved loss. */
     LOSS_ADD: 'financials.advance-payments.loss-create',
     LOSS_APPROVE: 'financials.advance-payments.loss-approve',

@@ -585,6 +585,8 @@ export const API_ROUTES = {
         ADD_WITH_PAYMENT_SHEET: 'payment-sheets/direct/bank-transfer',
         /** Vendor advance refund (bank transfer received); own permission financials.advance-payments.refund. */
         ADD_ADVANCE_REFUND: 'bank-transfers/advance-refund',
+        /** Contractor advance money received (no invoice yet); own permission financials.advance-payments.receive. */
+        ADD_ADVANCE_RECEIPT: 'bank-transfers/advance-receipt',
         EDIT: (id: string) => `bank-transfers/${id}`,
         LIST: 'bank-transfers',
         GET_BY_ID: (id: string) => `bank-transfers/${id}`,

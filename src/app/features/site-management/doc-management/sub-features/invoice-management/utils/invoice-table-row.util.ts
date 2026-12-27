@@ -3,7 +3,6 @@ import { EApprovalStatus, EDataType } from '@shared/types';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
 import { APP_CONFIG } from '@core/config';
 import { roundCurrencyAmount, transformDateFormat } from '@shared/utility';
-import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
 
 function normalizeInvoiceApprovalStatus(
@@ -406,8 +405,8 @@ export const INVOICE_ROW_ACTION_DISABLE_REASON = {
   unlockRequestRejectNotLocked:
     'Rejecting the unlock request is only available while the invoice is locked.',
   unlockRequestRejectNoPending: 'There is no pending unlock request to reject.',
-  settlePurchaseApprovedOnly:
-    'Advance settlement is only available on approved purchase invoices.',
+  settleApprovedOnly:
+    'Advance settlement is only available on approved invoices.',
   unsettleNoSettlements: 'There is no advance settlement to reverse.',
 } as const;
 
@@ -495,17 +494,11 @@ export function invoiceUnlockRequestRejectDisableReason(
   return '';
 }
 
-export function isInvoicePurchaseParty(
-  row: IInvoiceGetBaseResponseDto
-): boolean {
-  return sourceInvoiceRow(row).partyType === EDocContext.PURCHASE;
-}
-
+/** Both sides: vendor advance paid, or contractor advance received, adjusted against the invoice. */
 export function shouldDisableInvoiceSettleAdvance(
   row: IInvoiceGetBaseResponseDto
 ): boolean {
-  const source = sourceInvoiceRow(row);
-  return !isInvoicePurchaseParty(source) || !isInvoiceApproved(source);
+  return !isInvoiceApproved(sourceInvoiceRow(row));
 }
 
 export function invoiceSettleAdvanceDisableReason(
@@ -514,25 +507,19 @@ export function invoiceSettleAdvanceDisableReason(
   if (!shouldDisableInvoiceSettleAdvance(row)) {
     return '';
   }
-  return INVOICE_ROW_ACTION_DISABLE_REASON.settlePurchaseApprovedOnly;
+  return INVOICE_ROW_ACTION_DISABLE_REASON.settleApprovedOnly;
 }
 
 export function shouldDisableInvoiceUnsettleAdvance(
   row: IInvoiceGetBaseResponseDto
 ): boolean {
-  const source = sourceInvoiceRow(row);
-  return (
-    !isInvoicePurchaseParty(source) || !hasInvoiceAdvanceSettlements(source)
-  );
+  return !hasInvoiceAdvanceSettlements(sourceInvoiceRow(row));
 }
 
 export function invoiceUnsettleAdvanceDisableReason(
   row: IInvoiceGetBaseResponseDto
 ): string {
   const source = sourceInvoiceRow(row);
-  if (!isInvoicePurchaseParty(source)) {
-    return INVOICE_ROW_ACTION_DISABLE_REASON.settlePurchaseApprovedOnly;
-  }
   if (!hasInvoiceAdvanceSettlements(source)) {
     return INVOICE_ROW_ACTION_DISABLE_REASON.unsettleNoSettlements;
   }

@@ -7,6 +7,7 @@ import {
   ITableActionConfig,
 } from '@shared/types';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { IAdvanceLossGetBaseResponseDto } from '../../types/advance-loss.dto';
 import {
   advanceLossApproveDisableReason,
@@ -80,13 +81,36 @@ const ADVANCE_LOSS_TABLE_ROW_ACTIONS_CONFIG: Partial<
   },
 ];
 
-export function createAdvanceLossTableEnhancedConfig(): IEnhancedTableConfig<IAdvanceLossGetBaseResponseDto> {
+/** Sales side: the same rows are contractor advance kept (retained), so the words change. */
+const RETAINED_TEXT: Record<string, string> = {
+  lossDate: 'Retained',
+  approve: 'Approve retained',
+  reject: 'Reject retained (reverses it if approved)',
+  delete: 'Delete retained',
+};
+
+export function createAdvanceLossTableEnhancedConfig(
+  side?: EDocContext
+): IEnhancedTableConfig<IAdvanceLossGetBaseResponseDto> {
+  const isRetained = side === EDocContext.SALES;
   return {
     tableConfig: {
-      emptyMessage:
-        'No loss yet. Book one from the advance row → Close Balance → Loss.',
+      emptyMessage: isRetained
+        ? 'Nothing retained yet. Book it from the advance row → Close Balance → Retained.'
+        : 'No loss yet. Book one from the advance row → Close Balance → Loss.',
     } satisfies Partial<IDataTableConfig>,
-    headers: ADVANCE_LOSS_TABLE_HEADERS,
-    rowActions: ADVANCE_LOSS_TABLE_ROW_ACTIONS_CONFIG,
+    headers: isRetained
+      ? ADVANCE_LOSS_TABLE_HEADERS.map(header =>
+          header.field === 'lossDate'
+            ? { ...header, header: RETAINED_TEXT['lossDate'] }
+            : header
+        )
+      : ADVANCE_LOSS_TABLE_HEADERS,
+    rowActions: isRetained
+      ? ADVANCE_LOSS_TABLE_ROW_ACTIONS_CONFIG.map(action => ({
+          ...action,
+          tooltip: RETAINED_TEXT[String(action.id)] ?? action.tooltip,
+        }))
+      : ADVANCE_LOSS_TABLE_ROW_ACTIONS_CONFIG,
   };
 }

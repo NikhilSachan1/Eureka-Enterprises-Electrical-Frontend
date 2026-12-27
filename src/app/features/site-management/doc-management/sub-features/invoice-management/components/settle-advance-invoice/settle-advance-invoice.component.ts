@@ -1,3 +1,4 @@
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -121,7 +122,11 @@ export class SettleAdvanceInvoiceComponent
         items: [
           { label: 'Amount', value: meta.amount ?? 0, tone: 'booked' },
           {
-            label: 'Paid to vendor',
+            // Vendor advance: paid to the vendor. Contractor advance: received from the contractor.
+            label:
+              meta.partyType === EDocContext.SALES
+                ? 'Received from contractor'
+                : 'Paid to vendor',
             value: meta.paidAmount ?? 0,
             tone: 'paid',
           },

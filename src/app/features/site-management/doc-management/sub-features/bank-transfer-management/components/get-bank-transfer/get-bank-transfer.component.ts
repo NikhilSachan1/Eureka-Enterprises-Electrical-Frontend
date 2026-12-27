@@ -325,6 +325,18 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
     row: IBankTransfer
   ): IDocAmountSegment[] {
     if (this.docRouteContext() === EDocContext.SALES) {
+      // Contractor side: green + = received; red − = an advance refunded to the contractor.
+      if (isAdvanceRefundTransfer(row.originalRawData)) {
+        return [
+          {
+            dataType: EDataType.CURRENCY,
+            label: 'Refunded',
+            prefix: '−',
+            tone: EDocAmountTone.DEDUCTION,
+            value: row.transferAmount,
+          },
+        ];
+      }
       return [
         {
           dataType: EDataType.CURRENCY,

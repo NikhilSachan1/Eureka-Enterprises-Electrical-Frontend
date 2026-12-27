@@ -19,7 +19,7 @@ const {
   DOCUMENT_STATUS,
 } = APP_PERMISSION;
 
-/** Sales (contractor): PO tracker, PO, JMC, Report, Invoice, Bank Transfer, GST, TDS. */
+/** Sales (contractor): PO tracker, PO, Advance (money received before the invoice), JMC, Report, Invoice, Bank Transfer, GST, TDS, Retained. */
 const DOC_WORKSPACE_SALES_CHILDREN: Routes = [
   {
     path: WORKSPACE_DOC.PO_TRACKER,
@@ -38,6 +38,15 @@ const DOC_WORKSPACE_SALES_CHILDREN: Routes = [
       ).then(m => m.GetPoComponent),
     canActivate: [permissionGuard],
     data: { permissions: [PO_DOC.TABLE_VIEW] },
+  },
+  {
+    path: WORKSPACE_DOC.ADVANCE_PAYMENT,
+    loadComponent: () =>
+      import(
+        './sub-features/advance-payment-management/components/get-advance-payment/get-advance-payment.component'
+      ).then(m => m.GetAdvancePaymentComponent),
+    canActivate: [permissionGuard],
+    data: { permissions: [ADVANCE_PAYMENT_DOC.TABLE_VIEW] },
   },
   {
     path: WORKSPACE_DOC.JMC,
@@ -77,6 +86,15 @@ const DOC_WORKSPACE_SALES_CHILDREN: Routes = [
   },
   ...GST_MANAGEMENT_ROUTES,
   ...TDS_MANAGEMENT_ROUTES,
+  {
+    path: WORKSPACE_DOC.LOSS,
+    loadComponent: () =>
+      import(
+        './sub-features/advance-loss-management/components/get-advance-loss/get-advance-loss.component'
+      ).then(m => m.GetAdvanceLossComponent),
+    canActivate: [permissionGuard],
+    data: { permissions: [ADVANCE_PAYMENT_DOC.TABLE_VIEW] },
+  },
 ];
 
 /** Purchase (vendor): same as sales + Advance Payment, Payment Request, and Book Payment. */

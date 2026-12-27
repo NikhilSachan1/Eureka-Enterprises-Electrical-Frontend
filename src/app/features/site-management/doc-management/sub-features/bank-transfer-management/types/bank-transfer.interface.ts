@@ -30,4 +30,6 @@ export interface IBookPaymentOptionData {
 export interface IBankTransferDirectionSource {
   partyType: EDocContext;
   direction?: string | null;
+  /** Set on advance refunds (both sides) and contractor advance receipts. */
+  advancePaymentId?: string | null;
 }

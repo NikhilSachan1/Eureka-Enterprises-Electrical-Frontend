@@ -14,9 +14,13 @@ import { EAdvanceClosureType } from '../../types/advance-payment.enum';
 const isRefund = (type: unknown): boolean =>
   type === EAdvanceClosureType.REFUND;
 
-/** `closureOptions`: Refund / Loss, limited to what the user is allowed to record. */
+/**
+ * `closureOptions`: Refund / Loss (Retained on a contractor advance), limited to what the user is
+ * allowed to record. `isContractor`: the refund goes out of our account instead of coming in.
+ */
 const closeAdvanceBalanceFormFieldsConfig = (
-  closureOptions: IOptionDropdown[]
+  closureOptions: IOptionDropdown[],
+  isContractor: boolean
 ): IFormInputFieldsConfig<ICloseAdvanceBalanceUIFormDto> => ({
   closureType: {
     fieldType: EDataType.SELECT,
@@ -69,7 +73,7 @@ const closeAdvanceBalanceFormFieldsConfig = (
     fieldType: EDataType.SELECT,
     id: 'receivedInAccount',
     fieldName: 'receivedInAccount',
-    label: 'Received In Account',
+    label: isContractor ? 'Paid From Account' : 'Received In Account',
     selectConfig: {
       dynamicDropdown: {
         moduleName: MODULE_NAMES.COMPANY_BANK_ACCOUNT,
@@ -117,7 +121,8 @@ const closeAdvanceBalanceFormFieldsConfig = (
 });
 
 export const getCloseAdvanceBalanceFormConfig = (
-  closureOptions: IOptionDropdown[]
+  closureOptions: IOptionDropdown[],
+  isContractor = false
 ): IFormConfig<ICloseAdvanceBalanceUIFormDto> => ({
-  fields: closeAdvanceBalanceFormFieldsConfig(closureOptions),
+  fields: closeAdvanceBalanceFormFieldsConfig(closureOptions, isContractor),
 });

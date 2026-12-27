@@ -18,14 +18,33 @@ export function bankTransferDirectionOf(
     : EBankTransferDirection.PAID;
 }
 
-/** Vendor side, money in: an advance the vendor paid back. */
+/**
+ * An advance refund: money the other way for the side — vendor side money in (the vendor paid an
+ * advance back), contractor side money out (we gave a contractor's advance back).
+ */
 export function isAdvanceRefundTransfer(
   row: IBankTransferDirectionSource
 ): boolean {
+  const direction = bankTransferDirectionOf(row);
+  return row.partyType === EDocContext.PURCHASE
+    ? direction === EBankTransferDirection.RECEIVED
+    : direction === EBankTransferDirection.PAID;
+}
+
+/** Contractor side, money in against an advance (Record Receipt), no invoice behind it. */
+export function isContractorAdvanceReceiptTransfer(
+  row: IBankTransferDirectionSource
+): boolean {
   return (
-    row.partyType === EDocContext.PURCHASE &&
-    bankTransferDirectionOf(row) === EBankTransferDirection.RECEIVED
+    row.partyType === EDocContext.SALES &&
+    bankTransferDirectionOf(row) === EBankTransferDirection.RECEIVED &&
+    Boolean(row.advancePaymentId)
   );
+}
+
+/** Money in for us: a client receipt, or a vendor refund. */
+export function isMoneyInTransfer(row: IBankTransferDirectionSource): boolean {
+  return bankTransferDirectionOf(row) === EBankTransferDirection.RECEIVED;
 }
 
 export function bankTransferDirectionLabel(

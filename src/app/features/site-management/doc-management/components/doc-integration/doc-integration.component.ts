@@ -68,13 +68,13 @@ export class DocIntegrationComponent {
       },
       {
         route: ROUTES.SITE.PROJECT.WORKSPACE_DOC.ADVANCE_PAYMENT,
-        label: 'Advance Payment',
+        // Purchase: paid to the vendor before the invoice. Sales: received from the contractor.
+        label:
+          ctx === EDocContext.SALES ? 'Advance Received' : 'Advance Payment',
         icon: ICONS.PAYROLL.WALLET,
-        visible:
-          ctx === EDocContext.PURCHASE &&
-          this.appPermissionService.hasPermission(
-            ADVANCE_PAYMENT_DOC.TABLE_VIEW
-          ),
+        visible: this.appPermissionService.hasPermission(
+          ADVANCE_PAYMENT_DOC.TABLE_VIEW
+        ),
       },
       {
         route: ROUTES.SITE.PROJECT.WORKSPACE_DOC.JMC,
@@ -135,15 +135,14 @@ export class DocIntegrationComponent {
         visible: this.appPermissionService.hasPermission(TDS.TABLE_VIEW),
       },
       {
-        // Money that will not come back, from any document (today: vendor advance balances).
+        // Purchase: vendor advance that will not come back (loss).
+        // Sales: contractor advance we keep instead of refunding (retained, money in).
         route: ROUTES.SITE.PROJECT.WORKSPACE_DOC.LOSS,
-        label: 'Loss',
+        label: ctx === EDocContext.SALES ? 'Retained' : 'Loss',
         icon: ICONS.COMMON.ARROW_DOWN,
-        visible:
-          ctx === EDocContext.PURCHASE &&
-          this.appPermissionService.hasPermission(
-            ADVANCE_PAYMENT_DOC.TABLE_VIEW
-          ),
+        visible: this.appPermissionService.hasPermission(
+          ADVANCE_PAYMENT_DOC.TABLE_VIEW
+        ),
       },
     ];
   });

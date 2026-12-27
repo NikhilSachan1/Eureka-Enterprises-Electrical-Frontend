@@ -19,6 +19,8 @@ import {
   RejectAdvancePaymentResponseSchema,
   AddAdvanceRefundRequestSchema,
   AddAdvanceRefundResponseSchema,
+  AddAdvanceReceiptRequestSchema,
+  AddAdvanceReceiptResponseSchema,
 } from '../schemas';
 import {
   IAddAdvancePaymentFormDto,
@@ -37,6 +39,8 @@ import {
   IRejectAdvancePaymentResponseDto,
   IAddAdvanceRefundFormDto,
   IAddAdvanceRefundResponseDto,
+  IAddAdvanceReceiptFormDto,
+  IAddAdvanceReceiptResponseDto,
 } from '../types/advance-payment.dto';
 
 @Injectable({
@@ -327,7 +331,10 @@ export class AdvancePaymentService {
       );
   }
 
-  /** Vendor refund of an advance: saved as a bank transfer received (vendor side), final on save. */
+  /**
+   * Refund of an advance, final on save: vendor → a bank transfer received; contractor → a bank
+   * transfer paid back to the contractor.
+   */
   addAdvanceRefund(
     formData: IAddAdvanceRefundFormDto
   ): Observable<IAddAdvanceRefundResponseDto> {
@@ -354,6 +361,39 @@ export class AdvancePaymentService {
             );
           } else {
             this.logger.logUserAction('Add Advance Refund Error', error);
+          }
+          return throwError(() => error);
+        })
+      );
+  }
+
+  /** Contractor advance money received (bank received, linked to the advance), final on save. */
+  addAdvanceReceipt(
+    formData: IAddAdvanceReceiptFormDto
+  ): Observable<IAddAdvanceReceiptResponseDto> {
+    this.logger.logUserAction('Add Advance Receipt');
+
+    return this.apiService
+      .postValidated(
+        API_ROUTES.SITE.DOCUMENT.BANK_TRANSFER.ADD_ADVANCE_RECEIPT,
+        {
+          response: AddAdvanceReceiptResponseSchema,
+          request: AddAdvanceReceiptRequestSchema,
+        },
+        formData
+      )
+      .pipe(
+        tap((response: IAddAdvanceReceiptResponseDto) => {
+          this.logger.logUserAction('Add Advance Receipt Response', response);
+        }),
+        catchError(error => {
+          if (error?.name === 'ZodError') {
+            this.logger.logDtoValidationErrors(
+              'Add Advance Receipt Error',
+              error
+            );
+          } else {
+            this.logger.logUserAction('Add Advance Receipt Error', error);
           }
           return throwError(() => error);
         })

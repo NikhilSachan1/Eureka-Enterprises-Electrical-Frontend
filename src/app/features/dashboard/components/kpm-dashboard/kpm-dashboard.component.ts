@@ -71,6 +71,9 @@ const DOCUMENT_GAP_ICONS: Record<string, string> = {
   'advance-not-paid': ICONS.BANK.ACCOUNT,
   'advance-invoice-not-adjusted': ICONS.EXPENSE.MONEY,
   'advance-not-settled': ICONS.EXPENSE.MONEY,
+  'contractor-advance-not-received': ICONS.BANK.ACCOUNT,
+  'contractor-advance-invoice-not-adjusted': ICONS.EXPENSE.MONEY,
+  'contractor-advance-not-settled': ICONS.EXPENSE.MONEY,
   'gst-not-verified': ICONS.PAYMENT.VERIFY,
   'gst-release-pending': ICONS.PAYMENT.TAX,
   'gst-release-not-transferred': ICONS.BANK.ACCOUNT,
@@ -1007,7 +1010,7 @@ export class KpmDashboardComponent implements OnInit {
       .map(option => ({
         stage: option.value,
         label: option.label,
-        icon: option.icon || ICONS.COMMON.FILE,
+        icon: option.icon ?? ICONS.COMMON.FILE,
       }));
     const source = fromConfig.length
       ? fromConfig

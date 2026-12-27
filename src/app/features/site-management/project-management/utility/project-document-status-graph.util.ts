@@ -608,7 +608,8 @@ function appendAdvanceBranch(
       nodes,
       paymentNodeId,
       createNode(EDocChainStage.BANK_TRANSFER, EDocChainNodeState.DONE, ctx, {
-        docNumber: advance.utrNumber ?? 'Transferred',
+        docNumber:
+          advance.utrNumber ?? (ctx.isSales ? 'Received' : 'Transferred'),
         docDate: advance.lastPaidAt,
         amount: positiveAmount(advance.paidAmount),
       })

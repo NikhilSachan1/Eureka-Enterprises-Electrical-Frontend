@@ -7,6 +7,7 @@ import {
 } from '@shared/schemas';
 import { makeFieldsNullable, transformDateFormat } from '@shared/utility';
 import * as z from 'zod';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 const { pageSize, page, search } = FilterSchema.shape;
 
@@ -19,6 +20,9 @@ export const AdvanceLossGetRequestSchema = z
   .object({
     projectName: uuidField.nullable().optional(),
     companyName: z.array(uuidField).nullable().optional(),
+    /** The tab's side: PURCHASE = vendor loss, SALE = contractor advance retained. */
+    docType: z.enum(EDocContext).optional(),
+    contractorName: z.array(uuidField).nullable().optional(),
     vendorName: z.array(uuidField).nullable().optional(),
     approvalStatus: z.array(z.string()).nullable().optional(),
     poNumber: z.string().nullable().optional(),
@@ -30,6 +34,8 @@ export const AdvanceLossGetRequestSchema = z
   .transform(data => ({
     siteId: data.projectName ? [data.projectName] : undefined,
     companyId: data.companyName?.length ? data.companyName : undefined,
+    partyType: data.docType,
+    contractorId: data.contractorName?.length ? data.contractorName : undefined,
     vendorId: data.vendorName?.length ? data.vendorName : undefined,
     approvalStatus: data.approvalStatus?.length
       ? data.approvalStatus
@@ -56,6 +62,9 @@ const PartySchema = z.looseObject({
 export const AdvanceLossGetBaseResponseSchema = z.looseObject({
   id: uuidField,
   advancePaymentId: uuidField,
+  /** PURCHASE: vendor loss. SALE: contractor advance retained. */
+  partyType: z.enum(EDocContext).optional(),
+  contractorId: uuidField.nullable().optional(),
   poId: uuidField.nullable().optional(),
   siteId: uuidField.nullable().optional(),
   vendorId: uuidField.nullable().optional(),
@@ -91,6 +100,7 @@ export const AdvanceLossGetBaseResponseSchema = z.looseObject({
   site: PartySchema.nullable().optional(),
   company: PartySchema.nullable().optional(),
   vendor: PartySchema.nullable().optional(),
+  contractor: PartySchema.nullable().optional(),
 });
 
 export const AdvanceLossGetResponseSchema = z.looseObject({

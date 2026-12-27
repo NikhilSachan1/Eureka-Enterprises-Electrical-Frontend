@@ -6,6 +6,7 @@ import { ADVANCE_LOSS_ROW_ACTION_DISABLE_REASON } from '../constants';
 import { IAdvanceLossGetBaseResponseDto } from '../types/advance-loss.dto';
 import { IAdvanceLoss } from '../types/advance-loss.interface';
 import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 const statusOf = (row: IAdvanceLossGetBaseResponseDto): string =>
   (row.approvalStatus ?? '').trim().toUpperCase();
@@ -15,7 +16,7 @@ function workspaceContextOf(
 ): IDocWorkspaceContextView {
   return {
     companyName: row.company?.name ?? '',
-    partyName: formatDocParty(row.vendor) ?? '',
+    partyName: formatDocParty(row.vendor ?? row.contractor) ?? '',
     projectName: row.site?.name ?? '',
     siteLocationSubtitle: [row.site?.city, row.site?.state]
       .filter((part): part is string => Boolean(part?.trim()))
@@ -26,6 +27,8 @@ function workspaceContextOf(
 export function mapAdvanceLossRow(
   row: IAdvanceLossGetBaseResponseDto
 ): IAdvanceLoss {
+  // Contractor side: advance we kept, money in. Vendor side: money gone.
+  const isRetained = row.partyType === EDocContext.SALES;
   return {
     id: row.id,
     docWorkspaceContext: workspaceContextOf(row),
@@ -38,9 +41,8 @@ export function mapAdvanceLossRow(
     amountSegments: [
       {
         dataType: EDataType.CURRENCY,
-        label: 'Loss',
-        // Money gone: shown like a deduction.
-        tone: EDocAmountTone.DEDUCTION,
+        label: isRetained ? 'Retained' : 'Loss',
+        tone: isRetained ? EDocAmountTone.PAID : EDocAmountTone.DEDUCTION,
         value: Number(row.amount),
       },
     ],

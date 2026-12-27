@@ -96,9 +96,17 @@ export const STATUS_MAP: Record<string, IStatusEntry> = {
     icon: ICONS.COMMON.UNDO,
     severity: 'warning',
   },
+  /** Record a contractor advance receipt. Matches action id `recordAdvanceReceipt` → key `recordadvancereceipt`. */
+  recordadvancereceipt: {
+    icon: ICONS.BANK.ACCOUNT,
+    severity: 'success',
+  },
   /** Advance closure type chips. */
   refund: { icon: ICONS.BANK.ACCOUNT, severity: 'success' },
   loss: { icon: ICONS.COMMON.ARROW_DOWN, severity: 'danger' },
+  /** Contractor advance kept instead of refunded: money in. */
+  retained: { icon: ICONS.PAYROLL.WALLET, severity: 'success' },
+  'advance receipt': { icon: ICONS.BANK.ACCOUNT, severity: 'success' },
   /** Bank transfer direction: money out (paid) / money in (received). */
   debit: { icon: ICONS.COMMON.ARROW_UP, severity: 'danger' },
   credit: { icon: ICONS.COMMON.ARROW_DOWN, severity: 'success' },

@@ -152,6 +152,12 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       netReceivableAmount: z.number(),
       totalPaymentReceived: z.number(),
       advanceAdjustedAmount: z.number(),
+      /** Contractor advance received in bank, not yet adjusted against an invoice. */
+      advanceUnadjustedAmount: z.number().default(0),
+      /** Contractor advance balances we paid back (refunds paid from bank). */
+      advanceRefundedAmount: z.number().default(0),
+      /** Contractor advance balances we kept (retained, approved). */
+      advanceRetainedAmount: z.number().default(0),
       outstandingReceivableAmount: z.number(),
     }),
     purchasePaymentSummary: z.looseObject({
@@ -176,10 +182,14 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
   profitabilitySummary: z.looseObject({
     basis: z.string(),
     moneyIn: z.looseObject({
-      /** Received in bank from the contractor, GST included. */
+      /** Received in bank from the contractor against invoices, GST included (advance receipts not). */
       bankReceived: z.number(),
       /** TDS the contractor deducted on our invoices — our credit in Form 26AS. */
       contractorTds: z.number(),
+      /** Contractor advance adjusted against our invoices: money in once adjusted. */
+      contractorAdvanceAdjusted: z.number().default(0),
+      /** Contractor advance we kept (retained, approved): money in. */
+      contractorAdvanceRetained: z.number().default(0),
       total: z.number(),
     }),
     costs: z.looseObject({
@@ -243,6 +253,27 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
         adjustedAmount: 0,
         refundedAmount: 0,
         lossAmount: 0,
+        advanceAmount: 0,
+        advanceCount: 0,
+      }),
+    /**
+     * Where the contractor advance received in bank stands: received − adjusted − refunded −
+     * retained = open. Open advance is not money in until adjusted or retained.
+     */
+    contractorAdvance: z
+      .looseObject({
+        receivedAmount: z.number(),
+        adjustedAmount: z.number(),
+        refundedAmount: z.number(),
+        retainedAmount: z.number(),
+        advanceAmount: z.number(),
+        advanceCount: z.number(),
+      })
+      .default({
+        receivedAmount: 0,
+        adjustedAmount: 0,
+        refundedAmount: 0,
+        retainedAmount: 0,
         advanceAmount: 0,
         advanceCount: 0,
       }),

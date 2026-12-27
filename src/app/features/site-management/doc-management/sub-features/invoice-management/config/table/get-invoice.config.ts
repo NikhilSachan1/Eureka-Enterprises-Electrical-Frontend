@@ -25,7 +25,6 @@ import {
   invoiceUnlockRequestDisableReason,
   invoiceUnlockRequestRejectDisableReason,
   invoiceUnsettleAdvanceDisableReason,
-  isInvoicePurchaseParty,
   shouldDisableInvoiceApprove,
   shouldDisableInvoiceEditOrDelete,
   shouldDisableInvoiceReject,
@@ -176,7 +175,6 @@ const buildInvoiceTableRowActionsConfig = (
   {
     id: EButtonActionType.SETTLE_ADVANCE,
     tooltip: 'Settle advance',
-    hideWhen: (row: IInvoiceGetBaseResponseDto) => !isInvoicePurchaseParty(row),
     disableWhen: shouldDisableInvoiceSettleAdvance,
     disableReason: invoiceSettleAdvanceDisableReason,
     permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.SETTLE],
@@ -184,7 +182,6 @@ const buildInvoiceTableRowActionsConfig = (
   {
     id: EButtonActionType.UNSETTLE_ADVANCE,
     tooltip: 'Reverse advance settlement',
-    hideWhen: (row: IInvoiceGetBaseResponseDto) => !isInvoicePurchaseParty(row),
     disableWhen: shouldDisableInvoiceUnsettleAdvance,
     disableReason: invoiceUnsettleAdvanceDisableReason,
     permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.SETTLE],

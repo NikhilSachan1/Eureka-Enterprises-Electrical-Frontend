@@ -14,8 +14,8 @@
       <li class="closure-item">
         <div class="closure-item__main">
           <div class="closure-item__tags">
-            <app-status-tag [value]="closureTypeLabel(closure.type)" />
-            <!-- A refund is a bank transfer received, final on save; only a loss has approval. -->
+            <app-status-tag [value]="closureTypeLabel(closure.type, side())" />
+            <!-- A refund is a bank transfer, final on save; only a loss / retained amount has approval. -->
             @if (closure.type === EAdvanceClosureType.LOSS) {
               <app-status-tag [value]="closure.approvalStatus" />
             }

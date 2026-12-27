@@ -20,4 +20,6 @@ export const BANK_TRANSFER_DIRECTION_OPTIONS: IOptionDropdown[] = [
 
 export const BANK_TRANSFER_REFUND_DISABLE_REASON = {
   edit: 'An advance refund cannot be edited. Unlock and delete it, then record it again from Advance Payment → Close Balance.',
+  editReceipt:
+    'A contractor advance receipt cannot be edited here. Unlock and delete it, then record it again from Advance Received → Record Receipt.',
 } as const;

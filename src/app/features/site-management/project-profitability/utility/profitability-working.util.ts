@@ -305,6 +305,26 @@ function moneyInWorking(
           amount: moneyIn.contractorTds,
           status: 'in',
         },
+        ...(moneyIn.contractorAdvanceAdjusted
+          ? [
+              {
+                op: '+' as const,
+                label: 'Contractor advance adjusted in invoices',
+                amount: moneyIn.contractorAdvanceAdjusted,
+                status: 'in' as const,
+              },
+            ]
+          : []),
+        ...(moneyIn.contractorAdvanceRetained
+          ? [
+              {
+                op: '+' as const,
+                label: 'Contractor advance retained',
+                amount: moneyIn.contractorAdvanceRetained,
+                status: 'in' as const,
+              },
+            ]
+          : []),
         {
           op: '=',
           label: 'Money in',

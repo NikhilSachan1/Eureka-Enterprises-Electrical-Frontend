@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { APP_CONFIG } from '@core/config';
@@ -74,10 +75,15 @@ export class GetAdvanceLossComponent implements OnInit {
   private readonly paramsBuilder = inject(TableServerSideParamsBuilderService);
   private readonly advanceLossService = inject(AdvanceLossService);
   private readonly workspaceContext = inject(ProjectWorkspaceContextService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly APP_CONFIG = APP_CONFIG;
   protected readonly EDocContext = EDocContext;
   protected readonly searchTerm = signal<string>('');
+  /** PURCHASE: vendor advance lost. SALE: contractor advance retained. */
+  protected readonly docRouteContext = signal<EDocContext>(
+    EDocContext.PURCHASE
+  );
   protected readonly pageHeaderConfig = computed(
     (): IPageHeaderConfig => ({
       title: '',
@@ -105,8 +111,14 @@ export class GetAdvanceLossComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const docContext = this.route.parent?.snapshot.data['docContext'] as
+      | EDocContext
+      | undefined;
+    if (docContext) {
+      this.docRouteContext.set(docContext);
+    }
     this.table = this.dataTableService.createTable(
-      createAdvanceLossTableEnhancedConfig()
+      createAdvanceLossTableEnhancedConfig(this.docRouteContext())
     );
 
     this.loadTrigger$
@@ -156,6 +168,8 @@ export class GetAdvanceLossComponent implements OnInit {
     return {
       ...workspaceFilters,
       ...base,
+      // Only this side's rows: vendor loss and contractor retained share the table.
+      docType: this.docRouteContext(),
       ...(workspaceSearch ? { poNumber: workspaceSearch } : {}),
       ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
     };
@@ -227,7 +241,11 @@ export class GetAdvanceLossComponent implements OnInit {
         },
       ],
       entity: {
-        name: formatDocParty(row.vendor) ?? 'Advance loss',
+        name:
+          formatDocParty(row.vendor ?? row.contractor) ??
+          (row.partyType === EDocContext.SALES
+            ? 'Advance retained'
+            : 'Advance loss'),
         subtitle: row.advance?.advanceNumber ?? row.id,
       },
     };

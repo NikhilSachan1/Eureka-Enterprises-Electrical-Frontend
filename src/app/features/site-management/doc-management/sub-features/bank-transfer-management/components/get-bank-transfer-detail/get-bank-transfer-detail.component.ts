@@ -32,7 +32,7 @@ import { mapPaidFromAccountToBankDetails } from '@shared/utility';
 import { getBankTransferTypeLabel } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
 import {
   bankTransferDirectionLabel,
-  isAdvanceRefundTransfer,
+  isMoneyInTransfer,
 } from '../../utils/bank-transfer-direction.util';
 import { formatDocParties } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
@@ -92,10 +92,9 @@ export class GetBankTransferDetailComponent extends DrawerDetailBase {
     record: IBankTransferDetailGetResponseDto
   ): IDataViewDetailsWithEntity {
     const invoiceRef = invoiceRefForBankTransfer(record);
-    const isSales = record.partyType === EDocContext.SALES;
-    // Vendor side, money in: the vendor paid an advance back.
-    const isRefund = isAdvanceRefundTransfer(record);
-    const isMoneyIn = isSales || isRefund;
+    // Money in: a client receipt (incl. a contractor advance receipt) or a vendor's advance refund.
+    // A refund to a contractor is money out.
+    const isMoneyIn = isMoneyInTransfer(record);
 
     const entryData: IDataViewDetails['entryData'] = [
       {

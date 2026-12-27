@@ -29,21 +29,27 @@ import {
 import { AdvanceLossService } from '@features/site-management/doc-management/sub-features/advance-loss-management/services/advance-loss.service';
 import { getCloseAdvanceBalanceFormConfig } from '../../config/form/close-advance-balance.config';
 import {
-  ADVANCE_CLOSE_MESSAGES,
-  ADVANCE_CLOSURE_TYPE_OPTIONS,
-} from '../../constants/advance-closure.constants';
+  ADVANCE_SIDE_CLOSURE_OPTIONS,
+  ADVANCE_SIDE_TEXT,
+  advanceSideOf,
+} from '../../constants/advance-side.constants';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { AppPermissionService } from '@core/services';
 import { APP_PERMISSION } from '@core/constants';
 import { AdvancePaymentService } from '../../services/advance-payment.service';
 import { IAdvancePaymentGetBaseResponseDto } from '../../types/advance-payment.dto';
-import { ICloseAdvanceBalanceUIFormDto } from '../../types/advance-payment.interface';
+import {
+  IAdvanceSideText,
+  ICloseAdvanceBalanceUIFormDto,
+} from '../../types/advance-payment.interface';
 import { EAdvanceClosureType } from '../../types/advance-payment.enum';
 import { findPendingAdvanceLoss } from '../../utils/advance-payment-table-row.util';
 
 /**
  * Close an advance's open balance, opened from the advance's "Close Balance" row action.
- * Refund: saved as a bank transfer received (vendor side), final on save.
- * Loss: saved as pending; approved in the workspace Loss tab (after TDS Summary).
+ * Refund: a bank transfer the other way — received from the vendor / paid back to the contractor —
+ * final on save.
+ * Loss (vendor) / Retained (contractor): saved as pending; approved in the workspace Loss / Retained tab.
  * The amount starts at, and is capped by, what can still be closed.
  */
 @Component({
@@ -82,6 +88,11 @@ export class CloseAdvanceBalanceComponent
       this.selectedRecord()?.[0]
   );
 
+  protected readonly sideText = computed(
+    (): IAdvanceSideText =>
+      ADVANCE_SIDE_TEXT[advanceSideOf(this.advance()?.partyType)]
+  );
+
   protected readonly isRefund = computed(
     (): boolean =>
       this.trackedInputs()?.['closureType']?.() === EAdvanceClosureType.REFUND
@@ -92,13 +103,14 @@ export class CloseAdvanceBalanceComponent
     if (!advance) {
       return [];
     }
+    const text = this.sideText();
     return [
       {
         title: `Advance ${advance.advanceNumber ?? ''}`.trim(),
         items: [
           { label: 'Amount', value: advance.amount, tone: 'total' },
           {
-            label: 'Paid to vendor',
+            label: text.moved,
             value: advance.paidAmount ?? 0,
             tone: 'booked',
           },
@@ -108,7 +120,7 @@ export class CloseAdvanceBalanceComponent
             tone: 'paid',
           },
           {
-            label: 'Refund / Loss (incl. pending loss)',
+            label: `Refund / ${text.lossShort} (incl. pending)`,
             value:
               Number(advance.recoveredAmount ?? 0) +
               Number(advance.pendingLossAmount ?? 0),
@@ -143,12 +155,15 @@ export class CloseAdvanceBalanceComponent
         APP_PERMISSION.ADVANCE_PAYMENT_DOC.LOSS_ADD
       ),
     };
-    const closureOptions = ADVANCE_CLOSURE_TYPE_OPTIONS.filter(
-      option => allowed[option.value as EAdvanceClosureType]
-    );
+    const closureOptions = ADVANCE_SIDE_CLOSURE_OPTIONS[
+      advanceSideOf(advance.partyType)
+    ].filter(option => allowed[option.value as EAdvanceClosureType]);
 
     this.form = this.formService.createForm<ICloseAdvanceBalanceUIFormDto>(
-      getCloseAdvanceBalanceFormConfig(closureOptions),
+      getCloseAdvanceBalanceFormConfig(
+        closureOptions,
+        advanceSideOf(advance.partyType) === EDocContext.SALES
+      ),
       {
         destroyRef: this.destroyRef,
         defaultValues: {
@@ -179,7 +194,7 @@ export class CloseAdvanceBalanceComponent
     const advance = this.advance();
     // One loss waits for approval at a time; a refund is still allowed.
     if (!this.isRefund() && advance && findPendingAdvanceLoss(advance)) {
-      this.notificationService.error(ADVANCE_CLOSE_MESSAGES.lossPending);
+      this.notificationService.error(this.sideText().lossPendingMessage);
       return;
     }
     super.onSubmit();
@@ -189,12 +204,13 @@ export class CloseAdvanceBalanceComponent
     const formData = this.form.getData();
     const files = formData.proofAttachment as File[] | undefined;
     const isRefund = formData.closureType === EAdvanceClosureType.REFUND;
+    const text = this.sideText();
 
     this.loadingService.show({
-      title: isRefund ? 'Recording refund' : 'Recording loss',
-      message: isRefund
-        ? 'Please wait while we record the refund as a bank transfer received.'
-        : 'Please wait while we record the loss. It will wait for approval.',
+      title: isRefund
+        ? 'Recording refund'
+        : `Recording ${text.lossShort.toLowerCase()}`,
+      message: isRefund ? text.refundLoading : text.lossLoading,
     });
     this.form.disable();
 
@@ -223,7 +239,7 @@ export class CloseAdvanceBalanceComponent
           this.notificationService.error(
             isRefund
               ? 'Could not record the refund. Please try again.'
-              : 'Could not record the loss. Please try again.'
+              : text.lossError
           );
         },
       });
