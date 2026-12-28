@@ -5,8 +5,11 @@ import { EInvoiceLedgerStatementKind } from '../types/invoice-ledger.enum';
 export const InvoiceLedgerStatementAgainstSchema = z.looseObject({
   ref: z.string().nullable(),
   amount: z.coerce.number(),
-  /** The PO the transfer was made against. */
+  /** The PO the transfer (or the TDS) was made against. */
   po: z.string().nullable().optional(),
+  /** TDS journal: the bill's basic value and TDS rate. */
+  basic: z.coerce.number().nullable().optional(),
+  tdsPercentage: z.coerce.number().nullable().optional(),
 });
 
 /** Where an entry belongs: project (site) and client company. */
@@ -29,6 +32,8 @@ export const InvoiceLedgerStatementInfoSchema =
     poNumber: z.string().nullable().optional(),
     bank: z.string().nullable().optional(),
     against: z.array(InvoiceLedgerStatementAgainstSchema).optional(),
+    /** TDS journal: every bill's TDS in it was released (challan deposited). */
+    released: z.boolean().nullable().optional(),
     /** Payment / GST voucher: every PO it was paid against. */
     poNumbers: z.array(z.string()).nullable().optional(),
     /** Payment / GST voucher: every project whose bills it paid. */
@@ -42,7 +47,7 @@ export const InvoiceLedgerStatementEntrySchema = z.looseObject({
   party: z.string().nullable(),
   /** Adds to what is owed (a bill's gross value). */
   amountIn: z.number(),
-  /** Settles it (payment / receipt, GST transfer). */
+  /** Settles it (TDS, payment / receipt, GST transfer). */
   amountOut: z.number(),
   /** After this line; positive = still owed. */
   balance: z.number(),

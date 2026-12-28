@@ -1,0 +1,93 @@
+<ng-template
+  #docWorkspaceContext
+  let-row
+>
+  @if (row.docWorkspaceContext) {
+    <app-doc-workspace-context [view]="row.docWorkspaceContext" />
+  }
+</ng-template>
+
+<!-- TDS amount with its rate underneath. -->
+<ng-template
+  #tdsAmount
+  let-row
+  let-column="column"
+>
+  <div class="tds-cell">
+    <span class="tds-cell__amount">{{ row.tdsAmount | currency: column.currencyFormat }}</span>
+    @if (row.tdsAmountNote) {
+      <small class="tds-cell__note">({{ row.tdsAmountNote }})</small>
+    }
+  </div>
+</ng-template>
+
+<!-- Challan deposit date and UTR; a dash until deposited. -->
+<ng-template
+  #tdsChallan
+  let-row
+>
+  @if (row.depositedOn) {
+    <div class="tds-cell">
+      <span class="whitespace-nowrap">{{ row.depositedOn | date: dateFormat }}</span>
+      @if (row.challanUtr) {
+        <small class="tds-cell__note">UTR {{ row.challanUtr }}</small>
+      }
+    </div>
+  } @else {
+    <span class="text-content-secondary">—</span>
+  }
+</ng-template>
+
+<!-- 26Q / 26AS verification date; a dash until verified. -->
+<ng-template
+  #tdsVerified
+  let-row
+>
+  @if (row.verifiedAt) {
+    <span class="whitespace-nowrap">{{ row.verifiedAt | date: dateFormat }}</span>
+  } @else {
+    <span class="text-content-secondary">—</span>
+  }
+</ng-template>
+
+<div class="search-filter-wrapper">
+  <app-search-filter
+    [limitDatesToFinancialYear]="true"
+    [tableRef]="dataTable.dt()"
+    [searchFilterConfig]="searchFilterConfig"
+  />
+</div>
+
+@if (totalFigures(); as figures) {
+  <section
+    class="tds-totals"
+    [class.tds-totals--loading]="table.loading()"
+    aria-label="TDS totals"
+  >
+    @for (figure of figures; track figure.label) {
+      <div [class]="'tds-totals__figure tds-totals__figure--' + figure.tone">
+        <span class="tds-totals__label">{{ figure.label }}</span>
+        <span class="tds-totals__value">{{ figure.value | currency: currencyCode }}</span>
+        <span class="tds-totals__hint">{{ figure.hint }}</span>
+      </div>
+    }
+  </section>
+}
+
+<app-data-table
+  [reloadOnFinancialYearChange]="true"
+  #dataTable
+  [tableConfig]="table.tableConfig()"
+  [tableHeader]="table.headers()"
+  [tableData]="table.data()"
+  [loading]="table.loading()"
+  [bulkActionButtons]="table.bulkActions()"
+  [rowActions]="table.rowActions()"
+  [customBodyTemplates]="{
+    docWorkspaceContext: docWorkspaceContext,
+    tdsAmount: tdsAmount,
+    tdsChallan: tdsChallan,
+    tdsVerified: tdsVerified,
+  }"
+  (filterData)="onTableStateChange($event)"
+/>

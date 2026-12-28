@@ -30,6 +30,38 @@ export const LEDGER_VIEW_ROUTES: Routes = [
   },
 ];
 
+/**
+ * TDS ledger tabs: contractor and vendor TDS share one page, the route picks the side; each needs
+ * that side's ledger permission. The page host (header + tabs) opens the first tab the user can
+ * see.
+ */
+export const TDS_LEDGER_ROUTES: Routes = [
+  {
+    path: ROUTES.LEDGER.CONTRACTOR,
+    loadComponent: () =>
+      import('./components/get-tds-ledger/get-tds-ledger.component').then(
+        m => m.GetTdsLedgerComponent
+      ),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.LEDGER.TDS_CONTRACTOR_VIEW],
+      ledgerSide: EInvoiceLedgerSide.CONTRACTOR,
+    },
+  },
+  {
+    path: ROUTES.LEDGER.VENDOR,
+    loadComponent: () =>
+      import('./components/get-tds-ledger/get-tds-ledger.component').then(
+        m => m.GetTdsLedgerComponent
+      ),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [APP_PERMISSION.LEDGER.TDS_VENDOR_VIEW],
+      ledgerSide: EInvoiceLedgerSide.VENDOR,
+    },
+  },
+];
+
 /** Contractor (SALE) and vendor (PURCHASE) ledgers share one page; the route picks the side. */
 export const LEDGER_MANAGEMENT_ROUTES: Routes = [
   {
@@ -62,5 +94,20 @@ export const LEDGER_MANAGEMENT_ROUTES: Routes = [
       ledgerSide: EInvoiceLedgerSide.VENDOR,
     },
     children: LEDGER_VIEW_ROUTES,
+  },
+  {
+    path: ROUTES.LEDGER.TDS,
+    loadComponent: () =>
+      import('./components/tds-ledger-shell/tds-ledger-shell.component').then(
+        m => m.TdsLedgerShellComponent
+      ),
+    canActivate: [permissionGuard],
+    data: {
+      permissions: [
+        APP_PERMISSION.LEDGER.TDS_CONTRACTOR_VIEW,
+        APP_PERMISSION.LEDGER.TDS_VENDOR_VIEW,
+      ],
+    },
+    children: TDS_LEDGER_ROUTES,
   },
 ];

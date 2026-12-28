@@ -46,7 +46,6 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
 import { ECompanyBankAccountStatus } from '../../types/company-bank-account.enum';
-import { TDS_BANK_ACCOUNT_LABEL } from '../../constants/company-bank-account.constants';
 
 @Component({
   selector: 'app-get-company-bank-account',
@@ -117,13 +116,10 @@ export class GetCompanyBankAccountComponent implements OnInit {
   }
 
   private prepareParamData(): ICompanyBankAccountGetFormDto {
-    return {
-      ...this.tableServerSideFilterAndSortService.buildQueryParams<ICompanyBankAccountGetFormDto>(
-        this.tableFilterData,
-        this.table.getHeaders()
-      ),
-      includeTdsAccount: true,
-    };
+    return this.tableServerSideFilterAndSortService.buildQueryParams<ICompanyBankAccountGetFormDto>(
+      this.tableFilterData,
+      this.table.getHeaders()
+    );
   }
 
   private mapTableData(
@@ -132,18 +128,15 @@ export class GetCompanyBankAccountComponent implements OnInit {
     return response.map(record => ({
       id: record.id,
       bankName: record.bankName,
-      bankNameDisplay: record.isTdsAccount
-        ? TDS_BANK_ACCOUNT_LABEL
-        : getMappedValueFromArrayOfObjects(
-            this.appConfigurationService.bankNames(),
-            record.bankName
-          ),
+      bankNameDisplay: getMappedValueFromArrayOfObjects(
+        this.appConfigurationService.bankNames(),
+        record.bankName
+      ),
       accountHolderName: record.accountHolderName,
       accountNumber: record.accountNumber,
       ifscCode: record.ifscCode,
       branchName: record.branchName?.trim() ?? '—',
       isActive: record.isActive,
-      isTdsAccount: record.isTdsAccount,
       status: record.isActive
         ? ECompanyBankAccountStatus.ACTIVE
         : ECompanyBankAccountStatus.INACTIVE,

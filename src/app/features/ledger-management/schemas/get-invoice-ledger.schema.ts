@@ -176,9 +176,10 @@ export const InvoiceLedgerBalanceSchema = z.looseObject({
   billed: z.number(),
   billedBasic: z.number().default(0),
   billedGst: z.number().default(0),
-  /** Settled: bank transfers only (TDS never reaches the bank). */
+  /** Settled: bank transfers + TDS deducted on the period's invoices. */
   paid: z.number(),
   paidTransfers: z.number().default(0),
+  paidTds: z.number().default(0),
   /** Vendor advance refunds / losses: they reduce what counts as paid. */
   recovered: z.number().default(0),
   closing: z.number(),

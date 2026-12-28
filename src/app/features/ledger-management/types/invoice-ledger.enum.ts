@@ -41,12 +41,12 @@ export enum EInvoiceLedgerView {
 }
 
 /**
- * One account statement line: a bill, a payment / receipt, a GST transfer, or a vendor advance
- * balance refunded to us (REFUND, a bank transfer received) or booked as loss (LOSS). TDS has no
- * line: it never reaches the bank.
+ * One account statement line: a bill, its TDS, a payment / receipt, a GST transfer, or a vendor
+ * advance balance refunded to us (REFUND, a bank transfer received) or booked as loss (LOSS).
  */
 export enum EInvoiceLedgerStatementKind {
   BILL = 'BILL',
+  TDS = 'TDS',
   PAYMENT = 'PAYMENT',
   GST = 'GST',
   REFUND = 'REFUND',

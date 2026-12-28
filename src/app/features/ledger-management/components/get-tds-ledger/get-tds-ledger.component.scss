@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+/* Totals by status: deducted, deposited (vendor), verified, pending. */
+.tds-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  transition: opacity 0.2s;
+
+  &--loading {
+    opacity: 0.55;
+  }
+
+  &__figure {
+    --tone: var(--primary-color);
+
+    display: flex;
+    flex-direction: column;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--border-light-color));
+    border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--tone) 5%, var(--background-paper-color));
+
+    &--total {
+      --tone: var(--p-indigo-600, #4f46e5);
+
+      border-width: 2px;
+    }
+
+    &--deposited {
+      --tone: var(--p-sky-600, #0284c7);
+    }
+
+    &--verified {
+      --tone: var(--p-green-600, #16a34a);
+    }
+
+    &--pending {
+      --tone: var(--p-amber-600, #d97706);
+    }
+  }
+
+  &__label {
+    color: var(--text-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &__value {
+    color: var(--tone);
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__hint {
+    color: var(--text-secondary-color);
+    font-size: 0.7rem;
+  }
+}
+
+.tds-cell {
+  display: flex;
+  flex-direction: column;
+
+  &__amount {
+    color: var(--p-indigo-600, #4f46e5);
+    font-weight: 600;
+  }
+
+  &__note {
+    color: var(--text-secondary-color);
+    font-size: 0.72rem;
+  }
+}

@@ -10,7 +10,6 @@ export interface ICompanyBankAccount
     | 'ifscCode'
     | 'branchName'
     | 'isActive'
-    | 'isTdsAccount'
   > {
   bankNameDisplay: string;
   status: string;
