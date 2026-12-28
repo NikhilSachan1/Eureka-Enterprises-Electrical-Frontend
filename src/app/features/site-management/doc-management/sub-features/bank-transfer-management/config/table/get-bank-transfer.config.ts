@@ -53,7 +53,7 @@ export const createBankTransferTableHeadersConfig = (
       header: isSales ? 'Received Date' : 'Transfer Date',
       bodyTemplate: EDataType.DATE,
       dataType: EDataType.DATE,
-      showSort: false,
+      serverSideFilterAndSortConfig: { sortField: 'transferDate' },
     },
     {
       field: 'utrNumber',

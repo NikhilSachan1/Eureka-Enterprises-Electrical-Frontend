@@ -66,7 +66,7 @@ export const INVOICE_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     header: 'Invoice Date',
     bodyTemplate: EDataType.DATE,
     dataType: EDataType.DATE,
-    showSort: false,
+    serverSideFilterAndSortConfig: { sortField: 'invoiceDate' },
   },
   {
     field: 'totalAmount',

@@ -38,7 +38,7 @@ const ADVANCE_LOSS_TABLE_HEADERS: Partial<IDataTableHeaderConfig>[] = [
     header: 'Loss',
     bodyTemplate: EDataType.TEXT,
     customTemplateKey: 'advanceLossDetail',
-    showSort: false,
+    serverSideFilterAndSortConfig: { sortField: 'lossDate' },
   },
   {
     field: 'fileKeys',

@@ -43,7 +43,14 @@ export const ADVANCE_PAYMENT_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfi
       field: 'advanceNumber',
       header: 'Advance No.',
       bodyTemplate: EDataType.TEXT,
-      showSort: false,
+      serverSideFilterAndSortConfig: { sortField: 'advanceNumber' },
+    },
+    {
+      field: 'advanceDate',
+      header: 'Advance Date',
+      bodyTemplate: EDataType.DATE,
+      dataType: EDataType.DATE,
+      serverSideFilterAndSortConfig: { sortField: 'advanceDate' },
     },
     {
       field: 'poDoc',

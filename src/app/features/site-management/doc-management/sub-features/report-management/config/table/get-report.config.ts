@@ -48,7 +48,7 @@ export const REPORT_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     header: 'Report Date',
     bodyTemplate: EDataType.DATE,
     dataType: EDataType.DATE,
-    showSort: false,
+    serverSideFilterAndSortConfig: { sortField: 'reportDate' },
   },
   {
     field: 'fileKeys',

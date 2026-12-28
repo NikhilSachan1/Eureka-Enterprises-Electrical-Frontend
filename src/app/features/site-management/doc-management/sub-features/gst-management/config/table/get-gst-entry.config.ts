@@ -41,7 +41,7 @@ export const GST_ENTRY_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] =
       header: 'Invoice date',
       bodyTemplate: EDataType.DATE,
       dataType: EDataType.DATE,
-      showSort: false,
+      serverSideFilterAndSortConfig: { sortField: 'invoiceDate' },
     },
     {
       field: 'taxableAmount',
