@@ -1,20 +1,217 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  // Run & Debug (Ctrl+Shift+D) → pick an option from the dropdown → F5.
+  //
+  // Ports: Frontend 4200 · Portfolio 4300 · Backend 3333
+  // Each "serve" option starts the dev server, waits for it, then opens Chrome
+  // with the debugger attached. Stopping it (Shift+F5) also stops the server.
+  // The Backend and Portfolio folders are expected next to this one:
+  //   ../Eureka-Enterprises-Electrical-Backend/backend
+  //   ../Eureka-Enterprises-Portfolio
   "version": "0.2.0",
   "configurations": [
+    // ───────────── Frontend (ERP portal) ─────────────
     {
-      "name": "ng serve",
-      "type": "chrome",
+      "name": "Frontend → Local API (localhost:3333)",
+      "type": "node",
       "request": "launch",
-      "preLaunchTask": "npm: start",
-      "url": "http://localhost:4200/"
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "ng", "--", "serve", "--configuration", "local"],
+      "env": { "NO_COLOR": "1" },
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "pattern": "Local:",
+        "uriFormat": "http://localhost:4200",
+        "action": "debugWithChrome",
+        "webRoot": "${workspaceFolder}",
+        "killOnServerStop": true
+      },
+      "presentation": { "group": "1-frontend", "order": 1 }
     },
     {
-      "name": "ng test",
+      "name": "Frontend → UAT API",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "ng", "--", "serve", "--configuration", "development"],
+      "env": { "NO_COLOR": "1" },
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "pattern": "Local:",
+        "uriFormat": "http://localhost:4200",
+        "action": "debugWithChrome",
+        "webRoot": "${workspaceFolder}",
+        "killOnServerStop": true
+      },
+      "presentation": { "group": "1-frontend", "order": 2 }
+    },
+    {
+      "name": "Frontend → PROD API ⚠",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "ng", "--", "serve", "--configuration", "prod-api"],
+      "env": { "NO_COLOR": "1" },
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "pattern": "Local:",
+        "uriFormat": "http://localhost:4200",
+        "action": "debugWithChrome",
+        "webRoot": "${workspaceFolder}",
+        "killOnServerStop": true
+      },
+      "presentation": { "group": "1-frontend", "order": 3 }
+    },
+
+    // ───────────── Backend (NestJS, uses backend/.env) ─────────────
+    {
+      "name": "Backend (Local, watch + debug)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/../Eureka-Enterprises-Electrical-Backend/backend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start:dev"],
+      "console": "integratedTerminal",
+      "sourceMaps": true,
+      "outFiles": ["${workspaceFolder}/../Eureka-Enterprises-Electrical-Backend/backend/dist/**/*.js"],
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/../Eureka-Enterprises-Electrical-Backend/backend/**",
+        "!**/node_modules/**"
+      ],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      "presentation": { "group": "2-backend", "order": 1 }
+    },
+
+    // ───────────── Portfolio (public website) ─────────────
+    {
+      "name": "Portfolio → Local API + Local Portal",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/../Eureka-Enterprises-Portfolio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "ng", "--", "serve", "--configuration", "local"],
+      "env": { "NO_COLOR": "1" },
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "pattern": "Local:",
+        "uriFormat": "http://localhost:4300",
+        "action": "debugWithChrome",
+        "webRoot": "${workspaceFolder}/../Eureka-Enterprises-Portfolio",
+        "killOnServerStop": true
+      },
+      "presentation": { "group": "3-portfolio", "order": 1 }
+    },
+    {
+      "name": "Portfolio → UAT",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/../Eureka-Enterprises-Portfolio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "ng", "--", "serve", "--configuration", "development"],
+      "env": { "NO_COLOR": "1" },
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "pattern": "Local:",
+        "uriFormat": "http://localhost:4300",
+        "action": "debugWithChrome",
+        "webRoot": "${workspaceFolder}/../Eureka-Enterprises-Portfolio",
+        "killOnServerStop": true
+      },
+      "presentation": { "group": "3-portfolio", "order": 2 }
+    },
+    {
+      "name": "Portfolio → PROD ⚠",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/../Eureka-Enterprises-Portfolio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "ng", "--", "serve", "--configuration", "prod-api"],
+      "env": { "NO_COLOR": "1" },
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": false,
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "pattern": "Local:",
+        "uriFormat": "http://localhost:4300",
+        "action": "debugWithChrome",
+        "webRoot": "${workspaceFolder}/../Eureka-Enterprises-Portfolio",
+        "killOnServerStop": true
+      },
+      "presentation": { "group": "3-portfolio", "order": 3 }
+    },
+
+    // ───────────── Tests ─────────────
+    {
+      "name": "Frontend: ng test",
       "type": "chrome",
       "request": "launch",
       "preLaunchTask": "npm: test",
-      "url": "http://localhost:9876/debug.html"
+      "url": "http://localhost:9876/debug.html",
+      "presentation": { "group": "9-misc", "order": 1 }
+    }
+  ],
+
+  "compounds": [
+    // ───────────── Everything local ─────────────
+    {
+      "name": "★ Frontend + Backend (all Local)",
+      "configurations": ["Backend (Local, watch + debug)", "Frontend → Local API (localhost:3333)"],
+      "stopAll": true,
+      "presentation": { "group": "0-combos", "order": 1 }
+    },
+    {
+      "name": "★ Frontend + Backend + Portfolio (all Local)",
+      "configurations": [
+        "Backend (Local, watch + debug)",
+        "Frontend → Local API (localhost:3333)",
+        "Portfolio → Local API + Local Portal"
+      ],
+      "stopAll": true,
+      "presentation": { "group": "0-combos", "order": 2 }
+    },
+    {
+      "name": "★ Portfolio + Backend (Local)",
+      "configurations": ["Backend (Local, watch + debug)", "Portfolio → Local API + Local Portal"],
+      "stopAll": true,
+      "presentation": { "group": "0-combos", "order": 3 }
+    },
+
+    // ───────────── Remote APIs (no local backend) ─────────────
+    {
+      "name": "★ Frontend + Portfolio → UAT",
+      "configurations": ["Frontend → UAT API", "Portfolio → UAT"],
+      "stopAll": true,
+      "presentation": { "group": "0-combos", "order": 4 }
+    },
+    {
+      "name": "★ Frontend + Portfolio → PROD ⚠",
+      "configurations": ["Frontend → PROD API ⚠", "Portfolio → PROD ⚠"],
+      "stopAll": true,
+      "presentation": { "group": "0-combos", "order": 5 }
+    },
+
+    // ───────────── Mixed ─────────────
+    {
+      "name": "★ Frontend (Local API) + Backend + Portfolio → UAT",
+      "configurations": [
+        "Backend (Local, watch + debug)",
+        "Frontend → Local API (localhost:3333)",
+        "Portfolio → UAT"
+      ],
+      "stopAll": true,
+      "presentation": { "group": "0-combos", "order": 6 }
     }
   ]
 }
