@@ -1,3 +1,4 @@
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { EDocStatusTone } from './project-document-status.enum';
 import { IPoBreakdownRecord } from './po-breakdown.interface';
 
@@ -90,4 +91,16 @@ export interface IDocStatusLine {
   key: string;
   text: string;
   tone: EDocStatusTone;
+}
+
+/** One side's card in the Overview tab: its counts, and the side its dialog opens on. */
+export interface IDocStatusSideCard {
+  context: EDocContext;
+  title: string;
+  icon: string;
+  tone: 'contractor' | 'vendor';
+  poCount: number | null;
+  status: IProjectDocumentStatus;
+  amountLabel: string;
+  allClear: boolean;
 }

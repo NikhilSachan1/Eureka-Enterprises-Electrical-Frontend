@@ -23,6 +23,7 @@ export class ProjectWorkspaceContextService {
   private readonly projectOverviewSignal =
     signal<IProjectOverviewGetResponseDto | null>(null);
   private readonly overviewSiteIdSignal = signal<string | undefined>(undefined);
+  private readonly projectOverviewLoadingSignal = signal(false);
   private readonly activeProjectIdSignal = signal<string | undefined>(
     undefined
   );
@@ -43,6 +44,9 @@ export class ProjectWorkspaceContextService {
   }));
   readonly filterSubmitVersion = this.filterSubmitVersionSignal.asReadonly();
   readonly projectOverview = this.projectOverviewSignal.asReadonly();
+  /** The chosen project's overview is being fetched. */
+  readonly projectOverviewLoading =
+    this.projectOverviewLoadingSignal.asReadonly();
   readonly overviewSiteId = this.overviewSiteIdSignal.asReadonly();
   readonly activeProjectId = this.activeProjectIdSignal.asReadonly();
 
@@ -72,6 +76,10 @@ export class ProjectWorkspaceContextService {
 
   setMetricFilterTarget(target: IMetricFilterTarget | null): void {
     this.metricFilterTargetSignal.set(target);
+  }
+
+  setProjectOverviewLoading(loading: boolean): void {
+    this.projectOverviewLoadingSignal.set(loading);
   }
 
   setActiveProjectId(projectId: string | undefined): void {

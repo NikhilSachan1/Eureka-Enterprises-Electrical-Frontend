@@ -12,11 +12,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { AppPermissionService, LoggerService } from '@core/services';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
+import { IndianCurrencyPipe } from '@shared/pipes/indian-currency.pipe';
 import { AppConfigurationService } from '@shared/services';
 import { IProjectOverviewGetResponseDto } from '../../types/project.dto';
 import { IProject } from '../../types/project.interface';
 import {
   IProjectDocumentBreakdownCell,
+  IDocStatusSideCard,
   IProjectDocumentStatusTarget,
   IProjectPoBreakdownSnapshot,
 } from '../../types/project-document-status.interface';
@@ -38,6 +41,7 @@ import { ProjectDocumentStatusDetailComponent } from '../project-document-status
 @Component({
   selector: 'app-project-document-status-block',
   imports: [
+    IndianCurrencyPipe,
     ProjectDocumentStatusComponent,
     ProjectDocumentStatusDetailComponent,
   ],
@@ -68,6 +72,11 @@ export class ProjectDocumentStatusBlockComponent {
   readonly showHeader = input(false);
   readonly embedded = input(false);
   readonly showAction = input(true);
+  /**
+   * `summary`: the compact status with one button for the detail. `cards`: a card per side
+   * (contractor, vendor) with its counts, each opening the detail on that side.
+   */
+  readonly layout = input<'summary' | 'cards'>('summary');
   readonly missingStageLabel = input<string | null>(null);
   readonly logSource = input('project-document-status-block');
 
@@ -102,6 +111,8 @@ export class ProjectDocumentStatusBlockComponent {
     }
   );
   protected readonly detailVisible = signal(false);
+  /** Side the detail opens on, from a side card; null lets the user switch. */
+  protected readonly detailContext = signal<EDocContext | null>(null);
   protected readonly detailSnapshot =
     signal<IProjectPoBreakdownSnapshot | null>(null);
 
@@ -137,6 +148,60 @@ export class ProjectDocumentStatusBlockComponent {
       !!project &&
       hasDocumentStatusStakeholders(project)
     );
+  });
+
+  /** Cards layout: the sides this project has, each with its counts. */
+  protected readonly sideCards = computed((): IDocStatusSideCard[] => {
+    const availability = this.docContextAvailability();
+    const cell = this.breakdown();
+    const cards: IDocStatusSideCard[] = [];
+    const card = (
+      context: EDocContext,
+      title: string,
+      icon: string,
+      tone: IDocStatusSideCard['tone'],
+      amountLabel: string
+    ): IDocStatusSideCard => {
+      const isSales = context === EDocContext.SALES;
+      const status = isSales ? cell.sales : cell.purchase;
+      const snapshot = isSales ? cell.snapshot?.sales : cell.snapshot?.purchase;
+      return {
+        context,
+        title,
+        icon,
+        tone,
+        amountLabel,
+        status,
+        poCount: snapshot ? snapshot.totalRecords : null,
+        allClear:
+          !status.missingDocsCount &&
+          !status.pendingApprovalsCount &&
+          !status.toBeInvoicedAmount,
+      };
+    };
+    if (availability.hasContractor) {
+      cards.push(
+        card(
+          EDocContext.SALES,
+          'Contractor documents',
+          'pi pi-users',
+          'contractor',
+          'To invoice'
+        )
+      );
+    }
+    if (availability.hasVendor) {
+      cards.push(
+        card(
+          EDocContext.PURCHASE,
+          'Vendor documents',
+          'pi pi-truck',
+          'vendor',
+          'Invoice to pay'
+        )
+      );
+    }
+    return cards;
   });
 
   protected readonly docContextAvailability = computed(() => {
@@ -218,10 +283,17 @@ export class ProjectDocumentStatusBlockComponent {
     });
   }
 
+  /** A side card: the detail, on that side only. */
+  protected onViewSide(context: EDocContext): void {
+    this.detailContext.set(context);
+    this.onViewDetails();
+  }
+
   protected onDetailVisibleChange(visible: boolean): void {
     this.detailVisible.set(visible);
     if (!visible) {
       this.detailSnapshot.set(null);
+      this.detailContext.set(null);
     }
   }
 }

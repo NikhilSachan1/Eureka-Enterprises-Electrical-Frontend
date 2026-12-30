@@ -17,6 +17,10 @@ const SiteOverviewSiteSchema = z.looseObject({
   endDate: onlyDateStringField,
   workTypes: z.array(z.string()),
   company: SiteOverviewCompanySchema.nullable(),
+  managerContact: z.string().nullable().optional(),
+  fullAddress: z.string().nullable().optional(),
+  pincode: z.string().nullable().optional(),
+  estimatedBudget: z.number().nullable().optional(),
 });
 
 const SiteOverviewEmployeeSchema = z

@@ -168,6 +168,8 @@ export const ROUTES = {
         PROJECT_WISE: `project-wise`,
       },
       WORKSPACE: `workspace`,
+      /** Workspace tab: the picked project, its document status, activity and people. */
+      OVERVIEW: `overview`,
       PROFITABILITY: `profitability`,
       CONTRACTOR_DOC: `contractor-doc`,
       VENDOR_DOC: `vendor-doc`,

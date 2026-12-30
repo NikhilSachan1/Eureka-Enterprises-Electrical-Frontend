@@ -22,18 +22,104 @@
       </div>
     }
 
-    <app-project-document-status
-      [showContractor]="availability.hasContractor"
-      [showVendor]="availability.hasVendor"
-      [salesStatus]="cell.sales"
-      [purchaseStatus]="cell.purchase"
-      [loading]="cell.loading"
-      [error]="cell.error"
-      [embedded]="embedded()"
-      [showAction]="showAction()"
-      [missingStageLabel]="missingStageLabel()"
-      (viewDetails)="onViewDetails()"
-    />
+    @if (layout() === 'cards') {
+      @let cards = sideCards();
+      <div class="doc-status-cards">
+        @for (card of cards; track card.context) {
+          <button
+            type="button"
+            class="doc-side-card"
+            [attr.data-tone]="card.tone"
+            [class.doc-side-card--clear]="card.allClear && !cell.loading"
+            [disabled]="cell.loading || cell.error"
+            [attr.aria-label]="'Open ' + card.title.toLowerCase() + ' PO by PO'"
+            (click)="onViewSide(card.context)"
+          >
+            <span class="doc-side-card__head">
+              <span
+                class="doc-side-card__icon"
+                aria-hidden="true"
+              >
+                <i [class]="card.icon"></i>
+              </span>
+              <span class="doc-side-card__title">
+                {{ card.title }}
+                @if (card.poCount !== null) {
+                  <small>{{ card.poCount }} {{ card.poCount === 1 ? 'PO' : 'POs' }}</small>
+                }
+              </span>
+              @if (!cell.loading && card.allClear) {
+                <span class="doc-side-card__clear">
+                  <i
+                    class="pi pi-check-circle"
+                    aria-hidden="true"
+                  ></i>
+                  All in order
+                </span>
+              }
+            </span>
+
+            @if (cell.loading) {
+              <span class="doc-side-card__loading">Loading…</span>
+            } @else if (cell.error) {
+              <span class="doc-side-card__loading">Could not load the status</span>
+            } @else {
+              <span class="doc-side-card__stats">
+                <span
+                  class="doc-side-card__stat"
+                  data-kind="missing"
+                  [class.doc-side-card__stat--zero]="!card.status.missingDocsCount"
+                >
+                  <b>{{ card.status.missingDocsCount }}</b>
+                  Missing docs
+                </span>
+                <span
+                  class="doc-side-card__stat"
+                  data-kind="pending"
+                  [class.doc-side-card__stat--zero]="!card.status.pendingApprovalsCount"
+                >
+                  <b>{{ card.status.pendingApprovalsCount }}</b>
+                  Pending approvals
+                </span>
+                <span
+                  class="doc-side-card__stat"
+                  data-kind="amount"
+                  [class.doc-side-card__stat--zero]="!card.status.toBeInvoicedAmount"
+                >
+                  <b>
+                    {{
+                      card.status.toBeInvoicedAmount ? (card.status.toBeInvoicedAmount | indianCurrency: 'short') : '₹0'
+                    }}
+                  </b>
+                  {{ card.amountLabel }}
+                </span>
+              </span>
+            }
+
+            <span class="doc-side-card__foot">
+              View PO by PO
+              <i
+                class="pi pi-arrow-right"
+                aria-hidden="true"
+              ></i>
+            </span>
+          </button>
+        }
+      </div>
+    } @else {
+      <app-project-document-status
+        [showContractor]="availability.hasContractor"
+        [showVendor]="availability.hasVendor"
+        [salesStatus]="cell.sales"
+        [purchaseStatus]="cell.purchase"
+        [loading]="cell.loading"
+        [error]="cell.error"
+        [embedded]="embedded()"
+        [showAction]="showAction()"
+        [missingStageLabel]="missingStageLabel()"
+        (viewDetails)="onViewDetails()"
+      />
+    }
   </div>
 
   <!-- The detail (and its graph library) loads the first time it is opened. -->
@@ -43,6 +129,7 @@
       (visibleChange)="onDetailVisibleChange($event)"
       [project]="target"
       [breakdownSnapshot]="detailSnapshot()"
+      [initialDocContext]="detailContext()"
     />
   }
 }

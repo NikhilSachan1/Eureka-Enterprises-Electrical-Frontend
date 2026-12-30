@@ -15,7 +15,6 @@ import { NavigationEnd, Router, ActivatedRoute } from '@angular/router';
 import { filter, finalize, map, startWith } from 'rxjs/operators';
 import { AppPermissionService, LoggerService } from '@core/services';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
-import { GetProjectTimelineComponent } from '@features/site-management/project-timeline/components/get-project-timeline/get-project-timeline.component';
 import { buildWorkspaceDocTabs } from '@features/site-management/doc-management/shared/utils/workspace-doc-tabs.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { DSR_TABS } from '@features/site-management/dsr-management/config/page/dsr-tabs.config';
@@ -40,8 +39,6 @@ import { ProjectService } from '../../services/project.service';
 import { ProjectWorkspaceContextService } from '../../services/project-workspace-context.service';
 import { IProjectOverviewGetResponseDto } from '../../types/project.dto';
 import { IProjectWorkspaceSearchFilterFormDto } from '../../types/project.interface';
-import { ProjectWorkspaceInfoCardComponent } from '../project-workspace-info-card/project-workspace-info-card.component';
-import { ProjectDocumentStatusBlockComponent } from '../project-document-status-block/project-document-status-block.component';
 import {
   applyProjectDateRangeFromOverview,
   resetProjectDateField,
@@ -54,30 +51,10 @@ import {
 } from '../../constants/project-workspace.constants';
 import { ALLOCATION_HISTORY_TABS } from '../../config/page/allocation-history-tabs.config';
 
-import { TooltipModule } from 'primeng/tooltip';
-const OVERVIEW_EXPANDED_KEY = 'project_workspace_overview_expanded';
-
-function readOverviewExpanded(): boolean {
-  try {
-    return localStorage.getItem(OVERVIEW_EXPANDED_KEY) !== '0';
-  } catch {
-    return true;
-  }
-}
-
 @Component({
   selector: 'app-get-project-workspace',
-  imports: [
-    NavTabsComponent,
-    GetProjectTimelineComponent,
-    ProjectWorkspaceInfoCardComponent,
-    ProjectDocumentStatusBlockComponent,
-    PageHeaderComponent,
-    SearchFilterComponent,
-    TooltipModule,
-  ],
+  imports: [NavTabsComponent, PageHeaderComponent, SearchFilterComponent],
   templateUrl: './get-project-workspace.component.html',
-  styleUrl: './get-project-workspace.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GetProjectWorkspaceComponent {
@@ -107,10 +84,6 @@ export class GetProjectWorkspaceComponent {
   protected readonly filterPrefillValues = signal<
     Partial<IProjectWorkspaceSearchFilterFormDto>
   >({});
-  protected readonly showOverviewPanel = signal(false);
-  /** Document status and activity tiles under the project strip; the choice is remembered. */
-  protected readonly overviewExpanded = signal(readOverviewExpanded());
-  protected readonly isProjectOverviewLoading = signal(false);
 
   private readonly overviewProjectId = signal<string | undefined>(undefined);
 
@@ -149,20 +122,6 @@ export class GetProjectWorkspaceComponent {
 
   protected readonly visibleWorkspaceTabs = computed((): ITabItem[] =>
     this.buildWorkspaceTabs()
-  );
-
-  protected toggleOverview(): void {
-    const next = !this.overviewExpanded();
-    this.overviewExpanded.set(next);
-    try {
-      localStorage.setItem(OVERVIEW_EXPANDED_KEY, next ? '1' : '0');
-    } catch {
-      // Storage blocked — the choice lasts for this visit only.
-    }
-  }
-
-  protected readonly canViewProjectTimeline = computed(() =>
-    this.appPermissionService.hasPermission(APP_PERMISSION.PROJECT.TIMELINE)
   );
 
   protected readonly pageHeaderConfig = computed(() =>
@@ -220,7 +179,6 @@ export class GetProjectWorkspaceComponent {
         appliedFilters as Partial<IProjectWorkspaceSearchFilterFormDto>
       );
       this.searchFilterRef()?.markFilterSubmitted();
-      this.showOverviewPanel.set(!!appliedFilters.projectName);
     }
 
     const overview = this.workspaceContext.projectOverview();
@@ -262,12 +220,10 @@ export class GetProjectWorkspaceComponent {
       ...(formData as IProjectWorkspaceSearchFilterFormDto),
     });
     this.workspaceContext.applyFilters(visibleFilters);
-    this.showOverviewPanel.set(!!visibleFilters.projectName);
   }
 
   protected onFilterReset(): void {
     this.filterPrefillValues.set({});
-    this.showOverviewPanel.set(false);
     this.clearProjectOverviewState();
     this.workspaceContext.resetFilters();
   }
@@ -295,7 +251,6 @@ export class GetProjectWorkspaceComponent {
       }
 
       this.filterPrefillValues.set({});
-      this.showOverviewPanel.set(false);
       this.clearProjectOverviewState();
       this.workspaceContext.setActiveProjectId(undefined);
       const filtersWithoutProject = { ...this.workspaceContext.rawFilters() };
@@ -326,13 +281,8 @@ export class GetProjectWorkspaceComponent {
     this.workspaceContext.setActiveProjectId(projectId);
 
     if (!projectId) {
-      this.showOverviewPanel.set(false);
       this.clearProjectOverviewState();
       return;
-    }
-
-    if (projectId !== this.workspaceContext.selectedProjectId()) {
-      this.showOverviewPanel.set(false);
     }
 
     if (projectId === this.overviewProjectId()) {
@@ -343,7 +293,7 @@ export class GetProjectWorkspaceComponent {
   }
 
   private loadProjectOverview(projectId: string): void {
-    this.isProjectOverviewLoading.set(true);
+    this.workspaceContext.setProjectOverviewLoading(true);
     this.patchAllOverviewDropdowns(fieldName =>
       this.buildOverviewDropdownConfig(fieldName, [], true)
     );
@@ -352,7 +302,7 @@ export class GetProjectWorkspaceComponent {
     this.projectService
       .getProjectOverview(projectId)
       .pipe(
-        finalize(() => this.isProjectOverviewLoading.set(false)),
+        finalize(() => this.workspaceContext.setProjectOverviewLoading(false)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
@@ -748,16 +698,21 @@ export class GetProjectWorkspaceComponent {
   }
 
   /**
-   * One menu bar for the whole workspace: P&L, a dropdown of each side's documents, then the
+   * One menu bar for the whole workspace: the project overview, P&L, a dropdown of each side's documents, then the
    * site views.
    */
   private buildWorkspaceTabs(): ITabItem[] {
     const { PROJECT, DSR } = APP_PERMISSION;
-    const { PROFITABILITY, DAILY_PROGRESS, ALLOCATION_HISTORY } =
+    const { OVERVIEW, PROFITABILITY, DAILY_PROGRESS, ALLOCATION_HISTORY } =
       ROUTES.SITE.PROJECT;
     const groups = PROJECT_WORKSPACE_MENU_GROUPS;
 
     return [
+      {
+        route: OVERVIEW,
+        label: 'Overview',
+        icon: this.icons.COMMON.HOME,
+      },
       {
         route: PROFITABILITY,
         label: 'Profitability',
