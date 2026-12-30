@@ -2,11 +2,20 @@
   [pageHeaderConfig]="pageHeaderConfig()"
   [initialSearch]="searchTerm()"
   (onSearch)="onSearchChange($event)"
-/>
+>
+  <div headerFilter>
+    <app-input-field
+      [inputFieldConfig]="approvalFilter.fieldConfig"
+      [fieldValue]="approvalFilter.selected()"
+      (onFieldChange)="approvalFilter.onChange($event)"
+    />
+  </div>
+</app-page-header>
 
 <app-workspace-doc-metrics
   kind="loss"
   [side]="docRouteContext()"
+  [filterTarget]="approvalFilter.metricTarget"
 />
 
 <app-data-table

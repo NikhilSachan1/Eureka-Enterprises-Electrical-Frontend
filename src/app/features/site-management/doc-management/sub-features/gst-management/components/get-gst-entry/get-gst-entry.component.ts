@@ -9,6 +9,10 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputTextModule } from 'primeng/inputtext';
 import { LoggerService } from '@core/services';
 import {
   ConfirmationDialogService,
@@ -80,6 +84,10 @@ import { buildGstEntryRecordDetail } from '../../utils/gst-entry-record-detail.u
     DocReferenceComponent,
     DocWorkspaceContextComponent,
     DocAmountComponent,
+    FormsModule,
+    IconFieldModule,
+    InputIconModule,
+    InputTextModule,
   ],
   templateUrl: './get-gst-entry.component.html',
   styleUrl: './get-gst-entry.component.scss',
@@ -87,6 +95,10 @@ import { buildGstEntryRecordDetail } from '../../utils/gst-entry-record-detail.u
 export class GetGstEntryComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
+  /** The list's own search: the invoice number. */
+  protected readonly searchTerm = signal<string>('');
+  protected searchInput = '';
+  private searchDebounceTimer?: ReturnType<typeof setTimeout>;
   private readonly dataTableService = inject(TableService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
@@ -145,6 +157,7 @@ export class GetGstEntryComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => clearTimeout(this.searchDebounceTimer));
     this.table = this.dataTableService.createTable(
       createGstEntryTableEnhancedConfig(this.docContext)
     );
@@ -195,6 +208,14 @@ export class GetGstEntryComponent implements OnInit {
     ];
   }
 
+  protected onSearchInput(value: string): void {
+    clearTimeout(this.searchDebounceTimer);
+    this.searchDebounceTimer = setTimeout(() => {
+      this.searchTerm.set(value.trim());
+      this.loadGstEntryList();
+    }, 400);
+  }
+
   private loadGstEntryList(): void {
     this.loadTrigger$.next();
   }
@@ -210,6 +231,7 @@ export class GetGstEntryComponent implements OnInit {
       ...this.workspaceContext.filters(),
       ...base,
       ...(this.docContext ? { partyType: this.docContext } : {}),
+      ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
       ...(this.selectedIsVerified()
         ? {
             verificationStatus:

@@ -1,0 +1,8 @@
+// A page's own filter next to the search box: a steady width, the full row on small screens.
+.page-header-filter--beside-search {
+  flex: 0 1 18rem;
+
+  @media (max-width: 639px) {
+    flex-basis: 100%;
+  }
+}

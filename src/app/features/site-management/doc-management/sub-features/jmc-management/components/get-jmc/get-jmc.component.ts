@@ -51,6 +51,8 @@ import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { JmcService } from '../../services/jmc.service';
 import { IJmc } from '../../types/jmc.interface';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetJmcDetailComponent } from '../get-jmc-detail/get-jmc-detail.component';
@@ -71,6 +73,7 @@ import { formatDocParties } from '@features/site-management/doc-management/share
   selector: 'app-get-jmc',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    InputFieldComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -110,6 +113,10 @@ export class GetJmcComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter(() =>
+    this.loadJmcList()
+  );
 
   protected readonly pageHeaderConfig = computed(
     (): IPageHeaderConfig => this.getPageHeaderConfig()
@@ -191,6 +198,7 @@ export class GetJmcComponent implements OnInit {
 
     return {
       ...workspaceFilters,
+      ...this.approvalFilter.params(),
       ...base,
       ...(docType ? { docType } : {}),
       ...(workspaceSearch ? { poNumber: workspaceSearch } : {}),
@@ -432,7 +440,8 @@ export class GetJmcComponent implements OnInit {
       showGoBackButton: false,
       showNotificationBell: false,
       showSearch: true,
-      searchPlaceholder: 'Search by JMC Number',
+      showHeaderFilter: true,
+      searchPlaceholder: 'Search by JMC or PO Number',
       headerButtonConfig,
     };
   }

@@ -16,6 +16,9 @@ import { filter, finalize, map, startWith } from 'rxjs/operators';
 import { AppPermissionService, LoggerService } from '@core/services';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { GetProjectTimelineComponent } from '@features/site-management/project-timeline/components/get-project-timeline/get-project-timeline.component';
+import { buildWorkspaceDocTabs } from '@features/site-management/doc-management/shared/utils/workspace-doc-tabs.util';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
+import { DSR_TABS } from '@features/site-management/dsr-management/config/page/dsr-tabs.config';
 import { NavTabsComponent } from '@shared/components/nav-tabs/nav-tabs.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
@@ -23,6 +26,7 @@ import { ICONS, ROUTES } from '@shared/constants';
 import { FormService, InputFieldConfigService } from '@shared/services';
 import {
   EDataType,
+  ETabLayout,
   ETabMode,
   IEnhancedForm,
   IInputFieldsConfig,
@@ -43,6 +47,12 @@ import {
   resetProjectDateField,
   setProjectDateFieldLoading,
 } from '../../utility/project-overview-date.util';
+import {
+  PROJECT_WORKSPACE_INLINE_FILTERS,
+  PROJECT_WORKSPACE_MENU_COLORS,
+  PROJECT_WORKSPACE_MENU_GROUPS,
+} from '../../constants/project-workspace.constants';
+import { ALLOCATION_HISTORY_TABS } from '../../config/page/allocation-history-tabs.config';
 
 import { TooltipModule } from 'primeng/tooltip';
 const OVERVIEW_EXPANDED_KEY = 'project_workspace_overview_expanded';
@@ -105,6 +115,8 @@ export class GetProjectWorkspaceComponent {
   private readonly overviewProjectId = signal<string | undefined>(undefined);
 
   readonly tabModeType = ETabMode.ROUTER_OUTLET;
+  protected readonly tabLayoutType = ETabLayout.MENU;
+  protected readonly inlineFilterFieldNames = PROJECT_WORKSPACE_INLINE_FILTERS;
   icons = ICONS;
 
   private readonly routerUrl = toSignal(
@@ -735,75 +747,80 @@ export class GetProjectWorkspaceComponent {
     return !field.visibleOnTabs?.length || field.visibleOnTabs.includes(tab);
   }
 
+  /**
+   * One menu bar for the whole workspace: P&L, a dropdown of each side's documents, then the
+   * site views.
+   */
   private buildWorkspaceTabs(): ITabItem[] {
-    const {
-      PROJECT,
-      PO_DOC,
-      ADVANCE_PAYMENT_DOC,
-      JMC_DOC,
-      REPORT_DOC,
-      INVOICE_DOC,
-      PAYMENT_REQUEST_DOC,
-      BOOK_PAYMENT_DOC,
-      BANK_TRANSFER_DOC,
-      GST,
-      TDS,
-      DSR,
-    } = APP_PERMISSION;
+    const { PROJECT, DSR } = APP_PERMISSION;
+    const { PROFITABILITY, DAILY_PROGRESS, ALLOCATION_HISTORY } =
+      ROUTES.SITE.PROJECT;
+    const groups = PROJECT_WORKSPACE_MENU_GROUPS;
 
     return [
       {
-        route: ROUTES.SITE.PROJECT.PROFITABILITY,
+        route: PROFITABILITY,
         label: 'Profitability',
         icon: this.icons.COMMON.CHART,
         visible: this.appPermissionService.hasPermission(PROJECT.PROFITABILITY),
       },
-      {
-        route: ROUTES.SITE.PROJECT.CONTRACTOR_DOC,
-        label: 'Contractor (Sales)',
-        icon: this.icons.COMMON.FILE,
-        visible: this.appPermissionService.hasAnyPermission([
-          PO_DOC.TABLE_VIEW,
-          JMC_DOC.TABLE_VIEW,
-          REPORT_DOC.TABLE_VIEW,
-          INVOICE_DOC.TABLE_VIEW,
-          BANK_TRANSFER_DOC.TABLE_VIEW,
-          GST.TABLE_VIEW,
-          TDS.TABLE_VIEW,
-        ]),
-      },
-      {
-        route: ROUTES.SITE.PROJECT.VENDOR_DOC,
-        label: 'Vendor (Purchase)',
-        icon: this.icons.COMMON.FILE,
-        visible: this.appPermissionService.hasAnyPermission([
-          PO_DOC.TABLE_VIEW,
-          ADVANCE_PAYMENT_DOC.TABLE_VIEW,
-          JMC_DOC.TABLE_VIEW,
-          REPORT_DOC.TABLE_VIEW,
-          INVOICE_DOC.TABLE_VIEW,
-          PAYMENT_REQUEST_DOC.TABLE_VIEW,
-          BANK_TRANSFER_DOC.TABLE_VIEW,
-          BOOK_PAYMENT_DOC.TABLE_VIEW,
-          GST.TABLE_VIEW,
-          TDS.TABLE_VIEW,
-        ]),
-      },
-      {
-        route: ROUTES.SITE.PROJECT.DAILY_PROGRESS,
-        label: 'Daily Progress',
-        icon: this.icons.COMMON.CALENDAR,
+      ...this.buildSideTabs(EDocContext.SALES, groups.SALES, 'pi pi-users'),
+      ...this.buildSideTabs(
+        EDocContext.PURCHASE,
+        groups.PURCHASE,
+        'pi pi-truck'
+      ),
+      ...this.buildGroupTabs(DAILY_PROGRESS, DSR_TABS, {
+        group: groups.DAILY_PROGRESS,
+        groupIcon: this.icons.COMMON.CALENDAR,
+        groupColor: PROJECT_WORKSPACE_MENU_COLORS.DAILY_PROGRESS,
         visible: this.appPermissionService.hasPermission(DSR.TABLE_VIEW),
-      },
-      {
-        route: ROUTES.SITE.PROJECT.ALLOCATION_HISTORY,
-        label: 'Allocation history',
-        icon: this.icons.COMMON.HISTORY,
+      }),
+      ...this.buildGroupTabs(ALLOCATION_HISTORY, ALLOCATION_HISTORY_TABS, {
+        group: groups.ALLOCATION_HISTORY,
+        groupIcon: this.icons.COMMON.HISTORY,
+        groupColor: PROJECT_WORKSPACE_MENU_COLORS.ALLOCATION_HISTORY,
         visible: this.appPermissionService.hasPermission(
-          APP_PERMISSION.PROJECT.ALLOCATION_HISTORY_TABLE_VIEW
+          PROJECT.ALLOCATION_HISTORY_TABLE_VIEW
         ),
-      },
+      }),
     ];
+  }
+
+  /** Views of one workspace tab (`daily-progress/entries`, …) as one dropdown of the menu bar. */
+  private buildGroupTabs(
+    parentRoute: string,
+    tabs: ITabItem[],
+    extra: Pick<ITabItem, 'group' | 'groupIcon' | 'groupColor' | 'visible'>
+  ): ITabItem[] {
+    return tabs.map(tab => ({
+      ...tab,
+      ...extra,
+      route: `${parentRoute}/${tab.route}`,
+    }));
+  }
+
+  /** A side's document tabs as nested routes (`contractor-doc/po`). */
+  private buildSideTabs(
+    side: EDocContext,
+    group: string,
+    groupIcon: string
+  ): ITabItem[] {
+    const sidePath =
+      side === EDocContext.SALES
+        ? ROUTES.SITE.PROJECT.CONTRACTOR_DOC
+        : ROUTES.SITE.PROJECT.VENDOR_DOC;
+
+    return buildWorkspaceDocTabs(side, this.appPermissionService).map(tab => ({
+      ...tab,
+      route: `${sidePath}/${tab.route}`,
+      group,
+      groupIcon,
+      groupColor:
+        side === EDocContext.SALES
+          ? PROJECT_WORKSPACE_MENU_COLORS.SALES
+          : PROJECT_WORKSPACE_MENU_COLORS.PURCHASE,
+    }));
   }
 
   private buildPageHeaderConfig(): IPageHeaderConfig {

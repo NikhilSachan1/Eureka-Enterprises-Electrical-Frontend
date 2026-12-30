@@ -29,6 +29,8 @@ import {
   ITableActionClickEvent,
 } from '@shared/types';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
 import { DocReferenceComponent } from '@features/site-management/doc-management/shared/components/doc-reference/doc-reference.component';
@@ -54,6 +56,7 @@ import { mapAdvanceLossRow } from '../../utils/advance-loss-table-row.util';
   selector: 'app-get-advance-loss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    InputFieldComponent,
     PageHeaderComponent,
     DataTableComponent,
     DocWorkspaceContextComponent,
@@ -80,6 +83,10 @@ export class GetAdvanceLossComponent implements OnInit {
   protected readonly APP_CONFIG = APP_CONFIG;
   protected readonly EDocContext = EDocContext;
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter(() =>
+    this.loadList()
+  );
   /** PURCHASE: vendor advance lost. SALE: contractor advance retained. */
   protected readonly docRouteContext = signal<EDocContext>(
     EDocContext.PURCHASE
@@ -92,6 +99,7 @@ export class GetAdvanceLossComponent implements OnInit {
       showGoBackButton: false,
       showNotificationBell: false,
       showSearch: true,
+      showHeaderFilter: true,
       searchPlaceholder: 'Search by Advance No. / PO No.',
     })
   );
@@ -167,6 +175,7 @@ export class GetAdvanceLossComponent implements OnInit {
 
     return {
       ...workspaceFilters,
+      ...this.approvalFilter.params(),
       ...base,
       // Only this side's rows: vendor loss and contractor retained share the table.
       docType: this.docRouteContext(),

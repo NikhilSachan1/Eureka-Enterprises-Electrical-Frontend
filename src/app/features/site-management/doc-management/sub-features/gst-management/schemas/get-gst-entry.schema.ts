@@ -9,7 +9,7 @@ import {
 import { transformDateFormat } from '@shared/utility';
 import * as z from 'zod';
 
-const { sortOrder, sortField, pageSize, page } = FilterSchema.shape;
+const { sortOrder, sortField, pageSize, page, search } = FilterSchema.shape;
 
 export const GstEntryGetRequestSchema = z
   .object({
@@ -28,6 +28,8 @@ export const GstEntryGetRequestSchema = z
       .nullable()
       .optional(),
     dateRange: z.array(dateField).nullable().optional(),
+    /** Invoice number (partial). */
+    search,
     sortOrder,
     sortField,
     pageSize,

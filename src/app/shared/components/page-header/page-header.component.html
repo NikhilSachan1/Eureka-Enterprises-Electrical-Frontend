@@ -54,8 +54,15 @@
           />
         </p-iconfield>
       </div>
-    } @else if (finalPageHeader.showHeaderFilter) {
-      <div class="flex-1 min-w-0">
+    }
+    <!-- A page may show its own filters next to the search. -->
+    @if (finalPageHeader.showHeaderFilter) {
+      <!-- Beside a search box the filter keeps a fixed width; alone it takes the row. -->
+      <div
+        class="min-w-0"
+        [class.flex-1]="!finalPageHeader.showSearch"
+        [class.page-header-filter--beside-search]="finalPageHeader.showSearch"
+      >
         <ng-content select="[headerFilter]" />
       </div>
     }

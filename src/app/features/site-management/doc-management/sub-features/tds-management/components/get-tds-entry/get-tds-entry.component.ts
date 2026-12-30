@@ -9,6 +9,10 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputTextModule } from 'primeng/inputtext';
 import { LoggerService } from '@core/services';
 import {
   ConfirmationDialogService,
@@ -83,6 +87,10 @@ import { buildTdsEntryRecordDetail } from '../../utils/tds-entry-record-detail.u
     DocReferenceComponent,
     DocWorkspaceContextComponent,
     DocAmountComponent,
+    FormsModule,
+    IconFieldModule,
+    InputIconModule,
+    InputTextModule,
   ],
   templateUrl: './get-tds-entry.component.html',
   styleUrl: './get-tds-entry.component.scss',
@@ -90,6 +98,10 @@ import { buildTdsEntryRecordDetail } from '../../utils/tds-entry-record-detail.u
 export class GetTdsEntryComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
+  /** The list's own search: the invoice number. */
+  protected readonly searchTerm = signal<string>('');
+  protected searchInput = '';
+  private searchDebounceTimer?: ReturnType<typeof setTimeout>;
   private readonly dataTableService = inject(TableService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
@@ -152,6 +164,7 @@ export class GetTdsEntryComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => clearTimeout(this.searchDebounceTimer));
     this.table = this.dataTableService.createTable(
       createTdsEntryTableEnhancedConfig(this.docContext)
     );
@@ -202,6 +215,14 @@ export class GetTdsEntryComponent implements OnInit {
     ];
   }
 
+  protected onSearchInput(value: string): void {
+    clearTimeout(this.searchDebounceTimer);
+    this.searchDebounceTimer = setTimeout(() => {
+      this.searchTerm.set(value.trim());
+      this.loadTdsEntryList();
+    }, 400);
+  }
+
   private loadTdsEntryList(): void {
     this.loadTrigger$.next();
   }
@@ -217,6 +238,7 @@ export class GetTdsEntryComponent implements OnInit {
       ...this.workspaceContext.filters(),
       ...base,
       ...(this.docContext ? { partyType: this.docContext } : {}),
+      ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
       ...(this.selectedIsVerified()
         ? {
             verificationStatus:

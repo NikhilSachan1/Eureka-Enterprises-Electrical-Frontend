@@ -41,11 +41,20 @@
   [initialSearch]="searchTerm()"
   (headerButtonClick)="onHeaderButtonClick($event)"
   (onSearch)="onSearchChange($event)"
-/>
+>
+  <div headerFilter>
+    <app-input-field
+      [inputFieldConfig]="approvalFilter.fieldConfig"
+      [fieldValue]="approvalFilter.selected()"
+      (onFieldChange)="approvalFilter.onChange($event)"
+    />
+  </div>
+</app-page-header>
 
 <app-workspace-doc-metrics
   kind="jmc"
   [side]="docRouteContext() ?? null"
+  [filterTarget]="approvalFilter.metricTarget"
 />
 
 <app-data-table

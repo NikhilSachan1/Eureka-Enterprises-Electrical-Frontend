@@ -18,3 +18,9 @@
     grid-auto-flow: row;
   }
 }
+
+// The search takes a wider share of the row than each filter.
+.tds-header-filters__search {
+  display: block;
+  min-width: 12rem;
+}

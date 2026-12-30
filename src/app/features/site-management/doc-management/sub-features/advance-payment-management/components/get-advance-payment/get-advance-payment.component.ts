@@ -49,6 +49,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { AdvancePaymentService } from '../../services/advance-payment.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetAdvancePaymentDetailComponent } from '../get-advance-payment-detail/get-advance-payment-detail.component';
@@ -73,6 +75,7 @@ import { ADVANCE_SIDE_TEXT } from '../../constants/advance-side.constants';
   selector: 'app-get-advance-payment',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    InputFieldComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -103,6 +106,10 @@ export class GetAdvancePaymentComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter(() =>
+    this.loadAdvancePaymentList()
+  );
   /** Labels of the tab's side: vendor advance paid, or contractor advance received. */
   protected readonly sideText = computed(
     (): IAdvanceSideText =>
@@ -191,6 +198,7 @@ export class GetAdvancePaymentComponent implements OnInit {
 
     return {
       ...workspaceFilters,
+      ...this.approvalFilter.params(),
       ...base,
       // Only this tab's side: vendor and contractor advances share the table.
       ...(docType ? { docType } : {}),
@@ -478,7 +486,8 @@ export class GetAdvancePaymentComponent implements OnInit {
       showGoBackButton: false,
       showNotificationBell: false,
       showSearch: true,
-      searchPlaceholder: 'Search by Advance / PO Number',
+      showHeaderFilter: true,
+      searchPlaceholder: 'Search by Advance / PO Number or Amount',
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

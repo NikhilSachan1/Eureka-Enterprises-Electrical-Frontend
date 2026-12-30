@@ -5,6 +5,7 @@
     [searchFilterConfig]="searchFilterConfig()"
     [visibleFieldNames]="visibleFilterFieldNames()"
     [prefillValues]="filterPrefillValues()"
+    [inlineFieldNames]="inlineFilterFieldNames"
     (formReady)="onFilterFormReady($event)"
     (onFilterSubmit)="onFilterSubmit($event)"
     (onFilterReset)="onFilterReset()"
@@ -70,5 +71,6 @@
     class="block min-w-0 max-w-full"
     [tabs]="visibleWorkspaceTabs()"
     [tabMode]="tabModeType"
+    [layout]="tabLayoutType"
   />
 </div>

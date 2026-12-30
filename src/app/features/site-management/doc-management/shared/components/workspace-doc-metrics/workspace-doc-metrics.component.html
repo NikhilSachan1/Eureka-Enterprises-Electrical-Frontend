@@ -1,4 +1,4 @@
 <app-metrics-card
   [metricGroups]="groups()"
-  [filterTarget]="workspaceContext.metricFilterTarget()"
+  [filterTarget]="filterTarget() ?? workspaceContext.metricFilterTarget()"
 />

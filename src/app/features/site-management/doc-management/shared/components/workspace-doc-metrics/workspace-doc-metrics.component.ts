@@ -15,7 +15,7 @@ import { ProjectWorkspaceContextService } from '@features/site-management/projec
 import { MetricsCardComponent } from '@shared/components/metrics-card/metrics-card.component';
 import { ICONS } from '@shared/constants';
 import { IndianCurrencyPipe } from '@shared/pipes/indian-currency.pipe';
-import { IMetricGroup } from '@shared/types';
+import { IMetricFilterTarget, IMetricGroup } from '@shared/types';
 import { applyGroupMetricValueLoading } from '@shared/utility/metric.util';
 import { Subscription } from 'rxjs';
 import { EDocContext } from '../../../types/doc.enum';
@@ -73,6 +73,8 @@ export class WorkspaceDocMetricsComponent {
   readonly kind = input.required<TWorkspaceDocMetricsKind>();
   /** Contractor (SALE) or vendor (PURCHASE) tab. */
   readonly side = input<EDocContext | null>(null);
+  /** Where the tiles filter; by default the workspace filter bar. */
+  readonly filterTarget = input<IMetricFilterTarget | null>(null);
 
   private readonly metrics = signal<IDocumentMetricsGetResponseDto | null>(
     null

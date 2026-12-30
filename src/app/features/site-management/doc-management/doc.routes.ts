@@ -3,6 +3,7 @@ import { APP_PERMISSION } from '@core/constants';
 import { permissionGuard } from '@core/guards';
 import { ROUTES } from '@shared/constants';
 import { EDocContext } from './types/doc.enum';
+import { firstWorkspaceDocRedirect } from './shared/utils/workspace-doc-tabs.util';
 import { GST_MANAGEMENT_ROUTES } from './sub-features/gst-management/gst.routes';
 import { TDS_MANAGEMENT_ROUTES } from './sub-features/tds-management/tds.routes';
 
@@ -196,13 +197,17 @@ const DOC_WORKSPACE_PURCHASE_CHILDREN: Routes = [
 /** Project workspace: contractor (sales) documents. */
 export const DOC_MANAGEMENT_CONTRACTOR_DOC_ROUTES: Routes = [
   {
+    // No component of its own: the documents open in the workspace outlet, picked from its menu.
     path: ROUTES.SITE.PROJECT.CONTRACTOR_DOC,
-    loadComponent: () =>
-      import('./components/doc-integration/doc-integration.component').then(
-        m => m.DocIntegrationComponent
-      ),
     data: { docContext: EDocContext.SALES },
-    children: DOC_WORKSPACE_SALES_CHILDREN,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: firstWorkspaceDocRedirect(EDocContext.SALES),
+      },
+      ...DOC_WORKSPACE_SALES_CHILDREN,
+    ],
   },
 ];
 
@@ -210,11 +215,14 @@ export const DOC_MANAGEMENT_CONTRACTOR_DOC_ROUTES: Routes = [
 export const DOC_MANAGEMENT_VENDOR_DOC_ROUTES: Routes = [
   {
     path: ROUTES.SITE.PROJECT.VENDOR_DOC,
-    loadComponent: () =>
-      import('./components/doc-integration/doc-integration.component').then(
-        m => m.DocIntegrationComponent
-      ),
     data: { docContext: EDocContext.PURCHASE },
-    children: DOC_WORKSPACE_PURCHASE_CHILDREN,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: firstWorkspaceDocRedirect(EDocContext.PURCHASE),
+      },
+      ...DOC_WORKSPACE_PURCHASE_CHILDREN,
+    ],
   },
 ];

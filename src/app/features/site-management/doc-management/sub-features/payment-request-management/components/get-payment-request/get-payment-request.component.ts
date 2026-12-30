@@ -42,6 +42,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { PaymentRequestService } from '../../services/payment-request.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetPaymentRequestDetailComponent } from '../get-payment-request-detail/get-payment-request-detail.component';
@@ -61,6 +63,7 @@ import { formatDocParty } from '@features/site-management/doc-management/shared/
   selector: 'app-get-payment-request',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    InputFieldComponent,
     PageHeaderComponent,
     DataTableComponent,
     DocWorkspaceContextComponent,
@@ -90,6 +93,10 @@ export class GetPaymentRequestComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter(() =>
+    this.loadPaymentRequestList()
+  );
 
   protected readonly pageHeaderConfig = computed(
     (): IPageHeaderConfig => this.getPageHeaderConfig()
@@ -167,6 +174,7 @@ export class GetPaymentRequestComponent implements OnInit {
 
     return {
       ...workspaceFilters,
+      ...this.approvalFilter.params(),
       ...base,
       ...(workspaceSearch ? { poNumber: workspaceSearch } : {}),
       ...(this.searchTerm() ? { invoiceNumber: this.searchTerm() } : {}),
@@ -362,7 +370,8 @@ export class GetPaymentRequestComponent implements OnInit {
       showGoBackButton: false,
       showNotificationBell: false,
       showSearch: true,
-      searchPlaceholder: 'Search by Invoice Number',
+      showHeaderFilter: true,
+      searchPlaceholder: 'Search by Invoice or PO Number',
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

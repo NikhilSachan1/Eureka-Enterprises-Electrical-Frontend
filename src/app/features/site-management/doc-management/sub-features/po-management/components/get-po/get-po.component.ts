@@ -52,6 +52,8 @@ import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { PoService } from '../../services/po.service';
 import { IPo } from '../../types/po.interface';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetPoDetailComponent } from '../get-po-detail/get-po-detail.component';
@@ -79,6 +81,7 @@ import { formatDocParties } from '@features/site-management/doc-management/share
   selector: 'app-get-po',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    InputFieldComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -120,6 +123,10 @@ export class GetPoComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter(() =>
+    this.loadPoList()
+  );
   private readonly poCanCreate = signal<IPoCanCreateGetResponseDto | null>(
     null
   );
@@ -313,6 +320,7 @@ export class GetPoComponent implements OnInit {
 
     return {
       ...this.workspaceContext.filters(),
+      ...this.approvalFilter.params(),
       ...base,
       ...(docType ? { docType } : {}),
       ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
@@ -621,6 +629,7 @@ export class GetPoComponent implements OnInit {
       showGoBackButton: false,
       showNotificationBell: false,
       showSearch: true,
+      showHeaderFilter: true,
       searchPlaceholder: 'Search by PO Number',
       headerButtonConfig,
     };

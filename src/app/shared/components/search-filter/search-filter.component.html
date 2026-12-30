@@ -10,6 +10,18 @@
       [formGroup]="form.formGroup"
     >
       <div class="search-filter__toolbar">
+        @for (fieldName of inlineFields; track fieldName) {
+          <div
+            class="search-filter__inline"
+            [attr.data-filter-field]="instanceId + ':' + fieldName"
+          >
+            <app-input-field
+              [formGroup]="form.formGroup"
+              [inputFieldConfig]="form.fieldConfigs[fieldName]"
+            />
+          </div>
+        }
+
         @if (searchFieldConfig) {
           <p-iconfield class="search-filter__search">
             <p-inputicon
@@ -45,11 +57,12 @@
                 class="search-filter__shortcut"
                 title="Press / to search"
                 aria-hidden="true"
-                >/</kbd
               >
+                /
+              </kbd>
             }
           </p-iconfield>
-        } @else if (!compact) {
+        } @else if (!compact && !inlineFields.length) {
           <div class="search-filter__title">
             <i
               [class]="ICONS.COMMON.FILTER"

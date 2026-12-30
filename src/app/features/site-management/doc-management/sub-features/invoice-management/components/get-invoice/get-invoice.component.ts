@@ -49,6 +49,8 @@ import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { InvoiceService } from '../../services/invoice.service';
 import { IInvoice } from '../../types/invoice.interface';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetInvoiceDetailComponent } from '../get-invoice-detail/get-invoice-detail.component';
@@ -74,6 +76,7 @@ import { formatDocParties } from '@features/site-management/doc-management/share
   selector: 'app-get-invoice',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    InputFieldComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -109,6 +112,10 @@ export class GetInvoiceComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter(() =>
+    this.loadInvoiceList()
+  );
   protected readonly isSalesContext = computed(
     () => this.docRouteContext() === EDocContext.SALES
   );
@@ -222,6 +229,7 @@ export class GetInvoiceComponent implements OnInit {
 
     return {
       ...workspaceFilters,
+      ...this.approvalFilter.params(),
       ...base,
       ...(docType ? { docType } : {}),
       ...(workspaceSearch ? { poNumber: workspaceSearch } : {}),
@@ -434,7 +442,8 @@ export class GetInvoiceComponent implements OnInit {
       showGoBackButton: false,
       showNotificationBell: false,
       showSearch: true,
-      searchPlaceholder: 'Search by Invoice Number',
+      showHeaderFilter: true,
+      searchPlaceholder: 'Search by Invoice, JMC or PO Number',
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

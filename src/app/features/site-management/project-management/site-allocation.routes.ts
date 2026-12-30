@@ -9,11 +9,8 @@ const { ENTRIES, EMPLOYEE_WISE, PROJECT_WISE } =
 /** Workspace allocation history: the entries, and the same history per employee and per project. */
 export const PROJECT_WORKSPACE_SITE_ALLOCATION_ROUTES: Routes = [
   {
+    // No component of its own: the views open in the workspace outlet, picked from its menu.
     path: ROUTES.SITE.PROJECT.ALLOCATION_HISTORY,
-    loadComponent: () =>
-      import(
-        './components/allocation-history-tabs/allocation-history-tabs.component'
-      ).then(m => m.AllocationHistoryTabsComponent),
     canActivate: [permissionGuard],
     data: {
       permissions: [APP_PERMISSION.PROJECT.ALLOCATION_HISTORY_TABLE_VIEW],

@@ -24,6 +24,17 @@
     headerFilter
     class="gst-header-filters"
   >
+    <p-iconfield class="gst-header-filters__search">
+      <p-inputicon class="pi pi-search" />
+      <input
+        pInputText
+        type="text"
+        [(ngModel)]="searchInput"
+        (ngModelChange)="onSearchInput($event)"
+        placeholder="Search by Invoice Number"
+        class="w-full"
+      />
+    </p-iconfield>
     <app-input-field
       [inputFieldConfig]="isVerifiedFilterFieldConfig"
       [fieldValue]="selectedIsVerified()"
