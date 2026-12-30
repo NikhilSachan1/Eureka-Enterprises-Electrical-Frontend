@@ -153,6 +153,23 @@
   margin-left: auto;
 }
 
+/* The page's own actions, after Reset / Filter (right-aligned when those are hidden). */
+.search-filter__end {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+
+  .search-filter__actions + & {
+    margin-left: 0;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
 /* ------------------------------------------------------- filters panel */
 
 .search-filter__panel {

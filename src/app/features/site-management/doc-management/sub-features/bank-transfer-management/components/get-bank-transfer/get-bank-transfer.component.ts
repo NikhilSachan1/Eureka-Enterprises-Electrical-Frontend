@@ -5,12 +5,11 @@ import {
   DestroyRef,
   effect,
   inject,
-  OnDestroy,
   OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { readDocTabSearch } from '@shared/constants';
 import { getPaymentTypeFilterFieldConfig } from '@features/site-management/doc-management/shared/config/payment-filter.config';
@@ -52,6 +51,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { BankTransferService } from '../../services/bank-transfer.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetBankTransferDetailComponent } from '../get-bank-transfer-detail/get-bank-transfer-detail.component';
@@ -62,10 +62,15 @@ import { DocWorkspaceContextComponent } from '@features/site-management/doc-mana
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
 import { ProjectWorkspaceContextService } from '@features/site-management/project-management/services/project-workspace-context.service';
 import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
-import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { InputTextModule } from 'primeng/inputtext';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import {
+  readDocListFilter,
+  readDocListSearch,
+} from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { getBankTransferTypeLabel } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
 import { EBankTransferDirection } from '../../types/bank-transfer.enum';
@@ -76,21 +81,16 @@ import { formatDocParty } from '@features/site-management/doc-management/shared/
   selector: 'app-get-bank-transfer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     PageHeaderComponent,
-    InputFieldComponent,
-    FormsModule,
-    IconFieldModule,
-    InputIconModule,
-    InputTextModule,
     DataTableComponent,
     DocAmountComponent,
     DocReferenceComponent,
     DocWorkspaceContextComponent,
   ],
   templateUrl: './get-bank-transfer.component.html',
-  styleUrl: './get-bank-transfer.component.scss',
 })
-export class GetBankTransferComponent implements OnInit, OnDestroy {
+export class GetBankTransferComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dataTableService = inject(TableService);
@@ -107,14 +107,13 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
   private readonly workspaceContext = inject(ProjectWorkspaceContextService);
 
   private lastProjectIdForHeaderFilters: string | undefined;
-  private searchDebounceTimer?: ReturnType<typeof setTimeout>;
+  private readonly listFilter = viewChild(SearchFilterComponent);
   private readonly docRouteContext = signal<EDocContext | undefined>(undefined);
   /** Vendor side holds both directions; the client side only receives. */
   protected readonly isPurchase = computed(
     () => this.docRouteContext() === EDocContext.PURCHASE
   );
   protected readonly searchTerm = signal<string>('');
-  protected searchInput = '';
   /** Page-header filters live in the URL, so refresh / shared links keep them. */
   private readonly headerParams = injectHeaderFilterQueryParams();
   protected readonly selectedPaidFromAccount = signal<string | undefined>(
@@ -156,6 +155,32 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
     )
   );
 
+  /** Search box, then direction / payment type / account in the Filters panel. */
+  protected readonly listFilterConfig = computed(() =>
+    buildDocListSearchFilterConfig(
+      'Search by PO / JMC / Invoice / Advance No., UTR or Amount',
+      [
+        ...(this.isPurchase() ? [this.directionFilterFieldConfig] : []),
+        this.paymentTypeFilterFieldConfig(),
+        this.paidFromAccountFilterFieldConfig(),
+        this.hasPaidFromAccountFilterFieldConfig(),
+      ]
+    )
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** The bar opens with the filters restored from the URL (read once, when it starts). */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> => ({
+      ...(this.searchTerm()
+        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
+        : {}),
+      direction: this.isPurchase() ? this.selectedDirection() : undefined,
+      paymentType: this.selectedPaymentType(),
+      paidFromAccount: this.selectedPaidFromAccount(),
+      hasPaidFromAccount: this.selectedHasPaidFromAccount(),
+    })
+  );
+
   protected readonly pageHeaderConfig = computed(() =>
     this.getPageHeaderConfig()
   );
@@ -173,6 +198,12 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
       // but keep the ones restored from the URL on first load.
       if (projectId !== this.lastProjectIdForHeaderFilters) {
         if (this.lastProjectIdForHeaderFilters !== undefined) {
+          untracked(() =>
+            this.listFilter()?.applyValues({
+              paidFromAccount: null,
+              hasPaidFromAccount: null,
+            })
+          );
           this.selectedPaidFromAccount.set(undefined);
           this.selectedHasPaidFromAccount.set(undefined);
           untracked(() =>
@@ -193,14 +224,9 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void {
-    clearTimeout(this.searchDebounceTimer);
-  }
-
   ngOnInit(): void {
     // Opened from a document chain link: search that document.
-    this.searchInput = readDocTabSearch(this.route.snapshot.queryParamMap);
-    this.searchTerm.set(this.searchInput);
+    this.searchTerm.set(readDocTabSearch(this.route.snapshot.queryParamMap));
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;
@@ -278,46 +304,31 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
     };
   }
 
-  protected onSearchInput(value: string): void {
-    clearTimeout(this.searchDebounceTimer);
-    this.searchDebounceTimer = setTimeout(() => {
-      this.searchTerm.set(value.trim());
-      this.loadBankTransferList();
-    }, 400);
-  }
-
-  protected onPaymentTypeFilterChange(value: unknown): void {
-    this.selectedPaymentType.set(
-      typeof value === 'string' && value.length > 0 ? value : undefined
-    );
-    this.headerParams.write({ paymentType: this.selectedPaymentType() });
-    this.loadBankTransferList();
-  }
-
-  protected onDirectionFilterChange(value: unknown): void {
+  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
     this.selectedDirection.set(
-      value === EBankTransferDirection.PAID ||
-        value === EBankTransferDirection.RECEIVED
-        ? value
-        : undefined
+      readDocListFilter(values, 'direction', [
+        EBankTransferDirection.PAID,
+        EBankTransferDirection.RECEIVED,
+      ]) as EBankTransferDirection | undefined
     );
-    this.headerParams.write({ direction: this.selectedDirection() });
-    this.loadBankTransferList();
-  }
-
-  protected onPaidFromAccountFilterChange(value: unknown): void {
+    this.selectedPaymentType.set(readDocListFilter(values, 'paymentType'));
     this.selectedPaidFromAccount.set(
-      typeof value === 'string' && value.length > 0 ? value : undefined
+      readDocListFilter(values, 'paidFromAccount')
     );
-    this.headerParams.write({ account: this.selectedPaidFromAccount() });
-    this.loadBankTransferList();
-  }
-
-  protected onHasPaidFromAccountFilterChange(value: unknown): void {
     this.selectedHasPaidFromAccount.set(
-      value === 'true' || value === 'false' ? value : undefined
+      readDocListFilter(values, 'hasPaidFromAccount', ['true', 'false']) as
+        | 'true'
+        | 'false'
+        | undefined
     );
-    this.headerParams.write({ hasAccount: this.selectedHasPaidFromAccount() });
+    this.headerParams.write({
+      direction: this.selectedDirection(),
+      paymentType: this.selectedPaymentType(),
+      account: this.selectedPaidFromAccount(),
+      hasAccount: this.selectedHasPaidFromAccount(),
+    });
     this.loadBankTransferList();
   }
 
@@ -568,7 +579,7 @@ export class GetBankTransferComponent implements OnInit, OnDestroy {
       showHeaderButton: true,
       showGoBackButton: false,
       showNotificationBell: false,
-      showHeaderFilter: true,
+      embedded: true,
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

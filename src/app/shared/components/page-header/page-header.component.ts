@@ -28,6 +28,8 @@ import { ICONS } from '@shared/constants';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import { PopoverModule } from 'primeng/popover';
+import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 
 @Component({
   selector: 'app-page-header',
@@ -40,6 +42,7 @@ import { InputTextModule } from 'primeng/inputtext';
     IconFieldModule,
     InputIconModule,
     InputTextModule,
+    PopoverModule,
   ],
   templateUrl: './page-header.component.html',
   styleUrls: ['./page-header.component.scss'],
@@ -64,6 +67,14 @@ export class PageHeaderComponent implements OnDestroy {
   protected permittedHeaderButtons = computed(() =>
     this.getPermittedHeaderButtons()
   );
+
+  /** One "New" button listing the header buttons, when the page asks and has several. */
+  protected readonly buttonsAsMenu = computed(
+    () =>
+      !!this.finalPageHeaderConfig().groupHeaderButtons &&
+      this.permittedHeaderButtons().length > 1
+  );
+  protected readonly newMenuButton = COMMON_PAGE_HEADER_ACTIONS.NEW_MENU;
 
   // Output signals
   headerButtonClick = output<string>();

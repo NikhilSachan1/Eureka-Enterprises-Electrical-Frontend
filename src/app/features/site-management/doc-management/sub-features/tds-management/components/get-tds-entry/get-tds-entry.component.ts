@@ -9,10 +9,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { InputTextModule } from 'primeng/inputtext';
 import { LoggerService } from '@core/services';
 import {
   ConfirmationDialogService,
@@ -26,7 +22,6 @@ import {
   EDataType,
   IEnhancedTable,
   IInputFieldsConfig,
-  IPageHeaderConfig,
   ITableActionClickEvent,
 } from '@shared/types';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
@@ -52,7 +47,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { TdsService } from '../../services/tds.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import {
+  readDocListFilter,
+  readDocListSearch,
+} from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { DocAmountComponent } from '@features/site-management/doc-management/shared/components/doc-amount/doc-amount.component';
 import { DocReferenceComponent } from '@features/site-management/doc-management/shared/components/doc-reference/doc-reference.component';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
@@ -68,7 +72,6 @@ import {
   buildTdsDocumentReference,
   resolveTdsInvoiceReference,
 } from '../../utils/tds-invoice-reference.util';
-import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { GetTdsEntryDetailComponent } from '../get-tds-entry-detail/get-tds-entry-detail.component';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
@@ -80,28 +83,20 @@ import { buildTdsEntryRecordDetail } from '../../utils/tds-entry-record-detail.u
   selector: 'app-get-tds-entry',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
-    PageHeaderComponent,
-    InputFieldComponent,
     DataTableComponent,
     DocReferenceComponent,
     DocWorkspaceContextComponent,
     DocAmountComponent,
-    FormsModule,
-    IconFieldModule,
-    InputIconModule,
-    InputTextModule,
   ],
   templateUrl: './get-tds-entry.component.html',
-  styleUrl: './get-tds-entry.component.scss',
 })
 export class GetTdsEntryComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
   /** The list's own search: the invoice number. */
   protected readonly searchTerm = signal<string>('');
-  protected searchInput = '';
-  private searchDebounceTimer?: ReturnType<typeof setTimeout>;
   private readonly dataTableService = inject(TableService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
@@ -144,8 +139,23 @@ export class GetTdsEntryComponent implements OnInit {
         )
   );
 
-  protected readonly pageHeaderConfig = computed(
-    (): IPageHeaderConfig => this.getPageHeaderConfig()
+  /** Search box, then verification and (vendor side) challan in the Filters panel. */
+  protected readonly listFilterConfig = computed(() =>
+    buildDocListSearchFilterConfig('Search by Invoice Number', [
+      this.isVerifiedFilterFieldConfig,
+      ...(this.isSalesSide ? [] : [this.challanFilterFieldConfig]),
+    ])
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** The bar opens with the filters restored from the URL (read once, when it starts). */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> => ({
+      ...(this.searchTerm()
+        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
+        : {}),
+      verificationStatus: this.selectedIsVerified(),
+      challanStatus: this.selectedChallanStatus(),
+    })
   );
 
   protected table!: IEnhancedTable;
@@ -164,7 +174,6 @@ export class GetTdsEntryComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.destroyRef.onDestroy(() => clearTimeout(this.searchDebounceTimer));
     this.table = this.dataTableService.createTable(
       createTdsEntryTableEnhancedConfig(this.docContext)
     );
@@ -215,14 +224,6 @@ export class GetTdsEntryComponent implements OnInit {
     ];
   }
 
-  protected onSearchInput(value: string): void {
-    clearTimeout(this.searchDebounceTimer);
-    this.searchDebounceTimer = setTimeout(() => {
-      this.searchTerm.set(value.trim());
-      this.loadTdsEntryList();
-    }, 400);
-  }
-
   private loadTdsEntryList(): void {
     this.loadTrigger$.next();
   }
@@ -254,19 +255,29 @@ export class GetTdsEntryComponent implements OnInit {
     };
   }
 
-  protected onChallanStatusFilterChange(value: unknown): void {
-    this.selectedChallanStatus.set(
-      typeof value === 'string' && value.length > 0 ? value : undefined
-    );
-    this.headerParams.write({ tdsChallan: this.selectedChallanStatus() });
-    this.loadTdsEntryList();
-  }
-
-  protected onIsVerifiedFilterChange(value: unknown): void {
+  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
     this.selectedIsVerified.set(
-      value === 'true' || value === 'false' ? value : undefined
+      readDocListFilter(
+        values,
+        'verificationStatus',
+        selectOptionValues(this.isVerifiedFilterFieldConfig)
+      )
     );
-    this.headerParams.write({ tdsVerified: this.selectedIsVerified() });
+    this.selectedChallanStatus.set(
+      this.isSalesSide
+        ? undefined
+        : readDocListFilter(
+            values,
+            'challanStatus',
+            selectOptionValues(this.challanFilterFieldConfig)
+          )
+    );
+    this.headerParams.write({
+      tdsVerified: this.selectedIsVerified(),
+      tdsChallan: this.selectedChallanStatus(),
+    });
     this.loadTdsEntryList();
   }
 
@@ -372,16 +383,5 @@ export class GetTdsEntryComponent implements OnInit {
       subtitle: 'Detailed view',
       componentData: { tdsEntry: row },
     });
-  }
-
-  private getPageHeaderConfig(): IPageHeaderConfig {
-    return {
-      title: '',
-      subtitle: '',
-      showHeaderButton: false,
-      showHeaderFilter: true,
-      showGoBackButton: false,
-      showNotificationBell: false,
-    };
   }
 }

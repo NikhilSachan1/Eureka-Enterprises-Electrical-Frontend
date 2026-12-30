@@ -45,6 +45,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { BookPaymentService } from '../../services/book-payment.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import {
+  readDocListFilter,
+  readDocListSearch,
+} from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetBookPaymentDetailComponent } from '../get-book-payment-detail/get-book-payment-detail.component';
@@ -65,31 +75,21 @@ import {
   injectHeaderFilterQueryParams,
   selectOptionValues,
 } from '@features/site-management/doc-management/shared/utils/header-filter-query-params.util';
-import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { FormsModule } from '@angular/forms';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { InputTextModule } from 'primeng/inputtext';
 import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
   selector: 'app-get-book-payment',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
     DocReferenceComponent,
     DocWorkspaceContextComponent,
     UnlockRequestComponent,
-    InputFieldComponent,
-    FormsModule,
-    IconFieldModule,
-    InputIconModule,
-    InputTextModule,
   ],
   templateUrl: './get-book-payment.component.html',
-  styleUrl: './get-book-payment.component.scss',
 })
 export class GetBookPaymentComponent implements OnInit {
   private readonly logger = inject(LoggerService);
@@ -111,8 +111,6 @@ export class GetBookPaymentComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
-  protected searchInput = '';
-  private searchDebounceTimer?: ReturnType<typeof setTimeout>;
 
   /** Header filters (kept in the URL): payment type, and whether the transfer is done. */
   private readonly headerParams = injectHeaderFilterQueryParams();
@@ -128,6 +126,25 @@ export class GetBookPaymentComponent implements OnInit {
   );
   protected readonly selectedTransfer = signal<string | undefined>(
     this.headerParams.read('transfer', ['true', 'false'])
+  );
+
+  /** Search box, then payment type and bank transfer in the Filters panel. */
+  protected readonly listFilterConfig = computed(() =>
+    buildDocListSearchFilterConfig(
+      'Search by Invoice / JMC / PO / Advance Number',
+      [this.paymentTypeFilterFieldConfig, this.transferFilterFieldConfig]
+    )
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** The bar opens with the filters restored from the URL (read once, when it starts). */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> => ({
+      ...(this.searchTerm()
+        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
+        : {}),
+      paymentType: this.selectedPaymentType(),
+      hasTransfer: this.selectedTransfer(),
+    })
   );
 
   protected readonly pageHeaderConfig = computed(() =>
@@ -153,9 +170,7 @@ export class GetBookPaymentComponent implements OnInit {
     const tabSearch = readDocTabSearch(this.route.snapshot.queryParamMap);
     if (tabSearch) {
       this.searchTerm.set(tabSearch);
-      this.searchInput = tabSearch;
     }
-    this.destroyRef.onDestroy(() => clearTimeout(this.searchDebounceTimer));
 
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
@@ -227,27 +242,23 @@ export class GetBookPaymentComponent implements OnInit {
     };
   }
 
-  protected onSearchInput(value: string): void {
-    clearTimeout(this.searchDebounceTimer);
-    this.searchDebounceTimer = setTimeout(() => {
-      this.searchTerm.set(value.trim());
-      this.loadBookPaymentList();
-    }, 400);
-  }
-
-  protected onPaymentTypeFilterChange(value: unknown): void {
+  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
     this.selectedPaymentType.set(
-      typeof value === 'string' && value.length > 0 ? value : undefined
+      readDocListFilter(
+        values,
+        'paymentType',
+        selectOptionValues(this.paymentTypeFilterFieldConfig)
+      )
     );
-    this.headerParams.write({ paymentType: this.selectedPaymentType() });
-    this.loadBookPaymentList();
-  }
-
-  protected onTransferFilterChange(value: unknown): void {
     this.selectedTransfer.set(
-      value === 'true' || value === 'false' ? value : undefined
+      readDocListFilter(values, 'hasTransfer', ['true', 'false'])
     );
-    this.headerParams.write({ transfer: this.selectedTransfer() });
+    this.headerParams.write({
+      paymentType: this.selectedPaymentType(),
+      transfer: this.selectedTransfer(),
+    });
     this.loadBookPaymentList();
   }
 
@@ -409,7 +420,7 @@ export class GetBookPaymentComponent implements OnInit {
       showHeaderButton: true,
       showGoBackButton: false,
       showNotificationBell: false,
-      showHeaderFilter: true,
+      embedded: true,
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

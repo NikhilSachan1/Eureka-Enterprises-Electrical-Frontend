@@ -6,3 +6,71 @@
     flex-basis: 100%;
   }
 }
+
+// "New" menu: a page's header buttons as one list (`groupHeaderButtons`).
+.page-header-new {
+  display: inline-flex;
+}
+
+::ng-deep .page-header-new-menu .p-popover-content {
+  padding: 0.35rem;
+}
+
+.page-header-new-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 13rem;
+  max-width: 20rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-header-new-menu__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 0.5rem;
+  text-align: left;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary-color, #0f172a);
+  background: transparent;
+  cursor: pointer;
+
+  .pi {
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    color: var(--primary-color, #3b82f6);
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--primary-color, #3b82f6) 8%, transparent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color, #3b82f6);
+  }
+}
+
+.page-header-new-menu__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  small {
+    font-size: 0.74rem;
+    font-weight: 400;
+    color: var(--text-secondary-color, #64748b);
+  }
+}

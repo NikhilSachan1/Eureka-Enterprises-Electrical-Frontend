@@ -1,17 +1,14 @@
 import type { Signal } from '@angular/core';
-import type { IInputFieldsConfig, IMetricFilterTarget } from '@shared/types';
 
 /**
- * A document list's own approval status filter: the field in its header, the API param, and
- * the target of the list's approval metric tiles (Approved / Pending / Rejected).
+ * A document list's own approval status filter: the field in its search & filter bar and the
+ * API param. The list's approval metric tiles go through the bar, so they set it too.
  */
 export interface IDocApprovalFilter {
-  readonly fieldConfig: IInputFieldsConfig;
   /** Approval statuses picked, as option values. */
   readonly selected: Signal<string[]>;
-  /** Header field change: keeps the values and reloads the list. */
-  onChange(value: unknown): void;
+  /** Takes the statuses from the bar's submitted values (none picked: cleared). */
+  apply(values: Record<string, unknown>): void;
   /** `{ approvalStatus }` for the list request, or nothing when no status is picked. */
   params(): { approvalStatus?: string[] };
-  readonly metricTarget: IMetricFilterTarget;
 }

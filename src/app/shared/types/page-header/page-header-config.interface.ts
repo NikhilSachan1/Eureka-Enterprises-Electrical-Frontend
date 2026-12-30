@@ -13,6 +13,16 @@ export interface IPageHeaderConfig {
   showNotificationBell?: boolean;
   /** Show the app-wide FY picker. Turn on only where the page's data follows the selected FY. */
   showFinancialYear?: boolean;
+  /**
+   * With more than one header button, show one "New" button that opens a list of them instead
+   * (e.g. Add PO, Generate PO), so a busy filter row stays short.
+   */
+  groupHeaderButtons?: boolean;
+  /**
+   * Only the action buttons, with no padding or margin of its own: for a header placed inside
+   * another bar (e.g. at the end of a search & filter toolbar).
+   */
+  embedded?: boolean;
 }
 
 export interface IPageHeaderButtonConfig extends Partial<IButtonConfig> {

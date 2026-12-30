@@ -1,21 +1,18 @@
-<app-page-header
-  [pageHeaderConfig]="pageHeaderConfig()"
-  [initialSearch]="searchTerm()"
-  (onSearch)="onSearchChange($event)"
->
-  <div headerFilter>
-    <app-input-field
-      [inputFieldConfig]="approvalFilter.fieldConfig"
-      [fieldValue]="approvalFilter.selected()"
-      (onFieldChange)="approvalFilter.onChange($event)"
-    />
-  </div>
-</app-page-header>
-
 <app-workspace-doc-metrics
   kind="loss"
   [side]="docRouteContext()"
-  [filterTarget]="approvalFilter.metricTarget"
+  [filterTarget]="listFilter"
+/>
+
+<app-search-filter
+  #listFilter
+  [searchFilterConfig]="listFilterConfig"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
 />
 
 <app-data-table

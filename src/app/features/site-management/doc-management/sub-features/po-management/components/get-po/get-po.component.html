@@ -43,26 +43,28 @@
   />
 </ng-template>
 
-<app-page-header
-  [pageHeaderConfig]="pageHeaderConfig()"
-  [initialSearch]="searchTerm()"
-  (headerButtonClick)="onHeaderButtonClick($event)"
-  (onSearch)="onSearchChange($event)"
->
-  <div headerFilter>
-    <app-input-field
-      [inputFieldConfig]="approvalFilter.fieldConfig"
-      [fieldValue]="approvalFilter.selected()"
-      (onFieldChange)="approvalFilter.onChange($event)"
-    />
-  </div>
-</app-page-header>
-
 <app-workspace-doc-metrics
   kind="po"
   [side]="docRouteContext() ?? null"
-  [filterTarget]="approvalFilter.metricTarget"
+  [filterTarget]="listFilter"
 />
+
+<app-search-filter
+  #listFilter
+  [searchFilterConfig]="listFilterConfig"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
+>
+  <app-page-header
+    searchFilterEnd
+    [pageHeaderConfig]="pageHeaderConfig()"
+    (headerButtonClick)="onHeaderButtonClick($event)"
+  />
+</app-search-filter>
 
 <app-data-table
   #dataTable

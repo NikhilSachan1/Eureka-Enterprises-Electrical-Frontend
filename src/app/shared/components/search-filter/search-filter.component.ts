@@ -128,6 +128,16 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
   inlineFieldNames = input<string[]>([]);
   /** Keep date pickers inside the FY picked in the page header. */
   limitDatesToFinancialYear = input(false);
+  /**
+   * Remembers the Filters panel open / closed under this name too, for a second filter bar on
+   * the same page (e.g. a workspace list under the workspace's own bar).
+   */
+  storageScope = input<string>();
+  /**
+   * Every filter applies as soon as it changes (text after a short pause), so the bar has no
+   * Filter button, only Reset.
+   */
+  autoApply = input(false);
   private readonly financialYearService = inject(FinancialYearService);
 
   /**
@@ -613,7 +623,7 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
     this.onSubmit();
   }
 
-  protected onSubmit(): void {
+  protected onSubmit(keepDrawerOpen = false): void {
     // Emit before the table reloads: `_filter()` fires the lazy load synchronously, and pages
     // that keep the selection in their own state (e.g. event history) must have it set by then.
     this.onFilterSubmit.emit(this.form.getData());
@@ -627,7 +637,9 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
     this.hasPrefillValues = false;
     this.syncFiltersToUrl(this.form.getRawData());
     this.refreshAppliedFilters();
-    this.mobileDrawerOpen.set(false);
+    if (!keepDrawerOpen) {
+      this.mobileDrawerOpen.set(false);
+    }
     this.changeDetectorRef.markForCheck();
   }
 
@@ -781,13 +793,25 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
     );
   }
 
-  /** Toolbar fields (e.g. the project) apply as soon as one is picked. */
+  /**
+   * Toolbar fields (e.g. the project) apply as soon as one is picked; with `autoApply`, every
+   * filter does (typed ones after a short pause).
+   */
   private bindInlineAutoApply(): void {
-    for (const fieldName of this.inlineFieldNames()) {
+    const fieldNames = this.autoApply()
+      ? Object.keys(this.form.fieldConfigs).filter(
+          fieldName => fieldName !== SEARCH_FIELD_NAME
+        )
+      : this.inlineFieldNames();
+    for (const fieldName of fieldNames) {
       const control = this.form.formGroup.get(fieldName);
+      const fieldType = this.form.fieldConfigs[fieldName]?.fieldType;
+      const typed =
+        fieldType === EDataType.TEXT || fieldType === EDataType.NUMBER;
       control?.valueChanges
         .pipe(
           filter(() => control.dirty),
+          debounceTime(typed ? SEARCH_DEBOUNCE_MS : 0),
           map(value => normalizeForCompare(value)),
           distinctUntilChanged(),
           filter(
@@ -796,14 +820,17 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
           ),
           takeUntilDestroyed(this.destroyRef)
         )
-        .subscribe(() => this.onSubmit());
+        // Phones: the drawer stays open while filters are picked one by one.
+        .subscribe(() => this.onSubmit(this.autoApply()));
     }
   }
 
   /** Open by default only when there is no search box to lead with. */
   private restoreExpandedState(): void {
     this.expandedStorageKey =
-      EXPANDED_STORAGE_PREFIX + this.router.url.split(/[?#]/)[0];
+      EXPANDED_STORAGE_PREFIX +
+      this.router.url.split(/[?#]/)[0] +
+      (this.storageScope() ? `:${this.storageScope()}` : '');
     const stored = readStorage(this.expandedStorageKey);
     this.filtersExpanded.set(
       stored === null ? !this.searchFieldConfig : stored === '1'

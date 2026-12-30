@@ -107,12 +107,19 @@
               [showDisabledButton]="isResetDisabled()"
               (onButtonClick)="onReset()"
             />
-            <app-button
-              [buttonConfig]="form.buttonConfigs['submit']"
-              [showDisabledButton]="isSearchDisabled()"
-            />
+            @if (!autoApply()) {
+              <app-button
+                [buttonConfig]="form.buttonConfigs['submit']"
+                [showDisabledButton]="isSearchDisabled()"
+              />
+            }
           </div>
         }
+
+        <!-- A page's own actions at the toolbar's end (e.g. "Add PO"). -->
+        <div class="search-filter__end">
+          <ng-content select="[searchFilterEnd]" />
+        </div>
       </div>
 
       @if (!compact && filtersExpanded() && extraFieldNames.length) {
@@ -246,10 +253,12 @@
             [showDisabledButton]="isResetDisabled()"
             (onButtonClick)="onReset()"
           />
-          <app-button
-            [buttonConfig]="drawerSubmitConfig()"
-            [showDisabledButton]="isSearchDisabled()"
-          />
+          @if (!autoApply()) {
+            <app-button
+              [buttonConfig]="drawerSubmitConfig()"
+              [showDisabledButton]="isSearchDisabled()"
+            />
+          }
         </div>
       </form>
     </p-drawer>

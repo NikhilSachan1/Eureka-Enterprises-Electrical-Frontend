@@ -49,7 +49,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { AdvancePaymentService } from '../../services/advance-payment.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_APPROVAL_FILTER_FIELD_CONFIG,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
@@ -75,7 +82,7 @@ import { ADVANCE_SIDE_TEXT } from '../../constants/advance-side.constants';
   selector: 'app-get-advance-payment',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    InputFieldComponent,
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -107,8 +114,17 @@ export class GetAdvancePaymentComponent implements OnInit {
   );
   protected readonly searchTerm = signal<string>('');
   /** The list's own approval status filter; its tiles in the metrics filter it too. */
-  protected readonly approvalFilter = createDocApprovalFilter(() =>
-    this.loadAdvancePaymentList()
+  protected readonly approvalFilter = createDocApprovalFilter();
+  /** Search box + approval status, in the list's own search & filter bar. */
+  protected readonly listFilterConfig = buildDocListSearchFilterConfig(
+    'Search by Advance / PO Number or Amount',
+    [DOC_APPROVAL_FILTER_FIELD_CONFIG]
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** Opened from a document chain link: that document in the search box. */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> =>
+      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
   );
   /** Labels of the tab's side: vendor advance paid, or contractor advance received. */
   protected readonly sideText = computed(
@@ -207,8 +223,10 @@ export class GetAdvancePaymentComponent implements OnInit {
     };
   }
 
-  protected onSearchChange(term: string): void {
-    this.searchTerm.set(term);
+  /** Search & filter bar applied (or reset, with no values): load the list for it. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
+    this.approvalFilter.apply(values);
     this.loadAdvancePaymentList();
   }
 
@@ -485,9 +503,7 @@ export class GetAdvancePaymentComponent implements OnInit {
       showHeaderButton: true,
       showGoBackButton: false,
       showNotificationBell: false,
-      showSearch: true,
-      showHeaderFilter: true,
-      searchPlaceholder: 'Search by Advance / PO Number or Amount',
+      embedded: true,
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

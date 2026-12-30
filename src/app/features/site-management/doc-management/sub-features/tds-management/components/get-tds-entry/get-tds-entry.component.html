@@ -19,37 +19,15 @@
   <app-doc-amount [segments]="docTdsAmountSegments(row)" />
 </ng-template>
 
-<app-page-header [pageHeaderConfig]="pageHeaderConfig()">
-  <div
-    headerFilter
-    class="tds-header-filters"
-  >
-    <p-iconfield class="tds-header-filters__search">
-      <p-inputicon class="pi pi-search" />
-      <input
-        pInputText
-        type="text"
-        [(ngModel)]="searchInput"
-        (ngModelChange)="onSearchInput($event)"
-        placeholder="Search by Invoice Number"
-        class="w-full"
-      />
-    </p-iconfield>
-    <app-input-field
-      [inputFieldConfig]="isVerifiedFilterFieldConfig"
-      [fieldValue]="selectedIsVerified()"
-      (onFieldChange)="onIsVerifiedFilterChange($event)"
-    />
-    <!-- Only vendor TDS is deposited by us through a challan. -->
-    @if (!isSalesSide) {
-      <app-input-field
-        [inputFieldConfig]="challanFilterFieldConfig"
-        [fieldValue]="selectedChallanStatus()"
-        (onFieldChange)="onChallanStatusFilterChange($event)"
-      />
-    }
-  </div>
-</app-page-header>
+<app-search-filter
+  [searchFilterConfig]="listFilterConfig()"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
+/>
 
 <app-workspace-doc-metrics
   kind="tds"

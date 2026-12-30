@@ -1,16 +1,19 @@
-<app-page-header
-  [pageHeaderConfig]="pageHeaderConfig()"
-  (headerButtonClick)="onHeaderButtonClick($event)"
-  (onSearch)="onSearchChange($event)"
+<app-search-filter
+  #listFilter
+  [searchFilterConfig]="listFilterConfig"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
 >
-  <div headerFilter>
-    <app-input-field
-      [inputFieldConfig]="approvalFilter.fieldConfig"
-      [fieldValue]="approvalFilter.selected()"
-      (onFieldChange)="approvalFilter.onChange($event)"
-    />
-  </div>
-</app-page-header>
+  <app-page-header
+    searchFilterEnd
+    [pageHeaderConfig]="pageHeaderConfig()"
+    (headerButtonClick)="onHeaderButtonClick($event)"
+  />
+</app-search-filter>
 
 <app-data-table
   #dataTable

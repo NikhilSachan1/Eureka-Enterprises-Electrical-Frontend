@@ -24,37 +24,21 @@
   <app-doc-reference [root]="row.documentReferenceHierarchy" />
 </ng-template>
 
-<app-page-header
-  [pageHeaderConfig]="pageHeaderConfig()"
-  (headerButtonClick)="onHeaderButtonClick($event)"
+<app-search-filter
+  [searchFilterConfig]="listFilterConfig()"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
 >
-  <div
-    headerFilter
-    class="book-payment-header-filters"
-  >
-    <p-iconfield class="book-payment-header-filters__search">
-      <p-inputicon class="pi pi-search" />
-      <input
-        pInputText
-        type="text"
-        [(ngModel)]="searchInput"
-        (ngModelChange)="onSearchInput($event)"
-        placeholder="Search by Invoice / JMC / PO / Advance Number"
-        class="w-full"
-      />
-    </p-iconfield>
-    <app-input-field
-      [inputFieldConfig]="paymentTypeFilterFieldConfig"
-      [fieldValue]="selectedPaymentType()"
-      (onFieldChange)="onPaymentTypeFilterChange($event)"
-    />
-    <app-input-field
-      [inputFieldConfig]="transferFilterFieldConfig"
-      [fieldValue]="selectedTransfer()"
-      (onFieldChange)="onTransferFilterChange($event)"
-    />
-  </div>
-</app-page-header>
+  <app-page-header
+    searchFilterEnd
+    [pageHeaderConfig]="pageHeaderConfig()"
+    (headerButtonClick)="onHeaderButtonClick($event)"
+  />
+</app-search-filter>
 
 <app-workspace-doc-metrics
   kind="bookPayment"
