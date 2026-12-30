@@ -2,6 +2,7 @@ import {
   Component,
   input,
   computed,
+  linkedSignal,
   signal,
   output,
   OnInit,
@@ -22,20 +23,35 @@ import { filter } from 'rxjs/operators';
 import { TabsModule } from 'primeng/tabs';
 import { BadgeModule } from 'primeng/badge';
 import { TooltipModule } from 'primeng/tooltip';
+import { Popover, PopoverModule } from 'primeng/popover';
 import { DOC_TAB_SEARCH_QUERY_KEY } from '@shared/constants';
 import { TABLE_PAGE_QUERY_KEY } from '@shared/utility/search-filter-query-params.util';
 import {
   ITabChange,
   ITabItem,
+  ITabSection,
   ETabMode,
   ETabLayout,
   ETabTier,
 } from '@shared/types';
+import {
+  findActiveTabRoute,
+  groupTabSections,
+  readCollapsedPreference,
+  writeCollapsedPreference,
+} from '@shared/utility/nav-tabs.util';
 
 @Component({
   selector: 'app-nav-tabs',
   standalone: true,
-  imports: [RouterModule, TabsModule, BadgeModule, TooltipModule, NgClass],
+  imports: [
+    RouterModule,
+    TabsModule,
+    BadgeModule,
+    TooltipModule,
+    PopoverModule,
+    NgClass,
+  ],
   templateUrl: './nav-tabs.component.html',
   styleUrl: './nav-tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +79,10 @@ export class NavTabsComponent implements OnInit {
   activeRoute = input<string | undefined>(undefined);
   /** Content mode only. Tab opened when the URL has no valid `tab` param. */
   defaultTabIndex = input<number>(0);
+  /** Vertical layout only: shows a button that folds the sidebar down to its icons. */
+  collapsible = input<boolean>(false);
+  /** Vertical layout only: localStorage key that remembers the folded sidebar between visits. */
+  collapseStorageKey = input<string | undefined>(undefined);
   allTabMode = ETabMode;
   protected readonly tabLayout = ETabLayout;
   protected readonly tabTier = ETabTier;
@@ -100,7 +120,69 @@ export class NavTabsComponent implements OnInit {
     this.tabs().filter(tab => tab.visible !== false)
   );
 
+  /** Vertical layout: the visible tabs under their group headings. */
+  protected readonly sections = computed((): ITabSection[] =>
+    groupTabSections(this.visibleTabs())
+  );
+
+  /** Vertical layout: sidebar folded down to its icons. */
+  protected readonly collapsed = signal(false);
+
+  /** Menu layout: the bar's active tab, which is the open tab or the group holding it. */
+  private readonly menuActiveValue = computed((): string => {
+    const active = this.currentActiveTab();
+    const group = this.sections().find(
+      section =>
+        !!section.label && section.tabs.some(tab => tab.route === active)
+    );
+    return group?.key ?? active;
+  });
+
+  /**
+   * Menu layout: the bar's value. Clicking a group's tab selects it in p-tabs before a view is
+   * picked, so closing its dropdown sets the value back to the open tab's.
+   */
+  protected readonly menuTabValue = linkedSignal(() => this.menuActiveValue());
+
+  protected resetMenuTabValue(): void {
+    this.menuTabValue.set(this.menuActiveValue());
+  }
+
+  /** Menu layout: a plain tab on the bar opens its route. */
+  protected openMenuTab(tab: ITabItem): void {
+    if (tab.disabled || this.currentActiveTab() === tab.route) {
+      return;
+    }
+    void this.router.navigate([tab.route], {
+      relativeTo: this.route,
+      queryParams: this.tabSwitchQueryParams,
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  /** Menu layout: the open tab when it belongs to this group, so its tab shows it. */
+  protected activeTabIn(section: ITabSection): ITabItem | undefined {
+    const active = this.currentActiveTab();
+    return section.tabs.find(tab => tab.route === active);
+  }
+
+  /** Menu layout: a tab picked from a group's dropdown closes it. */
+  protected onMenuTabClick(tab: ITabItem, popover: Popover): void {
+    popover.hide();
+    this.onTabClick(tab, this.visibleTabs().indexOf(tab));
+  }
+
+  protected toggleCollapsed(): void {
+    const next = !this.collapsed();
+    this.collapsed.set(next);
+    writeCollapsedPreference(this.collapseStorageKey(), next);
+  }
+
   ngOnInit(): void {
+    if (this.collapsible()) {
+      this.collapsed.set(readCollapsedPreference(this.collapseStorageKey()));
+    }
+
     if (this.tabMode() === this.allTabMode.CONTENT) {
       if (this.syncUrl()) {
         this.initializeContentTab();
@@ -148,16 +230,7 @@ export class NavTabsComponent implements OnInit {
     const tabs = this.visibleTabs();
 
     if (this.tabMode() === this.allTabMode.ROUTER_OUTLET) {
-      const path = this.currentRoute().split('?')[0];
-      const segments = path.split('/').filter(s => s.length > 0);
-      let match: ITabItem | undefined;
-      for (const seg of segments) {
-        const tab = tabs.find(t => t.route === seg);
-        if (tab) {
-          match = tab;
-        }
-      }
-      return match?.route ?? tabs[0]?.route ?? '';
+      return findActiveTabRoute(tabs, this.currentRoute());
     }
 
     const controlledRoute = this.activeRoute();
@@ -179,7 +252,7 @@ export class NavTabsComponent implements OnInit {
     }
 
     if (
-      this.layout() === ETabLayout.VERTICAL ||
+      this.layout() !== ETabLayout.HORIZONTAL ||
       this.currentActiveTab() === tab.route
     ) {
       return;

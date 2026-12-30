@@ -141,7 +141,12 @@ export type {
 } from './notification/notification.interface';
 export type { IBulkOperationResponseNotificationConfig } from './notification/bulk-operation-response-notification.interface';
 export type { SidebarMenuItem } from './sidebar/sidebar.interface';
-export type { ITabItem, ITabChange } from './nav-tabs/tab-item.interface';
+export type {
+  ITabItem,
+  ITabChange,
+  ITabSection,
+  ITabSectionPart,
+} from './nav-tabs/tab-item.interface';
 export type {
   IEnhancedTableConfig,
   IEnhancedTable,

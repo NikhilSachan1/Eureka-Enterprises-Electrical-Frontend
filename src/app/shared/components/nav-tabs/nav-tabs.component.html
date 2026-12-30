@@ -3,33 +3,210 @@
   [class.nav-tabs-vertical]="layout() === tabLayout.VERTICAL"
   [class.nav-tabs-root--horizontal]="layout() !== tabLayout.VERTICAL"
 >
-  @if (layout() === tabLayout.VERTICAL) {
+  @if (layout() === tabLayout.MENU) {
+    <!-- The same tab bar as the horizontal layout; a group's tab opens its dropdown. -->
+    <div class="nav-tabs-horizontal nav-tabs-horizontal--menu">
+      @if (visibleTabs().length) {
+        <p-tabs
+          class="nav-tabs-horizontal__tabs"
+          [scrollable]="true"
+          [(value)]="menuTabValue"
+        >
+          <p-tablist>
+            @for (section of sections(); track section.key) {
+              @if (section.label) {
+                @let current = activeTabIn(section);
+                <p-tab
+                  [value]="section.key"
+                  class="flex items-center !gap-2 text-inherit nav-tabs-menu__trigger"
+                  [style.--menu-accent]="section.color || null"
+                  aria-haspopup="menu"
+                  (click)="groupPopover.toggle($event)"
+                >
+                  @if (section.icon) {
+                    <i [class]="section.icon"></i>
+                  }
+                  <span>{{ section.label }}</span>
+                  @if (current) {
+                    <span class="nav-tabs-menu__current">{{ current.label }}</span>
+                  }
+                  <i
+                    class="pi pi-chevron-down nav-tabs-menu__caret"
+                    aria-hidden="true"
+                  ></i>
+                </p-tab>
+
+                <!-- The group's dropdown; it is appended to body, so the tab only anchors it. -->
+                <p-popover
+                  #groupPopover
+                  appendTo="body"
+                  styleClass="nav-tabs-menu-popover"
+                  (onHide)="resetMenuTabValue()"
+                >
+                  <div
+                    class="nav-tabs-menu__panel"
+                    role="menu"
+                    [attr.aria-label]="section.label"
+                    [style.--menu-accent]="section.color || null"
+                  >
+                    <header class="nav-tabs-menu__panel-head">
+                      @if (section.icon) {
+                        <span
+                          class="nav-tabs-menu__panel-icon"
+                          aria-hidden="true"
+                        >
+                          <i [ngClass]="section.icon"></i>
+                        </span>
+                      }
+                      <div class="nav-tabs-menu__panel-titles">
+                        <span class="nav-tabs-menu__panel-title">{{ section.label }}</span>
+                        <span class="nav-tabs-menu__panel-sub">
+                          @if (current) {
+                            Open:
+                            <b>{{ current.label }}</b>
+                          } @else {
+                            {{ section.tabs.length }} {{ section.tabs.length === 1 ? 'view' : 'views' }}
+                          }
+                        </span>
+                      </div>
+                    </header>
+
+                    <div class="nav-tabs-menu__panel-body">
+                      @for (part of section.parts; track part.key) {
+                        <div class="nav-tabs-menu__part">
+                          @if (part.label) {
+                            <span class="nav-tabs-menu__part-title">{{ part.label }}</span>
+                          }
+                          <ul class="nav-tabs-menu__list">
+                            @for (tab of part.tabs; track tab.route) {
+                              @let isActive = currentActiveTab() === tab.route;
+                              <li>
+                                <a
+                                  class="nav-tabs-menu__option"
+                                  role="menuitem"
+                                  [class.nav-tabs-menu__option--active]="isActive"
+                                  [routerLink]="[tab.route]"
+                                  [relativeTo]="route"
+                                  [queryParams]="tabSwitchQueryParams"
+                                  queryParamsHandling="merge"
+                                  [attr.aria-current]="isActive ? 'page' : null"
+                                  (click)="onMenuTabClick(tab, groupPopover)"
+                                >
+                                  <span
+                                    class="nav-tabs-menu__option-icon"
+                                    aria-hidden="true"
+                                  >
+                                    <i [ngClass]="tab.icon || 'pi pi-circle'"></i>
+                                  </span>
+                                  <span class="nav-tabs-menu__option-text">
+                                    <span class="nav-tabs-menu__option-label">{{ tab.label }}</span>
+                                    @if (tab.description) {
+                                      <span class="nav-tabs-menu__option-desc">{{ tab.description }}</span>
+                                    }
+                                  </span>
+                                  @if (tab.badge !== null && tab.badge !== undefined && tab.badge !== '') {
+                                    <span class="nav-tabs-menu__count">{{ tab.badge }}</span>
+                                  }
+                                  @if (isActive) {
+                                    <i
+                                      class="pi pi-check nav-tabs-menu__check"
+                                      aria-hidden="true"
+                                    ></i>
+                                  }
+                                </a>
+                              </li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </p-popover>
+              } @else {
+                @for (tab of section.tabs; track tab.route) {
+                  <p-tab
+                    [value]="tab.route"
+                    [disabled]="tab.disabled"
+                    [pTooltip]="tab.tooltip"
+                    tooltipPosition="top"
+                    (click)="openMenuTab(tab)"
+                    class="flex items-center !gap-2 text-inherit"
+                  >
+                    @if (tab.icon) {
+                      <i [class]="tab.icon"></i>
+                    }
+                    <span>{{ tab.label }}</span>
+                    @if (tab.badge !== null && tab.badge !== undefined && tab.badge !== '') {
+                      <p-badge [value]="tab.badge.toString()" />
+                    }
+                  </p-tab>
+                }
+              }
+            }
+          </p-tablist>
+        </p-tabs>
+      }
+    </div>
+  } @else if (layout() === tabLayout.VERTICAL) {
     @if (visibleTabs().length) {
+      @let folded = collapsible() && collapsed();
       <nav
         class="nav-tabs-vertical__sidebar"
+        [class.nav-tabs-vertical__sidebar--collapsed]="folded"
         aria-label="Section navigation"
       >
-        @for (tab of visibleTabs(); track tab.route; let i = $index) {
-          <a
-            class="nav-tabs-vertical__link"
-            [class.nav-tabs-vertical__link--active]="currentActiveTab() === tab.route"
-            [routerLink]="isRouterOutletMode() ? [tab.route] : null"
-            [relativeTo]="isRouterOutletMode() ? route : undefined"
-            [queryParams]="isRouterOutletMode() ? tabSwitchQueryParams : null"
-            queryParamsHandling="merge"
-            [attr.aria-current]="currentActiveTab() === tab.route ? 'page' : null"
-            [pTooltip]="tab.tooltip"
+        @if (collapsible()) {
+          <button
+            type="button"
+            class="nav-tabs-vertical__toggle"
+            [attr.aria-expanded]="!folded"
+            [attr.aria-label]="folded ? 'Expand menu' : 'Collapse menu'"
+            [pTooltip]="folded ? 'Expand menu' : 'Collapse menu'"
             tooltipPosition="right"
-            (click)="onTabClick(tab, i)"
+            (click)="toggleCollapsed()"
           >
-            @if (tab.icon) {
-              <i [ngClass]="['nav-tabs-vertical__icon', tab.icon]"></i>
-            }
-            <span class="nav-tabs-vertical__label">{{ tab.label }}</span>
-            @if (tab.badge != null && tab.badge !== '') {
-              <p-badge [value]="tab.badge.toString()" />
-            }
-          </a>
+            <i
+              class="pi"
+              [class.pi-angle-double-left]="!folded"
+              [class.pi-angle-double-right]="folded"
+              aria-hidden="true"
+            ></i>
+          </button>
+        }
+        @for (section of sections(); track section.key) {
+          @if (section.label) {
+            <span
+              class="nav-tabs-vertical__group"
+              [attr.title]="folded ? section.label : null"
+            >
+              <span class="nav-tabs-vertical__group-text">{{ section.label }}</span>
+            </span>
+          }
+          @for (tab of section.tabs; track tab.route) {
+            @let isActive = currentActiveTab() === tab.route;
+            @let hasBadge = tab.badge !== null && tab.badge !== undefined && tab.badge !== '';
+            <a
+              class="nav-tabs-vertical__link"
+              [class.nav-tabs-vertical__link--active]="isActive"
+              [routerLink]="isRouterOutletMode() ? [tab.route] : null"
+              [relativeTo]="isRouterOutletMode() ? route : undefined"
+              [queryParams]="isRouterOutletMode() ? tabSwitchQueryParams : null"
+              queryParamsHandling="merge"
+              [attr.aria-current]="isActive ? 'page' : null"
+              [attr.aria-label]="folded ? tab.label + (hasBadge ? ' (' + tab.badge + ')' : '') : null"
+              [pTooltip]="folded ? tab.label : tab.tooltip"
+              tooltipPosition="right"
+              (click)="onTabClick(tab, visibleTabs().indexOf(tab))"
+            >
+              @if (tab.icon) {
+                <i [ngClass]="['nav-tabs-vertical__icon', tab.icon]"></i>
+              }
+              <span class="nav-tabs-vertical__label">{{ tab.label }}</span>
+              @if (hasBadge) {
+                <span class="nav-tabs-vertical__count">{{ tab.badge }}</span>
+              }
+            </a>
+          }
         }
       </nav>
     }
@@ -59,7 +236,7 @@
                   <i [class]="tab.icon"></i>
                 }
                 <span>{{ tab.label }}</span>
-                @if (tab.badge != null && tab.badge !== '') {
+                @if (tab.badge !== null && tab.badge !== undefined && tab.badge !== '') {
                   <p-badge [value]="tab.badge.toString()" />
                 }
               </p-tab>
@@ -69,6 +246,9 @@
       }
     </div>
   }
+
+  <!-- Between the tab bar and the open tab (e.g. a filter card); outside @if so it always projects. -->
+  <ng-content select="[navTabsBelowBar]" />
 
   <div
     class="nav-tabs-panel"
