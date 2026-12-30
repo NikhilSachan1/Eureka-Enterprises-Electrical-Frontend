@@ -44,6 +44,7 @@ const SEARCH_FILTER_PROJECT_WORKSPACE_FORM_FIELDS_CONFIG: WorkspaceSearchFilterF
       fieldName: 'projectName',
       queryParamKey: 'projectId',
       label: 'Project Name',
+      haveFullWidth: true,
       selectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.PROJECT,

@@ -509,7 +509,8 @@
 
 // A field kept in the toolbar itself (e.g. the project), before the search box.
 .search-filter__inline {
-  flex: 0 1 17rem;
+  // Takes the rest of the toolbar row, up to the Filters button.
+  flex: 1 1 17rem;
   min-width: min(100%, 12rem);
 
   @media (max-width: 768px) {
