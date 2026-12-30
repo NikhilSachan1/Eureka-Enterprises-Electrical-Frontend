@@ -1,0 +1,208 @@
+<section
+  class="metrics"
+  [attr.aria-busy]="loading() ? 'true' : null"
+>
+  @for (card of views(); track card.id) {
+    @let lead = card.parts[0];
+    <div
+      class="metrics__col metrics__col--money"
+      role="group"
+      [attr.aria-label]="card.title"
+    >
+      <header class="metrics__head">
+        <span class="metrics__title">{{ card.title }}</span>
+        @if (!loading() && lead && !card.isEmpty) {
+          <span
+            class="metrics__badge"
+            [ngClass]="'badge--' + lead.tone"
+          >
+            {{ lead.percent }}% {{ lead.label | lowercase }}
+          </span>
+        }
+      </header>
+
+      <div class="metrics__figure">
+        @if (loading()) {
+          <span class="metrics__skeleton metrics__skeleton--value"></span>
+        } @else {
+          <span
+            class="metrics__value"
+            [pTooltip]="card.total | indianCurrency: 'full'"
+            tooltipPosition="top"
+          >
+            {{ card.total | indianCurrency }}
+          </span>
+        }
+        <span class="metrics__caption">{{ card.totalLabel }}</span>
+      </div>
+
+      <div
+        class="metrics__bar"
+        role="img"
+        [attr.aria-label]="card.title + ' split'"
+      >
+        @if (!loading() && !card.isEmpty) {
+          @for (part of card.parts; track part.label) {
+            @if (part.percent > 0) {
+              <span
+                class="metrics__slice"
+                [ngClass]="'fill--' + part.tone"
+                [style.flex-grow]="part.percent"
+                [pTooltip]="part.label + ': ' + (part.value | indianCurrency: 'full') + ' (' + part.percent + '%)'"
+                tooltipPosition="top"
+              ></span>
+            }
+          }
+        }
+      </div>
+
+      <ul
+        class="metrics__legend"
+        role="list"
+      >
+        @for (part of card.parts; track part.label) {
+          <li
+            class="metrics__legend-item"
+            [pTooltip]="part.hint"
+            [tooltipDisabled]="!part.hint"
+            tooltipPosition="top"
+          >
+            <span
+              class="metrics__dot"
+              [ngClass]="'fill--' + part.tone"
+              aria-hidden="true"
+            ></span>
+            {{ part.label }}
+            <strong>{{ loading() ? '…' : (part.value | indianCurrency) }}</strong>
+            @if (part.count !== undefined && !loading()) {
+              <span class="metrics__count">({{ part.count }})</span>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (card.notes?.length && !loading()) {
+        <p class="metrics__notes">
+          @for (note of card.notes; track note.label) {
+            <span>
+              {{ note.label }}
+              <strong>{{ note.isCount ? note.value : (note.value | indianCurrency) }}</strong>
+            </span>
+          }
+        </p>
+      }
+    </div>
+  }
+
+  @if (totalStat(); as total) {
+    <div class="metrics__col">
+      <header class="metrics__head">
+        <span class="metrics__title">{{ total.label }}</span>
+      </header>
+
+      <button
+        type="button"
+        class="metrics__figure metrics__hit"
+        [class.metrics__hit--on]="isClickable(total)"
+        [class.metrics__hit--active]="isActive(total)"
+        [attr.tabindex]="isClickable(total) ? null : -1"
+        [pTooltip]="statTooltip(total)"
+        [tooltipDisabled]="!statTooltip(total)"
+        tooltipPosition="top"
+        (click)="onStatClick(total)"
+      >
+        @if (loading()) {
+          <span class="metrics__skeleton metrics__skeleton--value"></span>
+        } @else {
+          <span class="metrics__value">{{ total.value }}</span>
+        }
+        <span class="metrics__caption">In the current filters</span>
+      </button>
+
+      @if (splitStats().length) {
+        <div
+          class="metrics__bar"
+          role="img"
+          aria-label="Split"
+        >
+          @if (!loading() && hasSplit()) {
+            @for (item of splitStats(); track item.stat.id) {
+              @if (item.percent > 0) {
+                <span
+                  class="metrics__slice"
+                  [ngClass]="'fill--' + tone(item.stat)"
+                  [style.flex-grow]="item.percent"
+                ></span>
+              }
+            }
+          }
+        </div>
+
+        <div class="metrics__legend">
+          @for (item of splitStats(); track item.stat.id) {
+            <button
+              type="button"
+              class="metrics__legend-item metrics__hit"
+              [class.metrics__hit--on]="isClickable(item.stat)"
+              [class.metrics__hit--active]="isActive(item.stat)"
+              [attr.tabindex]="isClickable(item.stat) ? null : -1"
+              [attr.aria-pressed]="isClickable(item.stat) ? isActive(item.stat) : null"
+              [pTooltip]="statTooltip(item.stat)"
+              [tooltipDisabled]="!statTooltip(item.stat)"
+              tooltipPosition="top"
+              (click)="onStatClick(item.stat)"
+            >
+              <span
+                class="metrics__dot"
+                [ngClass]="'fill--' + tone(item.stat)"
+                aria-hidden="true"
+              ></span>
+              {{ item.stat.label }}
+              <strong>{{ loading() ? '…' : item.stat.value }}</strong>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (statusStats().length) {
+    <div class="metrics__col">
+      <header class="metrics__head">
+        <span class="metrics__title">{{ statusTitle() }}</span>
+      </header>
+      <ul
+        class="metrics__rows"
+        role="list"
+      >
+        @for (stat of statusStats(); track stat.id) {
+          <li>
+            <button
+              type="button"
+              class="metrics__row metrics__hit"
+              [class.metrics__row--zero]="!loading() && isZero(stat)"
+              [class.metrics__hit--on]="isClickable(stat)"
+              [class.metrics__hit--active]="isActive(stat)"
+              [attr.tabindex]="isClickable(stat) ? null : -1"
+              [pTooltip]="statTooltip(stat)"
+              [tooltipDisabled]="!statTooltip(stat)"
+              tooltipPosition="left"
+              (click)="onStatClick(stat)"
+            >
+              <span
+                class="metrics__dot"
+                [ngClass]="'fill--' + tone(stat)"
+                aria-hidden="true"
+              ></span>
+              <span class="metrics__row-label">{{ stat.label }}</span>
+              @if (stat.meta && !loading()) {
+                <span class="metrics__row-meta">{{ stat.meta }}</span>
+              }
+              <strong class="metrics__row-value">{{ loading() ? '…' : stat.value }}</strong>
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

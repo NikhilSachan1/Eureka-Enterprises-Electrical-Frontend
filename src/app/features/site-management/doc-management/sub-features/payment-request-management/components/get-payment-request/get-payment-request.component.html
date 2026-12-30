@@ -1,3 +1,9 @@
+<app-workspace-doc-metrics
+  kind="paymentRequest"
+  [side]="docRouteContext() ?? null"
+  [filterTarget]="listFilter"
+/>
+
 <app-search-filter
   #listFilter
   [searchFilterConfig]="listFilterConfig"

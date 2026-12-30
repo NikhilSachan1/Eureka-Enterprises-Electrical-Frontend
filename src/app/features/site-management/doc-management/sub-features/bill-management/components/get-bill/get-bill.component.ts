@@ -38,7 +38,11 @@ import { ProjectWorkspaceContextService } from '@features/site-management/projec
 import { ProjectWorkspaceDocumentStatusService } from '@features/site-management/project-management/services/project-workspace-document-status.service';
 import { buildScopedBreakdownSnapshot } from '@features/site-management/project-management/utility/workspace-document-status-row.util';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { MetricsCardComponent } from '@shared/components/metrics-card/metrics-card.component';
+import { DocMetricsPanelComponent } from '@features/site-management/doc-management/shared/components/doc-metrics-panel/doc-metrics-panel.component';
+import {
+  buildBillMetricStats,
+  buildBillMoneyCards,
+} from '../../utils/bill-metrics.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { readDocTabSearch } from '@shared/constants';
@@ -61,7 +65,6 @@ import {
 } from '@shared/types';
 import {
   BILL_HEADER_ACTION,
-  buildBillMetricGroups,
   buildBillPageHeaderConfig,
   createBillTableEnhancedConfig,
 } from '../../config';
@@ -88,7 +91,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PageHeaderComponent,
-    MetricsCardComponent,
+    DocMetricsPanelComponent,
     DataTableComponent,
     DocReferenceComponent,
     DocWorkspaceContextComponent,
@@ -172,12 +175,12 @@ export class GetBillComponent {
     );
   });
 
-  protected readonly metricGroups = computed(() =>
-    buildBillMetricGroups(
-      summarizeBills(this.rows()),
-      this.side,
-      this.loading()
-    )
+  private readonly totals = computed(() => summarizeBills(this.rows()));
+  protected readonly moneyCards = computed(() =>
+    buildBillMoneyCards(this.totals(), this.side)
+  );
+  protected readonly metricStats = computed(() =>
+    buildBillMetricStats(this.totals(), this.side)
   );
 
   /** The step metrics filter the list in the page. */

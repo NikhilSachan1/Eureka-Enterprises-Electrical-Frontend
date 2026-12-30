@@ -52,13 +52,27 @@ const ApprovalCountsSchema = z.looseObject({
 /** Open unlock requests on a document type. */
 const UnlockSchema = { unlockRequests: z.number() };
 
+/** An amount in rupees; 0 from an API that does not send it yet. */
+const amount = z.number().default(0);
+
 /** Every section is optional: a tab asks for its own document only (`doc`). */
 export const DocumentMetricsGetResponseSchema = z
   .looseObject({
-    po: ApprovalCountsSchema.extend(UnlockSchema),
+    /** Amounts on approved POs (with GST): value, invoiced, still to bill, paid, advance paid. */
+    po: ApprovalCountsSchema.extend({
+      ...UnlockSchema,
+      approvedAmount: amount,
+      pendingAmount: amount,
+      billedAmount: amount,
+      toBillAmount: amount,
+      paidAmount: amount,
+      advanceAmount: amount,
+    }),
     jmc: ApprovalCountsSchema.extend({
       ...UnlockSchema,
       signedCopyMissing: z.number(),
+      /** Approved JMCs with no invoice raised yet. */
+      notInvoicedCount: z.number().default(0),
     }),
     /** Reports have no approval step. */
     report: z.looseObject({ total: z.number(), ...UnlockSchema }),
@@ -67,16 +81,34 @@ export const DocumentMetricsGetResponseSchema = z
       gstPendingCount: z.number(),
       tdsPendingCount: z.number(),
       paymentPendingCount: z.number(),
+      /** Approved invoices: billed (with GST), its split, and settled / outstanding of total − TDS. */
+      billedAmount: amount,
+      pendingAmount: amount,
+      taxableAmount: amount,
+      gstAmount: amount,
+      tdsAmount: amount,
+      settledAmount: amount,
+      outstandingAmount: amount,
     }),
     bookPayment: z.looseObject({
       total: z.number(),
       ...UnlockSchema,
-      /** Approved bookings still waiting for their bank transfer. */
+      /** Bookings already moved through a bank transfer. */
+      transferredCount: z.number().default(0),
+      /** Bookings still waiting for their bank transfer. */
       transferPendingCount: z.number(),
+      bookedAmount: amount,
+      transferredAmount: amount,
+      toTransferAmount: amount,
     }),
     advance: ApprovalCountsSchema.extend({
       unadjustedCount: z.number(),
       unadjustedAmount: z.number(),
+      /** Given (approved), adjusted against invoices, refunded / booked as loss. */
+      approvedAmount: amount,
+      pendingAmount: amount,
+      adjustedAmount: amount,
+      recoveredAmount: amount,
     }),
     /** Advance balances booked as loss (approved) and waiting for approval. */
     loss: ApprovalCountsSchema.extend({
@@ -93,6 +125,8 @@ export const DocumentMetricsGetResponseSchema = z
       holdInProcess: z.number(),
       holdSettled: z.number(),
       holdPendingAmount: z.number(),
+      totalAmount: amount,
+      verifiedAmount: amount,
     }),
     tds: z.looseObject({
       total: z.number(),
@@ -103,6 +137,23 @@ export const DocumentMetricsGetResponseSchema = z
       challanDeposited: z.number(),
       challanPending: z.number(),
       challanPendingAmount: z.number(),
+      totalAmount: amount,
+      verifiedAmount: amount,
+    }),
+    /** Money moved: out / in, and what it paid (invoice, advance, GST). */
+    bankTransfer: z.looseObject({
+      total: z.number(),
+      totalAmount: amount,
+      paidAmount: amount,
+      receivedAmount: amount,
+      invoiceAmount: amount,
+      advanceAmount: amount,
+      gstAmount: amount,
+    }),
+    paymentRequest: ApprovalCountsSchema.extend({
+      requestedAmount: amount,
+      pendingAmount: amount,
+      approvedAmount: amount,
     }),
   })
   .partial();

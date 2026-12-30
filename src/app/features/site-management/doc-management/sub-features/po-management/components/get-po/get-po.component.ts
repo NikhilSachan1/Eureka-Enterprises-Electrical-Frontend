@@ -77,6 +77,7 @@ import type { IDocAmountSegment } from '@features/site-management/doc-management
 import {
   isPoSystemGenerated,
   poAttachmentKeys,
+  poToBillAmount,
 } from '../../utils/po-table-row.util';
 import { buildPoTaxSettlementSegments } from '../../utils/po-tax-settlement.util';
 
@@ -280,6 +281,12 @@ export class GetPoComponent implements OnInit {
         label: 'Invoiced',
         tone: EDocAmountTone.INVOICED,
         value: row.invoicedTotal,
+      },
+      {
+        dataType: EDataType.CURRENCY,
+        label: 'Still to bill',
+        tone: EDocAmountTone.PENDING,
+        value: poToBillAmount(row.originalRawData),
       },
     ];
     if (!isSales) {

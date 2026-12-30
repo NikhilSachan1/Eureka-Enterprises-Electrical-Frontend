@@ -62,8 +62,10 @@
   (onSearch)="onSearchChange($event)"
 />
 
-<app-metrics-card
-  [metricGroups]="metricGroups()"
+<app-doc-metrics-panel
+  [cards]="moneyCards()"
+  [stats]="metricStats()"
+  [loading]="loading()"
   [filterTarget]="stageFilterTarget"
 />
 

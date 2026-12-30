@@ -51,6 +51,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { BankTransferService } from '../../services/bank-transfer.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
@@ -82,6 +83,7 @@ import { formatDocParty } from '@features/site-management/doc-management/shared/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SearchFilterComponent,
+    WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
     DocAmountComponent,
@@ -108,7 +110,9 @@ export class GetBankTransferComponent implements OnInit {
 
   private lastProjectIdForHeaderFilters: string | undefined;
   private readonly listFilter = viewChild(SearchFilterComponent);
-  private readonly docRouteContext = signal<EDocContext | undefined>(undefined);
+  protected readonly docRouteContext = signal<EDocContext | undefined>(
+    undefined
+  );
   /** Vendor side holds both directions; the client side only receives. */
   protected readonly isPurchase = computed(
     () => this.docRouteContext() === EDocContext.PURCHASE

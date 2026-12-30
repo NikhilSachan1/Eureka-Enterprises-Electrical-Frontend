@@ -25,6 +25,7 @@
 </ng-template>
 
 <app-search-filter
+  #listFilter
   [searchFilterConfig]="listFilterConfig()"
   [prefillValues]="listFilterPrefill()"
   [syncToUrl]="false"
@@ -43,6 +44,7 @@
 <app-workspace-doc-metrics
   kind="bookPayment"
   [side]="docRouteContext() ?? null"
+  [filterTarget]="listFilter"
 />
 
 <app-data-table

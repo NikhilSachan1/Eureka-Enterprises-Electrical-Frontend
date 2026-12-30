@@ -42,6 +42,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { PaymentRequestService } from '../../services/payment-request.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import {
   buildDocListSearchFilterConfig,
@@ -71,6 +72,7 @@ import { formatDocParty } from '@features/site-management/doc-management/shared/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SearchFilterComponent,
+    WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
     DocWorkspaceContextComponent,
