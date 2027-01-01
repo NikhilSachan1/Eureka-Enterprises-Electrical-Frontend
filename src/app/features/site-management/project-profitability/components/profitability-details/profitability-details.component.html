@@ -1,0 +1,57 @@
+<section class="pdd-card">
+  <header class="pdd-card__head">
+    <div>
+      <h2>Every entry</h2>
+      <p>The ledger behind the figures above.</p>
+    </div>
+  </header>
+
+  <div
+    class="pdd-tabs"
+    role="tablist"
+    aria-label="Entries of"
+  >
+    @for (item of tabs; track item.key) {
+      <button
+        type="button"
+        role="tab"
+        class="pdd-tab"
+        [attr.data-tone]="item.tone"
+        [attr.aria-selected]="party() === item.key"
+        [class.pdd-tab--on]="party() === item.key"
+        (click)="party.set(item.key)"
+      >
+        <span
+          class="pdd-tab__icon"
+          aria-hidden="true"
+        >
+          <i [class]="item.icon"></i>
+        </span>
+        <span class="pdd-tab__label">{{ item.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div
+    class="pdd"
+    [attr.data-tone]="tab().tone"
+  >
+    <header class="pdd-bar">
+      <span
+        class="pdd-bar__icon"
+        aria-hidden="true"
+      >
+        <i [class]="tab().icon"></i>
+      </span>
+      <div class="pdd-bar__title">
+        <h3>
+          {{ tab().title }}
+          <span class="pdd-bar__count">{{ count() }}</span>
+        </h3>
+        <p>{{ tab().subtitle }}</p>
+      </div>
+    </header>
+
+    <app-profitability-entry-table [table]="table()" />
+  </div>
+</section>

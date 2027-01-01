@@ -12,548 +12,64 @@
   } @else {
     @if (report(); as vm) {
       @let v = view()!;
-      @let profit = v.profit;
-      @let cur = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
-      @let locale = APP_CONFIG.NUMBER_FORMATS.LOCALE;
-      @let money = '1.2-2';
 
-      <!-- ── Headline: where the money went, and what is left ─────────────── -->
+      <!-- ── The three answers ── -->
       <section
-        class="pf-hero"
-        [attr.data-tone]="v.isLoss ? 'loss' : 'profit'"
+        class="pf-kpis"
+        aria-label="Summary"
       >
-        <div class="pf-hero__chart">
-          <div
-            class="pf-ring pf-ring--hero"
-            role="img"
-            [attr.aria-label]="(v.isLoss ? 'Loss ' : 'Profit ') + netProfitCompact()"
+        @for (kpi of v.kpis; track kpi.key) {
+          <article
+            class="pf-kpi"
+            [attr.data-tone]="kpi.tone"
           >
-            @if (heroChart(); as chart) {
-              <app-charts [chartConfig]="chart" />
-            } @else {
-              <span
-                class="pf-ring__empty"
-                aria-hidden="true"
-              ></span>
-            }
-            <div class="pf-ring__center">
-              <small>{{ v.isLoss ? 'Loss' : 'Profit' }}</small>
-              <strong>{{ netProfitCompact() }}</strong>
-              <span>{{ profit.invoiceProfit.marginPercentage | number: '1.0-1' : locale }}% margin</span>
-            </div>
-          </div>
-
-          <ul class="pf-legend">
-            @for (slice of v.costShares; track slice.key) {
-              <li>
-                <span
-                  class="pf-swatch"
-                  [style.background]="slice.color"
-                  aria-hidden="true"
-                ></span>
-                <span class="pf-legend__label">{{ slice.label }}</span>
-                <b>{{ slice.amount | currency: cur : 'symbol' : money : locale }}</b>
-                <small>{{ slice.percent | number: '1.0-0' : locale }}%</small>
-              </li>
-            }
-          </ul>
-        </div>
-
-        <div class="pf-hero__main">
-          <div class="pf-hero__headline">
-            <span class="pf-hero__icon">
-              <i
-                [class]="v.isLoss ? 'pi pi-arrow-down-right' : 'pi pi-chart-line'"
-                aria-hidden="true"
-              ></i>
-            </span>
-            <div>
-              <span class="pf-eyebrow">Profit on invoices</span>
-              <strong class="pf-hero__value">
-                {{ profit.invoiceProfit.profit | currency: cur : 'symbol' : money : locale }}
-              </strong>
-              <span class="pf-hero__sub">
-                {{
-                  v.isLoss
-                    ? 'Costs are more than the sales billed on this project.'
-                    : 'Sales billed (before GST) less every cost, paid or not.'
-                }}
-              </span>
-            </div>
-            <div
-              class="pf-cashpos"
-              [attr.data-tone]="v.cash.tone"
-            >
-              <span class="pf-eyebrow">{{ v.cash.label }}</span>
-              <strong>{{ v.cash.amount | currency: cur : 'symbol' : money : locale }}</strong>
-              <small>{{ v.cash.hint }}</small>
-            </div>
-            <div
-              class="pf-cashpos pf-cashpos--next"
-              [attr.data-tone]="v.dues.tone"
-            >
-              <span class="pf-eyebrow">Position after all dues</span>
-              <strong>{{ v.dues.amount | currency: cur : 'symbol' : money : locale }}</strong>
-              <small>{{ v.dues.hint }}</small>
-            </div>
-          </div>
-
-          <dl class="pf-kpis">
-            <div
-              class="pf-kpi pf-kpi--fill"
-              data-tone="revenue"
-            >
-              <dt>Revenue</dt>
-              <dd>{{ profit.invoiceProfit.revenue | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>Sales invoices before GST</small>
-            </div>
-            <div
-              class="pf-kpi"
-              data-tone="vendor"
-            >
-              <dt>Costs</dt>
-              <dd>{{ profit.costs.total | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>Purchases (taxable), salary, staff</small>
-            </div>
-            <div
-              class="pf-kpi"
-              data-tone="revenue"
-            >
-              <dt>Received</dt>
-              <dd>{{ profit.moneyIn.total | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>In bank + contractor TDS</small>
-            </div>
-            <div
-              class="pf-kpi"
-              data-tone="tied"
-            >
-              <dt>Still to receive</dt>
-              <dd>{{ v.receivable.outstanding | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>From the contractor</small>
-            </div>
-          </dl>
-
-          <p class="pf-basis">
-            <i
-              class="pi pi-info-circle"
-              aria-hidden="true"
-            ></i>
-            <span>
-              <strong>Profit = revenue − costs.</strong>
-              Both at taxable value, paid or not — GST is the government's money, so it is out on both sides.
-              <strong>{{ v.cash.label }}</strong>
-              is only the money that has moved: paid out against received.
-              <strong>Position after all dues = money in − costs − sales GST</strong>
-              (the statement below) counts every bill and tax due, paid or not, and ends at the profit once the
-              contractor has paid everything.
-            </span>
-          </p>
-        </div>
-      </section>
-
-      <div class="pf-grid">
-        <!-- ── P&L statement ──────────────────────────────────────────────── -->
-        <section class="pf-card">
-          <header class="pf-card__head">
-            <span
-              class="pf-card__icon"
-              data-tone="vendor"
-              aria-hidden="true"
-            >
-              <i class="pi pi-list"></i>
-            </span>
-            <div class="pf-card__title">
-              <h2>Profit &amp; loss statement</h2>
-              <p>
-                The whole calculation, line by line. Open "Show working" to see what is counted and what is left out.
-              </p>
-            </div>
-            <button
-              type="button"
-              class="pf-work-all"
-              [attr.aria-pressed]="allWorkingOpen()"
-              (click)="toggleAllWorking()"
-            >
-              <i
-                [class]="allWorkingOpen() ? 'pi pi-minus' : 'pi pi-list-check'"
-                aria-hidden="true"
-              ></i>
-              {{ allWorkingOpen() ? 'Hide all working' : 'Show all working' }}
-            </button>
-          </header>
-
-          <ol class="pf-lines">
-            @for (line of v.statement; track line.key) {
-              <li
-                class="pf-line"
-                [attr.data-kind]="line.kind"
-                [attr.data-tone]="line.tone"
-                [class.pf-line--open]="line.detail && breakdownType() === line.detail.type"
-              >
-                <span
-                  class="pf-line__icon"
-                  aria-hidden="true"
-                >
-                  <i [class]="line.icon"></i>
-                </span>
-
-                <div class="pf-line__text">
-                  <span class="pf-line__label">
-                    <span
-                      class="pf-line__op"
-                      aria-hidden="true"
-                    >
-                      {{ line.op }}
-                    </span>
-                    {{ line.label }}
-                  </span>
-                  <span class="pf-line__hint">{{ line.hint }}</span>
-                  @if (line.working?.length) {
-                    @let workingOpen = openWorking().has(line.key);
-                    <button
-                      type="button"
-                      class="pf-line__work"
-                      [attr.aria-expanded]="workingOpen"
-                      [attr.aria-controls]="'pf-work-' + line.key"
-                      (click)="toggleWorking(line.key)"
-                    >
-                      <i
-                        [class]="workingOpen ? 'pi pi-chevron-up' : 'pi pi-calculator'"
-                        aria-hidden="true"
-                      ></i>
-                      {{ workingOpen ? 'Hide working' : 'Show working' }}
-                    </button>
-                  }
-                  @if (line.share !== undefined) {
-                    <span
-                      class="pf-line__bar"
-                      aria-hidden="true"
-                    >
-                      <span [style.width.%]="line.share > 100 ? 100 : line.share"></span>
-                    </span>
-                  }
-                </div>
-
-                <div class="pf-line__figure">
-                  <strong>{{ line.amount | currency: cur : 'symbol' : money : locale }}</strong>
-                  @if (line.share !== undefined) {
-                    <small>{{ line.share | number: '1.0-1' : locale }}% of money in</small>
-                  }
-                  @if (line.margin !== undefined) {
-                    <small class="pf-line__margin">{{ line.margin | number: '1.0-1' : locale }}% of money in</small>
-                  }
-                </div>
-
-                @if (line.detail; as detail) {
-                  <button
-                    type="button"
-                    class="pf-line__more"
-                    [class.pf-line__more--on]="breakdownType() === detail.type"
-                    [attr.aria-label]="'Show ' + detail.title + ' breakdown'"
-                    pTooltip="Show breakdown below"
-                    tooltipPosition="left"
-                    (click)="showBreakdown(detail.type)"
-                  >
-                    <i
-                      class="pi pi-arrow-down"
-                      aria-hidden="true"
-                    ></i>
-                  </button>
-                } @else {
-                  <span
-                    class="pf-line__more pf-line__more--blank"
+            <div class="pf-kpi__main">
+              <div class="pf-kpi__text">
+                <h2>
+                  <i
+                    [class]="kpi.icon"
                     aria-hidden="true"
-                  ></span>
-                }
-
-                @if (line.working && openWorking().has(line.key)) {
-                  <app-profitability-working
-                    [id]="'pf-work-' + line.key"
-                    [working]="line.working"
-                    [split]="line.split"
-                  />
-                }
-              </li>
-            }
-          </ol>
-        </section>
-
-        <aside class="pf-side">
-          <!-- ── Cash invested ────────────────────────────────────────────────── -->
-          <section class="pf-card">
-            <header class="pf-card__head">
-              <span
-                class="pf-card__icon"
-                data-tone="tied"
-                aria-hidden="true"
-              >
-                <i class="pi pi-wallet"></i>
-              </span>
-              <div>
-                <h2>{{ v.cash.label }}</h2>
-                <p>Our money in the project today. Bills and taxes not paid yet are left out.</p>
+                  ></i>
+                  {{ kpi.label }}
+                </h2>
+                <strong class="pf-kpi__value">
+                  {{ kpi.amount | currency: currency : 'symbol' : '1.2-2' : locale }}
+                </strong>
+                <p>{{ kpi.hint }}</p>
               </div>
-            </header>
-
-            <div class="pf-gst">
-              @for (step of v.cash.steps; track step.label) {
-                <div class="pf-gst__row">
-                  <span>
-                    {{ step.sign === 'minus' ? '−' : '+' }} {{ step.label }}
-                    @if (step.hint) {
-                      <small>{{ step.hint }}</small>
-                    }
-                  </span>
-                  <b>{{ step.amount | currency: cur : 'symbol' : money : locale }}</b>
-                </div>
-              }
-              <div class="pf-gst__result">
-                <span>
-                  = {{ v.cash.label }}
-                  <small>GST paid in returns is not recorded per project, so it is not included</small>
-                </span>
-                <strong>{{ v.cash.amount | currency: cur : 'symbol' : money : locale }}</strong>
-              </div>
-            </div>
-          </section>
-
-          <!-- ── Vendor bills vs bank ─────────────────────────────────────────── -->
-          <section class="pf-card">
-            <header class="pf-card__head">
-              <span
-                class="pf-card__icon"
-                data-tone="vendor"
-                aria-hidden="true"
-              >
-                <i class="pi pi-arrow-right-arrow-left"></i>
-              </span>
-              <div>
-                <h2>Vendor bills vs bank</h2>
-                <p>Why the money paid to vendors differs from purchases in the P&amp;L.</p>
-              </div>
-            </header>
-
-            <div class="pf-gst">
-              @for (step of v.vendorBank.steps; track step.label) {
-                <div class="pf-gst__row">
-                  <span>
-                    {{ step.sign === 'minus' ? '−' : '+' }} {{ step.label }}
-                    @if (step.hint) {
-                      <small>{{ step.hint }}</small>
-                    }
-                  </span>
-                  <b>{{ step.amount | currency: cur : 'symbol' : money : locale }}</b>
-                </div>
-              }
-              @if (v.vendorBank.gap) {
-                <div class="pf-gst__row">
-                  <span>
-                    + Other bank payments
-                    <small>Not tied to these invoices or advances</small>
-                  </span>
-                  <b>{{ v.vendorBank.gap | currency: cur : 'symbol' : money : locale }}</b>
-                </div>
-              }
-              <div class="pf-gst__result">
-                <span>
-                  = Paid by bank
-                  <small>{{ v.vendorBank.paymentCount }} payments, less refunds</small>
-                </span>
-                <strong>{{ v.vendorBank.paidByBank | currency: cur : 'symbol' : money : locale }}</strong>
-              </div>
-            </div>
-          </section>
-
-          <!-- ── GST return ──────────────────────────────────────────────────── -->
-          <section class="pf-card">
-            <header class="pf-card__head">
-              <span
-                class="pf-card__icon"
-                data-tone="govt"
-                aria-hidden="true"
-              >
-                <i class="pi pi-building-columns"></i>
-              </span>
-              <div>
-                <h2>GST to deposit</h2>
-                <p>What goes in the GST return. Same net effect as the P&amp;L.</p>
-              </div>
-            </header>
-
-            <div class="pf-gst">
-              <div class="pf-gst__row">
-                <span>
-                  GST on our sales invoices
-                  <small>Taken off in full in the P&amp;L</small>
-                </span>
-                <b>{{ v.gst.salesGst | currency: cur : 'symbol' : money : locale }}</b>
-              </div>
-              <div class="pf-gst__row">
-                <span>
-                  − GST credit on vendor invoices
-                  <small>Why purchases count at taxable value (none from freelancers)</small>
-                </span>
-                <b>{{ v.gst.inputGstCredit | currency: cur : 'symbol' : money : locale }}</b>
-              </div>
-              <div class="pf-gst__result">
-                <span>
-                  = GST to deposit
-                  <small>{{ v.gst.gstPayable < 0 ? 'Negative: credit left over' : 'Paid in GST returns' }}</small>
-                </span>
-                <strong>{{ v.gst.gstPayable | currency: cur : 'symbol' : money : locale }}</strong>
-              </div>
-            </div>
-          </section>
-
-          <!-- ── Billing progress ─────────────────────────────────────────── -->
-          <section class="pf-card">
-            <header class="pf-card__head">
-              <span
-                class="pf-card__icon"
-                data-tone="employee"
-                aria-hidden="true"
-              >
-                <i class="pi pi-file-check"></i>
-              </span>
-              <div>
-                <h2>Billing progress</h2>
-                <p>PO value invoiced so far (GST included on both sides).</p>
-              </div>
-            </header>
-
-            @for (bill of v.billing; track bill.key) {
-              <div
-                class="pf-bill"
-                [attr.data-tone]="bill.key === 'sales' ? 'revenue' : 'vendor'"
-              >
-                <div class="pf-bill__head">
-                  <span>{{ bill.label }}</span>
-                  <strong>{{ bill.percent | number: '1.0-0' : locale }}%</strong>
-                </div>
+              @if (kpi.share; as share) {
                 <div
-                  class="pf-progress"
-                  aria-hidden="true"
+                  class="pf-ring"
+                  [style.--share]="share.fill"
                 >
-                  <span [style.width.%]="bill.percent"></span>
+                  <b>{{ share.value }}%</b>
+                  <small>{{ share.label }}</small>
                 </div>
-                <div class="pf-bill__meta">
-                  <span>
-                    {{ bill.invoiced | currency: cur : 'symbol' : money : locale }} of
-                    {{ bill.poValue | currency: cur : 'symbol' : money : locale }} · {{ bill.poLabel }}
-                  </span>
-                  @if (bill.remaining > 0) {
-                    <span class="pf-bill__left">
-                      {{ bill.remainingLabel }}: {{ bill.remaining | currency: cur : 'symbol' : money : locale }}
-                    </span>
-                  }
-                </div>
-              </div>
-            }
-          </section>
-        </aside>
-      </div>
-
-      <!-- ── Money still to move ────────────────────────────────────────────── -->
-      <div class="pf-cash">
-        @for (flow of [v.receivable, v.payable, v.staffFlow]; track flow.side) {
-          @let ring = cashCharts()?.[flow.side];
-          <section
-            class="pf-card pf-flow"
-            [attr.data-tone]="flow.tone"
-          >
-            <header class="pf-card__head">
-              <span
-                class="pf-card__icon"
-                aria-hidden="true"
-              >
-                <i [class]="flow.icon"></i>
-              </span>
-              <div>
-                <h2>{{ flow.title }}</h2>
-                <p>{{ flow.subtitle }}</p>
-              </div>
-            </header>
-
-            <div class="pf-flow__summary">
-              <div
-                class="pf-ring pf-ring--small"
-                role="img"
-                [attr.aria-label]="(flow.progress | number: '1.0-0' : locale) + '% ' + flow.settledLabel"
-              >
-                @if (ring) {
-                  <app-charts [chartConfig]="ring" />
-                } @else {
-                  <span
-                    class="pf-ring__empty"
-                    aria-hidden="true"
-                  ></span>
-                }
-                <div class="pf-ring__center">
-                  <strong>{{ (flow.progress > 100 ? 100 : flow.progress) | number: '1.0-0' : locale }}%</strong>
-                  <small>{{ flow.settledLabel }}</small>
-                </div>
-              </div>
-
-              <div class="pf-flow__figures">
-                <div class="pf-flow__outstanding">
-                  <span>{{ flow.outstandingLabel }}</span>
-                  <strong [class.pf-zero]="flow.outstanding <= 0">
-                    {{ flow.outstanding | currency: cur : 'symbol' : money : locale }}
-                  </strong>
-                </div>
-                <div class="pf-flow__settled">
-                  <span
-                    class="pf-swatch pf-swatch--tone"
-                    aria-hidden="true"
-                  ></span>
-                  {{ flow.settled | currency: cur : 'symbol' : money : locale }} {{ flow.settledLabel }}
-                </div>
-              </div>
+              }
             </div>
 
-            <dl class="pf-steps">
-              @for (step of flow.steps; track step.label) {
-                <div
-                  class="pf-step"
-                  [class.pf-step--subtotal]="step.sign === 'equals'"
-                >
-                  <dt>
-                    <span class="pf-step__op">
-                      {{ step.sign === 'minus' ? '−' : step.sign === 'equals' ? '=' : '' }}
-                    </span>
-                    <span>
-                      {{ step.label }}
-                      @if (step.hint) {
-                        <small>{{ step.hint }}</small>
-                      }
-                    </span>
-                  </dt>
-                  <dd>{{ step.amount | currency: cur : 'symbol' : money : locale }}</dd>
+            <!-- The sum behind the figure: first less second. -->
+            <dl class="pf-kpi__sum">
+              @for (side of kpi.sides; track side.label) {
+                <div>
+                  <dt>{{ side.label }}</dt>
+                  <dd>{{ side.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</dd>
                 </div>
               }
             </dl>
-
-            @if (flow.note; as note) {
-              <p class="pf-note">
-                <i
-                  class="pi pi-info-circle"
-                  aria-hidden="true"
-                ></i>
-                <span>
-                  <strong>{{ note.amount | currency: cur : 'symbol' : money : locale }}</strong>
-                  {{ note.text }}
-                </span>
-              </p>
-            }
-          </section>
+          </article>
         }
-      </div>
+      </section>
 
-      <!-- Breakdown of every statement line, on the page itself -->
-      <app-profitability-breakdown
-        #breakdown
+      <app-profitability-ledger
+        [ledger]="v.ledger"
+        (openEntries)="showEntries($event)"
+      />
+      <app-profitability-details
+        #details
         [report]="vm"
-        [(type)]="breakdownType"
+        [payments]="v.payments"
+        [(party)]="party"
       />
     } @else {
       <section class="pf-empty">

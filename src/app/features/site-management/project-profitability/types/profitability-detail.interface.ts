@@ -1,80 +1,49 @@
-/** Headline of a detail popup: what it shows and how its total is worked out. */
-export interface IProfitabilityDetailMeta {
+import {
+  IProfitabilityCalcLine,
+  TProfitabilityPaymentFilter,
+  TProfitabilityTone,
+} from './project-profitability.interface';
+
+/** Tab of the entries, and the ledger behind it in words. */
+export interface IProfitabilityEntryTab {
+  key: TProfitabilityPaymentFilter;
+  label: string;
   icon: string;
-  tone: 'revenue' | 'vendor' | 'employee' | 'fuel' | 'expense';
+  tone: TProfitabilityTone;
   title: string;
   subtitle: string;
-  formula: string;
 }
 
-export interface IProfitabilityDetailStat {
-  label: string;
-  value: number;
-  kind: 'money' | 'count';
-  hint?: string;
-  tone?: 'main' | 'good' | 'bad';
-}
-
-/** A coloured piece of a total: a category, a vehicle, an employee. */
-export interface IProfitabilityPart {
+/** Amount column of the ledger; the kind decides its colour. */
+export interface IProfitabilityEntryColumn {
   key: string;
   label: string;
-  amount: number;
-  /** Share of the parent total, 0–100. */
-  share: number;
-  color: string;
+  kind: 'plain' | 'in' | 'out' | 'balance';
 }
 
-/**
- * One line of a ranked list (employee, category), with its share of the total. When it has `parts`,
- * the popup shows a master–detail view: the list on the left, the selected row's parts on the right.
- */
-export interface IProfitabilityShareRow {
+export interface IProfitabilityEntryRow {
   key: string;
+  /** Null when the entry has no single date, such as spending by category. */
+  date: string | null;
   title: string;
   subtitle: string;
-  avatar: string | null;
-  color: string;
-  amount: number;
-  share: number;
-  parts?: IProfitabilityPart[];
+  icon: string;
+  tone: TProfitabilityTone;
+  /** What the entry is: "Invoice", "Advance", "Salary". */
+  type: string;
+  tags: string[];
+  reference: string;
+  /** By column key; zero is left blank, as in a printed ledger. */
+  amounts: Record<string, number>;
+  /** Small words under an amount, by column key. */
+  notes: Record<string, string>;
 }
 
-/** Donut in the popup overview. */
-export interface IProfitabilityDonut {
-  segments: IProfitabilityPart[];
-  centerValue: string;
-  centerLabel: string;
-}
-
-export type TInvoiceSettlement = 'settled' | 'partial' | 'open';
-
-export interface IProfitabilityInvoiceRow {
-  key: string;
-  invoiceNumber: string;
-  invoiceDate: string;
-  partyName: string;
-  partyAvatar: string;
-  poNumber: string;
-  taxableAmount: number;
-  gstAmount: number;
-  tdsAmount: number;
-  invoiceAmount: number;
-  settledAmount: number;
-  outstandingAmount: number;
-  /** Bank money against the invoice that counts in the P&L (invoice GST taken off first). */
-  status: TInvoiceSettlement;
-  /** GST on this invoice is held until it is released / received separately. */
-  isGstHold: boolean;
-  /** Tags on the party: "Freelancer". */
-  partyTags: string[];
-}
-
-export interface IProfitabilityInvoiceTotals {
-  taxableAmount: number;
-  gstAmount: number;
-  tdsAmount: number;
-  invoiceAmount: number;
-  settledAmount: number;
-  outstandingAmount: number;
+export interface IProfitabilityEntryTable {
+  columns: IProfitabilityEntryColumn[];
+  referenceLabel: string;
+  rows: IProfitabilityEntryRow[];
+  totals: Record<string, number>;
+  /** From the closing balance to the pending figure of the page, when the two differ. */
+  closing: IProfitabilityCalcLine[];
 }

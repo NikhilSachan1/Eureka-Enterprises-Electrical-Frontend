@@ -109,7 +109,29 @@ const PurchaseSummarySchema = z.looseObject({
   }),
 });
 
+/** One payment behind `profitabilitySummary.cash`. */
+const CashEntrySchema = z.looseObject({
+  kind: z.enum(['CONTRACTOR', 'VENDOR', 'TDS', 'SALARY', 'EXPENSE', 'FUEL']),
+  /** IN = came to us, OUT = we paid. A refund goes the other way of its kind. */
+  direction: z.enum(['IN', 'OUT']),
+  date: onlyDateStringField.nullable(),
+  amount: z.number(),
+  partyName: z.string().nullable(),
+  invoiceNumber: z.string().nullable(),
+  advanceNumber: z.string().nullable(),
+  /** Held GST released or received on its own. */
+  isGst: z.boolean(),
+  utrNumber: z.string().nullable(),
+  paymentMode: z.string().nullable(),
+  /** Month of the salary or TDS, YYYY-MM. */
+  period: z.string().nullable(),
+  /** Days on the site the salary is for. */
+  days: z.number().nullable(),
+});
+
 export const ProjectProfitabilityGetResponseSchema = z.looseObject({
+  /** Every payment, oldest first. */
+  cashEntries: z.array(CashEntrySchema),
   metaSummary: z.looseObject({
     salesSummary: SalesSummarySchema,
     purchaseSummary: PurchaseSummarySchema,

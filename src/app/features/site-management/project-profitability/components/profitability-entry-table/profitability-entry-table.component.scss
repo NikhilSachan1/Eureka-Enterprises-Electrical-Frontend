@@ -1,0 +1,288 @@
+// Ledger of entries: a line per entry, ruled like a printed ledger. --pdd-* and --tone come from
+// the card around it.
+
+@use "../../styles/profitability-tones";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pel-wrap {
+  overflow-x: auto;
+}
+
+.pel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  color: var(--pdd-text);
+
+  th,
+  td {
+    padding: 0.75rem 0.9rem;
+    text-align: left;
+    vertical-align: middle;
+    border-top: 1px solid var(--pdd-border);
+  }
+
+  // Ruled columns.
+  th + th,
+  td + td,
+  th + td {
+    border-left: 1px solid color-mix(in srgb, var(--pdd-border) 65%, transparent);
+  }
+
+  thead th {
+    padding-block: 0.65rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--pdd-text);
+    background: var(--pdd-subtle);
+  }
+
+  .pel-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.pel-row:hover td {
+  background: color-mix(in srgb, var(--tone) 6%, transparent);
+}
+
+.pel-date {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pel-part {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 15rem;
+
+  b {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.78rem;
+    color: var(--pdd-muted);
+  }
+}
+
+.pel-part__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+
+.pel-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+
+.pel-tag {
+  display: inline-block;
+  margin: 0.2rem 0.25rem 0 0;
+  padding: 0 0.45rem;
+  border-radius: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--pdd-warn);
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+}
+
+.pel-ref {
+  min-width: 7.5rem;
+  max-width: 12rem;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.pel-num {
+  small {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--pdd-muted);
+  }
+
+  &[data-kind="in"] {
+    font-weight: 600;
+    color: var(--pdd-good);
+  }
+
+  &[data-kind="out"] {
+    font-weight: 600;
+    color: var(--pdd-bad);
+  }
+
+  &[data-kind="balance"] {
+    font-weight: 700;
+  }
+}
+
+.pel tfoot {
+  th,
+  td {
+    border-top: 2px solid var(--tone);
+    font-size: 0.92rem;
+    font-weight: 800;
+    background: color-mix(in srgb, var(--tone) 9%, var(--pdd-surface));
+  }
+}
+
+// How the closing balance leads to the pending figure of the page.
+.pel tfoot .pel-closing {
+  th,
+  td {
+    padding-block: 0.45rem;
+    border-top: 0;
+    border-left: 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-align: right;
+    background: var(--pdd-subtle);
+  }
+
+  &--result {
+    th,
+    td {
+      padding-bottom: 0.7rem;
+      font-weight: 800;
+      color: var(--tone);
+    }
+  }
+}
+
+.pel-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--pdd-border);
+  background: transparent;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--tone);
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--tone) 7%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tone);
+    outline-offset: -2px;
+  }
+}
+
+// Narrow screens: each entry is a block, its figures in labelled lines.
+@media (max-width: 760px) {
+  .pel {
+    &,
+    tbody,
+    tfoot,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      padding: 0.7rem 0.9rem;
+      border-top: 1px solid var(--pdd-border);
+    }
+
+    th,
+    td {
+      max-width: none;
+      padding: 0.15rem 0;
+      border: 0 !important;
+      background: transparent;
+    }
+
+    td[data-label] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      text-align: right;
+
+      &::before {
+        content: attr(data-label);
+        margin-right: auto;
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: var(--pdd-muted);
+      }
+
+      small {
+        flex-basis: 100%;
+      }
+    }
+
+    td.pel-num--blank[data-label] {
+      display: none;
+    }
+
+    .pel-ref {
+      min-width: 0;
+    }
+
+    .pel-date {
+      font-size: 0.78rem;
+      color: var(--pdd-muted);
+    }
+
+    .pel-closing th {
+      display: none;
+    }
+
+    tfoot tr {
+      border-top: 2px solid var(--tone);
+      background: color-mix(in srgb, var(--tone) 9%, var(--pdd-surface));
+    }
+
+    tfoot .pel-closing {
+      padding-block: 0.25rem;
+      border-top: 0;
+      background: var(--pdd-subtle);
+    }
+  }
+
+  .pel-part {
+    min-width: 0;
+    padding-bottom: 0.3rem;
+  }
+}
