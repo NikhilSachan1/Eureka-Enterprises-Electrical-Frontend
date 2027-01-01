@@ -44,6 +44,8 @@ export interface IPaymentSheetDetailItemRow {
   payableAmount: number;
   remainingAmount: number;
   isAdvancePayment?: boolean;
+  /** Dues were cleared elsewhere; Record Payment asks to confirm paying it as an advance. */
+  advanceConfirmRequired?: boolean;
   paidAt: string | null;
   utrNumber: string | null;
   paidByUserName: string | null;
@@ -68,6 +70,12 @@ export interface IPaymentSheetDetailItemRow {
   isVerifiedForCurrentStage: boolean;
   rejectDetail: IPaymentSheetItemRejectView | null;
 }
+/** Record Payment warning on a line whose dues were cleared elsewhere. */
+export interface IPaymentSheetAdvanceNotice {
+  title: string;
+  message: string;
+}
+
 export interface IPaymentSheetDetailSourceGroupView {
   sourceType: EPaymentOutstandingSourceType;
   recordCount: number;

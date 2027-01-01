@@ -5,7 +5,11 @@ import {
   IPaymentSheetAmountStatus,
   IPaymentSheetAmountsView,
 } from '@features/centralized-payment-management/shared/types/payment-sheet-amounts-cell.interface';
-import { IPaymentSheetDetailItemRow } from '../types/payment-sheet-detail.interface';
+import { PAYMENT_SHEET_ADVANCE_NOTICE } from '../constants';
+import {
+  IPaymentSheetAdvanceNotice,
+  IPaymentSheetDetailItemRow,
+} from '../types/payment-sheet-detail.interface';
 import {
   getPaymentSheetAdvanceBreakdown,
   getPaymentSheetBalanceAfter,
@@ -109,6 +113,27 @@ function buildEmployeeLineView(
     caption,
     segments,
     status: statusFromBalance(getPaymentSheetBalanceAfter(split)),
+  };
+}
+
+/** Warning for Record Payment; null when the line can be paid without confirming an advance. */
+export function buildPaymentSheetAdvanceNotice(
+  row: IPaymentSheetDetailItemRow | undefined
+): IPaymentSheetAdvanceNotice | null {
+  if (!row?.advanceConfirmRequired) {
+    return null;
+  }
+
+  const split = getPaymentSheetAdvanceBreakdown(
+    row.actualDue,
+    row.payableAmount
+  );
+
+  return {
+    title: PAYMENT_SHEET_ADVANCE_NOTICE.TITLE(formatAmount(split.newAdvance)),
+    message: PAYMENT_SHEET_ADVANCE_NOTICE.MESSAGE(
+      formatAmount(split.totalAdvance)
+    ),
   };
 }
 

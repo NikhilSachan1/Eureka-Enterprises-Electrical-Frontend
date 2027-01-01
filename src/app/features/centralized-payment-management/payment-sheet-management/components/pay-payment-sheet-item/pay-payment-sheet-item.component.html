@@ -2,6 +2,21 @@
   [formGroup]="form.formGroup"
   class="form"
 >
+  @if (advanceNotice(); as notice) {
+    <div
+      class="flex items-start gap-2 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-orange-700"
+      role="alert"
+    >
+      <i
+        [class]="`${ICONS.COMMON.EXCLAMATION_TRIANGLE} mt-0.5 shrink-0 text-sm`"
+        aria-hidden="true"
+      ></i>
+      <div class="text-sm leading-snug">
+        <p class="m-0 font-semibold">{{ notice.title }}</p>
+        <p class="m-0">{{ notice.message }}</p>
+      </div>
+    </div>
+  }
   @if (!isVendorPayment()) {
     <app-input-field
       [formGroup]="form.formGroup"
@@ -22,6 +37,12 @@
     <app-input-field
       [formGroup]="form.formGroup"
       [inputFieldConfig]="form.fieldConfigs.transactionId"
+    />
+  }
+  @if (advanceNotice()) {
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.confirmAdvance"
     />
   }
 </form>

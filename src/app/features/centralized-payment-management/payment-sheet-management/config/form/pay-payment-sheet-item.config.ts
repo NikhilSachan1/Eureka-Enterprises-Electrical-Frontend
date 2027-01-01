@@ -81,6 +81,22 @@ const PAY_PAYMENT_SHEET_ITEM_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IPayPaym
         },
       ],
     },
+    // Shown (and made mandatory) only when the line's dues were cleared elsewhere.
+    confirmAdvance: {
+      fieldType: EDataType.CHECKBOX,
+      id: 'confirmAdvance',
+      fieldName: 'confirmAdvance',
+      defaultValue: false,
+      checkboxConfig: {
+        options: [
+          {
+            label: 'Yes, pay this as an advance',
+            value: 'confirmAdvance',
+          },
+        ],
+        binary: true,
+      },
+    },
   };
 
 export const PAY_PAYMENT_SHEET_ITEM_FORM_CONFIG: IFormConfig<IPayPaymentSheetItemFormDto> =

@@ -10,6 +10,9 @@ export const PayPaymentSheetItemRequestSchema = z
     paidDate: dateField,
     transactionId: z.string().trim().nullable(),
     bookPaymentId: uuidField.optional(),
+    confirmAdvance: z.boolean().nullable(),
+    /** Balance shown to the user when they confirmed; the server rejects it if it changed. */
+    advanceConfirmedBalance: z.number().optional(),
   })
   .strict()
   .transform(
@@ -19,6 +22,8 @@ export const PayPaymentSheetItemRequestSchema = z
       transactionId,
       bookPaymentId,
       paymentMode,
+      confirmAdvance,
+      advanceConfirmedBalance,
     }) => {
       const transferDate = transformDateFormat(paidDate);
 
@@ -43,7 +48,11 @@ export const PayPaymentSheetItemRequestSchema = z
         paidFromAccountId: isCash ? null : (paidFromAccount ?? null),
         category: EExpenseCategory.SETTLEMENT,
         paidDate: transferDate,
-        transactionId: isCash ? null : transactionId?.trim() || null,
+        transactionId:
+          isCash || !transactionId?.trim() ? null : transactionId.trim(),
+        ...(confirmAdvance && advanceConfirmedBalance !== undefined
+          ? { advanceConfirmedBalance }
+          : {}),
       };
     }
   );
