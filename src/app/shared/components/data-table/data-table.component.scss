@@ -301,19 +301,18 @@
     }
 
     // Money & number columns: right-aligned with equal-width digits, so amounts line up by place value.
-    .p-datatable-thead > tr > th.data-table-col--right,
-    .p-datatable-tbody > tr > td.data-table-col--right {
+    .data-table-col--right {
       text-align: right;
       font-variant-numeric: tabular-nums;
-    }
 
-    // The cell value sits in a flex row, which text-align does not move.
-    .p-datatable-tbody > tr > td.data-table-col--right .data-table-value {
-      justify-content: flex-end;
-    }
+      // The cell value sits in a flex row, which text-align does not move.
+      .data-table-value {
+        justify-content: flex-end;
+      }
 
-    .p-datatable-tbody > tr > td.data-table-col--right .p-skeleton {
-      margin-left: auto;
+      .p-skeleton {
+        margin-left: auto;
+      }
     }
 
     // Read-more & lead-visual columns: wrap; max width caps expanded read-more text
@@ -375,11 +374,7 @@
         background: transparent !important;
       }
 
-      .p-datatable-tbody > tr:hover > td:not(.p-datatable-frozen-column) {
-        background: color-mix(in srgb, var(--primary-color) 14%, var(--surface-200)) !important;
-      }
-
-      .p-datatable-tbody > tr:hover > td.p-datatable-frozen-column {
+      .p-datatable-tbody > tr:hover > td {
         background: color-mix(in srgb, var(--primary-color) 14%, var(--surface-200)) !important;
       }
     }
