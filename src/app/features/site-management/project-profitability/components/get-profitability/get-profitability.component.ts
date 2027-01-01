@@ -92,11 +92,11 @@ export class GetProfitabilityComponent {
   protected readonly heroChart = computed(() => {
     const view = this.view();
     return view
-      ? buildDonutChart(view.costShares, { title: 'Where the money went' })
+      ? buildDonutChart(view.costShares, { title: 'Where the revenue went' })
       : null;
   });
   protected readonly netProfitCompact = computed(() =>
-    compactInr(this.view()?.profit.netProfit ?? 0)
+    compactInr(this.view()?.profit.invoiceProfit.profit ?? 0)
   );
   /** Rings on the receivable / payable / staff cards: settled against still due. */
   protected readonly cashCharts = computed(() => {

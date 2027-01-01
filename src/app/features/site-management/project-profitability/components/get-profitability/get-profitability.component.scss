@@ -49,6 +49,10 @@
   --tone: #dc2626;
 }
 
+[data-tone="tied"] {
+  --tone: #d97706;
+}
+
 .pf {
   display: flex;
   flex-direction: column;
@@ -217,6 +221,7 @@
 
 .pf-hero__headline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.9rem;
 }
@@ -237,6 +242,36 @@
   height: 3rem;
   border-radius: 0.85rem;
   font-size: 1.25rem;
+}
+
+// Cash position beside the profit: money tied up (amber) or a cash surplus (green).
+.pf-cashpos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-left: auto;
+  padding: 0.55rem 0.8rem;
+  border-left: 3px solid var(--tone);
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--tone) 9%, var(--pf-surface));
+
+  strong {
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--tone);
+  }
+
+  small {
+    max-width: 18rem;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: var(--pf-muted);
+  }
+}
+
+.pf-cashpos--next {
+  margin-left: 0;
 }
 
 .pf-hero__value {

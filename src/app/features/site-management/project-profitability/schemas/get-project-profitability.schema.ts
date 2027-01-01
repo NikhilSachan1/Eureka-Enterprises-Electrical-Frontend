@@ -208,9 +208,37 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     }),
     /** GST on our sales invoices. */
     salesGst: z.number(),
+    /** Position after all dues: money in − costs − sales GST, paid or not. */
     netProfit: z.number(),
     /** Net on money in. */
     profitMarginPercentage: z.number(),
+    /** The project's real profit: sales at taxable value + retained advances − costs. */
+    invoiceProfit: z.looseObject({
+      salesTaxable: z.number(),
+      contractorAdvanceRetained: z.number(),
+      revenue: z.number(),
+      costs: z.number(),
+      profit: z.number(),
+      marginPercentage: z.number(),
+    }),
+    /** Our money in the project today: only what moved through the bank or was handed over. */
+    cash: z.looseObject({
+      /** Received from the contractor, advances included, less what we gave back. */
+      cashIn: z.number(),
+      cashOut: z.looseObject({
+        /** Paid to vendors, GST and advances included, less refunds. */
+        vendors: z.number(),
+        /** Vendor TDS deposited with the government by challan. */
+        tdsDeposited: z.number(),
+        /** Salary already paid (approved but unpaid left out). */
+        salaryPaid: z.number(),
+        expenseGiven: z.number(),
+        fuelGiven: z.number(),
+        total: z.number(),
+      }),
+      /** cashOut.total − cashIn; negative when more came in than went out. */
+      invested: z.number(),
+    }),
     receiptCount: z.number(),
     salesInvoiceCount: z.number(),
     purchaseInvoiceCount: z.number(),

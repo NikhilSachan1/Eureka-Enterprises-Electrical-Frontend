@@ -20,7 +20,8 @@ export type TProfitabilityTone =
   | 'fuel'
   | 'expense'
   | 'profit'
-  | 'loss';
+  | 'loss'
+  | 'tied';
 
 export interface IProfitabilityStatementLine {
   key: string;
@@ -151,8 +152,29 @@ export interface IProfitabilityVendorBank {
 export type IProfitabilitySummary =
   IProjectProfitabilityReport['profitabilitySummary'];
 
+export interface IProfitabilityCashPosition {
+  label: string;
+  amount: number;
+  tone: TProfitabilityTone;
+  hint: string;
+  /** What went out and came in, line by line. */
+  steps: IProfitabilityCashStep[];
+}
+
+/** The client's figure: as if every bill, TDS and GST due were already settled. */
+export interface IProfitabilityDuesPosition {
+  amount: number;
+  tone: TProfitabilityTone;
+  hint: string;
+}
+
 export interface IProfitabilityView {
+  /** Profit on invoices is negative: the only real loss. */
   isLoss: boolean;
+  /** Our money in the project today, or a surplus when more came in than went out. */
+  cash: IProfitabilityCashPosition;
+  /** Position after all dues: the statement's last line. */
+  dues: IProfitabilityDuesPosition;
   profit: IProfitabilitySummary;
   statement: IProfitabilityStatementLine[];
   costShares: IProfitabilityCostShare[];

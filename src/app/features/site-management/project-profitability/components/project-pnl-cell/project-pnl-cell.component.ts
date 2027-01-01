@@ -15,8 +15,9 @@ import { TooltipModule } from 'primeng/tooltip';
 import { compactInr } from '../../utility/profitability-chart.util';
 
 /**
- * Project list cell: a project's margin, how much of its revenue went to cost, and its net
- * profit. Loads through the list's batched P&L summary; opens the project's profitability tab.
+ * Project list cell: a project's profit on invoices and margin, with our money in it today (paid
+ * out less received). Loads through the list's batched P&L summary; opens the project's
+ * profitability tab.
  */
 @Component({
   selector: 'app-project-pnl-cell',
@@ -40,22 +41,25 @@ export class ProjectPnlCellComponent {
     if (!data) {
       return null;
     }
-    const isLoss = data.netProfit < 0;
+    const isLoss = data.invoiceProfit < 0;
+    const hasRevenue = data.invoiceRevenue > 0;
+    const costs = data.invoiceRevenue - data.invoiceProfit;
     // Cost as a share of revenue; on a loss the whole bar is cost.
-    const costShare =
-      data.revenue > 0
-        ? Math.min((data.totalProjectCost / data.revenue) * 100, 100)
-        : 100;
+    const costShare = hasRevenue
+      ? Math.min((costs / data.invoiceRevenue) * 100, 100)
+      : 100;
     return {
-      hasRevenue: data.revenue > 0,
+      hasRevenue,
       /** Anything billed or spent yet. */
       hasActivity: data.revenue > 0 || data.totalProjectCost > 0,
       isLoss,
-      margin: data.profitMarginPercentage,
+      margin: data.invoiceProfitMarginPercentage,
       costShare,
-      net: compactInr(data.netProfit),
-      revenue: compactInr(data.revenue),
-      cost: compactInr(data.totalProjectCost),
+      net: compactInr(data.invoiceProfit),
+      cash:
+        data.cashInvested >= 0
+          ? `Cash invested ${compactInr(data.cashInvested)}`
+          : `Cash surplus ${compactInr(-data.cashInvested)}`,
     };
   });
 

@@ -1,4 +1,7 @@
-import { PROFITABILITY_WORKING_LIST_MAX } from '../constants/profitability-working.constants';
+import {
+  PROFITABILITY_DUES_LABEL,
+  PROFITABILITY_WORKING_LIST_MAX,
+} from '../constants/profitability-working.constants';
 import {
   IProfitabilityVendorTotal,
   IProfitabilityWorkingSegment,
@@ -739,11 +742,11 @@ function netWorking(
   report: IProjectProfitabilityReport
 ): IProfitabilityWorkingGroup[] {
   const profit = report.profitabilitySummary;
-  const salesTaxable = sum(salesInvoices(report), 'taxableAmount');
-  const onInvoices = round2(salesTaxable - profit.costs.total);
+  const { salesTaxable, profit: onInvoices } = profit.invoiceProfit;
   const toReceive =
     report.paymentSummary.salesPaymentSummary.outstandingReceivableAmount;
-  const gap = otherReceipts(report);
+  // Whatever else moves the cash position: receipts or advances not tied to an invoice.
+  const gap = round2(profit.netProfit - (onInvoices - toReceive));
   return [
     {
       kind: 'steps',
@@ -770,7 +773,7 @@ function netWorking(
         },
         {
           op: '=',
-          label: profit.netProfit < 0 ? 'Net loss' : 'Net profit',
+          label: PROFITABILITY_DUES_LABEL,
           amount: profit.netProfit,
           status: 'in',
         },
@@ -787,6 +790,12 @@ function netWorking(
           status: 'info',
           note: 'Every sales invoice raised, before GST.',
         },
+        ...optional(profit.invoiceProfit.contractorAdvanceRetained, amount => ({
+          op: '+',
+          label: 'Contractor advance retained',
+          amount,
+          status: 'info',
+        })),
         {
           op: '−',
           label: 'Costs',
@@ -795,8 +804,9 @@ function netWorking(
         },
         {
           op: '=',
-          label: 'Profit if the contractor pays everything due',
+          label: 'Profit on invoices',
           amount: onInvoices,
+          note: 'The project’s real profit — GST is out on both sides.',
           status: 'info',
         },
         {
@@ -804,7 +814,7 @@ function netWorking(
           label: 'Still to receive from the contractor',
           amount: toReceive,
           status: 'info',
-          note: 'Comes back into the net as it is received.',
+          note: 'Moves the position up as it is received.',
         },
         ...optional(gap, amount => ({
           op: amount > 0 ? '+' : '−',
@@ -817,11 +827,98 @@ function netWorking(
         })),
         {
           op: '=',
-          label: 'Net (as above)',
-          amount: round2(onInvoices - toReceive + gap),
+          label: `${PROFITABILITY_DUES_LABEL} (as above)`,
+          amount: profit.netProfit,
           status: 'info',
         },
       ],
+    },
+    {
+      kind: 'steps',
+      title: 'Same result, starting from the cash invested',
+      rows: cashBridgeRows(report),
+    },
+  ];
+}
+
+/** From the money that has moved to the position after all dues: each due added or taken off. */
+function cashBridgeRows(
+  report: IProjectProfitabilityReport
+): IProfitabilityWorkingRow[] {
+  const profit = report.profitabilitySummary;
+  const { moneyIn, costs, cash, gst, vendorBank } = profit;
+  const row =
+    (label: string, note?: string) =>
+    (amount: number): IProfitabilityWorkingRow => ({
+      op: amount > 0 ? '+' : '−',
+      label,
+      amount: Math.abs(amount),
+      status: 'info',
+      note,
+    });
+  const notCountedYet = round2(
+    cash.cashIn -
+      moneyIn.bankReceived -
+      moneyIn.contractorAdvanceAdjusted -
+      moneyIn.contractorAdvanceRetained
+  );
+  const tdsToDeposit = round2(
+    vendorBank.tdsDeducted - cash.cashOut.tdsDeposited
+  );
+  const salaryUnpaid = round2(costs.employeeCost - cash.cashOut.salaryPaid);
+  const known =
+    -cash.invested +
+    moneyIn.contractorTds -
+    notCountedYet -
+    profit.salesGst -
+    vendorBank.stillToPay -
+    tdsToDeposit -
+    salaryUnpaid +
+    gst.inputGstCredit +
+    vendorBank.advanceWithVendors;
+  return [
+    {
+      op: '',
+      label: 'Received less paid out so far',
+      amount: -cash.invested,
+      status: 'info',
+      note: 'Cash invested, shown as a minus.',
+    },
+    ...optional(
+      moneyIn.contractorTds,
+      row('TDS deducted by the contractor', 'Our credit in Form 26AS.')
+    ),
+    ...optional(
+      gst.inputGstCredit,
+      row('GST credit on vendor invoices', 'Comes back against the sales GST.')
+    ),
+    ...optional(
+      vendorBank.advanceWithVendors,
+      row(
+        'Advance still with vendors',
+        'Not a cost until an invoice adjusts it.'
+      )
+    ),
+    ...optional(
+      -notCountedYet,
+      row(
+        'Contractor money not counted yet',
+        'Advances not adjusted, and receipts on invoices not approved yet.'
+      )
+    ),
+    ...optional(-profit.salesGst, row('GST on sales invoices')),
+    ...optional(-vendorBank.stillToPay, row('Still to pay vendors')),
+    ...optional(-tdsToDeposit, row('Vendor TDS still to deposit')),
+    ...optional(-salaryUnpaid, row('Salary approved, not paid yet')),
+    ...optional(
+      round2(profit.netProfit - known),
+      row('Other vendor payments', 'Not tied to these invoices or advances.')
+    ),
+    {
+      op: '=',
+      label: `${PROFITABILITY_DUES_LABEL} (as above)`,
+      amount: profit.netProfit,
+      status: 'info',
     },
   ];
 }

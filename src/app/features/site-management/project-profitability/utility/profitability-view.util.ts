@@ -1,7 +1,10 @@
 import {
   IProfitabilityBillingLine,
   IProfitabilityCashFlow,
+  IProfitabilityCashPosition,
+  IProfitabilityCashStep,
   IProfitabilityCostShare,
+  IProfitabilityDuesPosition,
   IProfitabilityStatementLine,
   IProfitabilitySummary,
   IProfitabilityVendorBank,
@@ -9,6 +12,7 @@ import {
   IProjectProfitabilityReport,
   TProfitabilityTone,
 } from '../types/project-profitability.interface';
+import { PROFITABILITY_DUES_LABEL } from '../constants/profitability-working.constants';
 import {
   buildStatementSplits,
   buildStatementWorking,
@@ -24,12 +28,14 @@ export const PROFITABILITY_TONE_COLORS: Record<TProfitabilityTone, string> = {
   expense: '#ec4899',
   profit: '#16a34a',
   loss: '#dc2626',
+  tied: '#d97706',
 };
 
 /**
  * Turns the API report into what the page shows. One formula, line by line:
  *   money in (bank received + contractor TDS) − purchases at taxable value − salary
- *   − given to staff − GST on sales invoices = net.
+ *   − given to staff − GST on sales invoices = position after all dues.
+ * Cash invested is separate: only the money that has actually gone out and come in.
  */
 export function buildProfitabilityView(
   report: IProjectProfitabilityReport
@@ -37,7 +43,9 @@ export function buildProfitabilityView(
   const profit = report.profitabilitySummary;
   const { moneyIn, costs } = profit;
   const ops = report.expenseSummary.operationalExpense;
-  const isLoss = profit.netProfit < 0;
+  const isLoss = profit.invoiceProfit.profit < 0;
+  const cash = buildCashPosition(report);
+  const dues = buildDuesPosition(report);
   const ofIn = (amount: number): number => share(amount, moneyIn.total);
 
   const statement: IProfitabilityStatementLine[] = [
@@ -178,12 +186,11 @@ export function buildProfitabilityView(
       key: 'net',
       kind: 'total',
       op: '=',
-      label: isLoss ? 'Net loss' : 'Net profit',
-      icon: isLoss ? 'pi pi-arrow-down-right' : 'pi pi-arrow-up-right',
-      tone: isLoss ? 'loss' : 'profit',
+      label: PROFITABILITY_DUES_LABEL,
+      icon: 'pi pi-wallet',
+      tone: dues.tone,
       hint: 'Money in − purchases (taxable value) − salary − reimbursements − fuel − sales GST.',
       amount: profit.netProfit,
-      margin: profit.profitMarginPercentage,
     },
   ];
 
@@ -191,6 +198,8 @@ export function buildProfitabilityView(
   const splits = buildStatementSplits(report);
   return {
     isLoss,
+    cash,
+    dues,
     profit,
     statement: statement.map(line => ({
       ...line,
@@ -215,12 +224,100 @@ function optionalLine(
   return amount ? [line] : [];
 }
 
-/** Where the money in went. On a loss the split spans the costs, with no profit slice. */
+/** Our money in the project today: what went out less what came in, dues left out. */
+function buildCashPosition(
+  report: IProjectProfitabilityReport
+): IProfitabilityCashPosition {
+  const { cashIn, cashOut, invested } = report.profitabilitySummary.cash;
+  const isInvested = invested >= 0;
+  const steps: IProfitabilityCashStep[] = [
+    {
+      label: 'Paid to vendors',
+      hint: 'By bank, GST and advances included, less refunds.',
+      amount: cashOut.vendors,
+    },
+    {
+      label: 'Vendor TDS deposited',
+      hint: 'Paid to the government by challan.',
+      amount: cashOut.tdsDeposited,
+    },
+    {
+      label: 'Salary paid',
+      hint: 'For days on this site, at company cost. Approved but unpaid salary is left out.',
+      amount: cashOut.salaryPaid,
+    },
+    {
+      label: 'Given to staff for expenses',
+      amount: cashOut.expenseGiven,
+    },
+    {
+      label: 'Given to staff for fuel',
+      amount: cashOut.fuelGiven,
+    },
+    {
+      label: 'Received from contractor',
+      hint: 'In bank, advances included, less what we gave back.',
+      amount: cashIn,
+      sign: 'minus',
+    },
+  ];
+  return {
+    label: isInvested ? 'Cash invested' : 'Cash surplus',
+    amount: Math.abs(invested),
+    tone: isInvested ? 'tied' : 'profit',
+    hint: isInvested
+      ? 'Our money in the project today: paid out less received.'
+      : 'More has come in than gone out so far. Dues are still to be paid from it.',
+    steps,
+  };
+}
+
+/** Where the project stands once every bill, TDS and GST due is settled. */
+function buildDuesPosition(
+  report: IProjectProfitabilityReport
+): IProfitabilityDuesPosition {
+  const { netProfit, invoiceProfit, salesInvoiceCount } =
+    report.profitabilitySummary;
+  const isBilled = salesInvoiceCount > 0;
+  const toReceive =
+    report.paymentSummary.salesPaymentSummary.outstandingReceivableAmount;
+  const isShort = netProfit < 0;
+  const pending = `${INR_FORMAT.format(toReceive)} is still to come from the contractor.`;
+  const hint = (): string => {
+    if (!isShort) {
+      return toReceive > 0
+        ? `Left with us after every bill, TDS and GST due. ${pending}`
+        : 'Left with us after every bill, TDS and GST due.';
+    }
+    if (!isBilled) {
+      return 'Nothing is billed to the contractor yet, so only costs show.';
+    }
+    if (invoiceProfit.profit < 0) {
+      return toReceive > 0
+        ? `${pending} Costs are still more than the sales billed so far.`
+        : 'Nothing billed is left to receive, so this is a loss on what is billed so far.';
+    }
+    return toReceive > 0
+      ? `Not a loss: ${pending}`
+      : 'Every bill, TDS and GST due counted, paid or not.';
+  };
+  return {
+    amount: netProfit,
+    tone: isShort
+      ? isBilled && invoiceProfit.profit < 0
+        ? 'loss'
+        : 'tied'
+      : 'profit',
+    hint: hint(),
+  };
+}
+
+/** Where the revenue went. On a loss the split spans the costs, with no profit slice. */
 function buildCostShares(
   profit: IProfitabilitySummary
 ): IProfitabilityCostShare[] {
   const { costs } = profit;
-  const base = Math.max(profit.moneyIn.total, costs.total + profit.salesGst);
+  const base = Math.max(profit.invoiceProfit.revenue, costs.total);
   const slices: Omit<IProfitabilityCostShare, 'percent'>[] = [
     {
       key: 'vendor',
@@ -248,16 +345,10 @@ function buildCostShares(
       amount: costs.fuelGiven,
     },
     {
-      key: 'govt',
-      label: 'Sales GST',
-      color: PROFITABILITY_TONE_COLORS.govt,
-      amount: profit.salesGst,
-    },
-    {
       key: 'profit',
-      label: 'Net profit',
+      label: 'Profit',
       color: PROFITABILITY_TONE_COLORS.profit,
-      amount: Math.max(profit.netProfit, 0),
+      amount: Math.max(profit.invoiceProfit.profit, 0),
     },
   ];
 

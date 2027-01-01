@@ -26,7 +26,7 @@
           <div
             class="pf-ring pf-ring--hero"
             role="img"
-            [attr.aria-label]="(v.isLoss ? 'Net loss ' : 'Net profit ') + netProfitCompact()"
+            [attr.aria-label]="(v.isLoss ? 'Loss ' : 'Profit ') + netProfitCompact()"
           >
             @if (heroChart(); as chart) {
               <app-charts [chartConfig]="chart" />
@@ -37,9 +37,9 @@
               ></span>
             }
             <div class="pf-ring__center">
-              <small>{{ v.isLoss ? 'Net loss' : 'Net profit' }}</small>
+              <small>{{ v.isLoss ? 'Loss' : 'Profit' }}</small>
               <strong>{{ netProfitCompact() }}</strong>
-              <span>{{ profit.profitMarginPercentage | number: '1.0-1' : locale }}% margin</span>
+              <span>{{ profit.invoiceProfit.marginPercentage | number: '1.0-1' : locale }}% margin</span>
             </div>
           </div>
 
@@ -68,17 +68,33 @@
               ></i>
             </span>
             <div>
-              <span class="pf-eyebrow">Project P&amp;L</span>
+              <span class="pf-eyebrow">Profit on invoices</span>
               <strong class="pf-hero__value">
-                {{ profit.netProfit | currency: cur : 'symbol' : money : locale }}
+                {{ profit.invoiceProfit.profit | currency: cur : 'symbol' : money : locale }}
               </strong>
               <span class="pf-hero__sub">
                 {{
                   v.isLoss
-                    ? 'More has gone out than has come in on this project.'
-                    : 'Left after everything paid out and owed to the government.'
+                    ? 'Costs are more than the sales billed on this project.'
+                    : 'Sales billed (before GST) less every cost, paid or not.'
                 }}
               </span>
+            </div>
+            <div
+              class="pf-cashpos"
+              [attr.data-tone]="v.cash.tone"
+            >
+              <span class="pf-eyebrow">{{ v.cash.label }}</span>
+              <strong>{{ v.cash.amount | currency: cur : 'symbol' : money : locale }}</strong>
+              <small>{{ v.cash.hint }}</small>
+            </div>
+            <div
+              class="pf-cashpos pf-cashpos--next"
+              [attr.data-tone]="v.dues.tone"
+            >
+              <span class="pf-eyebrow">Position after all dues</span>
+              <strong>{{ v.dues.amount | currency: cur : 'symbol' : money : locale }}</strong>
+              <small>{{ v.dues.hint }}</small>
             </div>
           </div>
 
@@ -87,9 +103,9 @@
               class="pf-kpi pf-kpi--fill"
               data-tone="revenue"
             >
-              <dt>Money in</dt>
-              <dd>{{ profit.moneyIn.total | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>Received in bank + contractor TDS</small>
+              <dt>Revenue</dt>
+              <dd>{{ profit.invoiceProfit.revenue | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>Sales invoices before GST</small>
             </div>
             <div
               class="pf-kpi"
@@ -101,19 +117,19 @@
             </div>
             <div
               class="pf-kpi"
-              data-tone="govt"
+              data-tone="revenue"
             >
-              <dt>Sales GST</dt>
-              <dd>{{ profit.salesGst | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>On every sales invoice raised</small>
+              <dt>Received</dt>
+              <dd>{{ profit.moneyIn.total | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>In bank + contractor TDS</small>
             </div>
             <div
               class="pf-kpi"
-              [attr.data-tone]="v.isLoss ? 'loss' : 'profit'"
+              data-tone="tied"
             >
-              <dt>{{ v.isLoss ? 'Net loss' : 'Net profit' }}</dt>
-              <dd>{{ profit.netProfit | currency: cur : 'symbol' : money : locale }}</dd>
-              <small>{{ profit.profitMarginPercentage | number: '1.0-1' : locale }}% of money in</small>
+              <dt>Still to receive</dt>
+              <dd>{{ v.receivable.outstanding | currency: cur : 'symbol' : money : locale }}</dd>
+              <small>From the contractor</small>
             </div>
           </dl>
 
@@ -123,10 +139,13 @@
               aria-hidden="true"
             ></i>
             <span>
-              <strong>Net = money in − costs − sales GST.</strong>
-              Money in is what the contractor paid into the bank plus the TDS they kept for us. Purchases count at
-              taxable value as soon as the vendor invoice is booked, paid or not — vendor GST comes back as credit. GST
-              on a sales invoice is owed to the government in full from the day the invoice is raised.
+              <strong>Profit = revenue − costs.</strong>
+              Both at taxable value, paid or not — GST is the government's money, so it is out on both sides.
+              <strong>{{ v.cash.label }}</strong>
+              is only the money that has moved: paid out against received.
+              <strong>Position after all dues = money in − costs − sales GST</strong>
+              (the statement below) counts every bill and tax due, paid or not, and ends at the profit once the
+              contractor has paid everything.
             </span>
           </p>
         </div>
@@ -260,6 +279,44 @@
         </section>
 
         <aside class="pf-side">
+          <!-- ── Cash invested ────────────────────────────────────────────────── -->
+          <section class="pf-card">
+            <header class="pf-card__head">
+              <span
+                class="pf-card__icon"
+                data-tone="tied"
+                aria-hidden="true"
+              >
+                <i class="pi pi-wallet"></i>
+              </span>
+              <div>
+                <h2>{{ v.cash.label }}</h2>
+                <p>Our money in the project today. Bills and taxes not paid yet are left out.</p>
+              </div>
+            </header>
+
+            <div class="pf-gst">
+              @for (step of v.cash.steps; track step.label) {
+                <div class="pf-gst__row">
+                  <span>
+                    {{ step.sign === 'minus' ? '−' : '+' }} {{ step.label }}
+                    @if (step.hint) {
+                      <small>{{ step.hint }}</small>
+                    }
+                  </span>
+                  <b>{{ step.amount | currency: cur : 'symbol' : money : locale }}</b>
+                </div>
+              }
+              <div class="pf-gst__result">
+                <span>
+                  = {{ v.cash.label }}
+                  <small>GST paid in returns is not recorded per project, so it is not included</small>
+                </span>
+                <strong>{{ v.cash.amount | currency: cur : 'symbol' : money : locale }}</strong>
+              </div>
+            </div>
+          </section>
+
           <!-- ── Vendor bills vs bank ─────────────────────────────────────────── -->
           <section class="pf-card">
             <header class="pf-card__head">
