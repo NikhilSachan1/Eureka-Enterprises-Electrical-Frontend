@@ -104,6 +104,8 @@ export interface IDataTableHeaderConfig
   readMoreConfig?: Partial<IReadMoreConfig>;
   statusConfig?: IStatusConfig;
   customTemplateKey?: string;
+  /** Header and cell alignment. Default: right for CURRENCY / NUMBER columns, left for the rest. */
+  align?: 'left' | 'right';
   /** Optional class applied to header and body cells for this column. */
   columnStyleClass?: string;
   showFilter: boolean;

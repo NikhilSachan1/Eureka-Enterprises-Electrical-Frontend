@@ -63,18 +63,21 @@ const LEAVE_LEDGER_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     field: 'credit',
     header: 'Credit (+)',
     customTemplateKey: 'ledgerCredit',
+    align: 'right',
     showSort: false,
   },
   {
     field: 'debit',
     header: 'Debit (−)',
     customTemplateKey: 'ledgerDebit',
+    align: 'right',
     showSort: false,
   },
   {
     field: 'balance',
     header: 'Balance',
     customTemplateKey: 'ledgerBalance',
+    align: 'right',
     showSort: false,
   },
 ];

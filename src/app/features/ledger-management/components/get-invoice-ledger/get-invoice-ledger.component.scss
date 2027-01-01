@@ -392,6 +392,11 @@
  * hover still shows through.
  */
 :host ::ng-deep {
+  // Tags under a right-aligned amount sit on the right with it.
+  .data-table-col--right .ledger-tag {
+    align-self: flex-end;
+  }
+
   .ledger-col {
     --ledger-col-tone: var(--primary-color);
   }

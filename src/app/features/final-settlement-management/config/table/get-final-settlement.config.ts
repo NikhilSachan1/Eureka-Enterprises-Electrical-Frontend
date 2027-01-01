@@ -63,6 +63,7 @@ const FINAL_SETTLEMENT_TABLE_HEADER_CONFIG: Partial<IDataTableHeaderConfig>[] =
     {
       field: 'netAmount',
       header: 'Net Amount',
+      align: 'right',
       bodyTemplate: EDataType.TEXT_WITH_SUBTITLE,
       subtitle: { field: 'netInfo' },
       showSort: false,

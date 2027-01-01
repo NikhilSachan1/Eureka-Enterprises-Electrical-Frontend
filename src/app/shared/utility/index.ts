@@ -82,6 +82,7 @@ export {
   resolveFrozenColumnWidth,
   resolveColumnWidth,
 } from './data-table-frozen-column.util';
+export { isDataTableColumnRightAligned } from './data-table-column-align.util';
 export { mapPaidFromAccountToBankDetails } from './bank-details.util';
 export {
   areSearchFilterQueryParamsUnchanged,
