@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormBase } from '@shared/base/form.base';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { FORM_VALIDATION_MESSAGES } from '@shared/constants';
+import { FORM_VALIDATION_MESSAGES, ICONS } from '@shared/constants';
 import { ConfirmationDialogService } from '@shared/services';
 import { IDialogActionHandler } from '@shared/types';
 import { toLocalCalendarDate } from '@shared/utility';
@@ -26,6 +26,7 @@ import {
   IPayPaymentSheetItemResponseDto,
 } from '../../types/payment-sheet.dto';
 import { IPaymentSheetDetailItemRow } from '../../types/payment-sheet-detail.interface';
+import { buildPaymentSheetAdvanceNotice } from '../../utils/payment-sheet-amounts-view.util';
 
 @Component({
   selector: 'app-pay-payment-sheet-item',
@@ -50,6 +51,13 @@ export class PayPaymentSheetItemComponent
 
   protected readonly isVendorPayment = computed(() =>
     Boolean(this.selectedRecord()[0]?.bookPaymentId)
+  );
+
+  protected readonly ICONS = ICONS;
+
+  /** Set when the dues were cleared elsewhere and this must be confirmed as an advance. */
+  protected readonly advanceNotice = computed(() =>
+    buildPaymentSheetAdvanceNotice(this.selectedRecord()[0])
   );
 
   private paymentModeTracked?: Signal<string | null | undefined>;
@@ -97,6 +105,12 @@ export class PayPaymentSheetItemComponent
       return;
     }
 
+    if (this.advanceNotice()) {
+      const confirmAdvanceControl = this.form.formGroup.get('confirmAdvance');
+      confirmAdvanceControl?.setValidators([Validators.requiredTrue]);
+      confirmAdvanceControl?.updateValueAndValidity();
+    }
+
     // Employee settlement: follow the payment mode so cash hides the bank fields.
     this.paymentModeTracked = this.formService.trackFieldChanges<
       string | null | undefined
@@ -121,10 +135,13 @@ export class PayPaymentSheetItemComponent
 
   private prepareFormData(): IPayPaymentSheetItemFormDto {
     const formData = this.form.getData();
-    const bookPaymentId = this.selectedRecord()[0]?.bookPaymentId;
+    const row = this.selectedRecord()[0];
+    const bookPaymentId = row?.bookPaymentId;
 
     if (!bookPaymentId) {
-      return formData;
+      return this.advanceNotice()
+        ? { ...formData, advanceConfirmedBalance: row.actualDue }
+        : formData;
     }
 
     return {

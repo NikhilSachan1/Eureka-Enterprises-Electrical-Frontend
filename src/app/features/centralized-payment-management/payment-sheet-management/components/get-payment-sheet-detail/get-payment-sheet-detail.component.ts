@@ -689,6 +689,7 @@ export class GetPaymentSheetDetailComponent implements OnInit {
       payableAmount: item.payableAmount,
       remainingAmount: item.remainingAmount,
       isAdvancePayment: item.isAdvance ?? false,
+      advanceConfirmRequired: item.advanceConfirmRequired ?? false,
       beneficiaryName: this.resolveBeneficiaryName(item),
       beneficiaryCode: this.resolveBeneficiaryCode(item),
       itemStatus: item.itemStatus,

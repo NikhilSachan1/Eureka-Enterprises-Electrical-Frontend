@@ -147,6 +147,8 @@ export const PaymentSheetItemDetailSchema = z.looseObject({
   rechargeId: uuidField.nullable().optional(),
   sourceType: z.enum(EPaymentSheetSourceType),
   isAdvance: z.boolean().optional(),
+  /** Dues were cleared elsewhere, so paying this line needs an "as advance" confirmation. */
+  advanceConfirmRequired: z.boolean().optional(),
   pendingSnapshot: z.coerce.number(),
   requestedAmount: z.coerce.number().optional(),
   currentAmount: z.coerce.number(),
