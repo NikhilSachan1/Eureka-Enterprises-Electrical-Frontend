@@ -26,9 +26,6 @@ import {
 } from '@shared/services';
 import {
   EButtonActionType,
-  EDataType,
-  IDataViewDetails,
-  IDataViewDetailsWithEntity,
   IEnhancedTable,
   IPageHeaderConfig,
   ITableActionClickEvent,
@@ -75,6 +72,7 @@ import {
   buildInvoiceBookedPaidSegments,
   buildInvoiceTaxGstAmountSegments,
 } from '../../utils/invoice-table-row.util';
+import { buildInvoiceRecordDetail } from '../../utils/invoice-record-detail.util';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { formatDocParties } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
@@ -353,7 +351,7 @@ export class GetInvoiceComponent implements OnInit {
 
     const showRecordSummary = actionType !== EButtonActionType.EDIT;
     const recordDetail = showRecordSummary
-      ? this.prepareInvoiceRecordDetail(selectedFirstRow)
+      ? buildInvoiceRecordDetail(selectedFirstRow)
       : null;
     const detailTpl = this.invoiceDialogAmountsTpl();
 
@@ -374,70 +372,6 @@ export class GetInvoiceComponent implements OnInit {
       showRecordSummary,
       dynamicComponentInputs
     );
-  }
-
-  protected docInvoiceDialogAmountSegments(value: {
-    invoiceNumber: string | null;
-    taxableAmount: string;
-    tdsAmount: string;
-    tdsPercentage: string | number;
-    gstAmount: string;
-    gstPercentage: string | number;
-    totalAmount: string;
-    isGstHold?: boolean | null;
-    gstStatus?: IInvoiceGetBaseResponseDto['gstStatus'];
-    isSales?: boolean;
-  }): IDocAmountSegment[] {
-    return buildInvoiceTaxGstAmountSegments(value);
-  }
-
-  private prepareInvoiceRecordDetail(
-    selectedRow: IInvoiceGetBaseResponseDto
-  ): IDataViewDetailsWithEntity {
-    const entryData: IDataViewDetails['entryData'] = [
-      {
-        label: 'Invoice Date',
-        value: selectedRow.invoiceDate,
-        type: EDataType.DATE,
-        format: APP_CONFIG.DATE_FORMATS.DEFAULT,
-      },
-      {
-        label: 'Invoice amounts',
-        value: {
-          invoiceNumber: selectedRow.invoiceNumber,
-          taxableAmount: selectedRow.taxableAmount,
-          tdsAmount: selectedRow.tdsAmount,
-          tdsPercentage: selectedRow.tdsPercentage,
-          gstAmount: selectedRow.gstAmount,
-          gstPercentage: selectedRow.gstPercentage,
-          isGstHold: selectedRow.isGstHold,
-          gstStatus: selectedRow.gstStatus,
-          isSales: selectedRow.partyType === EDocContext.SALES,
-          totalAmount: selectedRow.totalAmount,
-        },
-        customTemplateKey: 'invoiceDialogAmounts',
-      },
-      {
-        label: 'Attachment(s)',
-        value: selectedRow.fileKey ? [selectedRow.fileKey] : [],
-        type: EDataType.ATTACHMENTS,
-      },
-    ];
-    return {
-      details: [
-        {
-          status: {
-            entryType: selectedRow.partyType,
-            approvalStatus: selectedRow.approvalStatus,
-          },
-          entryData,
-        },
-      ],
-      entity: {
-        name: formatDocParties(selectedRow.contractor, selectedRow.vendor),
-        subtitle: selectedRow.invoiceNumber ?? 'No Invoice',
-      },
-    };
   }
 
   private showInvoiceDetailsDrawer(rowData: IInvoiceGetBaseResponseDto): void {

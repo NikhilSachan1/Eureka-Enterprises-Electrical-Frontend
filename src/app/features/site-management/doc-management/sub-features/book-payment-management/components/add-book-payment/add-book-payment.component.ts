@@ -9,6 +9,13 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { injectAddDocDrawer } from '@features/site-management/doc-management/shared/utils/add-doc-drawer.util';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import {
+  pickCreatedOption,
+  presetBlockedMessage,
+} from '@features/site-management/doc-management/shared/utils/preset-option.util';
+import { buildAddInvoiceCreateSpec } from '@features/site-management/doc-management/sub-features/invoice-management/config/form/add-invoice-create.config';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
@@ -55,6 +62,7 @@ import { getMappedValueFromArrayOfObjects } from '@shared/utility';
   selector: 'app-add-book-payment',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ButtonComponent,
     InputFieldComponent,
     ReactiveFormsModule,
     BookPaymentInvoiceSummaryComponent,
@@ -91,12 +99,30 @@ export class AddBookPaymentComponent
     return isBookPaymentHoldReasonRequired(amount, meta?.remaining);
   });
 
-  protected readonly onSuccess = input.required<() => void>();
-  protected readonly docContext = input.required<EDocContext>();
+  // Inputs come from the dialog; in a drawer the same values come from DRAWER_DATA.
+  private readonly drawer = injectAddDocDrawer();
+  protected readonly inDrawer = this.drawer.isOpen;
+  protected readonly onSuccess = input<() => void>();
+  protected readonly docContext = input<EDocContext>();
   protected readonly projectName = input<string>();
+  // Both openers pass the side; Sales is only the type's fallback.
+  protected readonly side = computed(
+    (): EDocContext =>
+      this.docContext() ?? this.drawer.docContext ?? EDocContext.SALES
+  );
+  protected readonly projectId = computed(
+    () => this.projectName() ?? this.drawer.projectName
+  );
+  /** The dialog already shows the project and the invoice: the form asks only for the rest. */
+  protected readonly hideKnownFields = input(false);
+  protected readonly showProjectField = computed(
+    () => !this.hideKnownFields() || !this.projectId()
+  );
   protected readonly invoiceId = input<string>();
   protected readonly presetPaymentAmount = input<number | null>(null);
   protected readonly presetBookingDateToday = input(false);
+
+  private createdInvoiceId: string | null = null;
 
   constructor() {
     super();
@@ -108,6 +134,7 @@ export class AddBookPaymentComponent
         const siteId = this.trackedBookPaymentInputs.projectName();
         if (siteId && typeof siteId === 'string') {
           this.loadProjectDateRange(siteId);
+          this.applyInvoiceCreateSpec(siteId);
           this.loadInvoiceOptions(siteId);
           return;
         }
@@ -132,7 +159,7 @@ export class AddBookPaymentComponent
       {
         destroyRef: this.destroyRef,
         defaultValues: {
-          projectName: this.projectName(),
+          projectName: this.projectId(),
           ...(this.invoiceId() ? { invoiceNumber: this.invoiceId() } : {}),
           ...this.buildPresetFormValues(),
         },
@@ -188,6 +215,58 @@ export class AddBookPaymentComponent
     queueMicrotask(() => this.changeDetectorRef.detectChanges());
   }
 
+  /** Opened on a document: its field is hidden, so a message says why it cannot be used. */
+  private warnBlockedPreset(options: IOptionDropdown[]): void {
+    const message = presetBlockedMessage(options, this.invoiceId());
+    if (this.hideKnownFields() && message) {
+      this.notificationService.warning(message);
+    }
+  }
+
+  /** "Add …" under the dropdown: opens in a drawer and is picked here once saved. */
+  private applyInvoiceCreateSpec(siteId: string): void {
+    // Only one drawer opens at a time: no second one from inside it.
+    if (this.inDrawer) {
+      return;
+    }
+
+    this.form.fieldConfigs.invoiceNumber = {
+      ...this.form.fieldConfigs.invoiceNumber,
+      allowCreate: buildAddInvoiceCreateSpec({
+        docContext: this.side(),
+        projectName: siteId,
+        onCreated: id => this.onInvoiceCreated(siteId, id),
+      }),
+    } as IInputFieldsConfig;
+  }
+
+  private onInvoiceCreated(siteId: string, id: string): void {
+    // The dialog may have been closed while the drawer was open.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    this.createdInvoiceId = id;
+    this.loadInvoiceOptions(siteId);
+  }
+
+  private pickCreatedInvoice(options: IOptionDropdown[]): void {
+    const createdId = this.createdInvoiceId;
+    this.createdInvoiceId = null;
+    if (!createdId) {
+      return;
+    }
+
+    const message = pickCreatedOption(
+      this.form.formGroup.get('invoiceNumber'),
+      options,
+      createdId
+    );
+    if (message) {
+      this.notificationService.warning(message);
+    }
+  }
+
   private loadInvoiceOptions(siteId: string): void {
     this.invoiceOptions = [];
     this.selectedInvoiceMeta.set(null);
@@ -205,6 +284,8 @@ export class AddBookPaymentComponent
           this.invoiceOptions = opts;
           this.applyInvoiceOptions(opts, false);
           this.applyPresetFormValues(opts);
+          this.warnBlockedPreset(opts);
+          this.pickCreatedInvoice(opts);
           this.updateSelectedInvoiceMeta();
         },
         error: error => {
@@ -222,7 +303,7 @@ export class AddBookPaymentComponent
   ): IInvoiceDropdownGetRequestDto {
     return {
       projectName: siteId,
-      docType: this.docContext(),
+      docType: this.side(),
       forDocument: 'book-payment',
     };
   }
@@ -340,6 +421,17 @@ export class AddBookPaymentComponent
     super.onSubmit();
   }
 
+  /** The drawer has no dialog buttons: its own button submits the form. */
+  protected onDrawerSubmit(): void {
+    if (this.inDrawer) {
+      super.onSubmit();
+    }
+  }
+
+  protected onDrawerCancel(): void {
+    this.drawer.close();
+  }
+
   protected override handleSubmit(): void {
     const formData = this.prepareFormData();
     this.executeAddBookPaymentAction(formData);
@@ -366,7 +458,11 @@ export class AddBookPaymentComponent
       .subscribe({
         next: (response: IAddBookPaymentResponseDto) => {
           this.notificationService.success(response.message);
-          this.onSuccess()();
+          this.onSuccess()?.();
+          if (this.inDrawer) {
+            this.drawer.finish(this.form.getFieldData('invoiceNumber'));
+            return;
+          }
           this.confirmationDialogService.closeDialog();
         },
         error: error => {

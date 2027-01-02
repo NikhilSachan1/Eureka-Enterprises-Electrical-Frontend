@@ -24,8 +24,6 @@ import {
 import {
   EButtonActionType,
   EDataType,
-  IDataViewDetails,
-  IDataViewDetailsWithEntity,
   IEnhancedTable,
   IPageHeaderConfig,
   ITableActionClickEvent,
@@ -70,9 +68,8 @@ import {
   buildAdvancePaymentPoDoc,
   buildAdvancePaymentWorkspaceContext,
   resolveAdvancePaymentFileKeys,
-  resolveAdvancePaymentPoNumber,
-  resolveAdvancePaymentVendorName,
 } from '../../utils/advance-payment-table-row.util';
+import { buildAdvancePaymentRecordDetail } from '../../utils/advance-payment-record-detail.util';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
@@ -400,11 +397,8 @@ export class GetAdvancePaymentComponent implements OnInit {
       return;
     }
 
-    // Edit, Close Balance and Record Receipt show their own form / summary instead of the record summary.
-    const showRecordSummary =
-      actionType !== EButtonActionType.EDIT &&
-      actionType !== EButtonActionType.CLOSE_ADVANCE &&
-      actionType !== EButtonActionType.RECORD_ADVANCE_RECEIPT;
+    // Edit shows the record in its own form.
+    const showRecordSummary = actionType !== EButtonActionType.EDIT;
 
     const actionConfig = ADVANCE_PAYMENT_ACTION_CONFIG_MAP[actionType];
     this.confirmationDialogService.showConfirmationDialog(
@@ -419,7 +413,7 @@ export class GetAdvancePaymentComponent implements OnInit {
           }
         : actionConfig,
       showRecordSummary
-        ? this.prepareAdvancePaymentRecordDetail(selectedFirstRow)
+        ? buildAdvancePaymentRecordDetail(selectedFirstRow)
         : null,
       false,
       showRecordSummary,
@@ -431,52 +425,6 @@ export class GetAdvancePaymentComponent implements OnInit {
         },
       }
     );
-  }
-
-  private prepareAdvancePaymentRecordDetail(
-    selectedRow: IAdvancePaymentGetBaseResponseDto
-  ): IDataViewDetailsWithEntity {
-    const entryData: IDataViewDetails['entryData'] = [
-      {
-        label: 'Advance No.',
-        value: selectedRow.advanceNumber ?? '—',
-      },
-      {
-        label: 'PO Number',
-        value: resolveAdvancePaymentPoNumber(selectedRow) ?? '—',
-      },
-      {
-        label: 'Advance Amount',
-        value: selectedRow.amount,
-        type: EDataType.CURRENCY,
-        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-      },
-      {
-        label: 'Attachment',
-        value: resolveAdvancePaymentFileKeys(selectedRow),
-        type: EDataType.ATTACHMENTS,
-      },
-    ];
-
-    return {
-      details: [
-        {
-          status: {
-            approvalStatus: selectedRow.approvalStatus,
-          },
-          entryData,
-        },
-      ],
-      entity: {
-        name:
-          resolveAdvancePaymentVendorName(selectedRow).trim() ||
-          'Advance payment',
-        subtitle:
-          selectedRow.advanceNumber ??
-          resolveAdvancePaymentPoNumber(selectedRow) ??
-          selectedRow.id,
-      },
-    };
   }
 
   private showAdvancePaymentDetailsDrawer(

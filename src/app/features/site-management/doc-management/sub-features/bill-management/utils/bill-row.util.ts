@@ -1,6 +1,4 @@
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
-import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
-import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
 import { buildInvoiceTaxGstAmountSegments } from '@features/site-management/doc-management/sub-features/invoice-management/utils/invoice-table-row.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import type {
@@ -9,28 +7,29 @@ import type {
   IPoBreakdownRecord,
 } from '@features/site-management/project-management/types/po-breakdown.interface';
 import type { IProjectDocumentStatusTarget } from '@features/site-management/project-management/types/project-document-status.interface';
-import { APP_CONFIG } from '@core/config';
-import { EDataType } from '@shared/types';
 import { getMappedValueFromArrayOfObjects } from '@shared/utility';
 import {
-  BILL_AMOUNT_TOLERANCE,
+  BILL_ADVANCE_ACTION_REASON,
   BILL_EMPTY_AMOUNT_SEGMENTS,
   BILL_PO_LEFT_HINT,
-  BILL_STAGE_META,
 } from '../constants/bill.constants';
 import { EBillStage, EBillStageGroup } from '../types/bill.enum';
 import { IBillRow, IBillTotals } from '../types/bill.interface';
-
-const isStatus = (status: string | null | undefined, value: string): boolean =>
-  (status ?? '').trim().toUpperCase() === value;
-
-const isRejected = (status: string | null | undefined): boolean =>
-  isStatus(status, 'REJECTED');
-
-const isApproved = (status: string | null | undefined): boolean =>
-  isStatus(status, 'APPROVED');
-
-const isDue = (amount: number): boolean => amount > BILL_AMOUNT_TOLERANCE;
+import {
+  buildAdvanceRows,
+  markAdvanceAvailable,
+} from './bill-advance-row.util';
+import {
+  billChains,
+  buildSearchText,
+  formatBillMoney,
+  isApproved,
+  isDue,
+  isRejected,
+  poAmountSegments,
+  poValueLeft,
+  stageFields,
+} from './bill-row-parts.util';
 
 interface IInvoiceMoney {
   total: number;
@@ -123,52 +122,6 @@ function resolveJmcStage(
   return EBillStage.SETTLED;
 }
 
-function stageFields(
-  stage: EBillStage,
-  side: EDocContext
-): Pick<
-  IBillRow,
-  'stage' | 'stageGroup' | 'stageLabel' | 'stageSeverity' | 'stageHint'
-> {
-  const meta = BILL_STAGE_META[stage];
-  return {
-    stage,
-    stageGroup: meta.group,
-    stageLabel:
-      side === EDocContext.PURCHASE ? meta.purchaseLabel : meta.salesLabel,
-    stageSeverity: meta.severity,
-    stageHint: null,
-  };
-}
-
-const percentSuffix = (percentage: number | null): string | undefined =>
-  percentage === null ? undefined : `(${percentage}%)`;
-
-/** Taxable, GST and total of the PO: the same lines as the PO list. */
-function poAmountSegments(po: IPoBreakdownRecord): IDocAmountSegment[] {
-  return [
-    {
-      dataType: EDataType.CURRENCY,
-      label: 'Taxable',
-      value: po.taxableAmount,
-      tone: EDocAmountTone.TAXABLE,
-    },
-    {
-      dataType: EDataType.CURRENCY,
-      label: 'GST',
-      value: po.gstAmount,
-      tone: EDocAmountTone.GST,
-      suffix: percentSuffix(po.gstPercentage),
-    },
-    {
-      dataType: EDataType.CURRENCY,
-      label: 'Total',
-      value: po.totalAmount,
-      tone: EDocAmountTone.TOTAL,
-    },
-  ];
-}
-
 /** Taxable, TDS, GST (with its hold) and total of the invoice: the same lines as the invoice list. */
 function invoiceAmountSegments(
   invoice: IPoBreakdownInvoice | null,
@@ -189,36 +142,6 @@ function invoiceAmountSegments(
     gstStatus: invoice.gst,
     isSales: side === EDocContext.SALES,
   });
-}
-
-function buildSearchText(parts: (string | null | undefined)[]): string {
-  return parts
-    .filter((part): part is string => !!part)
-    .join(' ')
-    .toLowerCase();
-}
-
-/** The row's document chain, and where it belongs (project, client, party) for the overview column. */
-function billChains(
-  po: IPoBreakdownRecord,
-  docs: {
-    jmcNumber: string | null | undefined;
-    reportNumber?: string | null;
-    invoiceNumber?: string | null;
-  }
-): Pick<IBillRow, 'documentReferenceHierarchy' | 'docWorkspaceContext'> {
-  return {
-    documentReferenceHierarchy: DocReferenceHierarchy.forBill({
-      poNumber: po.poNumber,
-      ...docs,
-    }),
-    docWorkspaceContext: {
-      projectName: po.projectName ?? '—',
-      siteLocationSubtitle: po.projectLocation ?? '',
-      companyName: po.projectCompany ?? undefined,
-      partyName: po.partyName ?? undefined,
-    },
-  };
 }
 
 function buildJmcRow(
@@ -256,6 +179,9 @@ function buildJmcRow(
     tds: invoice?.tds ?? null,
     // Shown whenever the report is missing (whatever the invoice), hidden once there is one.
     canAddReport: !jmc.report && !isRejected(jmc.status),
+    advance: null,
+    settleAdvanceIds: [],
+    advanceToSettleFirst: 0,
     ...stageFields(stage, side),
     ...billChains(po, {
       jmcNumber: jmc.jmcNumber,
@@ -307,6 +233,9 @@ function buildPoRow(po: IPoBreakdownRecord, side: EDocContext): IBillRow {
     gst: null,
     tds: null,
     canAddReport: false,
+    advance: null,
+    settleAdvanceIds: [],
+    advanceToSettleFirst: 0,
     ...stageFields(stage, side),
     ...billChains(po, { jmcNumber: undefined }),
     poAmountSegments: poAmountSegments(po),
@@ -314,24 +243,6 @@ function buildPoRow(po: IPoBreakdownRecord, side: EDocContext): IBillRow {
     paymentSummary: null,
     searchText: buildSearchText([po.poNumber, po.partyName, po.projectName]),
   };
-}
-
-const formatBillMoney = (amount: number): string =>
-  new Intl.NumberFormat(APP_CONFIG.NUMBER_FORMATS.LOCALE, {
-    style: 'currency',
-    currency: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-    maximumFractionDigits: 2,
-  }).format(amount);
-
-/** PO value not invoiced yet: PO total less its numbered, non-rejected invoices (the PO ceiling). */
-function poValueLeft(po: IPoBreakdownRecord): number {
-  const invoiced = po.jmcs.reduce((sum, jmc) => {
-    const { invoice } = jmc;
-    return invoice?.invoiceNumber && !isRejected(invoice.status)
-      ? sum + invoice.totalAmount
-      : sum;
-  }, 0);
-  return po.totalAmount - invoiced;
 }
 
 /**
@@ -361,20 +272,27 @@ function markNextJmc(
   );
 }
 
-/** One row per JMC (with its PO, report, invoice and payments); a PO with no JMC gets one row. */
+/**
+ * One row per JMC (with its PO, report, invoice and payments); a PO with no JMC gets one row.
+ * The PO's advances come first, each on its own row.
+ */
 export function buildBillRows(
   records: readonly IPoBreakdownRecord[],
   side: EDocContext
 ): IBillRow[] {
-  return records.flatMap(po =>
-    po.jmcs.length
+  return records.flatMap(po => {
+    const rows = po.jmcs.length
       ? markNextJmc(
           po,
           po.jmcs.map(jmc => buildJmcRow(po, jmc, side)),
           side
         )
-      : [buildPoRow(po, side)]
-  );
+      : [buildPoRow(po, side)];
+    return [
+      ...buildAdvanceRows(po, rows, side),
+      ...markAdvanceAvailable(po, rows, side),
+    ];
+  });
 }
 
 export function summarizeBills(rows: readonly IBillRow[]): IBillTotals {
@@ -410,6 +328,11 @@ export function billPaymentDisableReason(row: IBillRow): string | undefined {
   }
   if (row.stage === EBillStage.INVOICE_REJECTED) {
     return 'The invoice was rejected';
+  }
+  if (isDue(row.advanceToSettleFirst)) {
+    return BILL_ADVANCE_ACTION_REASON.settleFirst(
+      formatBillMoney(row.advanceToSettleFirst)
+    );
   }
   return undefined;
 }

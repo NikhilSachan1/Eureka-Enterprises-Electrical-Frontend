@@ -16,6 +16,8 @@ const { createdBy } = AuditSchema.shape;
 
 export const InvoiceGetRequestSchema = z
   .object({
+    /** One JMC's invoices. */
+    jmcId: uuidField.optional(),
     projectName: uuidField.nullable().optional(),
     companyName: z.array(uuidField).nullable().optional(),
     docType: z.enum(EDocContext).optional(),

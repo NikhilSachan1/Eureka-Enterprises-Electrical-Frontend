@@ -1,3 +1,4 @@
+import { buildAddDocDrawerButtons } from '@features/site-management/doc-management/shared/config/add-doc-drawer.config';
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import {
@@ -197,4 +198,5 @@ const ADD_JMC_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IAddJmcUIFormDto> = {
 
 export const ADD_JMC_FORM_CONFIG: IFormConfig<IAddJmcUIFormDto> = {
   fields: ADD_JMC_FORM_FIELDS_CONFIG,
+  buttons: buildAddDocDrawerButtons('JMC'),
 };

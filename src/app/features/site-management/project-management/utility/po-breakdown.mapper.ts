@@ -115,6 +115,12 @@ function mapAdvance(
     paidAmount: advance.paidAmount ?? 0,
     lastPaidAt: advance.lastPaidAt ?? null,
     utrNumber: advance.utrNumber ?? null,
+    pendingLoss: advance.pendingLoss
+      ? {
+          id: advance.pendingLoss.id,
+          amount: advance.pendingLoss.amount,
+        }
+      : null,
   };
 }
 

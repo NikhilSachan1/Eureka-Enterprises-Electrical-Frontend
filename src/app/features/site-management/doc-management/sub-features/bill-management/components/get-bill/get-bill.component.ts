@@ -6,7 +6,9 @@ import {
   effect,
   inject,
   signal,
+  TemplateRef,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,9 +17,16 @@ import { DocAmountComponent } from '@features/site-management/doc-management/sha
 import { InvoicePaymentSummaryComponent } from '@features/site-management/doc-management/shared/components/invoice-payment-summary/invoice-payment-summary.component';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
 import { DocReferenceComponent } from '@features/site-management/doc-management/shared/components/doc-reference/doc-reference.component';
+import { ADVANCE_PAYMENT_ACTION_CONFIG_MAP } from '@features/site-management/doc-management/sub-features/advance-payment-management/config';
+import { ADVANCE_SIDE_TEXT } from '@features/site-management/doc-management/sub-features/advance-payment-management/constants/advance-side.constants';
+import { AdvancePaymentService } from '@features/site-management/doc-management/sub-features/advance-payment-management/services/advance-payment.service';
+import { buildAdvancePaymentRecordDetail } from '@features/site-management/doc-management/sub-features/advance-payment-management/utils/advance-payment-record-detail.util';
+import { EPaymentTypeFilter } from '@features/site-management/doc-management/shared/config/payment-filter.config';
 import { getBankTransferActionConfigMap } from '@features/site-management/doc-management/sub-features/bank-transfer-management/config';
 import { BOOK_PAYMENT_ACTION_CONFIG_MAP } from '@features/site-management/doc-management/sub-features/book-payment-management/config';
 import { INVOICE_ACTION_CONFIG_MAP } from '@features/site-management/doc-management/sub-features/invoice-management/config';
+import { InvoiceService } from '@features/site-management/doc-management/sub-features/invoice-management/services/invoice.service';
+import { buildInvoiceRecordDetail } from '@features/site-management/doc-management/sub-features/invoice-management/utils/invoice-record-detail.util';
 import { JMC_ACTION_CONFIG_MAP } from '@features/site-management/doc-management/sub-features/jmc-management/config';
 import { PO_ACTION_CONFIG_MAP } from '@features/site-management/doc-management/sub-features/po-management/config';
 import { REPORT_ACTION_CONFIG_MAP } from '@features/site-management/doc-management/sub-features/report-management/config';
@@ -53,7 +62,7 @@ import {
   NotificationService,
   TableService,
 } from '@shared/services';
-import { finalize } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 import {
   EButtonActionType,
   IDataViewDetailsWithEntity,
@@ -70,12 +79,18 @@ import {
 } from '../../config';
 import {
   BILL_EMPTY_AMOUNT_SEGMENTS,
+  BILL_RECORD_LOADER,
+  BILL_SETTLE_FROM_ADVANCE_MESSAGE,
   BILL_STAGE_FILTER_FIELD,
   BILL_TAX_LOADER,
   BILL_TAX_MESSAGE,
 } from '../../constants/bill.constants';
 import { EBillStageGroup } from '../../types/bill.enum';
-import { IBillRow } from '../../types/bill.interface';
+import { IBillLoader, IBillRow } from '../../types/bill.interface';
+import {
+  buildBillRecordDetail,
+  withBillDocuments,
+} from '../../utils/bill-record-detail.util';
 import {
   buildBillDetailTarget,
   buildBillRows,
@@ -83,8 +98,8 @@ import {
 } from '../../utils/bill-row.util';
 
 /**
- * Project workspace bills: one row per JMC with its PO, report, invoice and payments, and the
- * next step as a button. Read from the workspace's document breakdown; filtered in the page.
+ * Project workspace bills: one row per JMC with its PO, report, invoice and payments, and one per
+ * advance of the PO, each with its next step as a button. Read from the workspace's document breakdown; filtered in the page.
  */
 @Component({
   selector: 'app-get-bill',
@@ -111,6 +126,8 @@ export class GetBillComponent {
   private readonly notificationService = inject(NotificationService);
   private readonly loadingService = inject(LoadingService);
   private readonly appConfigurationService = inject(AppConfigurationService);
+  private readonly invoiceService = inject(InvoiceService);
+  private readonly advancePaymentService = inject(AdvancePaymentService);
   private readonly gstService = inject(GstService);
   private readonly tdsService = inject(TdsService);
   private readonly dataTableService = inject(TableService);
@@ -128,6 +145,9 @@ export class GetBillComponent {
     (this.route.parent?.snapshot.data['docContext'] as EDocContext) ??
     EDocContext.SALES;
   protected readonly isSales = this.side === EDocContext.SALES;
+  private readonly invoiceDialogAmountsTpl = viewChild<TemplateRef<unknown>>(
+    'invoiceDialogAmounts'
+  );
   protected readonly emptyAmount = BILL_EMPTY_AMOUNT_SEGMENTS;
 
   protected readonly table: IEnhancedTable = this.dataTableService.createTable(
@@ -298,12 +318,30 @@ export class GetBillComponent {
           row
         );
         return;
-      case EButtonActionType.ADD_INVOICE:
+      case EButtonActionType.ADD_INVOICE: {
+        const jmcId = row.advance?.invoiceJmcId ?? row.jmcId;
         this.openAddDialog(
           INVOICE_ACTION_CONFIG_MAP[EButtonActionType.ADD],
-          {
-            jmcId: row.jmcId,
-          },
+          { jmcId },
+          // From an advance: the JMC the invoice is for.
+          (row.advance
+            ? this.rows().find(bill => bill.jmcId === jmcId)
+            : undefined) ?? row
+        );
+        return;
+      }
+      case EButtonActionType.SETTLE_ADVANCE:
+        this.openSettleAdvance(row);
+        return;
+      case EButtonActionType.CLOSE_ADVANCE:
+        this.openCloseAdvance(row);
+        return;
+      case EButtonActionType.RECORD_ADVANCE_RECEIPT:
+        this.openAdvanceDialog(
+          EButtonActionType.RECORD_ADVANCE_RECEIPT,
+          ADVANCE_PAYMENT_ACTION_CONFIG_MAP[
+            EButtonActionType.RECORD_ADVANCE_RECEIPT
+          ],
           row
         );
         return;
@@ -336,7 +374,12 @@ export class GetBillComponent {
       case EButtonActionType.TRANSFER:
         this.openAddDialog(
           getBankTransferActionConfigMap(this.side)[EButtonActionType.ADD],
-          { invoiceId: row.invoiceId },
+          row.advance
+            ? {
+                presetPaymentType: EPaymentTypeFilter.ADVANCE,
+                presetAdvanceNumber: row.advance.advanceNumber,
+              }
+            : { invoiceId: row.invoiceId },
           row
         );
         return;
@@ -356,7 +399,10 @@ export class GetBillComponent {
     this.detailRow.set(row);
   }
 
-  /** The add forms of the other tabs, opened on this bill; the list reloads once one is saved. */
+  /**
+   * The add forms of the other tabs. Opened on a row, its project and documents are shown on top
+   * and the form asks only for the rest; the list reloads once one is saved.
+   */
   private openAddDialog(
     config: IDialogActionConfig,
     inputs: Record<string, unknown>,
@@ -365,13 +411,156 @@ export class GetBillComponent {
     this.confirmationDialogService.showConfirmationDialog(
       EButtonActionType.ADD,
       config,
-      null,
+      row ? buildBillRecordDetail(row) : null,
       false,
-      false,
+      !!row,
       {
         ...inputs,
+        hideKnownFields: !!row,
         docContext: this.side,
         projectName: row?.projectId ?? this.workspaceContext.activeProjectId(),
+        onSuccess: () => this.documentStatus?.refresh(),
+      }
+    );
+  }
+
+  /**
+   * The invoice list's settle form. From an advance it is picked and the PO's invoices are
+   * offered; from an invoice its PO's advances are offered (picked when there is only one).
+   */
+  private openSettleAdvance(row: IBillRow): void {
+    const { advance, settleAdvanceIds } = row;
+    const config = INVOICE_ACTION_CONFIG_MAP[EButtonActionType.SETTLE_ADVANCE];
+    if (advance) {
+      this.openRecordDialog(
+        EButtonActionType.SETTLE_ADVANCE,
+        {
+          ...config,
+          dialogConfig: {
+            ...config.dialogConfig,
+            message: BILL_SETTLE_FROM_ADVANCE_MESSAGE,
+          },
+        },
+        buildBillRecordDetail(row),
+        {
+          selectedRecord: [],
+          invoiceOptions: advance.invoiceOptions,
+          presetAdvanceId: advance.id,
+        }
+      );
+      return;
+    }
+    if (!row.invoiceId || !row.jmcId) {
+      return;
+    }
+
+    this.loadRecord(
+      this.invoiceService.getInvoiceList({ jmcId: row.jmcId }),
+      BILL_RECORD_LOADER.invoice(row.invoiceNumber),
+      ({ records }) => {
+        const invoice = records.find(({ id }) => id === row.invoiceId);
+        if (!invoice) {
+          this.notificationService.error(BILL_RECORD_LOADER.failed);
+          return;
+        }
+        const amountsTemplate = this.invoiceDialogAmountsTpl();
+        this.openRecordDialog(
+          EButtonActionType.SETTLE_ADVANCE,
+          {
+            ...config,
+            ...(amountsTemplate
+              ? {
+                  detailViewCustomTemplates: {
+                    invoiceDialogAmounts: amountsTemplate,
+                  },
+                }
+              : {}),
+          },
+          withBillDocuments(buildInvoiceRecordDetail(invoice), row),
+          {
+            selectedRecord: [invoice],
+            presetAdvanceId:
+              settleAdvanceIds.length === 1 ? settleAdvanceIds[0] : undefined,
+          }
+        );
+      }
+    );
+  }
+
+  /** The Advance tab's "Close Balance" form: refund, or loss (vendor) / retained (contractor). */
+  private openCloseAdvance(row: IBillRow): void {
+    const config =
+      ADVANCE_PAYMENT_ACTION_CONFIG_MAP[EButtonActionType.CLOSE_ADVANCE];
+    this.openAdvanceDialog(
+      EButtonActionType.CLOSE_ADVANCE,
+      {
+        ...config,
+        dialogConfig: {
+          ...config.dialogConfig,
+          message: ADVANCE_SIDE_TEXT[this.side].closeIntro,
+        },
+      },
+      row
+    );
+  }
+
+  /** A dialog on the row's advance, with the advance on top as in the Advance tab. */
+  private openAdvanceDialog(
+    actionType: EButtonActionType,
+    config: IDialogActionConfig,
+    row: IBillRow
+  ): void {
+    const { advance } = row;
+    if (!advance) {
+      return;
+    }
+    this.loadRecord(
+      this.advancePaymentService.getAdvancePaymentDetailById(advance.id),
+      BILL_RECORD_LOADER.advance(advance.advanceNumber),
+      record =>
+        this.openRecordDialog(
+          actionType,
+          config,
+          withBillDocuments(buildAdvancePaymentRecordDetail(record), row),
+          { selectedRecord: [record] }
+        )
+    );
+  }
+
+  /** Fetches the record a dialog is about, behind the full-page loader. */
+  private loadRecord<T>(
+    request: Observable<T>,
+    loader: IBillLoader,
+    open: (record: T) => void,
+    errorMessage: string = BILL_RECORD_LOADER.failed
+  ): void {
+    this.loadingService.show(loader);
+    request
+      .pipe(
+        finalize(() => this.loadingService.hide()),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: open,
+        error: () => this.notificationService.error(errorMessage),
+      });
+  }
+
+  /** Another tab's dialog, with its record on top; the list reloads once it is saved. */
+  private openRecordDialog(
+    actionType: EButtonActionType,
+    config: IDialogActionConfig,
+    recordDetail: IDataViewDetailsWithEntity,
+    inputs: Record<string, unknown>
+  ): void {
+    this.confirmationDialogService.showConfirmationDialog(
+      actionType,
+      config,
+      recordDetail,
+      false,
+      true,
+      {
+        ...inputs,
         onSuccess: () => this.documentStatus?.refresh(),
       }
     );
@@ -387,32 +576,28 @@ export class GetBillComponent {
       ? EButtonActionType.APPROVE
       : EButtonActionType.PAID;
 
-    this.loadingService.show({
-      title: BILL_TAX_LOADER.GST_TITLE,
-      message: BILL_TAX_LOADER.message(row.invoiceNumber),
-    });
-    this.gstService
-      .getGstEntryList({ invoiceId: row.invoiceId })
-      .pipe(
-        finalize(() => this.loadingService.hide()),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe({
-        next: ({ records }) => {
-          const entries = records.filter(entry =>
-            verify ? !entry.isVerified : !getGstSettleDisableReason(entry)
-          );
-          this.openTaxDialog(
-            registerAction,
-            getGstActionConfig(registerAction, this.side),
-            entries,
-            entries[0] ? buildGstEntryRecordDetail(entries[0]) : null,
-            BILL_TAX_MESSAGE.GST_NONE
-          );
-        },
-        error: () =>
-          this.notificationService.error(BILL_TAX_MESSAGE.LOAD_FAILED),
-      });
+    this.loadRecord(
+      this.gstService.getGstEntryList({ invoiceId: row.invoiceId }),
+      {
+        title: BILL_TAX_LOADER.GST_TITLE,
+        message: BILL_TAX_LOADER.message(row.invoiceNumber),
+      },
+      ({ records }) => {
+        const entries = records.filter(entry =>
+          verify ? !entry.isVerified : !getGstSettleDisableReason(entry)
+        );
+        this.openTaxDialog(
+          registerAction,
+          getGstActionConfig(registerAction, this.side),
+          entries,
+          entries[0]
+            ? withBillDocuments(buildGstEntryRecordDetail(entries[0]), row)
+            : null,
+          BILL_TAX_MESSAGE.GST_NONE
+        );
+      },
+      BILL_TAX_MESSAGE.LOAD_FAILED
+    );
   }
 
   /** Record the challan / verify the invoice's TDS with the TDS register's own dialog. */
@@ -425,34 +610,30 @@ export class GetBillComponent {
       ? EButtonActionType.PAID
       : EButtonActionType.APPROVE;
 
-    this.loadingService.show({
-      title: BILL_TAX_LOADER.TDS_TITLE,
-      message: BILL_TAX_LOADER.message(row.invoiceNumber),
-    });
-    this.tdsService
-      .getTdsEntryList({ invoiceId: row.invoiceId })
-      .pipe(
-        finalize(() => this.loadingService.hide()),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe({
-        next: ({ records }) => {
-          const entries = records.filter(entry =>
-            challan
-              ? !getTdsChallanDisableReason(entry)
-              : !getTdsVerifyDisableReason(entry)
-          );
-          this.openTaxDialog(
-            registerAction,
-            getTdsActionConfig(registerAction, this.side),
-            entries,
-            entries[0] ? buildTdsEntryRecordDetail(entries[0]) : null,
-            BILL_TAX_MESSAGE.TDS_NONE
-          );
-        },
-        error: () =>
-          this.notificationService.error(BILL_TAX_MESSAGE.LOAD_FAILED),
-      });
+    this.loadRecord(
+      this.tdsService.getTdsEntryList({ invoiceId: row.invoiceId }),
+      {
+        title: BILL_TAX_LOADER.TDS_TITLE,
+        message: BILL_TAX_LOADER.message(row.invoiceNumber),
+      },
+      ({ records }) => {
+        const entries = records.filter(entry =>
+          challan
+            ? !getTdsChallanDisableReason(entry)
+            : !getTdsVerifyDisableReason(entry)
+        );
+        this.openTaxDialog(
+          registerAction,
+          getTdsActionConfig(registerAction, this.side),
+          entries,
+          entries[0]
+            ? withBillDocuments(buildTdsEntryRecordDetail(entries[0]), row)
+            : null,
+          BILL_TAX_MESSAGE.TDS_NONE
+        );
+      },
+      BILL_TAX_MESSAGE.LOAD_FAILED
+    );
   }
 
   /**
@@ -466,22 +647,14 @@ export class GetBillComponent {
     recordDetail: IDataViewDetailsWithEntity | null,
     emptyMessage: string
   ): void {
-    if (!config || !entries.length) {
+    if (!config || !recordDetail) {
       this.notificationService.error(emptyMessage);
       return;
     }
 
-    this.confirmationDialogService.showConfirmationDialog(
-      actionType,
-      config,
-      recordDetail,
-      false,
-      !!recordDetail,
-      {
-        selectedRecord: entries,
-        onSuccess: () => this.documentStatus?.refresh(),
-      }
-    );
+    this.openRecordDialog(actionType, config, recordDetail, {
+      selectedRecord: entries,
+    });
   }
 
   private readStageGroup(filter: TMetricFilter): EBillStageGroup | null {

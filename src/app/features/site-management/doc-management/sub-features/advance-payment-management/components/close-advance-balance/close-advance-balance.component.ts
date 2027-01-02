@@ -146,6 +146,8 @@ export class CloseAdvanceBalanceComponent
       return;
     }
     const closable = Number(advance.closableAmount ?? 0);
+    // Taken before the form sets its latest allowed date, so today is never past it.
+    const today = new Date();
     // Refund and loss have their own permissions: offer only what this user may record.
     const allowed: Record<EAdvanceClosureType, boolean> = {
       [EAdvanceClosureType.REFUND]: this.appPermissionService.hasPermission(
@@ -170,7 +172,7 @@ export class CloseAdvanceBalanceComponent
           closureType: allowed[EAdvanceClosureType.REFUND]
             ? EAdvanceClosureType.REFUND
             : EAdvanceClosureType.LOSS,
-          closureDate: new Date(),
+          closureDate: today,
           amount: closable > 0 ? closable : undefined,
         },
       }

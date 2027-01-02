@@ -9,6 +9,7 @@ import {
   OnInit,
   Signal,
 } from '@angular/core';
+import { buildAddJmcCreateSpec } from '@features/site-management/doc-management/sub-features/jmc-management/config/form/add-jmc-create.config';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, of, switchMap } from 'rxjs';
@@ -26,7 +27,11 @@ import {
   ConfirmationDialogService,
 } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { selectPresetOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
+import {
+  pickCreatedOption,
+  presetBlockedMessage,
+  selectPresetOption,
+} from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 import { ADD_REPORT_FORM_CONFIG } from '../../config';
@@ -80,9 +85,16 @@ export class AddReportComponent
   protected readonly onSuccess = input.required<() => void>();
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
+  /** The dialog already shows the project and the JMC: the form asks only for the rest. */
+  protected readonly hideKnownFields = input(false);
+  protected readonly showProjectField = computed(
+    () => !this.hideKnownFields() || !this.projectName()
+  );
   /** Picks this JMC once the project's JMCs load (the bills list opens the form on a JMC). */
   protected readonly jmcId = input<string>();
   private presetJmcPending = true;
+
+  private createdJmcId: string | null = null;
 
   constructor() {
     super();
@@ -91,6 +103,7 @@ export class AddReportComponent
         const siteId = this.trackedUiFields.projectName();
         if (siteId && typeof siteId === 'string') {
           this.loadProjectDateRange(siteId);
+          this.applyJmcCreateSpec(siteId);
           this.loadJmcOptions(siteId);
           return;
         }
@@ -160,6 +173,45 @@ export class AddReportComponent
     queueMicrotask(() => this.changeDetectorRef.detectChanges());
   }
 
+  /** "Add …" under the dropdown: opens in a drawer and is picked here once saved. */
+  private applyJmcCreateSpec(siteId: string): void {
+    this.form.fieldConfigs.jmcNumber = {
+      ...this.form.fieldConfigs.jmcNumber,
+      allowCreate: buildAddJmcCreateSpec({
+        docContext: this.docContext(),
+        projectName: siteId,
+        onCreated: id => this.onJmcCreated(siteId, id),
+      }),
+    } as IInputFieldsConfig;
+  }
+
+  private onJmcCreated(siteId: string, id: string): void {
+    // The dialog may have been closed while the drawer was open.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    this.createdJmcId = id;
+    this.loadJmcOptions(siteId);
+  }
+
+  private pickCreatedJmc(options: IOptionDropdown[]): void {
+    const createdId = this.createdJmcId;
+    this.createdJmcId = null;
+    if (!createdId) {
+      return;
+    }
+
+    const message = pickCreatedOption(
+      this.form.formGroup.get('jmcNumber'),
+      options,
+      createdId
+    );
+    if (message) {
+      this.notificationService.warning(message);
+    }
+  }
+
   private loadJmcOptions(siteId: string): void {
     this.applyJmcOptions([], true);
 
@@ -173,6 +225,7 @@ export class AddReportComponent
           const opts = this.mapJmcRecordsToOption(response.records);
           this.applyJmcOptions(opts, false);
           this.pickPresetJmc(opts);
+          this.pickCreatedJmc(opts);
         },
         error: error => {
           this.logger.error('Failed to load JMC dropdown', error);
@@ -216,6 +269,15 @@ export class AddReportComponent
       options,
       this.jmcId()
     );
+    this.warnBlockedPreset(options);
+  }
+
+  /** Opened on a document: its field is hidden, so a message says why it cannot be used. */
+  private warnBlockedPreset(options: IOptionDropdown[]): void {
+    const message = presetBlockedMessage(options, this.jmcId());
+    if (this.hideKnownFields() && message) {
+      this.notificationService.warning(message);
+    }
   }
 
   private applyJmcOptions(options: IOptionDropdown[], loading: boolean): void {

@@ -9,6 +9,9 @@ import {
   OnInit,
   Signal,
 } from '@angular/core';
+import { injectAddDocDrawer } from '@features/site-management/doc-management/shared/utils/add-doc-drawer.util';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { buildAddJmcCreateSpec } from '@features/site-management/doc-management/sub-features/jmc-management/config/form/add-jmc-create.config';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, of, switchMap } from 'rxjs';
@@ -26,7 +29,11 @@ import {
   ConfirmationDialogService,
 } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { selectPresetOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
+import {
+  pickCreatedOption,
+  presetBlockedMessage,
+  selectPresetOption,
+} from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 import { ADD_INVOICE_FORM_CONFIG } from '../../config';
@@ -53,7 +60,7 @@ import {
 @Component({
   selector: 'app-add-invoice',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [InputFieldComponent, ReactiveFormsModule],
+  imports: [ButtonComponent, InputFieldComponent, ReactiveFormsModule],
   templateUrl: './add-invoice.component.html',
   styleUrl: './add-invoice.component.scss',
 })
@@ -78,17 +85,35 @@ export class AddInvoiceComponent
     () => !this.isNoInvoiceTracked()
   );
 
-  protected readonly onSuccess = input.required<() => void>();
-  protected readonly docContext = input.required<EDocContext>();
+  // Inputs come from the dialog; in a drawer the same values come from DRAWER_DATA.
+  private readonly drawer = injectAddDocDrawer();
+  protected readonly inDrawer = this.drawer.isOpen;
+  protected readonly onSuccess = input<() => void>();
+  protected readonly docContext = input<EDocContext>();
   protected readonly projectName = input<string>();
+  // Both openers pass the side; Sales is only the type's fallback.
+  protected readonly side = computed(
+    (): EDocContext =>
+      this.docContext() ?? this.drawer.docContext ?? EDocContext.SALES
+  );
+  protected readonly projectId = computed(
+    () => this.projectName() ?? this.drawer.projectName
+  );
+  /** The dialog already shows the project and the JMC: the form asks only for the rest. */
+  protected readonly hideKnownFields = input(false);
+  protected readonly showProjectField = computed(
+    () => !this.hideKnownFields() || !this.projectId()
+  );
   /** Picks this JMC once the project's JMCs load (the bills list opens the form on a JMC). */
   protected readonly jmcId = input<string>();
   private presetJmcPending = true;
 
   /** GST hold applies to purchase invoices only; a sale invoice is never held. */
   protected readonly showGstHold = computed(
-    () => this.docContext() !== EDocContext.SALES
+    () => this.side() !== EDocContext.SALES
   );
+
+  private createdJmcId: string | null = null;
 
   constructor() {
     super();
@@ -97,6 +122,7 @@ export class AddInvoiceComponent
         const siteId = this.trackedInvoiceInputs.projectName();
         if (siteId && typeof siteId === 'string') {
           this.loadProjectDateRange(siteId);
+          this.applyJmcCreateSpec(siteId);
           this.loadJmcOptions(siteId);
           return;
         }
@@ -122,7 +148,7 @@ export class AddInvoiceComponent
       {
         destroyRef: this.destroyRef,
         defaultValues: {
-          projectName: this.projectName(),
+          projectName: this.projectId(),
           ...(this.showGstHold() ? {} : { isGstHold: false }),
         },
       }
@@ -175,6 +201,50 @@ export class AddInvoiceComponent
     queueMicrotask(() => this.changeDetectorRef.detectChanges());
   }
 
+  /** "Add …" under the dropdown: opens in a drawer and is picked here once saved. */
+  private applyJmcCreateSpec(siteId: string): void {
+    // Only one drawer opens at a time: no second one from inside it.
+    if (this.inDrawer) {
+      return;
+    }
+
+    this.form.fieldConfigs.jmcNumber = {
+      ...this.form.fieldConfigs.jmcNumber,
+      allowCreate: buildAddJmcCreateSpec({
+        docContext: this.side(),
+        projectName: siteId,
+        onCreated: id => this.onJmcCreated(siteId, id),
+      }),
+    } as IInputFieldsConfig;
+  }
+
+  private onJmcCreated(siteId: string, id: string): void {
+    // The dialog may have been closed while the drawer was open.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    this.createdJmcId = id;
+    this.loadJmcOptions(siteId);
+  }
+
+  private pickCreatedJmc(options: IOptionDropdown[]): void {
+    const createdId = this.createdJmcId;
+    this.createdJmcId = null;
+    if (!createdId) {
+      return;
+    }
+
+    const message = pickCreatedOption(
+      this.form.formGroup.get('jmcNumber'),
+      options,
+      createdId
+    );
+    if (message) {
+      this.notificationService.warning(message);
+    }
+  }
+
   private loadJmcOptions(siteId: string): void {
     this.applyJmcOptions([], true);
 
@@ -188,6 +258,7 @@ export class AddInvoiceComponent
           const jmcOptionDropdown = this.mapJmcRecordToOption(response.records);
           this.applyJmcOptions(jmcOptionDropdown, false);
           this.pickPresetJmc(jmcOptionDropdown);
+          this.pickCreatedJmc(jmcOptionDropdown);
         },
         error: error => {
           this.logger.error('Failed to load JMC dropdown', error);
@@ -204,7 +275,7 @@ export class AddInvoiceComponent
   ): IJmcDropdownGetRequestDto {
     return {
       projectName: siteId,
-      docType: this.docContext(),
+      docType: this.side(),
       forDocument: 'invoice',
     };
   }
@@ -231,6 +302,15 @@ export class AddInvoiceComponent
       options,
       this.jmcId()
     );
+    this.warnBlockedPreset(options);
+  }
+
+  /** Opened on a document: its field is hidden, so a message says why it cannot be used. */
+  private warnBlockedPreset(options: IOptionDropdown[]): void {
+    const message = presetBlockedMessage(options, this.jmcId());
+    if (this.hideKnownFields() && message) {
+      this.notificationService.warning(message);
+    }
   }
 
   private applyJmcOptions(options: IOptionDropdown[], loading: boolean): void {
@@ -300,6 +380,17 @@ export class AddInvoiceComponent
     super.onSubmit();
   }
 
+  /** The drawer has no dialog buttons: its own button submits the form. */
+  protected onDrawerSubmit(): void {
+    if (this.inDrawer) {
+      super.onSubmit();
+    }
+  }
+
+  protected onDrawerCancel(): void {
+    this.drawer.close();
+  }
+
   protected override handleSubmit(): void {
     this.executeAddInvoiceAction();
   }
@@ -336,7 +427,11 @@ export class AddInvoiceComponent
       .subscribe({
         next: (response: IAddInvoiceResponseDto) => {
           this.notificationService.success(response.message);
-          this.onSuccess()();
+          this.onSuccess()?.();
+          if (this.inDrawer) {
+            this.drawer.finish(response.id);
+            return;
+          }
           this.confirmationDialogService.closeDialog();
         },
         error: error => {

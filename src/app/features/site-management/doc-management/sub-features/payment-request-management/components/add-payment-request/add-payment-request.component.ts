@@ -8,6 +8,8 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { pickCreatedOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
+import { buildAddInvoiceCreateSpec } from '@features/site-management/doc-management/sub-features/invoice-management/config/form/add-invoice-create.config';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
@@ -68,6 +70,8 @@ export class AddPaymentRequestComponent
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
 
+  private createdInvoiceId: string | null = null;
+
   constructor() {
     super();
     effect(() => {
@@ -77,6 +81,7 @@ export class AddPaymentRequestComponent
       ) {
         const siteId = this.trackedPaymentRequestInputs.projectName();
         if (siteId && typeof siteId === 'string') {
+          this.applyInvoiceCreateSpec(siteId);
           this.loadInvoiceOptions(siteId);
           return;
         }
@@ -110,6 +115,45 @@ export class AddPaymentRequestComponent
       );
   }
 
+  /** "Add …" under the dropdown: opens in a drawer and is picked here once saved. */
+  private applyInvoiceCreateSpec(siteId: string): void {
+    this.form.fieldConfigs.invoiceNumber = {
+      ...this.form.fieldConfigs.invoiceNumber,
+      allowCreate: buildAddInvoiceCreateSpec({
+        docContext: this.docContext(),
+        projectName: siteId,
+        onCreated: id => this.onInvoiceCreated(siteId, id),
+      }),
+    } as IInputFieldsConfig;
+  }
+
+  private onInvoiceCreated(siteId: string, id: string): void {
+    // The dialog may have been closed while the drawer was open.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    this.createdInvoiceId = id;
+    this.loadInvoiceOptions(siteId);
+  }
+
+  private pickCreatedInvoice(options: IOptionDropdown[]): void {
+    const createdId = this.createdInvoiceId;
+    this.createdInvoiceId = null;
+    if (!createdId) {
+      return;
+    }
+
+    const message = pickCreatedOption(
+      this.form.formGroup.get('invoiceNumber'),
+      options,
+      createdId
+    );
+    if (message) {
+      this.notificationService.warning(message);
+    }
+  }
+
   private loadInvoiceOptions(siteId: string): void {
     this.invoiceOptions = [];
     this.selectedInvoiceMeta.set(null);
@@ -126,6 +170,7 @@ export class AddPaymentRequestComponent
           const opts = this.mapInvoiceRecordToOption(response.records);
           this.invoiceOptions = opts;
           this.applyInvoiceOptions(opts, false);
+          this.pickCreatedInvoice(opts);
           this.updateSelectedInvoiceMeta();
         },
         error: error => {

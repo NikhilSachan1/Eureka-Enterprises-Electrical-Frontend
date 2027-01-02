@@ -24,4 +24,6 @@ export const AddJmcRequestSchema = JmcUpsertShapeSchema.strict().transform(
 
 export const AddJmcResponseSchema = z.looseObject({
   message: z.string(),
+  /** Lets a form that opened this one from its dropdown pick it. */
+  id: z.string().optional(),
 });

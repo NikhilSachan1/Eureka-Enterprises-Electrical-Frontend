@@ -1,3 +1,4 @@
+import { buildAddDocDrawerButtons } from '@features/site-management/doc-management/shared/config/add-doc-drawer.config';
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import {
@@ -250,4 +251,5 @@ const ADD_INVOICE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IAddInvoiceUIFormDt
 
 export const ADD_INVOICE_FORM_CONFIG: IFormConfig<IAddInvoiceUIFormDto> = {
   fields: ADD_INVOICE_FORM_FIELDS_CONFIG,
+  buttons: buildAddDocDrawerButtons('Invoice'),
 };

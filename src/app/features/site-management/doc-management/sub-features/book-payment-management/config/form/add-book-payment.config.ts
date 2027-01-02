@@ -1,3 +1,4 @@
+import { buildAddDocDrawerButtons } from '@features/site-management/doc-management/shared/config/add-doc-drawer.config';
 import { Validators } from '@angular/forms';
 import { APP_CONFIG } from '@core/config';
 import { CONFIGURATION_KEYS, MODULE_NAMES } from '@shared/constants';
@@ -93,4 +94,5 @@ const ADD_BOOK_PAYMENT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IAddBookPaymen
 export const ADD_BOOK_PAYMENT_FORM_CONFIG: IFormConfig<IAddBookPaymentUIFormDto> =
   {
     fields: ADD_BOOK_PAYMENT_FORM_FIELDS_CONFIG,
+    buttons: buildAddDocDrawerButtons('Book Payment'),
   };

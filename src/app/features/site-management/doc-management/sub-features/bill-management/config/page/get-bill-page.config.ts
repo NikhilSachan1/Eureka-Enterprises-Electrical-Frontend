@@ -16,7 +16,7 @@ export function buildBillPageHeaderConfig(): IPageHeaderConfig {
     showGoBackButton: false,
     showNotificationBell: false,
     showSearch: true,
-    searchPlaceholder: 'Search PO, JMC, report, invoice or party',
+    searchPlaceholder: 'Search PO, advance, JMC, report, invoice or party',
     headerButtonConfig: [
       {
         ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

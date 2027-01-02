@@ -7,7 +7,10 @@ import {
   input,
   Injector,
   OnInit,
+  computed,
 } from '@angular/core';
+import { buildAddInvoiceCreateSpec } from '@features/site-management/doc-management/sub-features/invoice-management/config/form/add-invoice-create.config';
+import { buildAddBookPaymentCreateSpec } from '@features/site-management/doc-management/sub-features/book-payment-management/config/form/add-book-payment-create.config';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, mergeMap, of } from 'rxjs';
@@ -25,7 +28,11 @@ import {
   ConfirmationDialogService,
 } from '@shared/services';
 import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
-import { selectPresetOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
+import {
+  pickCreatedOption,
+  presetBlockedMessage,
+  selectPresetOption,
+} from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { InvoiceService } from '@features/site-management/doc-management/sub-features/invoice-management/services/invoice.service';
 import {
@@ -98,14 +105,26 @@ export class AddBankTransferComponent
   protected readonly onSuccess = input.required<() => void>();
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
+  /** The dialog already shows the project and the invoice: the form asks only for the rest. */
+  protected readonly hideKnownFields = input(false);
+  protected readonly showProjectField = computed(
+    () => !this.hideKnownFields() || !this.projectName()
+  );
   /** Picks this invoice once the project's invoices load (the bills list opens the form on one). */
   protected readonly invoiceId = input<string>();
   /** Sales: the received amount to start with (the invoice balance). */
   protected readonly presetTransferAmount = input<number | null>(null);
+  /** Vendor: the payment type to start with (the bills list opens the form on an advance). */
+  protected readonly presetPaymentType = input<EPaymentTypeFilter>();
+  /** Vendor: picks this advance's booking once the project's advance bookings load. */
+  protected readonly presetAdvanceNumber = input<string | null>();
   private presetInvoicePending = true;
+  private presetAdvancePending = true;
 
   protected transferAmount: number | null = null;
   private bookPaymentOptions: IOptionDropdown<IBookPaymentOptionData>[] = [];
+
+  private createdInvoiceId: string | null = null;
 
   constructor() {
     super();
@@ -117,6 +136,7 @@ export class AddBankTransferComponent
         const siteId = this.trackedBankTransferInputs.projectName();
         if (siteId && typeof siteId === 'string') {
           this.loadProjectDateRange(siteId);
+          this.applyInvoiceCreateSpec(siteId);
           this.loadInvoiceOptions(siteId);
           return;
         }
@@ -198,7 +218,7 @@ export class AddBankTransferComponent
           projectName: this.projectName(),
           paymentType:
             this.docContext() === EDocContext.PURCHASE
-              ? EPaymentTypeFilter.INVOICE
+              ? (this.presetPaymentType() ?? EPaymentTypeFilter.INVOICE)
               : null,
           recordMode:
             this.docContext() === EDocContext.PURCHASE
@@ -302,6 +322,56 @@ export class AddBankTransferComponent
     queueMicrotask(() => this.changeDetectorRef.detectChanges());
   }
 
+  /** "Add …" under the dropdown: opens in a drawer and is picked here once saved. */
+  private applyInvoiceCreateSpec(siteId: string): void {
+    const drawerData = {
+      docContext: this.docContext(),
+      projectName: siteId,
+      onCreated: (id: string): void => this.onInvoiceCreated(siteId, id),
+    };
+    // Vendor: an invoice can be paid only once it is booked, so the booking is what is missing.
+    const isPurchase = this.docContext() === EDocContext.PURCHASE;
+    const allowCreate = isPurchase
+      ? buildAddBookPaymentCreateSpec(drawerData)
+      : buildAddInvoiceCreateSpec(drawerData);
+    this.form.fieldConfigs.invoiceNumber = {
+      ...this.form.fieldConfigs.invoiceNumber,
+      allowCreate,
+    } as IInputFieldsConfig;
+  }
+
+  private onInvoiceCreated(siteId: string, id: string): void {
+    // The dialog may have been closed while the drawer was open.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    this.createdInvoiceId = id;
+    this.loadInvoiceOptions(siteId);
+  }
+
+  private pickCreatedInvoice(options: IOptionDropdown[]): void {
+    const createdId = this.createdInvoiceId;
+    this.createdInvoiceId = null;
+    if (!createdId) {
+      return;
+    }
+
+    const wasPicked = this.form.getFieldData('invoiceNumber') === createdId;
+    const message = pickCreatedOption(
+      this.form.formGroup.get('invoiceNumber'),
+      options,
+      createdId
+    );
+    // Already on this invoice: picking it again reloads nothing, so its new booking is fetched here.
+    if (wasPicked && this.docContext() === EDocContext.PURCHASE) {
+      this.loadBookPaymentOptions(createdId);
+    }
+    if (message) {
+      this.notificationService.warning(message);
+    }
+  }
+
   private loadInvoiceOptions(siteId: string): void {
     this.applySelectOptions('invoiceNumber', [], true);
 
@@ -315,6 +385,7 @@ export class AddBankTransferComponent
           const opts = this.mapInvoiceRecordToOption(response.records);
           this.applySelectOptions('invoiceNumber', opts, false);
           this.pickPresetInvoice(opts);
+          this.pickCreatedInvoice(opts);
         },
         error: error => {
           this.logger.error('Failed to load invoice dropdown', error);
@@ -336,6 +407,35 @@ export class AddBankTransferComponent
       this.form.formGroup.get('invoiceNumber'),
       options,
       this.invoiceId()
+    );
+    this.warnBlockedPreset(options);
+  }
+
+  /** Opened on a document: its field is hidden, so a message says why it cannot be used. */
+  private warnBlockedPreset(options: IOptionDropdown[]): void {
+    const message = presetBlockedMessage(options, this.invoiceId());
+    if (this.hideKnownFields() && this.invoiceId() && message) {
+      this.notificationService.warning(message);
+    }
+  }
+
+  /** The preset advance's booking waiting for its transfer, on the first load only. */
+  private pickPresetAdvanceBooking(
+    records: IBookPaymentDropdownRecordDto[],
+    options: IOptionDropdown[]
+  ): void {
+    const advanceNumber = this.presetAdvanceNumber();
+    if (!this.presetAdvancePending || !advanceNumber) {
+      return;
+    }
+    this.presetAdvancePending = false;
+    const booking = records.find(
+      record => record.eligible && record.meta.advanceNumber === advanceNumber
+    );
+    selectPresetOption(
+      this.form.formGroup.get('bookPaymentNumber'),
+      options,
+      booking?.id
     );
   }
 
@@ -406,6 +506,7 @@ export class AddBankTransferComponent
           const opts = this.mapBookPaymentRecordToOption(response.records);
           this.bookPaymentOptions = opts;
           this.applySelectOptions('bookPaymentNumber', opts, false);
+          this.pickPresetAdvanceBooking(response.records, opts);
         },
         error: error => {
           this.logger.error('Failed to load book payment dropdown', error);
@@ -447,8 +548,9 @@ export class AddBankTransferComponent
 
   protected showInvoiceField(): boolean {
     return (
-      this.docContext() === EDocContext.SALES ||
-      this.selectedPaymentType() === EPaymentTypeFilter.INVOICE
+      this.showProjectField() &&
+      (this.docContext() === EDocContext.SALES ||
+        this.selectedPaymentType() === EPaymentTypeFilter.INVOICE)
     );
   }
 
