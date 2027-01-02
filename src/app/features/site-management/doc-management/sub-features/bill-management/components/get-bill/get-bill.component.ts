@@ -54,7 +54,11 @@ import {
 } from '../../utils/bill-metrics.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
-import { readDocTabSearch } from '@shared/constants';
+import {
+  DOC_TAB_SEARCH_QUERY_KEY,
+  DOC_TAB_STAGE_QUERY_KEY,
+} from '@shared/constants';
+import { injectDocTabParam } from '@features/site-management/doc-management/shared/utils/doc-tab-param.util';
 import {
   AppConfigurationService,
   ConfirmationDialogService,
@@ -155,10 +159,16 @@ export class GetBillComponent {
   );
   protected readonly pageHeaderConfig = buildBillPageHeaderConfig();
 
-  protected readonly searchTerm = signal(
-    readDocTabSearch(this.route.snapshot.queryParamMap)
+  /** The search box and the picked step, kept in the URL. */
+  private readonly tabSearch = injectDocTabParam(DOC_TAB_SEARCH_QUERY_KEY);
+  private readonly tabStage = injectDocTabParam(
+    DOC_TAB_STAGE_QUERY_KEY,
+    Object.values(EBillStageGroup)
   );
-  private readonly stageGroup = signal<EBillStageGroup | null>(null);
+  protected readonly searchTerm = this.tabSearch.value;
+  private readonly stageGroup = computed(
+    () => (this.tabStage.value() || null) as EBillStageGroup | null
+  );
 
   /** No project picked: the list covers every project the user can read. */
   protected readonly allProjects = computed(
@@ -210,7 +220,7 @@ export class GetBillComponent {
       this.readStageGroup(filter) === this.stageGroup(),
     applyMetricFilter: filter => {
       const group = this.readStageGroup(filter);
-      this.stageGroup.set(this.stageGroup() === group ? null : group);
+      this.tabStage.set(this.stageGroup() === group ? '' : (group ?? ''));
     },
   };
 
@@ -271,7 +281,7 @@ export class GetBillComponent {
   }
 
   protected onSearchChange(term: string): void {
-    this.searchTerm.set(term);
+    this.tabSearch.set(term);
   }
 
   protected onHeaderButtonClick(actionName: string): void {

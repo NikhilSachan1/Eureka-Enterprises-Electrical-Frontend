@@ -11,9 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { readDocTabSearch } from '@shared/constants';
 import { getPaymentTypeFilterFieldConfig } from '@features/site-management/doc-management/shared/config/payment-filter.config';
-import { injectHeaderFilterQueryParams } from '@features/site-management/doc-management/shared/utils/header-filter-query-params.util';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { LoggerService } from '@core/services';
@@ -65,7 +63,6 @@ import { ProjectWorkspaceContextService } from '@features/site-management/projec
 import { DocReferenceHierarchy } from '@features/site-management/doc-management/shared/utils/doc-reference-hierarchy.builder';
 import {
   buildDocListSearchFilterConfig,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import {
@@ -118,19 +115,12 @@ export class GetBankTransferComponent implements OnInit {
     () => this.docRouteContext() === EDocContext.PURCHASE
   );
   protected readonly searchTerm = signal<string>('');
-  /** Page-header filters live in the URL, so refresh / shared links keep them. */
-  private readonly headerParams = injectHeaderFilterQueryParams();
   protected readonly selectedPaidFromAccount = signal<string | undefined>(
-    this.headerParams.read('account')
+    undefined
   );
   protected readonly selectedHasPaidFromAccount = signal<
     'true' | 'false' | undefined
-  >(
-    this.headerParams.read('hasAccount', ['true', 'false']) as
-      | 'true'
-      | 'false'
-      | undefined
-  );
+  >(undefined);
   protected readonly paidFromAccountFilterFieldConfig = computed(() =>
     getBankTransferPaidFromAccountFilterFieldConfig(
       this.docRouteContext() ?? EDocContext.PURCHASE
@@ -141,18 +131,13 @@ export class GetBankTransferComponent implements OnInit {
     getPaymentTypeFilterFieldConfig(this.docRouteContext())
   );
   protected readonly selectedPaymentType = signal<string | undefined>(
-    this.headerParams.read('paymentType', ['INVOICE', 'ADVANCE', 'GST'])
+    undefined
   );
   protected readonly directionFilterFieldConfig =
     BANK_TRANSFER_DIRECTION_FILTER_FIELD_CONFIG;
   protected readonly selectedDirection = signal<
     EBankTransferDirection | undefined
-  >(
-    this.headerParams.read('direction', [
-      EBankTransferDirection.PAID,
-      EBankTransferDirection.RECEIVED,
-    ]) as EBankTransferDirection | undefined
-  );
+  >(undefined);
   protected readonly hasPaidFromAccountFilterFieldConfig = computed(() =>
     getBankTransferHasPaidFromAccountFilterFieldConfig(
       this.docRouteContext() ?? EDocContext.PURCHASE
@@ -172,23 +157,12 @@ export class GetBankTransferComponent implements OnInit {
     )
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** The bar opens with the filters restored from the URL (read once, when it starts). */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> => ({
-      ...(this.searchTerm()
-        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
-        : {}),
-      direction: this.isPurchase() ? this.selectedDirection() : undefined,
-      paymentType: this.selectedPaymentType(),
-      paidFromAccount: this.selectedPaidFromAccount(),
-      hasPaidFromAccount: this.selectedHasPaidFromAccount(),
-    })
-  );
 
   protected readonly pageHeaderConfig = computed(() =>
     this.getPageHeaderConfig()
   );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -210,12 +184,6 @@ export class GetBankTransferComponent implements OnInit {
           );
           this.selectedPaidFromAccount.set(undefined);
           this.selectedHasPaidFromAccount.set(undefined);
-          untracked(() =>
-            this.headerParams.write({
-              account: undefined,
-              hasAccount: undefined,
-            })
-          );
         }
         this.lastProjectIdForHeaderFilters = projectId;
       }
@@ -229,8 +197,6 @@ export class GetBankTransferComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Opened from a document chain link: search that document.
-    this.searchTerm.set(readDocTabSearch(this.route.snapshot.queryParamMap));
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;
@@ -308,7 +274,7 @@ export class GetBankTransferComponent implements OnInit {
     };
   }
 
-  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  /** Search & filter bar applied, reset (no values) or restored from the URL. */
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.selectedDirection.set(
@@ -327,13 +293,7 @@ export class GetBankTransferComponent implements OnInit {
         | 'false'
         | undefined
     );
-    this.headerParams.write({
-      direction: this.selectedDirection(),
-      paymentType: this.selectedPaymentType(),
-      account: this.selectedPaidFromAccount(),
-      hasAccount: this.selectedHasPaidFromAccount(),
-    });
-    this.loadBankTransferList();
+    this.dataTable()?.loadFirstPage();
   }
 
   protected docBankTransferAmountSegments(

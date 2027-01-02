@@ -8,9 +8,11 @@ import {
   OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { readDocTabSearch } from '@shared/constants';
+import { DOC_TAB_SEARCH_QUERY_KEY } from '@shared/constants';
+import { injectDocTabParam } from '@features/site-management/doc-management/shared/utils/doc-tab-param.util';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { LoggerService } from '@core/services';
@@ -91,12 +93,15 @@ export class GetReportComponent implements OnInit {
   protected readonly docRouteContext = signal<EDocContext | undefined>(
     undefined
   );
-  protected readonly searchTerm = signal<string>('');
+  /** The tab's search box, kept in the URL (a document chain link opens the tab with it). */
+  private readonly tabSearch = injectDocTabParam(DOC_TAB_SEARCH_QUERY_KEY);
+  protected readonly searchTerm = this.tabSearch.value;
 
   protected readonly pageHeaderConfig = computed(
     (): IPageHeaderConfig => this.getPageHeaderConfig()
   );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -113,8 +118,6 @@ export class GetReportComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Opened from a document chain link: search that document.
-    this.searchTerm.set(readDocTabSearch(this.route.snapshot.queryParamMap));
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;
@@ -175,8 +178,8 @@ export class GetReportComponent implements OnInit {
   }
 
   protected onSearchChange(term: string): void {
-    this.searchTerm.set(term);
-    this.loadReportList();
+    this.tabSearch.set(term);
+    this.dataTable()?.loadFirstPage();
   }
 
   private mapTableData(response: IReportGetBaseResponseDto[]): IReport[] {

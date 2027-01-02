@@ -12,7 +12,6 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { readDocTabSearch } from '@shared/constants';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
@@ -50,7 +49,6 @@ import { SearchFilterComponent } from '@shared/components/search-filter/search-f
 import {
   buildDocListSearchFilterConfig,
   DOC_APPROVAL_FILTER_FIELD_CONFIG,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
@@ -125,11 +123,6 @@ export class GetInvoiceComponent implements OnInit {
     [DOC_APPROVAL_FILTER_FIELD_CONFIG]
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** Opened from a document chain link: that document in the search box. */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> =>
-      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
-  );
   protected readonly isSalesContext = computed(
     () => this.docRouteContext() === EDocContext.SALES
   );
@@ -138,6 +131,7 @@ export class GetInvoiceComponent implements OnInit {
     (): IPageHeaderConfig => this.getPageHeaderConfig()
   );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -157,11 +151,6 @@ export class GetInvoiceComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const tabSearch = readDocTabSearch(this.route.snapshot.queryParamMap);
-    if (tabSearch) {
-      this.searchTerm.set(tabSearch);
-    }
-
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;
@@ -255,7 +244,7 @@ export class GetInvoiceComponent implements OnInit {
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.approvalFilter.apply(values);
-    this.loadInvoiceList();
+    this.dataTable()?.loadFirstPage();
   }
 
   private mapTableData(response: IInvoiceGetBaseResponseDto[]): IInvoice[] {

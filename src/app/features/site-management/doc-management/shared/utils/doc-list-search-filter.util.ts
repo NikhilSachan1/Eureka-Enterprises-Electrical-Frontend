@@ -1,3 +1,4 @@
+import { IInputFieldsConfig } from '@shared/types';
 import { DOC_LIST_SEARCH_FIELD } from '../config/doc-list-search-filter.config';
 
 /** The search box text of a submitted list filter, trimmed ('' when empty). */
@@ -27,4 +28,12 @@ export function readDocListFilterValues(
 ): string[] {
   const value = values[fieldName];
   return Array.isArray(value) ? value.map(String) : [];
+}
+
+/** Values of a select field's fixed options, to check a picked value. */
+export function selectOptionValues(config: IInputFieldsConfig): string[] {
+  const options = (
+    config as { selectConfig?: { optionsDropdown?: { value: unknown }[] } }
+  ).selectConfig?.optionsDropdown;
+  return (options ?? []).map(option => String(option.value));
 }

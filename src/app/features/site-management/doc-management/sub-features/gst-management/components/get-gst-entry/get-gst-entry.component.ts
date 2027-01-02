@@ -8,6 +8,7 @@ import {
   OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { LoggerService } from '@core/services';
 import {
@@ -39,10 +40,6 @@ import {
 } from '../../types/gst.dto';
 import { IGstEntry } from '../../types/gst.interface';
 import { ActivatedRoute } from '@angular/router';
-import {
-  injectHeaderFilterQueryParams,
-  selectOptionValues,
-} from '@features/site-management/doc-management/shared/utils/header-filter-query-params.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { GstService } from '../../services/gst.service';
@@ -50,11 +47,11 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import {
   buildDocListSearchFilterConfig,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import {
   readDocListFilter,
+  selectOptionValues,
   readDocListSearch,
 } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { DocAmountComponent } from '@features/site-management/doc-management/shared/components/doc-amount/doc-amount.component';
@@ -115,21 +112,11 @@ export class GetGstEntryComponent implements OnInit {
 
   protected readonly isVerifiedFilterFieldConfig: IInputFieldsConfig =
     getGstIsVerifiedFilterFieldConfig(this.docContext);
-  /** Page-header filters live in the URL, so refresh / shared links keep them. */
-  private readonly headerParams = injectHeaderFilterQueryParams();
-  protected readonly selectedIsVerified = signal<string | undefined>(
-    this.headerParams.read(
-      'gstVerified',
-      selectOptionValues(this.isVerifiedFilterFieldConfig)
-    )
-  );
+  protected readonly selectedIsVerified = signal<string | undefined>(undefined);
   protected readonly settlementFilterFieldConfig: IInputFieldsConfig =
     getGstSettlementFilterFieldConfig(this.docContext);
   protected readonly selectedSettlementStatus = signal<string | undefined>(
-    this.headerParams.read(
-      'gstHeld',
-      selectOptionValues(this.settlementFilterFieldConfig)
-    )
+    undefined
   );
 
   /** Search box, then verification and settlement in the Filters panel. */
@@ -140,17 +127,8 @@ export class GetGstEntryComponent implements OnInit {
     ])
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** The bar opens with the filters restored from the URL (read once, when it starts). */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> => ({
-      ...(this.searchTerm()
-        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
-        : {}),
-      verificationStatus: this.selectedIsVerified(),
-      settlementStatus: this.selectedSettlementStatus(),
-    })
-  );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -248,7 +226,7 @@ export class GetGstEntryComponent implements OnInit {
     };
   }
 
-  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  /** Search & filter bar applied, reset (no values) or restored from the URL. */
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.selectedIsVerified.set(
@@ -265,11 +243,7 @@ export class GetGstEntryComponent implements OnInit {
         selectOptionValues(this.settlementFilterFieldConfig)
       )
     );
-    this.headerParams.write({
-      gstVerified: this.selectedIsVerified(),
-      gstHeld: this.selectedSettlementStatus(),
-    });
-    this.loadGstEntryList();
+    this.dataTable()?.loadFirstPage();
   }
 
   private mapTableData(response: IGstEntryGetBaseResponseDto[]): IGstEntry[] {

@@ -52,8 +52,8 @@ import { IFinancialYearRange } from '@core/types/financial-year.interface';
 import { isDateInFinancialYear } from '@shared/utility/financial-year.util';
 import { ICONS } from '@shared/constants';
 import {
-  areSearchFilterQueryParamsUnchanged,
   hasSearchFilterQueryParams,
+  mergeUrlQueryParams,
   parseSearchFilterQueryParams,
   serializeSearchFilterQueryParams,
   transformDateFormat,
@@ -1072,21 +1072,11 @@ export class SearchFilterComponent implements OnInit, IMetricFilterTarget {
       this.urlSyncFields
     );
 
-    if (
-      areSearchFilterQueryParamsUnchanged(
-        this.router.parseUrl(this.router.url).queryParamMap,
-        queryParams
-      )
-    ) {
-      return;
-    }
-
-    void this.router.navigate([], {
-      relativeTo: this.resolveQueryParamRoute(),
-      queryParams,
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    mergeUrlQueryParams(
+      this.router,
+      this.resolveQueryParamRoute(),
+      queryParams
+    );
   }
 
   private resolveQueryParamRoute(): ActivatedRoute {

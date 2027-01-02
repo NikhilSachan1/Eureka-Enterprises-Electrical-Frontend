@@ -87,7 +87,7 @@
                                   [class.nav-tabs-menu__option--active]="isActive"
                                   [routerLink]="[tab.route]"
                                   [relativeTo]="route"
-                                  [queryParams]="tabSwitchQueryParams"
+                                  [queryParams]="tabSwitchQueryParams()"
                                   queryParamsHandling="merge"
                                   [attr.aria-current]="isActive ? 'page' : null"
                                   (click)="onMenuTabClick(tab, groupPopover)"
@@ -190,7 +190,7 @@
               [class.nav-tabs-vertical__link--active]="isActive"
               [routerLink]="isRouterOutletMode() ? [tab.route] : null"
               [relativeTo]="isRouterOutletMode() ? route : undefined"
-              [queryParams]="isRouterOutletMode() ? tabSwitchQueryParams : null"
+              [queryParams]="isRouterOutletMode() ? tabSwitchQueryParams() : null"
               queryParamsHandling="merge"
               [attr.aria-current]="isActive ? 'page' : null"
               [attr.aria-label]="folded ? tab.label + (hasBadge ? ' (' + tab.badge + ')' : '') : null"
@@ -261,7 +261,7 @@
       <div
         [class.nav-tabs-vertical__outlet]="layout() === tabLayout.VERTICAL"
         [class.tab-content__outlet]="layout() !== tabLayout.VERTICAL"
-        [@routeOutletFade]="currentRoute()"
+        [@routeOutletFade]="currentPath()"
       >
         <router-outlet />
       </div>

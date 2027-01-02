@@ -8,9 +8,9 @@ import {
   OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { readDocTabSearch } from '@shared/constants';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { LoggerService } from '@core/services';
@@ -48,11 +48,11 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import {
   buildDocListSearchFilterConfig,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import {
   readDocListFilter,
+  selectOptionValues,
   readDocListSearch,
 } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
@@ -71,10 +71,6 @@ import {
   BOOKING_TRANSFER_FILTER_FIELD_CONFIG,
   getPaymentTypeFilterFieldConfig,
 } from '@features/site-management/doc-management/shared/config/payment-filter.config';
-import {
-  injectHeaderFilterQueryParams,
-  selectOptionValues,
-} from '@features/site-management/doc-management/shared/utils/header-filter-query-params.util';
 import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
 
 @Component({
@@ -112,21 +108,14 @@ export class GetBookPaymentComponent implements OnInit {
   );
   protected readonly searchTerm = signal<string>('');
 
-  /** Header filters (kept in the URL): payment type, and whether the transfer is done. */
-  private readonly headerParams = injectHeaderFilterQueryParams();
   protected readonly paymentTypeFilterFieldConfig =
     getPaymentTypeFilterFieldConfig(EDocContext.PURCHASE);
   protected readonly transferFilterFieldConfig =
     BOOKING_TRANSFER_FILTER_FIELD_CONFIG;
   protected readonly selectedPaymentType = signal<string | undefined>(
-    this.headerParams.read(
-      'paymentType',
-      selectOptionValues(this.paymentTypeFilterFieldConfig)
-    )
+    undefined
   );
-  protected readonly selectedTransfer = signal<string | undefined>(
-    this.headerParams.read('transfer', ['true', 'false'])
-  );
+  protected readonly selectedTransfer = signal<string | undefined>(undefined);
 
   /** Search box, then payment type and bank transfer in the Filters panel. */
   protected readonly listFilterConfig = computed(() =>
@@ -136,21 +125,12 @@ export class GetBookPaymentComponent implements OnInit {
     )
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** The bar opens with the filters restored from the URL (read once, when it starts). */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> => ({
-      ...(this.searchTerm()
-        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
-        : {}),
-      paymentType: this.selectedPaymentType(),
-      hasTransfer: this.selectedTransfer(),
-    })
-  );
 
   protected readonly pageHeaderConfig = computed(() =>
     this.getPageHeaderConfig()
   );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -167,11 +147,6 @@ export class GetBookPaymentComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const tabSearch = readDocTabSearch(this.route.snapshot.queryParamMap);
-    if (tabSearch) {
-      this.searchTerm.set(tabSearch);
-    }
-
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;
@@ -242,7 +217,7 @@ export class GetBookPaymentComponent implements OnInit {
     };
   }
 
-  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  /** Search & filter bar applied, reset (no values) or restored from the URL. */
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.selectedPaymentType.set(
@@ -255,11 +230,7 @@ export class GetBookPaymentComponent implements OnInit {
     this.selectedTransfer.set(
       readDocListFilter(values, 'hasTransfer', ['true', 'false'])
     );
-    this.headerParams.write({
-      paymentType: this.selectedPaymentType(),
-      transfer: this.selectedTransfer(),
-    });
-    this.loadBookPaymentList();
+    this.dataTable()?.loadFirstPage();
   }
 
   private mapTableData(
