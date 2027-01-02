@@ -56,7 +56,7 @@ export function buildTdsLedgerTotalFigures(
           {
             label: 'Challan deposited',
             value: totals.depositedAmount,
-            hint: 'Paid from the TDS Bank Account',
+            hint: 'Paid to the government',
             tone: 'deposited' as const,
           },
         ]

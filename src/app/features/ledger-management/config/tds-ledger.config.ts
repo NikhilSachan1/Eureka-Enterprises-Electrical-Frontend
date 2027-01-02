@@ -31,7 +31,7 @@ export const TDS_LEDGER_SIDE_CONFIG: Record<
 export const TDS_LEDGER_PAGE_HEADER_CONFIG: IPageHeaderConfig = {
   title: 'TDS Ledger',
   subtitle:
-    'Every TDS deducted on contractor and vendor invoices, held in the TDS Bank Account — with its challan and 26Q / 26AS verification',
+    'Every TDS deducted on contractor and vendor invoices, with its challan and 26Q / 26AS verification',
   showFinancialYear: true,
   showHeaderButton: false,
 };
