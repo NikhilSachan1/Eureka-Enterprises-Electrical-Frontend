@@ -1,11 +1,13 @@
 import {
   IProfitabilityKpi,
   IProfitabilityKpiShare,
+  IProfitabilityMoneySplit,
   IProfitabilityView,
   IProjectProfitabilityReport,
 } from '../types/project-profitability.interface';
 import { buildPayments } from './profitability-cash.util';
 import { buildLedger } from './profitability-ledger.util';
+import { buildMoneySplit } from './profitability-money-split.util';
 import { percent, round2 } from './profitability-number.util';
 
 /**
@@ -15,9 +17,10 @@ import { percent, round2 } from './profitability-number.util';
 export function buildProfitabilityView(
   report: IProjectProfitabilityReport
 ): IProfitabilityView {
+  const cash = cashKpi(report);
   return {
-    kpis: [profitKpi(report), cashKpi(report), receiveKpi(report)],
-    ledger: buildLedger(report),
+    kpis: [profitKpi(report), cash, receiveKpi(report)],
+    ledger: buildLedger(report, cash.label),
     payments: buildPayments(report),
   };
 }
@@ -47,29 +50,53 @@ function profitKpi(report: IProjectProfitabilityReport): IProfitabilityKpi {
       { label: 'Billed, before GST', amount: invoiceProfit.revenue },
       { label: 'All costs', amount: costs.total },
     ],
+    split: null,
   };
+}
+
+/** What the cash figure is called: money left is the contractor's until everything is settled. */
+function cashName(
+  isSurplus: boolean,
+  split: IProfitabilityMoneySplit | null
+): { label: string; hint: string } {
+  if (!isSurplus) {
+    return {
+      label: 'Our money in the project',
+      hint: 'Paid more than we received, as of today',
+    };
+  }
+  return split?.isSettled
+    ? {
+        label: 'Our money in hand',
+        hint: 'Everything is settled, this is our profit',
+      }
+    : {
+        label: "Contractor's money left with us",
+        hint: 'Received more than we paid. This is not profit.',
+      };
 }
 
 /** What really went out less what really came in. */
 function cashKpi(report: IProjectProfitabilityReport): IProfitabilityKpi {
   const { cashIn, cashOut, invested } = report.profitabilitySummary.cash;
   const isSurplus = invested < 0;
+  const split = isSurplus ? buildMoneySplit(report) : null;
+  const { label, hint } = cashName(isSurplus, split);
   const moneyIn = { label: 'Money in', amount: cashIn };
   const moneyOut = { label: 'Money out', amount: cashOut.total };
   const share = percent(Math.abs(invested), isSurplus ? cashIn : cashOut.total);
   return {
     key: 'cash',
-    label: isSurplus ? 'Extra cash in hand' : 'Our money in the project',
+    label,
     icon: 'pi pi-wallet',
     tone: isSurplus ? 'profit' : 'tied',
     amount: Math.abs(invested),
-    hint: isSurplus
-      ? 'Received more than we paid, as of today'
-      : 'Paid more than we received, as of today',
+    hint,
     share: share
       ? buildShare(share, isSurplus ? 'left over' : 'our share')
       : null,
     sides: isSurplus ? [moneyIn, moneyOut] : [moneyOut, moneyIn],
+    split,
   };
 }
 
@@ -99,6 +126,7 @@ function receiveKpi(report: IProjectProfitabilityReport): IProfitabilityKpi {
       { label: 'Billed, with GST, less TDS', amount: pay.netReceivableAmount },
       { label: 'Settled, with advance', amount: settled },
     ],
+    split: null,
   };
 }
 

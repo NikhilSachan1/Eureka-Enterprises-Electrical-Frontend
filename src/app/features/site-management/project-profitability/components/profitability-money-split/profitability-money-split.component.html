@@ -1,0 +1,69 @@
+@let s = split();
+
+<button
+  type="button"
+  class="pms-open"
+  aria-haspopup="dialog"
+  (click)="panel.toggle($event)"
+>
+  Whose money is this?
+  <i
+    class="pi pi-chevron-down"
+    aria-hidden="true"
+  ></i>
+</button>
+
+<p-popover
+  #panel
+  appendTo="body"
+  ariaLabel="Whose money is this?"
+>
+  <div class="pms">
+    <header class="pms-head">
+      <h3>Whose money is this?</h3>
+      <button
+        type="button"
+        aria-label="Close"
+        (click)="panel.hide()"
+      >
+        <i
+          class="pi pi-times"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </header>
+
+    <div class="pms-body">
+      @for (group of s.groups; track group.title) {
+        <section [attr.data-tone]="group.tone">
+          <h4>{{ group.title }}</h4>
+          <ul>
+            @for (line of group.lines; track line.label) {
+              <li>
+                <span
+                  class="pms-icon"
+                  aria-hidden="true"
+                >
+                  <i [class]="line.icon"></i>
+                </span>
+                <span class="pms-text">
+                  <b>{{ line.label }}</b>
+                  <small>{{ line.hint }}</small>
+                </span>
+                <strong>
+                  {{ line.amount < 0 ? '−' : line.amount ? '+' : '' }}
+                  {{ abs(line.amount) | currency: currency : 'symbol' : '1.2-2' : locale }}
+                </strong>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <footer class="pms-total">
+      <span>{{ totalLabel() }}</span>
+      <strong>{{ s.total | currency: currency : 'symbol' : '1.2-2' : locale }}</strong>
+    </footer>
+  </div>
+</p-popover>

@@ -27,6 +27,7 @@ export class ProfitabilityLedgerComponent {
 
   protected readonly currency = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
   protected readonly locale = APP_CONFIG.NUMBER_FORMATS.LOCALE;
+  protected readonly abs = Math.abs;
   /** Rows showing how their figures are worked out. */
   protected readonly openRows = signal<ReadonlySet<TProfitabilityParty>>(
     new Set()
@@ -40,6 +41,14 @@ export class ProfitabilityLedgerComponent {
       }
       return next;
     });
+  }
+
+  /** Sign before a figure; money going the other way of its row turns it. */
+  protected signOf(amount: number, sign: '' | '+' | '−'): string {
+    if (!amount || !sign) {
+      return '';
+    }
+    return amount > 0 === (sign === '+') ? '+' : '−';
   }
 
   protected toggleAll(): void {

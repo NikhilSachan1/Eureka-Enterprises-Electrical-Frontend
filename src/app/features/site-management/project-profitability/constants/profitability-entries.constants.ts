@@ -54,6 +54,15 @@ export const PROFITABILITY_ENTRY_TABS: IProfitabilityEntryTab[] = [
     subtitle:
       'Money given to staff and what they spent, together. Balance = money still with all staff.',
   },
+  {
+    key: 'gst',
+    label: 'GST',
+    icon: 'pi pi-percentage',
+    tone: 'govt',
+    title: 'GST ledger',
+    subtitle:
+      'Contractor GST less vendor GST. Each bill goes off once verified in the GST summary. Balance = GST still to give.',
+  },
 ];
 
 /** How each payment looks, and the party it belongs to. */
@@ -67,4 +76,10 @@ export const PROFITABILITY_PAYMENT_GROUPS: Record<
   SALARY: { icon: 'pi pi-users', tone: 'employee', party: 'salary' },
   EXPENSE: { icon: 'pi pi-receipt', tone: 'expense', party: 'staff' },
   FUEL: { icon: 'pi pi-car', tone: 'fuel', party: 'staff' },
+  GST: { icon: 'pi pi-percentage', tone: 'govt', party: 'gst' },
+  TDS_CREDIT: {
+    icon: 'pi pi-percentage',
+    tone: 'revenue',
+    party: 'contractor',
+  },
 };

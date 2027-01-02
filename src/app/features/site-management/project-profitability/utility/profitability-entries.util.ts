@@ -43,6 +43,8 @@ export function buildEntryTable(
       return vendorTable(report, payments);
     case 'salary':
       return salaryTable(report, payments);
+    case 'gst':
+      return gstTable(report, payments);
     default:
       return staffTable(report, payments, categoryLabel);
   }
@@ -252,6 +254,57 @@ function staffTable(
   );
 }
 
+/** GST we have to give: on our bills, less the GST on vendor bills, less what is verified. */
+function gstTable(
+  report: IProjectProfitabilityReport,
+  payments: IProfitabilityPayment[]
+): IProfitabilityEntryTable {
+  const { salesSummary, purchaseSummary } = report.metaSummary;
+  const gstEntry = (
+    invoice: {
+      invoiceNumber: string;
+      invoiceDate: string;
+      poNumber: string;
+      taxableAmount: number;
+      gstAmount: number;
+    },
+    party: string,
+    isOurs: boolean
+  ): IPartyEntry => ({
+    party,
+    row: {
+      date: invoice.invoiceDate,
+      subtitle: `Invoice ${invoice.invoiceNumber} of ${inr(invoice.taxableAmount)}`,
+      icon: isOurs ? 'pi pi-file-export' : 'pi pi-file-import',
+      tone: isOurs ? 'pending' : 'vendor',
+      type: isOurs ? 'Contractor GST' : 'Vendor GST',
+      tags: [],
+      reference: invoice.poNumber,
+      notes: {},
+    },
+    plus: isOurs ? invoice.gstAmount : -invoice.gstAmount,
+    minus: 0,
+  });
+  return partyTable(
+    [
+      ...salesSummary.salesInvoiceSummary.invoiceSummary.map(invoice =>
+        gstEntry(invoice, invoice.clientName, true)
+      ),
+      // A freelancer's GST gives no credit.
+      ...purchaseSummary.vendorInvoiceSummary.invoiceSummary
+        .filter(invoice => invoice.vendorType !== 'FREELANCER')
+        .map(invoice => gstEntry(invoice, invoice.vendorName, false)),
+      ...paymentEntries(payments, 'gst'),
+    ].filter(entry => entry.plus || entry.minus),
+    [
+      { key: 'plus', label: 'GST to give', kind: 'plain' },
+      { key: 'minus', label: 'Verified', kind: 'out' },
+      { key: 'balance', label: 'Balance', kind: 'balance' },
+    ],
+    'Vendor GST is more'
+  );
+}
+
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 /** A party tab as one ledger, oldest first, with a running balance. */
@@ -304,6 +357,8 @@ function invoiceEntry(
     settledAmount: number;
     outstandingAmount: number;
     isGstHold: boolean;
+    /** Contractor TDS that has come in as credit: it shows as received, so it is billed too. */
+    tdsVerifiedAmount?: number;
     tags: string[];
   },
   side: 'contractor' | 'vendor'
@@ -314,7 +369,9 @@ function invoiceEntry(
     ...(invoice.tdsAmount
       ? [
           isOurs
-            ? ` − TDS ${inr(invoice.tdsAmount)}`
+            ? invoice.tdsVerifiedAmount
+              ? ` (TDS ${inr(invoice.tdsAmount)} verified)`
+              : ` − TDS ${inr(invoice.tdsAmount)}`
             : ` (TDS ${inr(invoice.tdsAmount)} inside)`,
         ]
       : []),
@@ -337,7 +394,11 @@ function invoiceEntry(
       },
     },
     plus: isOurs
-      ? round2(invoice.invoiceAmount - invoice.tdsAmount)
+      ? round2(
+          invoice.invoiceAmount -
+            invoice.tdsAmount +
+            (invoice.tdsVerifiedAmount ?? 0)
+        )
       : invoice.invoiceAmount,
     minus: 0,
   };

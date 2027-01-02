@@ -7,7 +7,12 @@ export type TProfitabilityCashEntry =
 export type TProfitabilityPaymentGroup = TProfitabilityCashEntry['kind'];
 
 /** Who the money is with. One row of the ledger, and one tab of the entries. */
-export type TProfitabilityParty = 'contractor' | 'vendor' | 'salary' | 'staff';
+export type TProfitabilityParty =
+  | 'contractor'
+  | 'vendor'
+  | 'salary'
+  | 'staff'
+  | 'gst';
 /** Tab of the entries: everyone together, or one of them. */
 export type TProfitabilityPaymentFilter = 'all' | TProfitabilityParty;
 
@@ -62,6 +67,26 @@ export interface IProfitabilityKpiSide {
   amount: number;
 }
 
+/** Signed part of a figure. */
+export interface IProfitabilitySplitLine {
+  label: string;
+  hint: string;
+  icon: string;
+  amount: number;
+}
+
+/** A figure by whose money it is; the groups add up to the total. */
+export interface IProfitabilityMoneySplit {
+  total: number;
+  /** Nothing left to give or to come: the total is the profit. */
+  isSettled: boolean;
+  groups: {
+    title: string;
+    tone: TProfitabilityTone;
+    lines: IProfitabilitySplitLine[];
+  }[];
+}
+
 /** One of the three answers on top: the figure, and the sum behind it. */
 export interface IProfitabilityKpi {
   key: 'profit' | 'cash' | 'receive';
@@ -75,6 +100,8 @@ export interface IProfitabilityKpi {
   share: IProfitabilityKpiShare | null;
   /** The figure is the first less the second. */
   sides: [IProfitabilityKpiSide, IProfitabilityKpiSide];
+  /** Whose money the figure is made of; null when the sides already say it all. */
+  split: IProfitabilityMoneySplit | null;
 }
 
 /** One figure of the ledger and how it is worked out. */

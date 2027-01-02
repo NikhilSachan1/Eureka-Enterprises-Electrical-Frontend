@@ -37,6 +37,8 @@ const InvoiceFinancialsSchema = z.looseObject({
 
 const SalesInvoiceSummaryItemSchema = InvoiceFinancialsSchema.extend({
   clientName: z.string(),
+  /** TDS of this invoice verified in Form 26AS. */
+  tdsVerifiedAmount: z.number(),
 });
 
 const VendorInvoiceSummaryItemSchema = InvoiceFinancialsSchema.extend({
@@ -111,7 +113,17 @@ const PurchaseSummarySchema = z.looseObject({
 
 /** One payment behind `profitabilitySummary.cash`. */
 const CashEntrySchema = z.looseObject({
-  kind: z.enum(['CONTRACTOR', 'VENDOR', 'TDS', 'SALARY', 'EXPENSE', 'FUEL']),
+  /** GST and TDS_CREDIT (the contractor's TDS) move when verified in their registers. */
+  kind: z.enum([
+    'CONTRACTOR',
+    'VENDOR',
+    'TDS',
+    'SALARY',
+    'EXPENSE',
+    'FUEL',
+    'GST',
+    'TDS_CREDIT',
+  ]),
   /** IN = came to us, OUT = we paid. A refund goes the other way of its kind. */
   direction: z.enum(['IN', 'OUT']),
   date: onlyDateStringField.nullable(),
@@ -245,13 +257,17 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     }),
     /** Our money in the project today: only what moved through the bank or was handed over. */
     cash: z.looseObject({
-      /** Received from the contractor, advances included, less what we gave back. */
+      /** From the contractor, advances and verified TDS included, less what we gave back. */
       cashIn: z.number(),
+      /** The verified TDS in cashIn. */
+      tdsCredit: z.number(),
       cashOut: z.looseObject({
         /** Paid to vendors, GST and advances included, less refunds. */
         vendors: z.number(),
         /** Vendor TDS deposited with the government by challan. */
         tdsDeposited: z.number(),
+        /** Verified GST of our bills less verified GST of vendor bills. */
+        gstPaid: z.number(),
         /** Salary already paid (approved but unpaid left out). */
         salaryPaid: z.number(),
         expenseGiven: z.number(),
@@ -269,6 +285,9 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       salesGst: z.number(),
       /** GST on vendor invoices we claim back (none from a freelancer). */
       inputGstCredit: z.number(),
+      /** Of the two above, verified in the GST register. */
+      salesGstVerified: z.number(),
+      vendorGstVerified: z.number(),
       /** salesGst − inputGstCredit; negative when vendor credit is more. */
       gstPayable: z.number(),
     }),

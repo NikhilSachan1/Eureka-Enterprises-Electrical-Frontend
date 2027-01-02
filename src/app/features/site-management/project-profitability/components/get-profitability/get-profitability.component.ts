@@ -32,6 +32,7 @@ import {
 import { buildProfitabilityView } from '../../utility/profitability-view.util';
 import { ProfitabilityDetailsComponent } from '../profitability-details/profitability-details.component';
 import { ProfitabilityLedgerComponent } from '../profitability-ledger/profitability-ledger.component';
+import { ProfitabilityMoneySplitComponent } from '../profitability-money-split/profitability-money-split.component';
 
 @Component({
   selector: 'app-get-profitability',
@@ -40,6 +41,7 @@ import { ProfitabilityLedgerComponent } from '../profitability-ledger/profitabil
     EmptyMessagesComponent,
     ProfitabilityDetailsComponent,
     ProfitabilityLedgerComponent,
+    ProfitabilityMoneySplitComponent,
     SectionLoaderComponent,
   ],
   templateUrl: './get-profitability.component.html',

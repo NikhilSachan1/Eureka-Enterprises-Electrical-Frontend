@@ -39,6 +39,10 @@ function typeText(entry: TProfitabilityCashEntry): string {
       return 'Site expenses';
     case 'FUEL':
       return 'Fuel';
+    case 'GST':
+      return entry.direction === 'IN' ? 'Vendor GST' : 'Contractor GST';
+    case 'TDS_CREDIT':
+      return 'Contractor TDS';
     default:
       if (isReturn(entry)) {
         return 'Refund';
@@ -61,6 +65,10 @@ function purposeText(entry: TProfitabilityCashEntry): string {
       return 'Money given for site expenses';
     case 'FUEL':
       return 'Money given for fuel';
+    case 'GST':
+      return `GST of ${billText(entry)}, verified`;
+    case 'TDS_CREDIT':
+      return `TDS of ${billText(entry)}, verified`;
     default: {
       const back = isReturn(entry) ? ' returned' : '';
       if (entry.advanceNumber) {
@@ -72,6 +80,11 @@ function purposeText(entry: TProfitabilityCashEntry): string {
       return `${bill}${entry.isGst ? ' (GST)' : ''}${back}`;
     }
   }
+}
+
+function billText(entry: TProfitabilityCashEntry): string {
+  const number = entry.invoiceNumber?.trim();
+  return number ? `invoice ${number}` : 'an invoice';
 }
 
 function referenceText(entry: TProfitabilityCashEntry): string {

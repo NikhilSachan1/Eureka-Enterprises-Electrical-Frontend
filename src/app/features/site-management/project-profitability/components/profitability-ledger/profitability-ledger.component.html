@@ -154,7 +154,7 @@
     <div class="pfl-total">
       <span class="pfl-total__label">
         Total going out
-        <small>Vendors, salary, expenses and fuel</small>
+        <small>Vendors, salary, expenses, fuel and GST</small>
       </span>
       <ng-container *ngTemplateOutlet="figure; context: { label: 'All costs', amount: l.out.bill, sign: '−' }" />
       <ng-container *ngTemplateOutlet="figure; context: { label: 'Money out', amount: l.out.bank, sign: '−' }" />
@@ -197,8 +197,8 @@
       <span class="pfl-fig__nil">Nothing</span>
     } @else {
       <strong>
-        <span class="pfl-op">{{ amount ? sign : '' }}</span>
-        {{ amount | currency: currency : 'symbol' : '1.2-2' : locale }}
+        <span class="pfl-op">{{ signOf(amount, sign) }}</span>
+        {{ (sign ? abs(amount) : amount) | currency: currency : 'symbol' : '1.2-2' : locale }}
       </strong>
       @if (isPending) {
         <small class="pfl-fig__tag">{{ label }}</small>

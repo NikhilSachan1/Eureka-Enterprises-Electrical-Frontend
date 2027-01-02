@@ -36,6 +36,12 @@
                   {{ kpi.amount | currency: currency : 'symbol' : '1.2-2' : locale }}
                 </strong>
                 <p>{{ kpi.hint }}</p>
+                @if (kpi.split; as split) {
+                  <app-profitability-money-split
+                    [split]="split"
+                    [totalLabel]="kpi.label"
+                  />
+                }
               </div>
               @if (kpi.share; as share) {
                 <div

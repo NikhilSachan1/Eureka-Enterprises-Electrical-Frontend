@@ -19,9 +19,15 @@ export function vendorPending(report: IProjectProfitabilityReport): number {
   );
 }
 
-function salaryPending(report: IProjectProfitabilityReport): number {
+export function salaryPending(report: IProjectProfitabilityReport): number {
   const { costs, cash } = report.profitabilitySummary;
   return round2(costs.employeeCost - cash.cashOut.salaryPaid);
+}
+
+/** GST still to give: not verified in the register yet. Negative when vendor GST is more. */
+export function gstPending(report: IProjectProfitabilityReport): number {
+  const { gst, cash } = report.profitabilitySummary;
+  return round2(gst.gstPayable - cash.cashOut.gstPaid);
 }
 
 /**
@@ -32,13 +38,16 @@ function salaryPending(report: IProjectProfitabilityReport): number {
  * The bill column ends in the profit, the bank column in our money in the project.
  */
 export function buildLedger(
-  report: IProjectProfitabilityReport
+  report: IProjectProfitabilityReport,
+  /** Name of the cash figure on its card, so both say the same. */
+  cashLabel: string
 ): IProfitabilityLedger {
   const rows = [
     contractorRow(report),
     vendorRow(report),
     salaryRow(report),
     staffRow(report),
+    gstRow(report),
   ];
   const { costs, cash, invoiceProfit } = report.profitabilitySummary;
   const isLoss = invoiceProfit.profit < 0;
@@ -48,7 +57,11 @@ export function buildLedger(
     out: {
       bill: costs.total,
       bank: cash.cashOut.total,
-      pending: round2(vendorPending(report) + salaryPending(report)),
+      pending: round2(
+        vendorPending(report) +
+          salaryPending(report) +
+          Math.max(0, gstPending(report))
+      ),
     },
     profit: {
       label: isLoss ? 'Loss' : 'Profit',
@@ -56,7 +69,7 @@ export function buildLedger(
       tone: isLoss ? 'loss' : 'profit',
     },
     cash: {
-      label: isSurplus ? 'Extra cash in hand' : 'Our money in the project',
+      label: cashLabel,
       amount: Math.abs(cash.invested),
       tone: isSurplus ? 'profit' : 'tied',
     },
@@ -81,6 +94,7 @@ function contractorRow(
     report,
     e => e.kind === 'CONTRACTOR' && e.direction === 'OUT'
   );
+  const tdsLeft = round2(moneyIn.contractorTds - cash.tdsCredit);
   return {
     key: 'contractor',
     label: 'Contractor',
@@ -106,7 +120,8 @@ function contractorRow(
       calc: calcLines(
         ['Received for invoices', received(false)],
         ['Received as advance', received(true)],
-        ['Given back', -givenBack]
+        ['Given back', -givenBack],
+        ['Their TDS, verified', cash.tdsCredit]
       ),
     },
     pending: {
@@ -117,6 +132,9 @@ function contractorRow(
         ['Received for invoices', -pay.totalPaymentReceived],
         ['Advance adjusted', -pay.advanceAdjustedAmount]
       ),
+      note: tdsLeft
+        ? `${inr(tdsLeft)} of their TDS is not verified in the TDS summary yet.`
+        : undefined,
     },
   };
 }
@@ -253,6 +271,64 @@ function staffRow(
       }`,
     },
   };
+}
+
+/** Not income, not a cost: collected for the government, less the GST on vendor bills. */
+function gstRow(report: IProjectProfitabilityReport): IProfitabilityLedgerRow {
+  const { gst, cash } = report.profitabilitySummary;
+  const { gstPaid } = cash.cashOut;
+  const left = gstPending(report);
+  return {
+    key: 'gst',
+    label: 'GST',
+    hint: gstHint(left, gstPaid),
+    icon: 'pi pi-percentage',
+    tone: 'govt',
+    side: 'out',
+    bill: {
+      amount: 0,
+      calc: [],
+      note: 'GST is not our income or our cost, so the profit leaves it out.',
+    },
+    bank: {
+      amount: gstPaid,
+      calc: calcLines(
+        ['Contractor GST, verified', gst.salesGstVerified],
+        ['Vendor GST, verified', -gst.vendorGstVerified]
+      ),
+      note: 'GST moves when its invoice is verified in the GST summary.',
+    },
+    pending: {
+      amount: Math.max(0, left),
+      calc:
+        left < 0
+          ? []
+          : calcLines(
+              [
+                'Contractor GST, not verified',
+                gst.salesGst - gst.salesGstVerified,
+              ],
+              [
+                'Vendor GST, not verified',
+                gst.vendorGstVerified - gst.inputGstCredit,
+              ]
+            ),
+      note:
+        left < 0
+          ? `Vendor GST is more by ${inr(-left)}, so there is nothing to give.`
+          : undefined,
+    },
+  };
+}
+
+function gstHint(left: number, paid: number): string {
+  if (left > 0) {
+    return 'Waiting to be verified in the GST summary';
+  }
+  if (left < 0) {
+    return `Vendor GST is more by ${inr(-left)}`;
+  }
+  return paid ? 'All verified' : 'No GST to give';
 }
 
 function staffHint(balance: number): string {
