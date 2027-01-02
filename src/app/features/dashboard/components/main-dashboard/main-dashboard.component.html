@@ -172,6 +172,22 @@
         </div>
       }
 
+      @if (canViewProfitability) {
+        <section
+          class="dash-bento__tile dash-bento__tile--full"
+          aria-labelledby="dash-profitability-title"
+        >
+          @defer (on viewport) {
+            <app-profitability-dashboard />
+          } @placeholder {
+            <div
+              class="dash-bento__defer dash-bento__defer--tall"
+              aria-hidden="true"
+            ></div>
+          }
+        </section>
+      }
+
       @if (canViewReceivablesPayables) {
         <section
           #receivablesPayables

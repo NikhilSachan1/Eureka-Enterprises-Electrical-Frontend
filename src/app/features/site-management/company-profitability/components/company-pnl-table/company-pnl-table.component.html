@@ -1,0 +1,133 @@
+@let t = table();
+@let money = '1.2-2';
+
+<ng-template
+  #figureCells
+  let-f
+>
+  <td>{{ f.billed | currency: currency : 'symbol' : money : locale }}</td>
+  <td>{{ f.costs | currency: currency : 'symbol' : money : locale }}</td>
+  <td
+    class="cpt-profit"
+    [class.cpt-bad]="f.profit < 0"
+  >
+    <b>{{ f.profit | currency: currency : 'symbol' : money : locale }}</b>
+    @if (f.margin !== null) {
+      <small>{{ f.margin }}%</small>
+    }
+  </td>
+  <td>{{ f.moneyIn | currency: currency : 'symbol' : money : locale }}</td>
+  <td>{{ f.moneyOut | currency: currency : 'symbol' : money : locale }}</td>
+  <td [class.cpt-nil]="!f.stillToReceive">
+    {{ f.stillToReceive | currency: currency : 'symbol' : money : locale }}
+  </td>
+  <td [class.cpt-nil]="!f.stillToPay">{{ f.stillToPay | currency: currency : 'symbol' : money : locale }}</td>
+</ng-template>
+
+<section class="pf-card">
+  <header class="pf-card__head">
+    <div class="pf-card__title">
+      <h2>Each {{ t.nameHeader.toLowerCase() }}</h2>
+      <p>
+        @if (group() === 'project') {
+          {{ period() }}, most profitable first.
+          @if (canOpenProject()) {
+            Click a project to see its bills and payments.
+          }
+        } @else if (t.nameHeader === 'Month') {
+          Click a month to see the page for that month only.
+        } @else {
+          {{ period() }}, days with a bill, a cost or a payment.
+        }
+      </p>
+    </div>
+    @for (link of links(); track link.label) {
+      <a
+        class="cpt-link"
+        [routerLink]="link.route"
+      >
+        {{ link.label }}
+      </a>
+    }
+    <div
+      class="pf-switch"
+      role="group"
+      aria-label="Table shows"
+    >
+      @for (option of groups; track option) {
+        <button
+          type="button"
+          [attr.aria-pressed]="group() === option"
+          (click)="group.set(option)"
+        >
+          {{ tables()[option].nameHeader }} wise
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="cpt-scroll">
+    <table class="cpt">
+      <thead>
+        <tr>
+          <th scope="col">{{ t.nameHeader }}</th>
+          <th scope="col">Billed, before GST</th>
+          <th scope="col">All costs</th>
+          <th scope="col">Profit</th>
+          <th scope="col">Money in</th>
+          <th scope="col">Money out</th>
+          <th scope="col">Still to receive</th>
+          <th scope="col">Still to pay vendors</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of t.rows; track row.key) {
+          <tr
+            [class.cpt-row--click]="isClickable(row)"
+            (click)="isClickable(row) && open(row)"
+          >
+            <th scope="row">
+              <div class="cpt-name">
+                <i
+                  [class]="row.icon"
+                  aria-hidden="true"
+                ></i>
+                <span>
+                  @if (isClickable(row)) {
+                    <button
+                      type="button"
+                      (click)="$event.stopPropagation(); open(row)"
+                    >
+                      {{ row.label }}
+                    </button>
+                  } @else {
+                    <b>{{ row.label }}</b>
+                  }
+                  @if (row.hint) {
+                    <small>{{ row.hint }}</small>
+                  }
+                </span>
+              </div>
+            </th>
+            <ng-container *ngTemplateOutlet="figureCells; context: { $implicit: row.figures }" />
+          </tr>
+        } @empty {
+          <tr>
+            <td
+              class="cpt-empty"
+              colspan="8"
+            >
+              Nothing billed or spent in this period.
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          <ng-container *ngTemplateOutlet="figureCells; context: { $implicit: t.total }" />
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>

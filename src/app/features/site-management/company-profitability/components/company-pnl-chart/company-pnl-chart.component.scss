@@ -1,0 +1,21 @@
+@use "../../../project-profitability/styles/profitability-page";
+@use "../../../project-profitability/styles/profitability-card";
+
+:host {
+  display: grid;
+  min-width: 0;
+}
+
+.pf-card__head {
+  flex-wrap: wrap;
+}
+
+.pf-card__title {
+  flex: 1 1 14rem;
+}
+
+.cpc-chart {
+  // Fixed: a chart that fills its card makes the card grow with it.
+  flex: none;
+  height: 20rem;
+}

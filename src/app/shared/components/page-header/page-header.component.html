@@ -74,7 +74,7 @@
     @if (showButtons || finalPageHeader.showFinancialYear) {
       <div class="page-header-actions flex items-center gap-2 flex-nowrap ml-auto max-sm:w-full max-sm:justify-end">
         @if (finalPageHeader.showFinancialYear) {
-          <app-financial-year-switcher />
+          <app-financial-year-switcher [allowAll]="!finalPageHeader.hideAllFinancialYears" />
         }
         @if (showButtons && buttonsAsMenu()) {
           <!-- Several actions: one "New" button that lists them. -->

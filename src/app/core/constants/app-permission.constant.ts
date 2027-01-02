@@ -294,6 +294,7 @@ export const APP_PERMISSION = {
     ALLOCATION_HISTORY_TABLE_VIEW: 'project.allocation-history.view-list',
     TIMELINE: 'project.timeline',
     PROFITABILITY: 'project.profitability',
+    COMPANY_PROFITABILITY: 'project.company-profitability',
   },
   MY_FILES: {
     TABLE_VIEW: 'my-files.view-list',

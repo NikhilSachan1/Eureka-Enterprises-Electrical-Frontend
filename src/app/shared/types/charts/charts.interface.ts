@@ -50,6 +50,14 @@ export interface IBarChartDataset {
 
   barPercentage?: number;
   categoryPercentage?: number;
+
+  /** Line chart only. */
+  tension?: number;
+  fill?: { target: 'origin'; above: string; below: string };
+  pointRadius?: number | number[];
+  pointHoverRadius?: number;
+  pointBackgroundColor?: ChartColor[];
+  pointBorderColor?: ChartColor[];
 }
 
 /**
@@ -62,6 +70,12 @@ export interface IBarChartOptions extends IChartGlobalOptions {
   showYGrid: boolean;
 
   YAxisTicksLimit: number;
+
+  /** Text of a value on the axis, and in the tooltip. */
+  formatTick?: (value: number) => string;
+  formatValue?: (value: number) => string;
+  /** Last line of the tooltip, for the hovered label. */
+  formatFooter?: (index: number) => string;
 }
 
 /**

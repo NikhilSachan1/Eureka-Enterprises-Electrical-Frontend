@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +11,6 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { APP_CONFIG } from '@core/config';
 import { LoggerService } from '@core/services';
 import { ProjectWorkspaceContextService } from '@features/site-management/project-management/services/project-workspace-context.service';
 import { EmptyMessagesComponent } from '@shared/components/empty-messages/empty-messages.component';
@@ -32,16 +30,15 @@ import {
 import { buildProfitabilityView } from '../../utility/profitability-view.util';
 import { ProfitabilityDetailsComponent } from '../profitability-details/profitability-details.component';
 import { ProfitabilityLedgerComponent } from '../profitability-ledger/profitability-ledger.component';
-import { ProfitabilityMoneySplitComponent } from '../profitability-money-split/profitability-money-split.component';
+import { ProfitabilityKpisComponent } from '../profitability-kpis/profitability-kpis.component';
 
 @Component({
   selector: 'app-get-profitability',
   imports: [
-    CurrencyPipe,
     EmptyMessagesComponent,
     ProfitabilityDetailsComponent,
+    ProfitabilityKpisComponent,
     ProfitabilityLedgerComponent,
-    ProfitabilityMoneySplitComponent,
     SectionLoaderComponent,
   ],
   templateUrl: './get-profitability.component.html',
@@ -57,8 +54,6 @@ export class GetProfitabilityComponent {
   private readonly workspaceContext = inject(ProjectWorkspaceContextService);
 
   protected readonly icons = ICONS;
-  protected readonly currency = APP_CONFIG.CURRENCY_CONFIG.DEFAULT;
-  protected readonly locale = APP_CONFIG.NUMBER_FORMATS.LOCALE;
   protected readonly isLoading = signal(false);
   protected readonly report = signal<IProjectProfitabilityReport | null>(null);
   /** What the page shows, worked out from the report. */

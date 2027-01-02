@@ -1,0 +1,131 @@
+<header class="pd-head">
+  <h2 id="dash-profitability-title">
+    <span
+      [class]="ICONS.COMMON.CHART_LINE"
+      aria-hidden="true"
+    ></span>
+    Company profitability
+  </h2>
+  <div class="pd-filters">
+    <app-financial-year-switcher [allowAll]="false" />
+    <app-company-pnl-month-picker
+      [months]="store.months()"
+      [(picked)]="store.pickedMonth"
+    />
+    <a
+      class="pd-link"
+      [routerLink]="pageLink"
+      [queryParams]="store.pickedMonth() ? { month: store.pickedMonth() } : {}"
+    >
+      View details
+    </a>
+  </div>
+</header>
+
+@if (store.isLoading()) {
+  <div class="pd-wait">
+    <app-section-loader message="Loading profitability..." />
+  </div>
+} @else {
+  @if (store.view(); as v) {
+    <app-profitability-kpis [kpis]="v.overview.kpis" />
+
+    <div class="pd-row">
+      <app-company-pnl-chart [charts]="v.overview.charts" />
+
+      <section class="pf-card">
+        <header class="pf-card__head">
+          <div class="pf-card__title">
+            <h2>Project wise</h2>
+            <p>Profit or loss of each project, most profitable first.</p>
+          </div>
+        </header>
+        <ul class="pd-projects">
+          @for (project of projects(); track project.key) {
+            <li [class.pd-project--loss]="project.figures.profit < 0">
+              <div class="pd-project__text">
+                @if (project.projectId && store.canOpenProject) {
+                  <button
+                    type="button"
+                    (click)="store.openProject(project.projectId)"
+                  >
+                    {{ project.label }}
+                  </button>
+                } @else {
+                  <span>{{ project.label }}</span>
+                }
+                <b>{{ project.figures.profit | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+              </div>
+              <div
+                class="pd-bar"
+                aria-hidden="true"
+              >
+                <i [style.width.%]="project.bar / 2"></i>
+              </div>
+              <small>
+                @if (project.projectId) {
+                  Billed {{ project.figures.billed | currency: currency : 'symbol' : '1.2-2' : locale }} · Costs
+                  {{ project.figures.costs | currency: currency : 'symbol' : '1.2-2' : locale }}
+                } @else {
+                  {{ project.hint }}
+                }
+              </small>
+            </li>
+          } @empty {
+            <li class="pd-none">Nothing billed or spent in this period.</li>
+          }
+        </ul>
+        @let total = v.tables.project.total.profit;
+        <p
+          class="pd-projects__total"
+          [class.pd-project--loss]="total < 0"
+        >
+          <span>Total</span>
+          <b>{{ total | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+        </p>
+      </section>
+    </div>
+
+    <section class="pf-card">
+      <header class="pf-card__head">
+        <div class="pf-card__title">
+          <h2>Where the cost goes</h2>
+          <p>All costs of the company, by type.</p>
+        </div>
+        <b class="pd-total">{{ v.overview.costTotal | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+      </header>
+      @if (v.overview.costTotal) {
+        <div
+          class="pd-costs-bar"
+          aria-hidden="true"
+        >
+          @for (head of v.overview.costHeads; track head.label) {
+            @if (head.amount > 0) {
+              <i
+                [attr.data-tone]="head.tone"
+                [style.flex-grow]="head.amount"
+              ></i>
+            }
+          }
+        </div>
+      }
+      <ul class="pd-costs">
+        @for (head of v.overview.costHeads; track head.label) {
+          <li [attr.data-tone]="head.tone">
+            <i
+              [class]="head.icon"
+              aria-hidden="true"
+            ></i>
+            <span>
+              {{ head.label }}
+              <small>{{ head.percent }}%</small>
+            </span>
+            <b>{{ head.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <p class="pd-error">Unable to load profitability. Please refresh the page.</p>
+  }
+}

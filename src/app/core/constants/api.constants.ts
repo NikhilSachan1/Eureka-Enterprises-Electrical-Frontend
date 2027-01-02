@@ -397,6 +397,7 @@ export const API_ROUTES = {
     PROFITABILITY: {
       GET: 'analytics/profitability/detail',
       SUMMARY: 'analytics/profitability/summary',
+      COMPANY: 'analytics/profitability/company',
     },
     COMPANY: {
       LIST: 'companies',

@@ -1,0 +1,32 @@
+<app-page-header [pageHeaderConfig]="pageHeaderConfig">
+  <app-company-pnl-month-picker
+    headerFilter
+    class="cp-month"
+    [months]="store.months()"
+    [(picked)]="store.pickedMonth"
+  />
+</app-page-header>
+
+@if (store.isLoading()) {
+  <app-section-loader message="Loading company profitability..." />
+} @else {
+  @if (store.view(); as v) {
+    <div class="cp">
+      <app-company-pnl-overview [overview]="v.overview" />
+      <app-company-pnl-table
+        [tables]="v.tables"
+        [period]="store.period()"
+        [canOpenProject]="store.canOpenProject"
+        [links]="ledgerLinks"
+        (openProject)="store.openProject($event)"
+        (pickMonth)="store.pickedMonth.set($event)"
+      />
+    </div>
+  } @else {
+    <app-empty-messages
+      [icon]="icons.COMMON.EXCLAMATION_TRIANGLE"
+      title="Unable to load company profitability"
+      description="Something went wrong while fetching data. Please refresh the page."
+    />
+  }
+}

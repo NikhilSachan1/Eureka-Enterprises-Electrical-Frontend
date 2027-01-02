@@ -50,6 +50,8 @@ export const ROUTE_BASE_PATHS = {
     PROJECT: 'project',
     /** Contractor / vendor ledgers, under Project Management (`/project/ledger/…`). */
     LEDGER: 'ledger',
+    /** Profit of the whole company (`/project/company-profitability`). */
+    COMPANY_PROFITABILITY: 'company-profitability',
     DSR: 'dsr',
     DOC: 'doc',
   },

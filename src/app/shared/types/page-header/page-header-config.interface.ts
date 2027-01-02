@@ -13,6 +13,8 @@ export interface IPageHeaderConfig {
   showNotificationBell?: boolean;
   /** Show the app-wide FY picker. Turn on only where the page's data follows the selected FY. */
   showFinancialYear?: boolean;
+  /** Leave "All" out of the FY picker, on a page that always shows one year. */
+  hideAllFinancialYears?: boolean;
   /**
    * With more than one header button, show one "New" button that opens a list of them instead
    * (e.g. Add PO, Generate PO), so a busy filter row stays short.

@@ -1,0 +1,48 @@
+// Colours shared by the profitability pages, and the small two-way switch.
+
+:host {
+  --pf-surface: var(--background-default-color, #fff);
+  --pf-subtle: var(--surface-50, #f8fafc);
+  --pf-border: var(--surface-border, #e2e8f0);
+  --pf-text: var(--text-primary-color, #0f172a);
+  --pf-muted: var(--text-secondary-color, #64748b);
+  --pf-good: #15803d;
+  --pf-bad: #b91c1c;
+}
+
+:host-context(.dark-theme) {
+  --pf-good: #4ade80;
+  --pf-bad: #f87171;
+}
+
+.pf-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 999px;
+  background: var(--pf-subtle);
+
+  button {
+    padding: 0.35rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--pf-muted);
+    background: transparent;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      color: #fff;
+      background: #4338ca;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #4338ca;
+      outline-offset: 2px;
+    }
+  }
+}
