@@ -59,7 +59,8 @@ export const TDS_ENTRY_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] =
     {
       field: 'depositStatusLabel',
       header: 'Deposit',
-      bodyTemplate: EDataType.STATUS,
+      bodyTemplate: EDataType.TEXT,
+      customTemplateKey: 'tdsDeposit',
       showSort: false,
     },
     {

@@ -339,8 +339,6 @@ export const ROUTES = {
   LEDGER: {
     CONTRACTOR: `contractor`,
     VENDOR: `vendor`,
-    /** TDS ledger, with its contractor / vendor tabs (CONTRACTOR / VENDOR) under it. */
-    TDS: `tds`,
     /** Ledger tabs, under contractor / vendor. */
     INVOICES: `invoices`,
     STATEMENT: `statement`,

@@ -15,6 +15,9 @@ export interface ITdsEntry
   verificationStatusLabel: string;
   /** Purchase: Challan pending / Deposited. Sale: Deposited by client. */
   depositStatusLabel: string;
+  /** Date and UTR of the challan the entry was deposited with; null until deposited. */
+  challanDate: string | null;
+  challanUtr: string | null;
   verifyFileKeys: string[];
   docWorkspaceContext: IDocWorkspaceContextView;
   documentReferenceHierarchy: IDocReferenceHierarchyNode | null;

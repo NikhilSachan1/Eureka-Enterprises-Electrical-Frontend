@@ -266,8 +266,6 @@ export const APP_PERMISSION = {
     VENDOR_VIEW: 'ledger.vendor.view',
     CONTRACTOR_EXPORT: 'ledger.contractor.export',
     VENDOR_EXPORT: 'ledger.vendor.export',
-    TDS_CONTRACTOR_VIEW: 'ledger.tds.contractor.view',
-    TDS_VENDOR_VIEW: 'ledger.tds.vendor.view',
   },
   USER_DELEGATION: {
     TABLE_VIEW: 'user-delegation.view-list',

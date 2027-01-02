@@ -532,8 +532,6 @@ export const API_ROUTES = {
           VENDOR_INTERACTIVE: 'site-invoices/ledger/vendor/interactive',
           CONTRACTOR_STATEMENT: 'site-invoices/ledger/contractor/statement',
           VENDOR_STATEMENT: 'site-invoices/ledger/vendor/statement',
-          CONTRACTOR_TDS: 'site-invoices/ledger/contractor/tds',
-          VENDOR_TDS: 'site-invoices/ledger/vendor/tds',
           CONTRACTOR_STATEMENT_PDF:
             'site-invoices/ledger/contractor/statement/pdf',
           VENDOR_STATEMENT_PDF: 'site-invoices/ledger/vendor/statement/pdf',

@@ -19,6 +19,22 @@
   <app-doc-amount [segments]="docTdsAmountSegments(row)" />
 </ng-template>
 
+<!-- Deposit status, with the challan's date and UTR once deposited. -->
+<ng-template
+  #tdsDeposit
+  let-row
+>
+  <div class="flex flex-col items-start gap-1">
+    <app-status-tag [value]="row.depositStatusLabel" />
+    @if (row.challanDate) {
+      <span class="text-xs whitespace-nowrap">{{ row.challanDate | date: challanDateFormat }}</span>
+    }
+    @if (row.challanUtr) {
+      <span class="text-content-secondary text-xs">UTR {{ row.challanUtr }}</span>
+    }
+  </div>
+</ng-template>
+
 <app-search-filter
   [searchFilterConfig]="listFilterConfig()"
   [prefillValues]="listFilterPrefill()"
@@ -46,6 +62,7 @@
     docWorkspaceContext: docWorkspaceContext,
     tdsDocumentReference: tdsDocumentReference,
     tdsAmountBreakdown: tdsAmountBreakdown,
+    tdsDeposit: tdsDeposit,
   }"
   (filterData)="onTableStateChange($event)"
   (rowActionClick)="handleTdsEntryTableActionClick($any($event), false)"

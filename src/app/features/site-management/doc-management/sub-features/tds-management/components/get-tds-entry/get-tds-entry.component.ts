@@ -25,12 +25,16 @@ import {
   ITableActionClickEvent,
 } from '@shared/types';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
+import { DatePipe } from '@angular/common';
+import { APP_CONFIG } from '@core/config';
+import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
   createTdsEntryTableEnhancedConfig,
   getTdsActionConfig,
   getTdsIsVerifiedFilterFieldConfig,
   getTdsChallanFilterFieldConfig,
+  TDS_QUARTER_FILTER_FIELD_CONFIG,
 } from '../../config';
 import {
   ITdsEntryGetBaseResponseDto,
@@ -89,6 +93,8 @@ import { buildTdsEntryRecordDetail } from '../../utils/tds-entry-record-detail.u
     DocReferenceComponent,
     DocWorkspaceContextComponent,
     DocAmountComponent,
+    StatusTagComponent,
+    DatePipe,
   ],
   templateUrl: './get-tds-entry.component.html',
 })
@@ -116,6 +122,8 @@ export class GetTdsEntryComponent implements OnInit {
       | EDocContext
       | undefined) ?? null;
 
+  protected readonly challanDateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
+
   protected readonly isVerifiedFilterFieldConfig: IInputFieldsConfig =
     getTdsIsVerifiedFilterFieldConfig(this.docContext);
   protected readonly isSalesSide = this.docContext === EDocContext.SALES;
@@ -139,9 +147,17 @@ export class GetTdsEntryComponent implements OnInit {
         )
   );
 
-  /** Search box, then verification and (vendor side) challan in the Filters panel. */
+  protected readonly selectedQuarter = signal<string | undefined>(
+    this.headerParams.read(
+      'tdsQuarter',
+      selectOptionValues(TDS_QUARTER_FILTER_FIELD_CONFIG)
+    )
+  );
+
+  /** Search box, then quarter, verification and (vendor side) challan in the Filters panel. */
   protected readonly listFilterConfig = computed(() =>
     buildDocListSearchFilterConfig('Search by Invoice Number', [
+      TDS_QUARTER_FILTER_FIELD_CONFIG,
       this.isVerifiedFilterFieldConfig,
       ...(this.isSalesSide ? [] : [this.challanFilterFieldConfig]),
     ])
@@ -153,6 +169,7 @@ export class GetTdsEntryComponent implements OnInit {
       ...(this.searchTerm()
         ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
         : {}),
+      quarter: this.selectedQuarter(),
       verificationStatus: this.selectedIsVerified(),
       challanStatus: this.selectedChallanStatus(),
     })
@@ -240,6 +257,9 @@ export class GetTdsEntryComponent implements OnInit {
       ...base,
       ...(this.docContext ? { partyType: this.docContext } : {}),
       ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
+      ...(this.selectedQuarter()
+        ? { quarter: this.selectedQuarter() as ITdsEntryGetFormDto['quarter'] }
+        : {}),
       ...(this.selectedIsVerified()
         ? {
             verificationStatus:
@@ -258,6 +278,13 @@ export class GetTdsEntryComponent implements OnInit {
   /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
+    this.selectedQuarter.set(
+      readDocListFilter(
+        values,
+        'quarter',
+        selectOptionValues(TDS_QUARTER_FILTER_FIELD_CONFIG)
+      )
+    );
     this.selectedIsVerified.set(
       readDocListFilter(
         values,
@@ -275,6 +302,7 @@ export class GetTdsEntryComponent implements OnInit {
           )
     );
     this.headerParams.write({
+      tdsQuarter: this.selectedQuarter(),
       tdsVerified: this.selectedIsVerified(),
       tdsChallan: this.selectedChallanStatus(),
     });
@@ -298,6 +326,8 @@ export class GetTdsEntryComponent implements OnInit {
         ),
         verificationStatusLabel: getVerificationLabel(record.isVerified),
         depositStatusLabel: getTdsDepositLabel(record),
+        challanDate: record.tdsPayment?.paymentDate ?? null,
+        challanUtr: record.tdsPayment?.utrNumber ?? null,
         verifyFileKeys: record.verifyFileKey ? [record.verifyFileKey] : [],
         docWorkspaceContext: {
           companyName: record.site.company.name,

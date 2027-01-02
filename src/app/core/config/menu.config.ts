@@ -426,15 +426,6 @@ export const appMenu: ApplicationMenu = {
                   routerLink: ROUTES.LEDGER.VENDOR,
                   permission: [APP_PERMISSION.LEDGER.VENDOR_VIEW],
                 },
-                {
-                  label: 'TDS Ledger',
-                  icon: ICONS.PAYMENT.TAX,
-                  routerLink: ROUTES.LEDGER.TDS,
-                  permission: [
-                    APP_PERMISSION.LEDGER.TDS_CONTRACTOR_VIEW,
-                    APP_PERMISSION.LEDGER.TDS_VENDOR_VIEW,
-                  ],
-                },
               ],
             },
           ],
