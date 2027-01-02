@@ -1,4 +1,4 @@
-import { ParamMap } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, UrlTree } from '@angular/router';
 import { APP_CONFIG } from '@core/config';
 import {
   ECalendarView,
@@ -311,4 +311,42 @@ export function serializeTablePaginationQueryParams(
     [TABLE_PAGE_SIZE_QUERY_KEY]:
       rows > 0 && rows !== defaultRows ? String(rows) : null,
   };
+}
+
+/**
+ * Puts `params` in the page's URL (null removes a key) and keeps the rest. Changes made right
+ * after each other (a filter, then the table's page) build on the navigation still running
+ * instead of cancelling it. Does nothing once the user is leaving for another page.
+ */
+export function mergeUrlQueryParams(
+  router: Router,
+  relativeTo: ActivatedRoute,
+  params: Record<string, QueryParamValue>
+): void {
+  const current = router.parseUrl(router.url);
+  const navigation = router.getCurrentNavigation();
+  const pending = navigation?.finalUrl ?? navigation?.extractedUrl ?? current;
+  const pathOf = (tree: UrlTree): string =>
+    router.serializeUrl(tree).split(/[?#]/)[0];
+
+  if (
+    pathOf(pending) !== pathOf(current) ||
+    areSearchFilterQueryParamsUnchanged(pending.queryParamMap, params)
+  ) {
+    return;
+  }
+
+  const removed = Object.keys(current.queryParams).filter(
+    key => !(key in pending.queryParams)
+  );
+  void router.navigate([], {
+    relativeTo,
+    queryParams: {
+      ...Object.fromEntries(removed.map(key => [key, null])),
+      ...pending.queryParams,
+      ...params,
+    },
+    queryParamsHandling: 'merge',
+    replaceUrl: true,
+  });
 }

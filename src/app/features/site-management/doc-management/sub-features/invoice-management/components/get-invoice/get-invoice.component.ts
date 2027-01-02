@@ -12,7 +12,6 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { readDocTabSearch } from '@shared/constants';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
@@ -26,9 +25,6 @@ import {
 } from '@shared/services';
 import {
   EButtonActionType,
-  EDataType,
-  IDataViewDetails,
-  IDataViewDetailsWithEntity,
   IEnhancedTable,
   IPageHeaderConfig,
   ITableActionClickEvent,
@@ -53,7 +49,6 @@ import { SearchFilterComponent } from '@shared/components/search-filter/search-f
 import {
   buildDocListSearchFilterConfig,
   DOC_APPROVAL_FILTER_FIELD_CONFIG,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
@@ -75,6 +70,7 @@ import {
   buildInvoiceBookedPaidSegments,
   buildInvoiceTaxGstAmountSegments,
 } from '../../utils/invoice-table-row.util';
+import { buildInvoiceRecordDetail } from '../../utils/invoice-record-detail.util';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { formatDocParties } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
@@ -127,11 +123,6 @@ export class GetInvoiceComponent implements OnInit {
     [DOC_APPROVAL_FILTER_FIELD_CONFIG]
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** Opened from a document chain link: that document in the search box. */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> =>
-      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
-  );
   protected readonly isSalesContext = computed(
     () => this.docRouteContext() === EDocContext.SALES
   );
@@ -140,6 +131,7 @@ export class GetInvoiceComponent implements OnInit {
     (): IPageHeaderConfig => this.getPageHeaderConfig()
   );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -159,11 +151,6 @@ export class GetInvoiceComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const tabSearch = readDocTabSearch(this.route.snapshot.queryParamMap);
-    if (tabSearch) {
-      this.searchTerm.set(tabSearch);
-    }
-
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;
@@ -257,7 +244,7 @@ export class GetInvoiceComponent implements OnInit {
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.approvalFilter.apply(values);
-    this.loadInvoiceList();
+    this.dataTable()?.loadFirstPage();
   }
 
   private mapTableData(response: IInvoiceGetBaseResponseDto[]): IInvoice[] {
@@ -353,7 +340,7 @@ export class GetInvoiceComponent implements OnInit {
 
     const showRecordSummary = actionType !== EButtonActionType.EDIT;
     const recordDetail = showRecordSummary
-      ? this.prepareInvoiceRecordDetail(selectedFirstRow)
+      ? buildInvoiceRecordDetail(selectedFirstRow)
       : null;
     const detailTpl = this.invoiceDialogAmountsTpl();
 
@@ -374,70 +361,6 @@ export class GetInvoiceComponent implements OnInit {
       showRecordSummary,
       dynamicComponentInputs
     );
-  }
-
-  protected docInvoiceDialogAmountSegments(value: {
-    invoiceNumber: string | null;
-    taxableAmount: string;
-    tdsAmount: string;
-    tdsPercentage: string | number;
-    gstAmount: string;
-    gstPercentage: string | number;
-    totalAmount: string;
-    isGstHold?: boolean | null;
-    gstStatus?: IInvoiceGetBaseResponseDto['gstStatus'];
-    isSales?: boolean;
-  }): IDocAmountSegment[] {
-    return buildInvoiceTaxGstAmountSegments(value);
-  }
-
-  private prepareInvoiceRecordDetail(
-    selectedRow: IInvoiceGetBaseResponseDto
-  ): IDataViewDetailsWithEntity {
-    const entryData: IDataViewDetails['entryData'] = [
-      {
-        label: 'Invoice Date',
-        value: selectedRow.invoiceDate,
-        type: EDataType.DATE,
-        format: APP_CONFIG.DATE_FORMATS.DEFAULT,
-      },
-      {
-        label: 'Invoice amounts',
-        value: {
-          invoiceNumber: selectedRow.invoiceNumber,
-          taxableAmount: selectedRow.taxableAmount,
-          tdsAmount: selectedRow.tdsAmount,
-          tdsPercentage: selectedRow.tdsPercentage,
-          gstAmount: selectedRow.gstAmount,
-          gstPercentage: selectedRow.gstPercentage,
-          isGstHold: selectedRow.isGstHold,
-          gstStatus: selectedRow.gstStatus,
-          isSales: selectedRow.partyType === EDocContext.SALES,
-          totalAmount: selectedRow.totalAmount,
-        },
-        customTemplateKey: 'invoiceDialogAmounts',
-      },
-      {
-        label: 'Attachment(s)',
-        value: selectedRow.fileKey ? [selectedRow.fileKey] : [],
-        type: EDataType.ATTACHMENTS,
-      },
-    ];
-    return {
-      details: [
-        {
-          status: {
-            entryType: selectedRow.partyType,
-            approvalStatus: selectedRow.approvalStatus,
-          },
-          entryData,
-        },
-      ],
-      entity: {
-        name: formatDocParties(selectedRow.contractor, selectedRow.vendor),
-        subtitle: selectedRow.invoiceNumber ?? 'No Invoice',
-      },
-    };
   }
 
   private showInvoiceDetailsDrawer(rowData: IInvoiceGetBaseResponseDto): void {

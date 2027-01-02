@@ -6,13 +6,54 @@ import { EDocContext } from '@features/site-management/doc-management/types/doc.
 import type {
   IPoBreakdownInvoiceGst,
   IPoBreakdownInvoiceTds,
+  IPoBreakdownPendingLoss,
 } from '@features/site-management/project-management/types/po-breakdown.interface';
-import { EPrimeNGSeverity } from '@shared/types';
+import { EPrimeNGSeverity, IOptionDropdown } from '@shared/types';
 import { EBillStage, EBillStageGroup } from './bill.enum';
 
-/** One row of the bills list: a JMC with its PO, report, invoice and payments, or a PO with no JMC yet. */
+/** Title and text of the full-page loader. */
+export interface IBillLoader {
+  title: string;
+  message: string;
+}
+
+export interface IBillAdvanceMoney {
+  /** Paid / received and not used yet: what can be settled now. */
+  settleable: number;
+  /** Still to be paid / received. */
+  toMove: number;
+  /** Refunded, lost (vendor) or retained (contractor). */
+  recovered: number;
+  /** What can still be refunded or written off: `settleable` less a loss waiting for approval. */
+  closable: number;
+}
+
+/** What an advance row needs for its money cell and its next step. */
+export interface IBillAdvance extends IBillAdvanceMoney {
+  id: string;
+  advanceNumber: string | null;
+  amount: number;
+  paidAmount: number;
+  settledAmount: number;
+  pendingLoss: IPoBreakdownPendingLoss | null;
+  /** Approved with something left to settle. */
+  isOpen: boolean;
+  /** Vendor: its payment is booked and waits for the bank transfer. */
+  isBooked: boolean;
+  /** The same PO's invoices; the ones that cannot be settled are disabled with the reason. */
+  invoiceOptions: IOptionDropdown[];
+  hasInvoiceToSettle: boolean;
+  /** Invoice pending: the JMC whose invoice is next (null: none is ready). */
+  invoiceJmcId: string | null;
+  amountSegments: IDocAmountSegment[];
+}
+
+/**
+ * One row of the bills list: a JMC with its PO, report, invoice and payments, a PO with no JMC
+ * yet, or an advance of the PO.
+ */
 export interface IBillRow extends Record<string, unknown> {
-  /** JMC id; the PO id for a PO with no JMC. */
+  /** JMC id; the PO id for a PO with no JMC; the advance id for an advance. */
   id: string;
   side: EDocContext;
   poId: string;
@@ -46,6 +87,12 @@ export interface IBillRow extends Record<string, unknown> {
   tds: IPoBreakdownInvoiceTds | null;
   /** The report is missing (no report and no "No report" marker): its add button shows. */
   canAddReport: boolean;
+  /** Set on an advance row only. */
+  advance: IBillAdvance | null;
+  /** Invoice row: the PO's advances that can be settled against it now. */
+  settleAdvanceIds: string[];
+  /** Invoice row: advance of its PO to settle before any payment (0: none). */
+  advanceToSettleFirst: number;
   stage: EBillStage;
   stageGroup: EBillStageGroup;
   stageLabel: string;

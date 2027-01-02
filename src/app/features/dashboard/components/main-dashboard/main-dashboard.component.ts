@@ -88,7 +88,7 @@ export class MainDashboardComponent {
     );
   protected readonly canViewProfitability =
     this.appPermissionService.hasPermission(
-      APP_PERMISSION.PROJECT.COMPANY_PROFITABILITY
+      APP_PERMISSION.COMPANY_PROFITABILITY.VIEW
     );
   protected readonly canViewPetroCardWallet =
     this.appPermissionService.hasPermission(

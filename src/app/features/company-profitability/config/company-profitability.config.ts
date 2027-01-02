@@ -24,8 +24,7 @@ export const PROJECT_PROFITABILITY_ROUTE = [
 /** This page; takes an optional `month` (YYYY-MM) as a query param. */
 export const COMPANY_PROFITABILITY_ROUTE = [
   '/',
-  ROUTE_BASE_PATHS.SITE.BASE,
-  ROUTE_BASE_PATHS.SITE.COMPANY_PROFITABILITY,
+  ROUTE_BASE_PATHS.COMPANY_PROFITABILITY,
 ];
 
 /** The ledgers with every bill, for the same financial year. */

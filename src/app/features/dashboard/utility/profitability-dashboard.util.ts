@@ -1,4 +1,4 @@
-import { ICompanyPnlTable } from '@features/site-management/company-profitability/types/company-profitability.interface';
+import { ICompanyPnlTable } from '@features/company-profitability/types/company-profitability.interface';
 import { IProfitabilityDashboardProject } from '../types/profitability-dashboard.interface';
 
 /** Projects with bars to compare them: the biggest profit or loss fills its half. */

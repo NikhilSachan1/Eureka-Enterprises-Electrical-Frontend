@@ -9,8 +9,8 @@ import {
 } from '@shared/types';
 import { IRecordAdvanceReceiptUIFormDto } from '../../types/advance-payment.interface';
 
-const RECORD_ADVANCE_RECEIPT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IRecordAdvanceReceiptUIFormDto> =
-  {
+const getReceiptFieldsConfig =
+  (): IFormInputFieldsConfig<IRecordAdvanceReceiptUIFormDto> => ({
     transferDate: {
       fieldType: EDataType.DATE,
       id: 'transferDate',
@@ -75,9 +75,10 @@ const RECORD_ADVANCE_RECEIPT_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<IRecordA
       fieldName: 'remarks',
       label: 'Remarks',
     },
-  };
+  });
 
-export const RECORD_ADVANCE_RECEIPT_FORM_CONFIG: IFormConfig<IRecordAdvanceReceiptUIFormDto> =
-  {
-    fields: RECORD_ADVANCE_RECEIPT_FORM_FIELDS_CONFIG,
-  };
+/** Built on open, so the latest allowed date is today and not the day the app was loaded. */
+export const getRecordAdvanceReceiptFormConfig =
+  (): IFormConfig<IRecordAdvanceReceiptUIFormDto> => ({
+    fields: getReceiptFieldsConfig(),
+  });

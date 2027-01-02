@@ -8,6 +8,7 @@ import {
   OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { LoggerService } from '@core/services';
 import {
@@ -43,10 +44,6 @@ import {
 } from '../../types/tds.dto';
 import { ITdsEntry } from '../../types/tds.interface';
 import { ActivatedRoute } from '@angular/router';
-import {
-  injectHeaderFilterQueryParams,
-  selectOptionValues,
-} from '@features/site-management/doc-management/shared/utils/header-filter-query-params.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { TdsService } from '../../services/tds.service';
@@ -54,11 +51,11 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
 import {
   buildDocListSearchFilterConfig,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import {
   readDocListFilter,
+  selectOptionValues,
   readDocListSearch,
 } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { DocAmountComponent } from '@features/site-management/doc-management/shared/components/doc-amount/doc-amount.component';
@@ -127,32 +124,15 @@ export class GetTdsEntryComponent implements OnInit {
   protected readonly isVerifiedFilterFieldConfig: IInputFieldsConfig =
     getTdsIsVerifiedFilterFieldConfig(this.docContext);
   protected readonly isSalesSide = this.docContext === EDocContext.SALES;
-  /** Page-header filters live in the URL, so refresh / shared links keep them. */
-  private readonly headerParams = injectHeaderFilterQueryParams();
-  protected readonly selectedIsVerified = signal<string | undefined>(
-    this.headerParams.read(
-      'tdsVerified',
-      selectOptionValues(this.isVerifiedFilterFieldConfig)
-    )
-  );
+  protected readonly selectedIsVerified = signal<string | undefined>(undefined);
   protected readonly challanFilterFieldConfig: IInputFieldsConfig =
     getTdsChallanFilterFieldConfig(this.docContext);
   /** Contractor TDS has no challan, so the challan filter is ignored on that side. */
   protected readonly selectedChallanStatus = signal<string | undefined>(
-    this.isSalesSide
-      ? undefined
-      : this.headerParams.read(
-          'tdsChallan',
-          selectOptionValues(this.challanFilterFieldConfig)
-        )
+    undefined
   );
 
-  protected readonly selectedQuarter = signal<string | undefined>(
-    this.headerParams.read(
-      'tdsQuarter',
-      selectOptionValues(TDS_QUARTER_FILTER_FIELD_CONFIG)
-    )
-  );
+  protected readonly selectedQuarter = signal<string | undefined>(undefined);
 
   /** Search box, then quarter, verification and (vendor side) challan in the Filters panel. */
   protected readonly listFilterConfig = computed(() =>
@@ -163,18 +143,8 @@ export class GetTdsEntryComponent implements OnInit {
     ])
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** The bar opens with the filters restored from the URL (read once, when it starts). */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> => ({
-      ...(this.searchTerm()
-        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
-        : {}),
-      quarter: this.selectedQuarter(),
-      verificationStatus: this.selectedIsVerified(),
-      challanStatus: this.selectedChallanStatus(),
-    })
-  );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -275,7 +245,7 @@ export class GetTdsEntryComponent implements OnInit {
     };
   }
 
-  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  /** Search & filter bar applied, reset (no values) or restored from the URL. */
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.selectedQuarter.set(
@@ -301,12 +271,7 @@ export class GetTdsEntryComponent implements OnInit {
             selectOptionValues(this.challanFilterFieldConfig)
           )
     );
-    this.headerParams.write({
-      tdsQuarter: this.selectedQuarter(),
-      tdsVerified: this.selectedIsVerified(),
-      tdsChallan: this.selectedChallanStatus(),
-    });
-    this.loadTdsEntryList();
+    this.dataTable()?.loadFirstPage();
   }
 
   private mapTableData(response: ITdsEntryGetBaseResponseDto[]): ITdsEntry[] {

@@ -8,6 +8,7 @@ import {
   input,
   OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -34,12 +35,14 @@ import {
   IAdvancePaymentDropdownRecordDto,
 } from '@features/site-management/doc-management/sub-features/advance-payment-management/types/advance-payment.dto';
 import { parseAdvancePaymentAmount } from '@features/site-management/doc-management/sub-features/advance-payment-management/utils/advance-payment-table-row.util';
+import { selectPresetOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { SETTLE_ADVANCE_INVOICE_FORM_CONFIG } from '../../config/form/settle-advance-invoice.config';
 import { InvoiceService } from '../../services/invoice.service';
 import {
   IInvoiceGetBaseResponseDto,
   ISettleAdvanceInvoiceFormDto,
   ISettleAdvanceInvoiceResponseDto,
+  ISettleAdvanceInvoiceUIFormDto,
 } from '../../types/invoice.dto';
 
 @Component({
@@ -53,7 +56,7 @@ import {
   templateUrl: './settle-advance-invoice.component.html',
 })
 export class SettleAdvanceInvoiceComponent
-  extends FormBase<ISettleAdvanceInvoiceFormDto>
+  extends FormBase<ISettleAdvanceInvoiceUIFormDto>
   implements OnInit, IDialogActionHandler
 {
   private readonly invoiceService = inject(InvoiceService);
@@ -63,11 +66,17 @@ export class SettleAdvanceInvoiceComponent
   );
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
+  /** The invoice being settled; empty when opened from an advance (see `invoiceOptions`). */
   protected readonly selectedRecord =
-    input.required<IInvoiceGetBaseResponseDto[]>();
+    input.required<Pick<IInvoiceGetBaseResponseDto, 'id'>[]>();
   protected readonly onSuccess = input.required<() => void>();
 
-  private trackedSettleInputs?: ITrackedFields<ISettleAdvanceInvoiceFormDto>;
+  /** Opened from an advance: the invoices of its PO to pick from. */
+  protected readonly invoiceOptions = input<IOptionDropdown[]>([]);
+  /** Picks this advance once the invoice's advances load. */
+  protected readonly presetAdvanceId = input<string>();
+
+  private trackedSettleInputs?: ITrackedFields<ISettleAdvanceInvoiceUIFormDto>;
   private advanceOptions: IOptionDropdown<
     IAdvancePaymentDropdownRecordDto['meta']
   >[] = [];
@@ -76,17 +85,34 @@ export class SettleAdvanceInvoiceComponent
     IAdvancePaymentDropdownRecordDto['meta'] | null
   >(null);
 
+  /** Opened from an advance, its own field shows only when the invoice cannot take it (with the reason). */
+  protected readonly showAdvanceField = signal(true);
+
   constructor() {
     super();
     effect(() => {
       this.trackedSettleInputs?.advanceNumber?.();
       this.updateSelectedAdvanceMeta();
     });
+    // The invoice decides which advances fit and how much of them it can take.
+    effect(() => {
+      const invoiceId = this.trackedSettleInputs?.invoiceNumber?.();
+      untracked(() =>
+        this.loadAdvanceOptions(
+          typeof invoiceId === 'string' && invoiceId ? invoiceId : null
+        )
+      );
+    });
   }
 
   ngOnInit(): void {
-    const record = this.selectedRecord()?.[0];
-    if (!record) {
+    const invoices = this.invoiceOptions();
+    this.showAdvanceField.set(!invoices.length);
+    const eligible = invoices.filter(option => !option.disabled);
+    const invoiceId =
+      this.selectedRecord()[0]?.id ??
+      (eligible.length === 1 ? eligible[0].value : null);
+    if (!invoiceId && !invoices.length) {
       this.notificationService.error(
         FORM_VALIDATION_MESSAGES.SOMETHING_WENT_WRONG
       );
@@ -96,21 +122,28 @@ export class SettleAdvanceInvoiceComponent
       return;
     }
 
-    this.form = this.formService.createForm<ISettleAdvanceInvoiceFormDto>(
+    this.form = this.formService.createForm<ISettleAdvanceInvoiceUIFormDto>(
       SETTLE_ADVANCE_INVOICE_FORM_CONFIG,
       {
         destroyRef: this.destroyRef,
+        defaultValues: { invoiceNumber: invoiceId },
       }
     );
+    const invoiceField = this.form.fieldConfigs.invoiceNumber;
+    this.form.fieldConfigs.invoiceNumber = {
+      ...invoiceField,
+      selectConfig: {
+        ...invoiceField.selectConfig,
+        optionsDropdown: invoices,
+      },
+    } as IInputFieldsConfig;
 
     this.trackedSettleInputs =
-      this.formService.trackMultipleFieldChanges<ISettleAdvanceInvoiceFormDto>(
+      this.formService.trackMultipleFieldChanges<ISettleAdvanceInvoiceUIFormDto>(
         this.form.formGroup,
-        ['advanceNumber'],
+        ['invoiceNumber', 'advanceNumber'],
         this.destroyRef
       );
-
-    this.loadAdvanceOptions(record.id);
   }
 
   protected advanceSummaryRows(
@@ -146,7 +179,17 @@ export class SettleAdvanceInvoiceComponent
     ];
   }
 
-  private loadAdvanceOptions(invoiceId: string): void {
+  private loadAdvanceOptions(invoiceId: string | null): void {
+    if (!this.form) {
+      return;
+    }
+    // Another invoice has another limit: start again from its own advances.
+    this.advanceOptions = [];
+    this.form.formGroup.patchValue({ advanceNumber: null, amount: null });
+    if (!invoiceId) {
+      this.applyAdvanceOptions([], false);
+      return;
+    }
     this.applyAdvanceOptions([], true);
 
     this.advancePaymentService
@@ -154,8 +197,18 @@ export class SettleAdvanceInvoiceComponent
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: IAdvancePaymentDropdownGetResponseDto) => {
+          // Ignore a late reply after another invoice was picked.
+          if (this.form.getFieldData('invoiceNumber') !== invoiceId) {
+            return;
+          }
           this.advanceOptions = this.mapAdvanceRecordToOption(response.records);
           this.applyAdvanceOptions(this.advanceOptions, false);
+          const picked = selectPresetOption(
+            this.form.formGroup.get('advanceNumber'),
+            this.advanceOptions,
+            this.presetAdvanceId()
+          );
+          this.showAdvanceField.set(!this.invoiceOptions().length || !picked);
           this.updateSelectedAdvanceMeta();
         },
         error: error => {
@@ -257,14 +310,18 @@ export class SettleAdvanceInvoiceComponent
   }
 
   protected override handleSubmit(): void {
-    const invoiceId = this.selectedRecord()[0]?.id;
+    const {
+      invoiceNumber: invoiceId,
+      advanceNumber,
+      amount,
+    } = this.form.getData();
     if (!invoiceId) {
       this.notificationService.error(
         FORM_VALIDATION_MESSAGES.SOMETHING_WENT_WRONG
       );
       return;
     }
-    this.executeSettleAction(invoiceId, this.form.getData());
+    this.executeSettleAction(invoiceId, { advanceNumber, amount });
   }
 
   private executeSettleAction(

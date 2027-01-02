@@ -8,6 +8,8 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { pickCreatedOption } from '@features/site-management/doc-management/shared/utils/preset-option.util';
+import { buildAddPoCreateSpec } from '@features/site-management/doc-management/sub-features/po-management/config/form/add-po-create.config';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, of, switchMap } from 'rxjs';
@@ -76,6 +78,8 @@ export class AddAdvancePaymentComponent
   protected readonly docContext = input.required<EDocContext>();
   protected readonly projectName = input<string>();
 
+  private createdPoNumber: string | null = null;
+
   constructor() {
     super();
     effect(() => {
@@ -85,6 +89,7 @@ export class AddAdvancePaymentComponent
       ) {
         const siteId = this.trackedAdvancePaymentInputs.projectName();
         if (siteId && typeof siteId === 'string') {
+          this.applyPoCreateSpec(siteId);
           this.loadPoOptions(siteId);
           return;
         }
@@ -125,6 +130,47 @@ export class AddAdvancePaymentComponent
     return buildAdvancePaymentPoSummaryRows(meta);
   }
 
+  /** "Add …" under the dropdown: opens in a drawer and is picked here once saved. */
+  private applyPoCreateSpec(siteId: string): void {
+    this.form.fieldConfigs.poNumber = {
+      ...this.form.fieldConfigs.poNumber,
+      allowCreate: buildAddPoCreateSpec({
+        docContext: this.docContext(),
+        projectName: siteId,
+        onPoCreated: poNumber => this.onPoCreated(siteId, poNumber),
+      }),
+    } as IInputFieldsConfig;
+  }
+
+  private onPoCreated(siteId: string, poNumber: string): void {
+    // The dialog may have been closed while the drawer was open.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    this.createdPoNumber = poNumber;
+    this.loadPoOptions(siteId);
+  }
+
+  private pickCreatedPo(
+    options: IOptionDropdown<IPoDropdownRecordDto['meta']>[]
+  ): void {
+    const poNumber = this.createdPoNumber;
+    this.createdPoNumber = null;
+    if (!poNumber) {
+      return;
+    }
+
+    const message = pickCreatedOption(
+      this.form.formGroup.get('poNumber'),
+      options,
+      options.find(option => option.data?.poNumber === poNumber)?.value ?? ''
+    );
+    if (message) {
+      this.notificationService.warning(message);
+    }
+  }
+
   private loadPoOptions(siteId: string): void {
     this.poOptions = [];
     this.selectedPoMeta.set(null);
@@ -141,6 +187,7 @@ export class AddAdvancePaymentComponent
           const opts = this.mapPoRecordToOption(response.records);
           this.poOptions = opts;
           this.applyPoOptions(opts, false);
+          this.pickCreatedPo(opts);
           this.updateSelectedPoMeta();
         },
         error: error => {

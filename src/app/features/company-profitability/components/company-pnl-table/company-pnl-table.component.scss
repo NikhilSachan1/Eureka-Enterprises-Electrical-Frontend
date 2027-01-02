@@ -1,7 +1,7 @@
 // One table for both groupings: a row per project or month, total at the bottom.
 
-@use "../../../project-profitability/styles/profitability-page";
-@use "../../../project-profitability/styles/profitability-card";
+@use "../../../site-management/project-profitability/styles/profitability-page";
+@use "../../../site-management/project-profitability/styles/profitability-card";
 
 :host {
   display: block;

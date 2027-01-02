@@ -115,6 +115,12 @@ export interface IPoBreakdownInvoice {
   gstReceipts: IPoBreakdownBankTransfer[];
 }
 
+/** Advance money booked as loss (vendor) / retained (contractor), waiting for approval. */
+export interface IPoBreakdownPendingLoss {
+  id: string;
+  amount: number;
+}
+
 export interface IPoBreakdownAdvance {
   id: string;
   advanceNumber: string | null;
@@ -128,6 +134,7 @@ export interface IPoBreakdownAdvance {
   paidAmount: number;
   lastPaidAt: string | null;
   utrNumber: string | null;
+  pendingLoss: IPoBreakdownPendingLoss | null;
 }
 
 export interface IPoBreakdownReport {

@@ -114,12 +114,17 @@ export class DocReferenceHierarchy {
    */
   static forBill(context: {
     poNumber?: string | null;
+    advanceNumber?: string | null;
     jmcNumber?: string | null;
     reportNumber?: string | null;
     invoiceNumber?: string | null;
   }): IDocReferenceHierarchyNode | null {
     return DocReferenceHierarchy.link([
       { kind: EDocReferenceHierarchyKind.Po, value: context.poNumber },
+      {
+        kind: EDocReferenceHierarchyKind.Advance,
+        value: context.advanceNumber,
+      },
       { kind: EDocReferenceHierarchyKind.Jmc, value: context.jmcNumber },
       { kind: EDocReferenceHierarchyKind.Report, value: context.reportNumber },
       {

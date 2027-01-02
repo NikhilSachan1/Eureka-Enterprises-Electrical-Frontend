@@ -98,7 +98,7 @@ import {
 } from '@shared/config';
 import {
   StatusUtil,
-  areSearchFilterQueryParamsUnchanged,
+  mergeUrlQueryParams,
   isDataTableColumnFrozen,
   isDataTableColumnRightAligned,
   isDataTableScrollable,
@@ -953,6 +953,18 @@ export class DataTableComponent {
       return;
     }
 
+    this.loadFirstPage();
+  }
+
+  /**
+   * Loads the list again from its first page, for a filter the page keeps itself (not in the
+   * table). Does nothing before the first load, which reads that filter anyway.
+   */
+  loadFirstPage(): void {
+    if (!this.initialLazyLoadEmitted) {
+      return;
+    }
+
     const table = this.dt();
     this.onLazyLoad({
       first: 0,
@@ -1065,18 +1077,11 @@ export class DataTableComponent {
       rows,
       this.tableConfig().displayRows
     );
-    const current = this.router.parseUrl(this.router.url).queryParamMap;
-
-    if (areSearchFilterQueryParamsUnchanged(current, queryParams)) {
-      return;
-    }
-
-    void this.router.navigate([], {
-      relativeTo: this.resolveQueryParamRoute(),
-      queryParams,
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    mergeUrlQueryParams(
+      this.router,
+      this.resolveQueryParamRoute(),
+      queryParams
+    );
   }
 
   private resolveQueryParamRoute(): ActivatedRoute {

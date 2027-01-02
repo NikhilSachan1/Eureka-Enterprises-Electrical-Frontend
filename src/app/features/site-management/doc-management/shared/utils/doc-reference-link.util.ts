@@ -25,15 +25,12 @@ const DOC_REFERENCE_TAB: Partial<Record<EDocReferenceHierarchyKind, string>> = {
   [EDocReferenceHierarchyKind.Advance]: WORKSPACE_DOC.ADVANCE_PAYMENT,
 };
 
-/** Vendor-only tabs: no contractor (sales) page to open. */
-const PURCHASE_ONLY_TABS: readonly string[] = [WORKSPACE_DOC.ADVANCE_PAYMENT];
-
 const PROJECT_ID_QUERY_KEY = 'projectId';
 
 /**
  * Where a chain document opens: its tab in the same contractor / vendor workspace, searched for
  * its number (keeping the picked project). Null outside the workspace, for a "No JMC" marker,
- * for a tab the side does not have, or for the list the chain is already shown in.
+ * or for the list the chain is already shown in.
  */
 export function resolveDocReferenceLink(
   node: IDocReferenceHierarchyNode,
@@ -52,12 +49,7 @@ export function resolveDocReferenceLink(
 
   const tab = DOC_REFERENCE_TAB[node.kind];
   const currentTab = urlSegments[urlSegments.indexOf(docContext) + 1];
-  const isSales = docContext === ROUTES.SITE.PROJECT.CONTRACTOR_DOC;
-  if (
-    !tab ||
-    tab === currentTab ||
-    (isSales && PURCHASE_ONLY_TABS.includes(tab))
-  ) {
+  if (!tab || tab === currentTab) {
     return null;
   }
 

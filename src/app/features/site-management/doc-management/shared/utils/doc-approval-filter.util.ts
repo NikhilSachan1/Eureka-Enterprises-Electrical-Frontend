@@ -4,8 +4,9 @@ import { IDocApprovalFilter } from '../types/doc-approval-filter.interface';
 import { readDocListFilterValues } from './doc-list-search-filter.util';
 
 /**
- * The approval status filter of one document list, kept by the list itself: it starts empty
- * whenever the list opens, so it never follows the user into another tab.
+ * The approval status filter of one document list, kept by the list itself: the
+ * list's filter bar sets it (and restores it from the URL), and it never follows the user into
+ * another tab.
  */
 export function createDocApprovalFilter(): IDocApprovalFilter {
   const { fieldName } = DOC_APPROVAL_FILTER_FIELD_CONFIG;

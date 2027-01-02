@@ -9,9 +9,9 @@ import {
   OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { readDocTabSearch } from '@shared/constants';
 import { APP_CONFIG } from '@core/config';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { LoggerService } from '@core/services';
@@ -24,8 +24,6 @@ import {
 import {
   EButtonActionType,
   EDataType,
-  IDataViewDetails,
-  IDataViewDetailsWithEntity,
   IEnhancedTable,
   IPageHeaderConfig,
   ITableActionClickEvent,
@@ -53,7 +51,6 @@ import { SearchFilterComponent } from '@shared/components/search-filter/search-f
 import {
   buildDocListSearchFilterConfig,
   DOC_APPROVAL_FILTER_FIELD_CONFIG,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
@@ -70,9 +67,8 @@ import {
   buildAdvancePaymentPoDoc,
   buildAdvancePaymentWorkspaceContext,
   resolveAdvancePaymentFileKeys,
-  resolveAdvancePaymentPoNumber,
-  resolveAdvancePaymentVendorName,
 } from '../../utils/advance-payment-table-row.util';
+import { buildAdvancePaymentRecordDetail } from '../../utils/advance-payment-record-detail.util';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
@@ -121,11 +117,6 @@ export class GetAdvancePaymentComponent implements OnInit {
     [DOC_APPROVAL_FILTER_FIELD_CONFIG]
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** Opened from a document chain link: that document in the search box. */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> =>
-      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
-  );
   /** Labels of the tab's side: vendor advance paid, or contractor advance received. */
   protected readonly sideText = computed(
     (): IAdvanceSideText =>
@@ -136,6 +127,7 @@ export class GetAdvancePaymentComponent implements OnInit {
     (): IPageHeaderConfig => this.getPageHeaderConfig()
   );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   protected tableFilterData!: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -152,11 +144,6 @@ export class GetAdvancePaymentComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const tabSearch = readDocTabSearch(this.route.snapshot.queryParamMap);
-    if (tabSearch) {
-      this.searchTerm.set(tabSearch);
-    }
-
     const docContext = this.route.parent?.snapshot.data[
       'docContext'
     ] as EDocContext;
@@ -227,7 +214,7 @@ export class GetAdvancePaymentComponent implements OnInit {
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.approvalFilter.apply(values);
-    this.loadAdvancePaymentList();
+    this.dataTable()?.loadFirstPage();
   }
 
   private mapTableData(
@@ -400,11 +387,8 @@ export class GetAdvancePaymentComponent implements OnInit {
       return;
     }
 
-    // Edit, Close Balance and Record Receipt show their own form / summary instead of the record summary.
-    const showRecordSummary =
-      actionType !== EButtonActionType.EDIT &&
-      actionType !== EButtonActionType.CLOSE_ADVANCE &&
-      actionType !== EButtonActionType.RECORD_ADVANCE_RECEIPT;
+    // Edit shows the record in its own form.
+    const showRecordSummary = actionType !== EButtonActionType.EDIT;
 
     const actionConfig = ADVANCE_PAYMENT_ACTION_CONFIG_MAP[actionType];
     this.confirmationDialogService.showConfirmationDialog(
@@ -419,7 +403,7 @@ export class GetAdvancePaymentComponent implements OnInit {
           }
         : actionConfig,
       showRecordSummary
-        ? this.prepareAdvancePaymentRecordDetail(selectedFirstRow)
+        ? buildAdvancePaymentRecordDetail(selectedFirstRow)
         : null,
       false,
       showRecordSummary,
@@ -431,52 +415,6 @@ export class GetAdvancePaymentComponent implements OnInit {
         },
       }
     );
-  }
-
-  private prepareAdvancePaymentRecordDetail(
-    selectedRow: IAdvancePaymentGetBaseResponseDto
-  ): IDataViewDetailsWithEntity {
-    const entryData: IDataViewDetails['entryData'] = [
-      {
-        label: 'Advance No.',
-        value: selectedRow.advanceNumber ?? '—',
-      },
-      {
-        label: 'PO Number',
-        value: resolveAdvancePaymentPoNumber(selectedRow) ?? '—',
-      },
-      {
-        label: 'Advance Amount',
-        value: selectedRow.amount,
-        type: EDataType.CURRENCY,
-        format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
-      },
-      {
-        label: 'Attachment',
-        value: resolveAdvancePaymentFileKeys(selectedRow),
-        type: EDataType.ATTACHMENTS,
-      },
-    ];
-
-    return {
-      details: [
-        {
-          status: {
-            approvalStatus: selectedRow.approvalStatus,
-          },
-          entryData,
-        },
-      ],
-      entity: {
-        name:
-          resolveAdvancePaymentVendorName(selectedRow).trim() ||
-          'Advance payment',
-        subtitle:
-          selectedRow.advanceNumber ??
-          resolveAdvancePaymentPoNumber(selectedRow) ??
-          selectedRow.id,
-      },
-    };
   }
 
   private showAdvancePaymentDetailsDrawer(

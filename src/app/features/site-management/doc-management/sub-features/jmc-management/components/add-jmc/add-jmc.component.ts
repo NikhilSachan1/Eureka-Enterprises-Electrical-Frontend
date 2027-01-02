@@ -7,9 +7,12 @@ import {
   inject,
   input,
   OnInit,
-  signal,
   Signal,
+  signal,
 } from '@angular/core';
+import { injectAddDocDrawer } from '@features/site-management/doc-management/shared/utils/add-doc-drawer.util';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { presetBlockedMessage } from '@features/site-management/doc-management/shared/utils/preset-option.util';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer, finalize, map, of, switchMap } from 'rxjs';
@@ -30,7 +33,7 @@ import { InputFieldComponent } from '@shared/components/input-field/input-field.
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 import { ADD_JMC_FORM_CONFIG } from '../../config';
-import { buildAddJmcPoCreateSpec } from '../../config/form/add-jmc-po-create.config';
+import { buildAddPoCreateSpec } from '@features/site-management/doc-management/sub-features/po-management/config/form/add-po-create.config';
 import { JmcService } from '../../services/jmc.service';
 import {
   IAddJmcFormDto,
@@ -53,7 +56,7 @@ import {
 @Component({
   selector: 'app-add-jmc',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [InputFieldComponent, ReactiveFormsModule],
+  imports: [ButtonComponent, InputFieldComponent, ReactiveFormsModule],
   templateUrl: './add-jmc.component.html',
   styleUrl: './add-jmc.component.scss',
 })
@@ -92,9 +95,25 @@ export class AddJmcComponent
     return poType === 'SUPPLY_ITEM';
   });
 
-  protected readonly onSuccess = input.required<() => void>();
-  protected readonly docContext = input.required<EDocContext>();
+  // Inputs come from the dialog; in a drawer the same values come from DRAWER_DATA.
+  private readonly drawer = injectAddDocDrawer();
+  protected readonly inDrawer = this.drawer.isOpen;
+  protected readonly onSuccess = input<() => void>();
+  protected readonly docContext = input<EDocContext>();
   protected readonly projectName = input<string>();
+  // Both openers pass the side; Sales is only the type's fallback.
+  protected readonly side = computed(
+    (): EDocContext =>
+      this.docContext() ?? this.drawer.docContext ?? EDocContext.SALES
+  );
+  protected readonly projectId = computed(
+    () => this.projectName() ?? this.drawer.projectName
+  );
+  /** The dialog already shows the project and the PO: the form asks only for the rest. */
+  protected readonly hideKnownFields = input(false);
+  protected readonly showProjectField = computed(
+    () => !this.hideKnownFields() || !this.projectId()
+  );
   protected readonly isSystemGenerated = input(false);
   /** Picks this PO once the project's POs load (the bills list opens the form on a PO). */
   protected readonly poId = input<string>();
@@ -144,7 +163,7 @@ export class AddJmcComponent
           isSystemGenerated: this.isSystemGenerated(),
         },
         defaultValues: {
-          projectName: this.projectName(),
+          projectName: this.projectId(),
         },
       }
     );
@@ -277,7 +296,7 @@ export class AddJmcComponent
   ): IPoDropdownGetRequestDto {
     return {
       projectName: siteId,
-      docType: this.docContext(),
+      docType: this.side(),
     };
   }
 
@@ -313,10 +332,15 @@ export class AddJmcComponent
 
   /** "Add PO" under the PO dropdown: the PO opens in a drawer and is picked here once saved. */
   private applyPoCreateSpec(siteId: string): void {
+    // Only one drawer opens at a time: no second one from inside it.
+    if (this.inDrawer) {
+      return;
+    }
+
     this.form.fieldConfigs.poNumber = {
       ...this.form.fieldConfigs.poNumber,
-      allowCreate: buildAddJmcPoCreateSpec({
-        docContext: this.docContext(),
+      allowCreate: buildAddPoCreateSpec({
+        docContext: this.side(),
         projectName: siteId,
         onPoCreated: poNumber => this.onPoCreated(siteId, poNumber),
       }),
@@ -333,6 +357,14 @@ export class AddJmcComponent
     this.loadPoOptions(siteId);
   }
 
+  /** Opened on a document: its field is hidden, so a message says why it cannot be used. */
+  private warnBlockedPreset(options: IOptionDropdown[]): void {
+    const message = presetBlockedMessage(options, this.poId());
+    if (this.hideKnownFields() && message) {
+      this.notificationService.warning(message);
+    }
+  }
+
   private pickPendingPo(
     options: IOptionDropdown<IPoDropdownRecordDto['meta']>[]
   ): void {
@@ -347,6 +379,7 @@ export class AddJmcComponent
         ? option.value === pending.id
         : option.data?.poNumber === pending.poNumber
     );
+    this.warnBlockedPreset(options);
     if (!match || match.disabled) {
       return;
     }
@@ -359,6 +392,17 @@ export class AddJmcComponent
 
   onDialogAccept(): void {
     super.onSubmit();
+  }
+
+  /** The drawer has no dialog buttons: its own button submits the form. */
+  protected onDrawerSubmit(): void {
+    if (this.inDrawer) {
+      super.onSubmit();
+    }
+  }
+
+  protected onDrawerCancel(): void {
+    this.drawer.close();
   }
 
   protected override handleSubmit(): void {
@@ -403,7 +447,11 @@ export class AddJmcComponent
       .subscribe({
         next: (response: IAddJmcResponseDto) => {
           this.notificationService.success(response.message);
-          this.onSuccess()();
+          this.onSuccess()?.();
+          if (this.inDrawer) {
+            this.drawer.finish(response.id);
+            return;
+          }
           this.confirmationDialogService.closeDialog();
         },
         error: error => {

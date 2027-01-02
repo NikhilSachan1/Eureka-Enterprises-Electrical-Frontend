@@ -150,7 +150,7 @@
         (onFilter)="onPaginatedDropdownFilter($event)"
       >
         <ng-template
-          pTemplate="item"
+          #item
           let-option
         >
           @if (isRichDropdownOption(option)) {
@@ -194,7 +194,7 @@
           }
         </ng-template>
         <ng-template
-          pTemplate="selectedItem"
+          #selectedItem
           let-selectedOption
         >
           @if (isRichDropdownOption(selectedOption)) {
@@ -227,7 +227,7 @@
           }
         </ng-template>
         @if (dropdownCreateActionButtonConfig() || paginatedDropdownLoading()) {
-          <ng-template pTemplate="footer">
+          <ng-template #footer>
             @if (paginatedDropdownLoading()) {
               <div
                 class="ee-dropdown-load-more"
@@ -344,7 +344,7 @@
         (onFilter)="onPaginatedDropdownFilter($event)"
       >
         <ng-template
-          pTemplate="item"
+          #item
           let-option
         >
           @if (isRichDropdownOption(option)) {
@@ -420,7 +420,7 @@
           }
         </ng-template>
         @if (dropdownCreateActionButtonConfig() || paginatedDropdownLoading()) {
-          <ng-template pTemplate="footer">
+          <ng-template #footer>
             @if (paginatedDropdownLoading()) {
               <div
                 class="ee-dropdown-load-more"

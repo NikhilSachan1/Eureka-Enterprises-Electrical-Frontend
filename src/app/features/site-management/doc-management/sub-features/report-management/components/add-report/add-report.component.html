@@ -2,15 +2,19 @@
   [formGroup]="form.formGroup"
   class="form"
 >
-  <app-input-field
-    [formGroup]="form.formGroup"
-    [inputFieldConfig]="form.fieldConfigs.projectName"
-  />
+  @if (showProjectField()) {
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.projectName"
+    />
+  }
 
-  <app-input-field
-    [formGroup]="form.formGroup"
-    [inputFieldConfig]="form.fieldConfigs.jmcNumber"
-  />
+  @if (showProjectField()) {
+    <app-input-field
+      [formGroup]="form.formGroup"
+      [inputFieldConfig]="form.fieldConfigs.jmcNumber"
+    />
+  }
 
   <app-input-field
     [formGroup]="form.formGroup"

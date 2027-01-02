@@ -16,7 +16,12 @@ export {
   MODULE_NAMES,
   CONFIGURATION_KEYS,
 } from './app-configuration.constants';
-export { DOC_TAB_SEARCH_QUERY_KEY, readDocTabSearch } from './query.constants';
+export {
+  DOC_TAB_SEARCH_QUERY_KEY,
+  DOC_TAB_STAGE_QUERY_KEY,
+  docTabFilterQueryKey,
+  isDocTabQueryKey,
+} from './query.constants';
 export {
   COMMAND_PALETTE_SHORTCUT_KEY,
   COMMAND_PALETTE_TRAIL_SEPARATOR,

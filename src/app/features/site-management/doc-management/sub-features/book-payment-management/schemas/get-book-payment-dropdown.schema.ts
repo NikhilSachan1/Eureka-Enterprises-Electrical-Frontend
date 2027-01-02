@@ -34,6 +34,8 @@ export const BookPaymentDropdownRecordSchema = z.looseObject({
     paymentTotalAmount: z.number(),
     /** paymentTotalAmount − paymentHoldAmount: what the bank transfer must equal. */
     expectedTransferAmount: z.number().optional(),
+    /** Advance bookings only. */
+    advanceNumber: z.string().nullable().optional(),
     paymentDate: z.string().optional(),
     bookingDate: z.string().optional(),
   }),

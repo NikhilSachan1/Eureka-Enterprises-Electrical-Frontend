@@ -30,6 +30,8 @@ export const ROUTE_BASE_PATHS = {
   FINAL_SETTLEMENT: 'final-settlement',
   MY_FILES: 'my-files',
   COMPANY_BANK_ACCOUNT: 'company-bank-account',
+  /** Profit of the whole company. */
+  COMPANY_PROFITABILITY: 'company-profitability',
   /** Careers portal for job seekers, outside the employee app. */
   CAREER: {
     BASE: 'career',
@@ -50,8 +52,6 @@ export const ROUTE_BASE_PATHS = {
     PROJECT: 'project',
     /** Contractor / vendor ledgers, under Project Management (`/project/ledger/…`). */
     LEDGER: 'ledger',
-    /** Profit of the whole company (`/project/company-profitability`). */
-    COMPANY_PROFITABILITY: 'company-profitability',
     DSR: 'dsr',
     DOC: 'doc',
   },

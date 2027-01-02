@@ -2,8 +2,7 @@
   #invoiceDialogAmounts
   let-entry
 >
-  @let v = $any(entry.value);
-  <app-doc-amount [segments]="docInvoiceDialogAmountSegments(v)" />
+  <app-doc-amount [segments]="$any(entry.value)" />
 </ng-template>
 
 <app-workspace-doc-metrics
@@ -15,8 +14,6 @@
 <app-search-filter
   #listFilter
   [searchFilterConfig]="listFilterConfig"
-  [prefillValues]="listFilterPrefill()"
-  [syncToUrl]="false"
   [storageScope]="listFilterScope"
   [autoApply]="true"
   (onFilterSubmit)="onListFilterSubmit($event)"

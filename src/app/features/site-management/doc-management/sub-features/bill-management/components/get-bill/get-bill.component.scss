@@ -9,6 +9,9 @@
   gap: 0.25rem;
 
   &__hint {
+    width: 16rem;
+    // The table cells do not wrap; a long hint would run under the actions.
+    white-space: normal;
     font-size: 0.75rem;
     color: var(--p-text-muted-color);
   }

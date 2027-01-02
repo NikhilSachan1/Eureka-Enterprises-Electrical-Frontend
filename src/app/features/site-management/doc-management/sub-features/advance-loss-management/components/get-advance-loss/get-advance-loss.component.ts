@@ -2,13 +2,13 @@ import { formatDocParty } from '@features/site-management/doc-management/shared/
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
   effect,
   inject,
   OnInit,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -32,7 +32,6 @@ import { SearchFilterComponent } from '@shared/components/search-filter/search-f
 import {
   buildDocListSearchFilterConfig,
   DOC_APPROVAL_FILTER_FIELD_CONFIG,
-  DOC_LIST_SEARCH_FIELD,
   DOC_LIST_SEARCH_FILTER_SCOPE,
 } from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
 import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
@@ -95,16 +94,12 @@ export class GetAdvanceLossComponent implements OnInit {
     [DOC_APPROVAL_FILTER_FIELD_CONFIG]
   );
   protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
-  /** Opened from a document chain link: that document in the search box. */
-  protected readonly listFilterPrefill = computed(
-    (): Record<string, unknown> =>
-      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
-  );
   /** PURCHASE: vendor advance lost. SALE: contractor advance retained. */
   protected readonly docRouteContext = signal<EDocContext>(
     EDocContext.PURCHASE
   );
 
+  private readonly dataTable = viewChild(DataTableComponent);
   protected table!: IEnhancedTable;
   private tableFilterData?: TableLazyLoadEvent;
   private readonly loadTrigger$ = new Subject<void>();
@@ -189,7 +184,7 @@ export class GetAdvanceLossComponent implements OnInit {
   protected onListFilterSubmit(values: Record<string, unknown>): void {
     this.searchTerm.set(readDocListSearch(values));
     this.approvalFilter.apply(values);
-    this.loadList();
+    this.dataTable()?.loadFirstPage();
   }
 
   protected onTableStateChange(tableFilterData: TableLazyLoadEvent): void {

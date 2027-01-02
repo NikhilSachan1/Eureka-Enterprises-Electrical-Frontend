@@ -155,6 +155,10 @@ export type ISettleAdvanceInvoiceRequestDto = z.infer<
 export type ISettleAdvanceInvoiceFormDto = z.input<
   typeof SettleAdvanceInvoiceRequestSchema
 >;
+/** The form also holds the invoice: fixed when opened from one, picked when opened from an advance. */
+export type ISettleAdvanceInvoiceUIFormDto = ISettleAdvanceInvoiceFormDto & {
+  invoiceNumber: string | null;
+};
 export type ISettleAdvanceInvoiceResponseDto = z.infer<
   typeof SettleAdvanceInvoiceResponseSchema
 >;

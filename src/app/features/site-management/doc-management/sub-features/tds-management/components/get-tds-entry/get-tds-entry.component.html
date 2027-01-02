@@ -37,8 +37,6 @@
 
 <app-search-filter
   [searchFilterConfig]="listFilterConfig()"
-  [prefillValues]="listFilterPrefill()"
-  [syncToUrl]="false"
   [storageScope]="listFilterScope"
   [autoApply]="true"
   (onFilterSubmit)="onListFilterSubmit($event)"

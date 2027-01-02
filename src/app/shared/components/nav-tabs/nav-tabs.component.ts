@@ -24,7 +24,7 @@ import { TabsModule } from 'primeng/tabs';
 import { BadgeModule } from 'primeng/badge';
 import { TooltipModule } from 'primeng/tooltip';
 import { Popover, PopoverModule } from 'primeng/popover';
-import { DOC_TAB_SEARCH_QUERY_KEY } from '@shared/constants';
+import { isDocTabQueryKey } from '@shared/constants';
 import { TABLE_PAGE_QUERY_KEY } from '@shared/utility/search-filter-query-params.util';
 import {
   ITabChange,
@@ -102,14 +102,25 @@ export class NavTabsComponent implements OnInit {
   protected selectedTabIndex = signal<number>(0);
 
   /**
-   * Dropped on tab change: a document-gap search, and the table page — the next tab is a
+   * Dropped on tab change: the open tab's own search and filters, and the table page — the next tab is a
    * different list, so it opens on its first page instead of the page the last tab was on.
    * The page size is kept; it is the user's preference, not a position in one list.
    */
-  protected readonly tabSwitchQueryParams: Record<string, null> = {
-    [DOC_TAB_SEARCH_QUERY_KEY]: null,
-    [TABLE_PAGE_QUERY_KEY]: null,
-  };
+  protected readonly tabSwitchQueryParams = computed(
+    (): Record<string, null> => ({
+      ...Object.fromEntries(
+        Object.keys(this.router.parseUrl(this.currentRoute()).queryParams)
+          .filter(isDocTabQueryKey)
+          .map(key => [key, null])
+      ),
+      [TABLE_PAGE_QUERY_KEY]: null,
+    })
+  );
+
+  /** The open view, without its filters: only another view fades in, not every search. */
+  protected readonly currentPath = computed(
+    () => this.currentRoute().split(/[?#]/)[0]
+  );
 
   private router = inject(Router);
   /** Host route for relative `routerLink` when using `ROUTER_OUTLET` mode. */
@@ -155,7 +166,7 @@ export class NavTabsComponent implements OnInit {
     }
     void this.router.navigate([tab.route], {
       relativeTo: this.route,
-      queryParams: this.tabSwitchQueryParams,
+      queryParams: this.tabSwitchQueryParams(),
       queryParamsHandling: 'merge',
     });
   }
@@ -260,7 +271,7 @@ export class NavTabsComponent implements OnInit {
 
     void this.router.navigate([tab.route], {
       relativeTo: this.route,
-      queryParams: this.tabSwitchQueryParams,
+      queryParams: this.tabSwitchQueryParams(),
       queryParamsHandling: 'merge',
     });
   }

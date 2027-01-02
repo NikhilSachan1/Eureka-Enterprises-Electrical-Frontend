@@ -6,10 +6,21 @@ import {
   IFormConfig,
   IFormInputFieldsConfig,
 } from '@shared/types';
-import { ISettleAdvanceInvoiceFormDto } from '../../types/invoice.dto';
+import { ISettleAdvanceInvoiceUIFormDto } from '../../types/invoice.dto';
 
-const SETTLE_ADVANCE_INVOICE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<ISettleAdvanceInvoiceFormDto> =
+const SETTLE_ADVANCE_INVOICE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<ISettleAdvanceInvoiceUIFormDto> =
   {
+    // Shown only when the form is opened from an advance; otherwise it holds the opened invoice.
+    invoiceNumber: {
+      fieldType: EDataType.SELECT,
+      id: 'invoiceNumber',
+      fieldName: 'invoiceNumber',
+      label: 'Invoice Number',
+      selectConfig: {
+        optionsDropdown: [],
+      },
+      validators: [Validators.required],
+    },
     advanceNumber: {
       fieldType: EDataType.SELECT,
       id: 'advanceNumber',
@@ -34,7 +45,7 @@ const SETTLE_ADVANCE_INVOICE_FORM_FIELDS_CONFIG: IFormInputFieldsConfig<ISettleA
     },
   };
 
-export const SETTLE_ADVANCE_INVOICE_FORM_CONFIG: IFormConfig<ISettleAdvanceInvoiceFormDto> =
+export const SETTLE_ADVANCE_INVOICE_FORM_CONFIG: IFormConfig<ISettleAdvanceInvoiceUIFormDto> =
   {
     fields: SETTLE_ADVANCE_INVOICE_FORM_FIELDS_CONFIG,
   };

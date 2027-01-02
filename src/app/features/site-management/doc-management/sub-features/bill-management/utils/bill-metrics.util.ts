@@ -93,6 +93,13 @@ export function buildBillMetricStats(
       EDocMetricStatTone.WARNING
     ),
     stage(
+      'advance',
+      'Advance to settle',
+      byGroup[EBillStageGroup.ADVANCE],
+      EBillStageGroup.ADVANCE,
+      EDocMetricStatTone.WARNING
+    ),
+    stage(
       'rejected',
       'Rejected',
       byGroup[EBillStageGroup.REJECTED],

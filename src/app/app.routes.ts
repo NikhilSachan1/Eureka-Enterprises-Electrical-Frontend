@@ -143,6 +143,18 @@ export const routes: Routes = [
           ),
       },
       {
+        path: ROUTE_BASE_PATHS.COMPANY_PROFITABILITY,
+        loadChildren: () =>
+          import(
+            './features/company-profitability/company-profitability.routes'
+          ).then(m => m.COMPANY_PROFITABILITY_ROUTES),
+      },
+      {
+        // It was under Project Management: old `/project/company-profitability` links still open it.
+        path: `${ROUTE_BASE_PATHS.SITE.BASE}/${ROUTE_BASE_PATHS.COMPANY_PROFITABILITY}`,
+        redirectTo: ROUTE_BASE_PATHS.COMPANY_PROFITABILITY,
+      },
+      {
         path: ROUTE_BASE_PATHS.SITE.BASE,
         loadChildren: () =>
           import('./features/site-management/site.routes').then(

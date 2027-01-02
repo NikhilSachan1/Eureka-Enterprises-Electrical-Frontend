@@ -1,5 +1,6 @@
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
+import { ADVANCE_SIDE_TEXT } from '@features/site-management/doc-management/sub-features/advance-payment-management/constants/advance-side.constants';
 import { COMMON_ROW_ACTIONS } from '@shared/config';
 import { ICONS } from '@shared/constants';
 import {
@@ -30,6 +31,13 @@ import {
   billPaymentDisableReason,
   billTdsVerifyDisableReason,
 } from '../../utils/bill-row.util';
+import {
+  billAdvanceNeedsMoney,
+  billAdvanceTransferDisableReason,
+  billHidesCloseAdvance,
+  billHidesSettleAdvance,
+  billSettleAdvanceDisableReason,
+} from '../../utils/bill-advance-row.util';
 
 const BILL_TABLE_CONFIG: Partial<IDataTableConfig> = {
   emptyMessage: BILL_EMPTY_MESSAGE.title,
@@ -37,7 +45,8 @@ const BILL_TABLE_CONFIG: Partial<IDataTableConfig> = {
   showCheckbox: false,
   showViewModeToggle: false,
   enableServerSide: false,
-  rowActionsLimit: 3,
+  // Always in the actions menu, whatever their number: the row is too wide for buttons.
+  rowActionsLimit: 0,
 };
 
 const BILL_TABLE_HEADERS: Partial<IDataTableHeaderConfig>[] = [
@@ -161,12 +170,48 @@ const buildBillTaxActions = (
   return actions;
 };
 
+/** Settle the PO's advance: from the advance (pick the invoice) or from the invoice. */
+const SETTLE_ADVANCE_ACTION: Partial<ITableActionConfig<IBillRow>> = {
+  id: EButtonActionType.SETTLE_ADVANCE,
+  label: 'Settle advance',
+  icon: ICONS.PAYROLL.WALLET,
+  severity: EButtonSeverity.SUCCESS,
+  tooltip: 'Settle the advance of this PO against its invoice',
+  permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.SETTLE],
+  hideWhen: billHidesSettleAdvance,
+  disableWhen: row => !!billSettleAdvanceDisableReason(row),
+  disableReason: billSettleAdvanceDisableReason,
+};
+
+/** Money no invoice will use: refund it or write it off (approved in the Loss / Retained tab). */
+const buildAdvanceCloseActions = (
+  side: EDocContext
+): Partial<ITableActionConfig<IBillRow>>[] => {
+  const { lossShort, closeTooltip } = ADVANCE_SIDE_TEXT[side];
+  return [
+    {
+      id: EButtonActionType.CLOSE_ADVANCE,
+      label: `Refund / ${lossShort}`,
+      icon: ICONS.COMMON.UNDO,
+      severity: EButtonSeverity.WARNING,
+      tooltip: closeTooltip,
+      // Refund and loss have their own permissions; either one shows the button.
+      permission: [
+        APP_PERMISSION.ADVANCE_PAYMENT_DOC.REFUND,
+        APP_PERMISSION.ADVANCE_PAYMENT_DOC.LOSS_ADD,
+      ],
+      hideWhen: billHidesCloseAdvance,
+    },
+  ];
+};
+
 const buildBillRowActions = (
   side: EDocContext
 ): Partial<ITableActionConfig<IBillRow>>[] => {
   const actions: Partial<ITableActionConfig<IBillRow>>[] = [
     {
       ...COMMON_ROW_ACTIONS.VIEW,
+      label: 'View documents',
       severity: EButtonSeverity.INFO,
       tooltip: 'See every document of this PO',
     },
@@ -203,13 +248,27 @@ const buildBillRowActions = (
       tooltip: 'Create the invoice of this JMC',
       permission: [APP_PERMISSION.INVOICE_DOC.ADD],
       hideWhen: row =>
-        row.isNoInvoice || !INVOICE_NEXT_STAGES.includes(row.stage),
-      disableWhen: row => row.stage !== EBillStage.ADD_INVOICE,
+        row.isNoInvoice ||
+        (!INVOICE_NEXT_STAGES.includes(row.stage) &&
+          !row.advance?.invoiceJmcId),
+      disableWhen: row =>
+        row.stage !== EBillStage.ADD_INVOICE && !row.advance?.invoiceJmcId,
       disableReason: billInvoiceDisableReason,
     },
+    SETTLE_ADVANCE_ACTION,
+    ...buildAdvanceCloseActions(side),
   ];
 
   if (side === EDocContext.SALES) {
+    actions.push({
+      id: EButtonActionType.RECORD_ADVANCE_RECEIPT,
+      label: 'Record receipt',
+      icon: ICONS.BANK.ACCOUNT,
+      severity: EButtonSeverity.SUCCESS,
+      tooltip: 'Record the advance money received from the contractor',
+      permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.RECEIVE],
+      hideWhen: row => !billAdvanceNeedsMoney(row),
+    });
     actions.push({
       id: EButtonActionType.RECORD_RECEIPT,
       label: 'Record payment',
@@ -219,7 +278,7 @@ const buildBillRowActions = (
       permission: [APP_PERMISSION.BANK_TRANSFER_DOC.ADD],
       hideWhen: row =>
         !row.invoiceId || !PAYABLE_OR_BLOCKED_STAGES.includes(row.stage),
-      disableWhen: row => !isPayable(row),
+      disableWhen: row => !isPayable(row) || !!billPaymentDisableReason(row),
       disableReason: billPaymentDisableReason,
     });
     return [...actions, ...buildBillTaxActions(side)];
@@ -235,7 +294,7 @@ const buildBillRowActions = (
       permission: [APP_PERMISSION.BOOK_PAYMENT_DOC.ADD],
       hideWhen: row =>
         !row.invoiceId || !PAYABLE_OR_BLOCKED_STAGES.includes(row.stage),
-      disableWhen: row => !isPayable(row),
+      disableWhen: row => !isPayable(row) || !!billPaymentDisableReason(row),
       disableReason: billPaymentDisableReason,
     },
     {
@@ -246,7 +305,11 @@ const buildBillRowActions = (
       tooltip: 'Record the bank transfer of a booked payment',
       permission: [APP_PERMISSION.BANK_TRANSFER_DOC.ADD],
       hideWhen: row =>
-        !row.invoiceId || row.awaitingTransfer <= BILL_AMOUNT_TOLERANCE,
+        row.advance
+          ? !billAdvanceNeedsMoney(row)
+          : !row.invoiceId || row.awaitingTransfer <= BILL_AMOUNT_TOLERANCE,
+      disableWhen: row => !!billAdvanceTransferDisableReason(row),
+      disableReason: billAdvanceTransferDisableReason,
     }
   );
   return [...actions, ...buildBillTaxActions(side)];

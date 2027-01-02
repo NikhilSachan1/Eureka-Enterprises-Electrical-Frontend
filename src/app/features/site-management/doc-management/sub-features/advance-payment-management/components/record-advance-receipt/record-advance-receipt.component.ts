@@ -24,7 +24,7 @@ import {
   BookPaymentInvoiceSummaryComponent,
   IDocMetricSummaryRow,
 } from '@features/site-management/doc-management/sub-features/book-payment-management/components/book-payment-invoice-summary/book-payment-invoice-summary.component';
-import { RECORD_ADVANCE_RECEIPT_FORM_CONFIG } from '../../config/form/record-advance-receipt.config';
+import { getRecordAdvanceReceiptFormConfig } from '../../config/form/record-advance-receipt.config';
 import { AdvancePaymentService } from '../../services/advance-payment.service';
 import { IAdvancePaymentGetBaseResponseDto } from '../../types/advance-payment.dto';
 import { IRecordAdvanceReceiptUIFormDto } from '../../types/advance-payment.interface';
@@ -100,13 +100,15 @@ export class RecordAdvanceReceiptComponent
       return;
     }
     const remaining = advanceReceiptRemaining(advance);
+    // Taken before the form sets its latest allowed date, so today is never past it.
+    const today = new Date();
 
     this.form = this.formService.createForm<IRecordAdvanceReceiptUIFormDto>(
-      RECORD_ADVANCE_RECEIPT_FORM_CONFIG,
+      getRecordAdvanceReceiptFormConfig(),
       {
         destroyRef: this.destroyRef,
         defaultValues: {
-          transferDate: new Date(),
+          transferDate: today,
           amount: remaining > 0 ? remaining : undefined,
         },
       }

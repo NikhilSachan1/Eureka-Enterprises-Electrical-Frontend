@@ -1,7 +1,12 @@
 import { COMMON_FORM_ACTIONS } from '@shared/config';
 import { COMMON_SEARCH_FILTER_FIELDS_CONFIG } from '@shared/config/common-search-filter.config';
 import { DEFAULT_MULTI_SELECT_INPUT_FIELD_CONFIG } from '@shared/config/input-field.config';
-import { CONFIGURATION_KEYS, MODULE_NAMES } from '@shared/constants';
+import {
+  CONFIGURATION_KEYS,
+  DOC_TAB_SEARCH_QUERY_KEY,
+  docTabFilterQueryKey,
+  MODULE_NAMES,
+} from '@shared/constants';
 import {
   EDataType,
   ETableFilterMatchMode,
@@ -34,7 +39,8 @@ export const DOC_APPROVAL_FILTER_FIELD_CONFIG = {
 
 /**
  * A workspace document list's search & filter bar: the search box (with `searchHint`), then
- * `fields` in the Filters panel, with Reset / Filter.
+ * `fields` in the Filters panel, with Reset / Filter. All of it is kept in the URL under the
+ * tab's own keys, so a refresh, Back or a shared link opens the same list.
  */
 export function buildDocListSearchFilterConfig(
   searchHint: string,
@@ -45,12 +51,17 @@ export function buildDocListSearchFilterConfig(
       ...Object.fromEntries(
         fields.map(field => [
           field.fieldName,
-          { ...field, matchmode: ETableFilterMatchMode.IN },
+          {
+            ...field,
+            matchmode: ETableFilterMatchMode.IN,
+            queryParamKey: docTabFilterQueryKey(field.fieldName),
+          },
         ])
       ),
       [DOC_LIST_SEARCH_FIELD]: {
         ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.globalSearch,
         hint: searchHint,
+        queryParamKey: DOC_TAB_SEARCH_QUERY_KEY,
       },
     },
     buttons: {

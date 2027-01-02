@@ -104,6 +104,14 @@ const PoBreakdownAdvanceSchema = z.looseObject({
   paidAmount: z.coerce.number().optional(),
   lastPaidAt: z.string().nullable().optional(),
   utrNumber: z.string().nullable().optional(),
+  /** Loss (vendor) / retained (contractor) waiting for approval. */
+  pendingLoss: z
+    .looseObject({
+      id: uuidField,
+      amount: z.coerce.number(),
+    })
+    .nullable()
+    .optional(),
 });
 
 const PoBreakdownReportSchema = z.looseObject({

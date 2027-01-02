@@ -87,10 +87,12 @@ export { mapPaidFromAccountToBankDetails } from './bank-details.util';
 export {
   areSearchFilterQueryParamsUnchanged,
   hasSearchFilterQueryParams,
+  mergeUrlQueryParams,
   parseSearchFilterQueryParams,
   resolveTablePaginationFromQuery,
   serializeSearchFilterQueryParams,
   serializeTablePaginationQueryParams,
+  TABLE_PAGE_QUERY_KEY,
 } from './search-filter-query-params.util';
 export {
   canRespondToReturns,
