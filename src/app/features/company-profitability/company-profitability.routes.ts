@@ -11,7 +11,7 @@ export const COMPANY_PROFITABILITY_ROUTES: Routes = [
       ).then(m => m.GetCompanyProfitabilityComponent),
     canActivate: [permissionGuard],
     data: {
-      permissions: [APP_PERMISSION.PROJECT.COMPANY_PROFITABILITY],
+      permissions: [APP_PERMISSION.COMPANY_PROFITABILITY.VIEW],
     },
   },
 ];

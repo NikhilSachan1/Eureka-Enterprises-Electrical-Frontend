@@ -292,7 +292,10 @@ export const APP_PERMISSION = {
     ALLOCATION_HISTORY_TABLE_VIEW: 'project.allocation-history.view-list',
     TIMELINE: 'project.timeline',
     PROFITABILITY: 'project.profitability',
-    COMPANY_PROFITABILITY: 'project.company-profitability',
+  },
+  /** Profit of the whole company: its page, menu and dashboard section. */
+  COMPANY_PROFITABILITY: {
+    VIEW: 'company-profitability.view',
   },
   MY_FILES: {
     TABLE_VIEW: 'my-files.view-list',

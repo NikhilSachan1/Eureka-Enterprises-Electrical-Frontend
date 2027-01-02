@@ -404,12 +404,6 @@ export const appMenu: ApplicationMenu = {
               ],
             },
             {
-              label: 'Company Profitability',
-              icon: ICONS.COMMON.CHART_LINE,
-              routerLink: ROUTE_BASE_PATHS.SITE.COMPANY_PROFITABILITY,
-              permission: [APP_PERMISSION.PROJECT.COMPANY_PROFITABILITY],
-            },
-            {
               label: 'Ledger',
               icon: ICONS.COMMON.BOOK,
               basePath: ROUTE_BASE_PATHS.SITE.LEDGER,
@@ -429,6 +423,12 @@ export const appMenu: ApplicationMenu = {
               ],
             },
           ],
+        },
+        {
+          label: 'Company Profitability',
+          icon: ICONS.COMMON.CHART_LINE,
+          routerLink: ROUTE_BASE_PATHS.COMPANY_PROFITABILITY,
+          permission: [APP_PERMISSION.COMPANY_PROFITABILITY.VIEW],
         },
         {
           label: 'My Files',

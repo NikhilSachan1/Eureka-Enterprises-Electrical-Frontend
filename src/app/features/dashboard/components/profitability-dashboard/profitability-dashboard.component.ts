@@ -7,10 +7,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { APP_CONFIG } from '@core/config';
-import { CompanyPnlChartComponent } from '@features/site-management/company-profitability/components/company-pnl-chart/company-pnl-chart.component';
-import { CompanyPnlMonthPickerComponent } from '@features/site-management/company-profitability/components/company-pnl-month-picker/company-pnl-month-picker.component';
-import { COMPANY_PROFITABILITY_ROUTE } from '@features/site-management/company-profitability/config/company-profitability.config';
-import { CompanyPnlStore } from '@features/site-management/company-profitability/services/company-pnl.store';
+import { CompanyPnlChartComponent } from '@features/company-profitability/components/company-pnl-chart/company-pnl-chart.component';
+import { CompanyPnlMonthPickerComponent } from '@features/company-profitability/components/company-pnl-month-picker/company-pnl-month-picker.component';
+import { COMPANY_PROFITABILITY_ROUTE } from '@features/company-profitability/config/company-profitability.config';
+import { CompanyPnlStore } from '@features/company-profitability/services/company-pnl.store';
 import { ProfitabilityKpisComponent } from '@features/site-management/project-profitability/components/profitability-kpis/profitability-kpis.component';
 import { FinancialYearSwitcherComponent } from '@shared/components/financial-year-switcher/financial-year-switcher.component';
 import { SectionLoaderComponent } from '@shared/components/section-loader/section-loader.component';
