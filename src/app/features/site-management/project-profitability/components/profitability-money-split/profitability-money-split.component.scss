@@ -1,0 +1,171 @@
+@use "../../styles/profitability-tones";
+
+// The button sits on a solid colour card, the panel opens over the page.
+:host {
+  display: block;
+  margin-top: 0.6rem;
+}
+
+.pms-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(0 0 0 / 0.18);
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(0 0 0 / 0.3);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .pi {
+    font-size: 0.65rem;
+  }
+}
+
+// Fills the popover edge to edge.
+.pms {
+  width: min(25rem, calc(100vw - 2.5rem));
+  margin: calc(-1 * var(--p-popover-content-padding, 0.75rem));
+  overflow: hidden;
+  border-radius: var(--p-popover-border-radius, 0.5rem);
+  color: var(--text-primary-color, #0f172a);
+
+  h3,
+  h4,
+  ul {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.pms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem 0.25rem;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 0;
+    border-radius: 50%;
+    color: var(--text-secondary-color, #64748b);
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, currentcolor 14%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+    }
+  }
+}
+
+.pms-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.5rem 1.1rem 0.9rem;
+
+  section {
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--tone) 9%, transparent);
+  }
+
+  h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--tone) 80%, var(--text-primary-color, #0f172a));
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding-top: 0.55rem;
+    list-style: none;
+  }
+
+  strong {
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.pms-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+  color: #fff;
+  background: var(--tone);
+}
+
+.pms-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  b {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  small {
+    font-size: 0.74rem;
+    color: var(--text-secondary-color, #64748b);
+  }
+}
+
+.pms-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  color: #fff;
+  background: #15803d;
+
+  span {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  strong {
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

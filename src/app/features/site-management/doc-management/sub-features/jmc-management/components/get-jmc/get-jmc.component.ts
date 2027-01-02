@@ -51,6 +51,15 @@ import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { JmcService } from '../../services/jmc.service';
 import { IJmc } from '../../types/jmc.interface';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_APPROVAL_FILTER_FIELD_CONFIG,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetJmcDetailComponent } from '../get-jmc-detail/get-jmc-detail.component';
@@ -71,6 +80,7 @@ import { formatDocParties } from '@features/site-management/doc-management/share
   selector: 'app-get-jmc',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -110,6 +120,19 @@ export class GetJmcComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter();
+  /** Search box + approval status, in the list's own search & filter bar. */
+  protected readonly listFilterConfig = buildDocListSearchFilterConfig(
+    'Search by JMC or PO Number',
+    [DOC_APPROVAL_FILTER_FIELD_CONFIG]
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** Opened from a document chain link: that document in the search box. */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> =>
+      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
+  );
 
   protected readonly pageHeaderConfig = computed(
     (): IPageHeaderConfig => this.getPageHeaderConfig()
@@ -191,6 +214,7 @@ export class GetJmcComponent implements OnInit {
 
     return {
       ...workspaceFilters,
+      ...this.approvalFilter.params(),
       ...base,
       ...(docType ? { docType } : {}),
       ...(workspaceSearch ? { poNumber: workspaceSearch } : {}),
@@ -198,8 +222,10 @@ export class GetJmcComponent implements OnInit {
     };
   }
 
-  protected onSearchChange(term: string): void {
-    this.searchTerm.set(term);
+  /** Search & filter bar applied (or reset, with no values): load the list for it. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
+    this.approvalFilter.apply(values);
     this.loadJmcList();
   }
 
@@ -431,8 +457,8 @@ export class GetJmcComponent implements OnInit {
       showHeaderButton: true,
       showGoBackButton: false,
       showNotificationBell: false,
-      showSearch: true,
-      searchPlaceholder: 'Search by JMC Number',
+      embedded: true,
+      groupHeaderButtons: true,
       headerButtonConfig,
     };
   }

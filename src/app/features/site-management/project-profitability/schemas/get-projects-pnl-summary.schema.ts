@@ -10,11 +10,20 @@ export const ProjectsPnlSummaryGetRequestSchema = z
 
 const ProjectPnlSummarySchema = z.looseObject({
   siteId: uuidField,
-  /** Received in bank from the contractor, invoice GST taken off first. */
+  /** Money in: received in bank + contractor TDS. */
   revenue: z.number(),
+  /** Costs + sales GST. */
   totalProjectCost: z.number(),
+  /** Position after all dues: money in − costs − sales GST. */
   netProfit: z.number(),
   profitMarginPercentage: z.number(),
+  /** Our money in the project today (negative: more came in than went out). */
+  cashInvested: z.number(),
+  /** Sales at taxable value + retained advances. */
+  invoiceRevenue: z.number().default(0),
+  /** Profit on invoices: invoiceRevenue − costs. */
+  invoiceProfit: z.number().default(0),
+  invoiceProfitMarginPercentage: z.number().default(0),
   salesInvoiceCount: z.number(),
 });
 

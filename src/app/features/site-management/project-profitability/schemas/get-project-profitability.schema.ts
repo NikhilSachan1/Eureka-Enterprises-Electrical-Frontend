@@ -37,6 +37,8 @@ const InvoiceFinancialsSchema = z.looseObject({
 
 const SalesInvoiceSummaryItemSchema = InvoiceFinancialsSchema.extend({
   clientName: z.string(),
+  /** TDS of this invoice verified in Form 26AS. */
+  tdsVerifiedAmount: z.number(),
 });
 
 const VendorInvoiceSummaryItemSchema = InvoiceFinancialsSchema.extend({
@@ -109,7 +111,39 @@ const PurchaseSummarySchema = z.looseObject({
   }),
 });
 
+/** One payment behind `profitabilitySummary.cash`. */
+const CashEntrySchema = z.looseObject({
+  /** GST and TDS_CREDIT (the contractor's TDS) move when verified in their registers. */
+  kind: z.enum([
+    'CONTRACTOR',
+    'VENDOR',
+    'TDS',
+    'SALARY',
+    'EXPENSE',
+    'FUEL',
+    'GST',
+    'TDS_CREDIT',
+  ]),
+  /** IN = came to us, OUT = we paid. A refund goes the other way of its kind. */
+  direction: z.enum(['IN', 'OUT']),
+  date: onlyDateStringField.nullable(),
+  amount: z.number(),
+  partyName: z.string().nullable(),
+  invoiceNumber: z.string().nullable(),
+  advanceNumber: z.string().nullable(),
+  /** Held GST released or received on its own. */
+  isGst: z.boolean(),
+  utrNumber: z.string().nullable(),
+  paymentMode: z.string().nullable(),
+  /** Month of the salary or TDS, YYYY-MM. */
+  period: z.string().nullable(),
+  /** Days on the site the salary is for. */
+  days: z.number().nullable(),
+});
+
 export const ProjectProfitabilityGetResponseSchema = z.looseObject({
+  /** Every payment, oldest first. */
+  cashEntries: z.array(CashEntrySchema),
   metaSummary: z.looseObject({
     salesSummary: SalesSummarySchema,
     purchaseSummary: PurchaseSummarySchema,
@@ -152,6 +186,12 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       netReceivableAmount: z.number(),
       totalPaymentReceived: z.number(),
       advanceAdjustedAmount: z.number(),
+      /** Contractor advance received in bank, not yet adjusted against an invoice. */
+      advanceUnadjustedAmount: z.number().default(0),
+      /** Contractor advance balances we paid back (refunds paid from bank). */
+      advanceRefundedAmount: z.number().default(0),
+      /** Contractor advance balances we kept (retained, approved). */
+      advanceRetainedAmount: z.number().default(0),
       outstandingReceivableAmount: z.number(),
     }),
     purchasePaymentSummary: z.looseObject({
@@ -176,10 +216,14 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
   profitabilitySummary: z.looseObject({
     basis: z.string(),
     moneyIn: z.looseObject({
-      /** Received in bank from the contractor, GST included. */
+      /** Received in bank from the contractor against invoices, GST included (advance receipts not). */
       bankReceived: z.number(),
       /** TDS the contractor deducted on our invoices — our credit in Form 26AS. */
       contractorTds: z.number(),
+      /** Contractor advance adjusted against our invoices: money in once adjusted. */
+      contractorAdvanceAdjusted: z.number().default(0),
+      /** Contractor advance we kept (retained, approved): money in. */
+      contractorAdvanceRetained: z.number().default(0),
       total: z.number(),
     }),
     costs: z.looseObject({
@@ -198,9 +242,41 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
     }),
     /** GST on our sales invoices. */
     salesGst: z.number(),
+    /** Position after all dues: money in − costs − sales GST, paid or not. */
     netProfit: z.number(),
     /** Net on money in. */
     profitMarginPercentage: z.number(),
+    /** The project's real profit: sales at taxable value + retained advances − costs. */
+    invoiceProfit: z.looseObject({
+      salesTaxable: z.number(),
+      contractorAdvanceRetained: z.number(),
+      revenue: z.number(),
+      costs: z.number(),
+      profit: z.number(),
+      marginPercentage: z.number(),
+    }),
+    /** Our money in the project today: only what moved through the bank or was handed over. */
+    cash: z.looseObject({
+      /** From the contractor, advances and verified TDS included, less what we gave back. */
+      cashIn: z.number(),
+      /** The verified TDS in cashIn. */
+      tdsCredit: z.number(),
+      cashOut: z.looseObject({
+        /** Paid to vendors, GST and advances included, less refunds. */
+        vendors: z.number(),
+        /** Vendor TDS deposited with the government by challan. */
+        tdsDeposited: z.number(),
+        /** Verified GST of our bills less verified GST of vendor bills. */
+        gstPaid: z.number(),
+        /** Salary already paid (approved but unpaid left out). */
+        salaryPaid: z.number(),
+        expenseGiven: z.number(),
+        fuelGiven: z.number(),
+        total: z.number(),
+      }),
+      /** cashOut.total − cashIn; negative when more came in than went out. */
+      invested: z.number(),
+    }),
     receiptCount: z.number(),
     salesInvoiceCount: z.number(),
     purchaseInvoiceCount: z.number(),
@@ -209,6 +285,9 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
       salesGst: z.number(),
       /** GST on vendor invoices we claim back (none from a freelancer). */
       inputGstCredit: z.number(),
+      /** Of the two above, verified in the GST register. */
+      salesGstVerified: z.number(),
+      vendorGstVerified: z.number(),
       /** salesGst − inputGstCredit; negative when vendor credit is more. */
       gstPayable: z.number(),
     }),
@@ -243,6 +322,27 @@ export const ProjectProfitabilityGetResponseSchema = z.looseObject({
         adjustedAmount: 0,
         refundedAmount: 0,
         lossAmount: 0,
+        advanceAmount: 0,
+        advanceCount: 0,
+      }),
+    /**
+     * Where the contractor advance received in bank stands: received − adjusted − refunded −
+     * retained = open. Open advance is not money in until adjusted or retained.
+     */
+    contractorAdvance: z
+      .looseObject({
+        receivedAmount: z.number(),
+        adjustedAmount: z.number(),
+        refundedAmount: z.number(),
+        retainedAmount: z.number(),
+        advanceAmount: z.number(),
+        advanceCount: z.number(),
+      })
+      .default({
+        receivedAmount: 0,
+        adjustedAmount: 0,
+        refundedAmount: 0,
+        retainedAmount: 0,
         advanceAmount: 0,
         advanceCount: 0,
       }),

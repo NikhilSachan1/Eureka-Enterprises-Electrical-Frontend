@@ -2,16 +2,38 @@ import { IProjectProfitabilityGetResponseDto } from './project-profitability.dto
 
 export type IProjectProfitabilityReport = IProjectProfitabilityGetResponseDto;
 
-export type ProfitabilityBreakdownType =
-  | 'sales-invoices'
-  | 'vendor-invoices'
-  | 'employee-cost'
-  | 'regular-expense-detail'
-  | 'fuel-employee';
+export type TProfitabilityCashEntry =
+  IProjectProfitabilityReport['cashEntries'][number];
+export type TProfitabilityPaymentGroup = TProfitabilityCashEntry['kind'];
+
+/** Who the money is with. One row of the ledger, and one tab of the entries. */
+export type TProfitabilityParty =
+  | 'contractor'
+  | 'vendor'
+  | 'salary'
+  | 'staff'
+  | 'gst';
+/** Tab of the entries: everyone together, or one of them. */
+export type TProfitabilityPaymentFilter = 'all' | TProfitabilityParty;
+
+/** One payment of the project. */
+export interface IProfitabilityPayment {
+  group: TProfitabilityPaymentGroup;
+  /** What it was: "Payment" of a bill, "Advance", "Salary". */
+  type: string;
+  /** Null when the payment was saved without a date. */
+  date: string | null;
+  purpose: string;
+  partyName: string;
+  /** UTR, or the payment mode when there is none. */
+  reference: string;
+  moneyIn: number;
+  moneyOut: number;
+}
 
 // ── Page view model ─────────────────────────────────────────────────────────
 
-/** Colour family of a figure, shared by the page and the breakdown. */
+/** Colour family of a figure, shared by every part of the page. */
 export type TProfitabilityTone =
   | 'revenue'
   | 'vendor'
@@ -20,149 +42,100 @@ export type TProfitabilityTone =
   | 'fuel'
   | 'expense'
   | 'profit'
-  | 'loss';
+  | 'loss'
+  | 'tied'
+  | 'pending';
 
-export interface IProfitabilityStatementLine {
-  key: string;
-  kind: 'revenue' | 'cost' | 'subtotal' | 'total';
-  /** Sign shown before the label. */
-  op: '+' | '−' | '=';
+/** One line of a small sum. */
+export interface IProfitabilityCalcLine {
+  /** Sign before the label; empty on the first line. */
+  op: '' | '+' | '−' | '=';
   label: string;
-  icon: string;
-  tone: TProfitabilityTone;
-  /** How the figure is worked out, in one sentence. */
+  amount: number;
+}
+
+/** The top figure as a share of a whole, drawn as a ring. */
+export interface IProfitabilityKpiShare {
+  value: number;
+  label: string;
+  /** How much of the ring is filled, 0–100. */
+  fill: number;
+}
+
+export interface IProfitabilityKpiSide {
+  label: string;
+  amount: number;
+}
+
+/** Signed part of a figure. */
+export interface IProfitabilitySplitLine {
+  label: string;
   hint: string;
-  amount: number;
-  /** Share of money in, for cost lines. */
-  share?: number;
-  /** Margin on money in, for the net line. */
-  margin?: number;
-  detail?: { type: ProfitabilityBreakdownType; title: string };
-  /** Step-by-step working behind the figure: what is counted, left out or for reference. */
-  working?: IProfitabilityWorkingGroup[];
-  /** On top of the working: the starting amount split into counted / left out. */
-  split?: IProfitabilityWorkingSplit;
-}
-
-export interface IProfitabilityWorkingSegment {
-  label: string;
-  amount: number;
-  status: TProfitabilityWorkingStatus;
-  note: string;
-}
-
-export interface IProfitabilityWorkingSplit {
-  label: string;
-  amount: number;
-  segments: IProfitabilityWorkingSegment[];
-}
-
-/** in: counted in this line · out: left out of it · info: for reference only. */
-export type TProfitabilityWorkingStatus = 'in' | 'out' | 'info';
-
-export interface IProfitabilityWorkingRow {
-  label: string;
-  amount: number;
-  op: '+' | '−' | '=' | '';
-  status: TProfitabilityWorkingStatus;
-  note?: string;
-  /** Part of the row above (shown indented). */
-  sub?: boolean;
-  /** Highlighted part of the note (something left out). */
-  alert?: string;
-}
-
-export type TProfitabilitySalesInvoice =
-  IProjectProfitabilityReport['metaSummary']['salesSummary']['salesInvoiceSummary']['invoiceSummary'][number];
-
-export type TProfitabilityVendorInvoice =
-  IProjectProfitabilityReport['metaSummary']['purchaseSummary']['vendorInvoiceSummary']['invoiceSummary'][number];
-
-/** Vendor invoices added up per vendor, for the purchases working. */
-export interface IProfitabilityVendorTotal {
-  name: string;
-  taxable: number;
-  gst: number;
-  count: number;
-  freelancer: boolean;
-}
-
-export interface IProfitabilityWorkingGroup {
-  /** steps: a calculation · list: items with bars (by vendor, by employee…). */
-  kind: 'steps' | 'list';
-  title?: string;
-  rows: IProfitabilityWorkingRow[];
-}
-
-export interface IProfitabilityCostShare {
-  key: string;
-  label: string;
-  color: string;
-  amount: number;
-  /** Width in the split bar. */
-  percent: number;
-}
-
-export interface IProfitabilityCashStep {
-  label: string;
-  hint?: string;
-  amount: number;
-  sign?: 'minus' | 'equals';
-}
-
-export interface IProfitabilityCashFlow {
-  side: 'in' | 'out' | 'staff';
-  /** Card colour and icon. */
-  tone: TProfitabilityTone;
   icon: string;
-  title: string;
-  subtitle: string;
-  /** Received / paid so far, for the ring. */
-  settled: number;
-  settledLabel: string;
-  steps: IProfitabilityCashStep[];
-  outstandingLabel: string;
-  outstanding: number;
-  /** Settled share of what moves through the bank. */
-  progress: number;
-  note: { amount: number; text: string } | null;
+  amount: number;
 }
 
-export interface IProfitabilityBillingLine {
-  key: string;
+/** A figure by whose money it is; the groups add up to the total. */
+export interface IProfitabilityMoneySplit {
+  total: number;
+  /** Nothing left to give or to come: the total is the profit. */
+  isSettled: boolean;
+  groups: {
+    title: string;
+    tone: TProfitabilityTone;
+    lines: IProfitabilitySplitLine[];
+  }[];
+}
+
+/** One of the three answers on top: the figure, and the sum behind it. */
+export interface IProfitabilityKpi {
+  key: 'profit' | 'cash' | 'receive';
   label: string;
-  poLabel: string;
-  poValue: number;
-  invoiced: number;
-  remainingLabel: string;
-  remaining: number;
-  percent: number;
+  icon: string;
+  tone: TProfitabilityTone;
+  amount: number;
+  /** What the figure says, in a few words. */
+  hint: string;
+  /** Null when there is nothing to compare with. */
+  share: IProfitabilityKpiShare | null;
+  /** The figure is the first less the second. */
+  sides: [IProfitabilityKpiSide, IProfitabilityKpiSide];
+  /** Whose money the figure is made of; null when the sides already say it all. */
+  split: IProfitabilityMoneySplit | null;
 }
 
-/** Vendor invoices reconciled to bank payments, step by step. */
-export interface IProfitabilityVendorBank {
-  steps: IProfitabilityCashStep[];
-  paidByBank: number;
-  paymentCount: number;
-  /** Bank payments not tied to these invoices or advances (shown when not zero). */
-  gap: number;
+/** One figure of the ledger and how it is worked out. */
+export interface IProfitabilityLedgerCell {
+  amount: number;
+  calc: IProfitabilityCalcLine[];
+  /** Said in words when a sum does not tell it all. */
+  note?: string;
 }
 
-export type IProfitabilitySummary =
-  IProjectProfitabilityReport['profitabilitySummary'];
+/** One party: what its bills say, what moved in the bank, what is still pending. */
+export interface IProfitabilityLedgerRow {
+  key: TProfitabilityParty;
+  label: string;
+  hint: string;
+  icon: string;
+  tone: TProfitabilityTone;
+  /** Money coming to us, or going from us. */
+  side: 'in' | 'out';
+  bill: IProfitabilityLedgerCell;
+  bank: IProfitabilityLedgerCell;
+  pending: IProfitabilityLedgerCell;
+}
+
+export interface IProfitabilityLedger {
+  rows: IProfitabilityLedgerRow[];
+  /** All the rows going out, added up. */
+  out: { bill: number; bank: number; pending: number };
+  profit: { label: string; amount: number; tone: TProfitabilityTone };
+  cash: { label: string; amount: number; tone: TProfitabilityTone };
+}
 
 export interface IProfitabilityView {
-  isLoss: boolean;
-  profit: IProfitabilitySummary;
-  statement: IProfitabilityStatementLine[];
-  costShares: IProfitabilityCostShare[];
-  /** GST return position (information). */
-  gst: IProfitabilitySummary['gst'];
-  /** Vendor bills vs what left the bank (information). */
-  vendorBank: IProfitabilityVendorBank;
-  receivable: IProfitabilityCashFlow;
-  payable: IProfitabilityCashFlow;
-  /** Money given to site staff for expenses / fuel, spent, and still with them (given is in cost). */
-  staffFlow: IProfitabilityCashFlow;
-  billing: IProfitabilityBillingLine[];
+  kpis: IProfitabilityKpi[];
+  ledger: IProfitabilityLedger;
+  payments: IProfitabilityPayment[];
 }

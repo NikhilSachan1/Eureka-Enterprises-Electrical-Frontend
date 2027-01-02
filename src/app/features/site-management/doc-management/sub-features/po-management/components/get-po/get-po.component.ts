@@ -52,6 +52,15 @@ import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { PoService } from '../../services/po.service';
 import { IPo } from '../../types/po.interface';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_APPROVAL_FILTER_FIELD_CONFIG,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetPoDetailComponent } from '../get-po-detail/get-po-detail.component';
@@ -68,6 +77,7 @@ import type { IDocAmountSegment } from '@features/site-management/doc-management
 import {
   isPoSystemGenerated,
   poAttachmentKeys,
+  poToBillAmount,
 } from '../../utils/po-table-row.util';
 import { buildPoTaxSettlementSegments } from '../../utils/po-tax-settlement.util';
 
@@ -79,6 +89,7 @@ import { formatDocParties } from '@features/site-management/doc-management/share
   selector: 'app-get-po',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -120,6 +131,19 @@ export class GetPoComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter();
+  /** Search box + approval status, in the list's own search & filter bar. */
+  protected readonly listFilterConfig = buildDocListSearchFilterConfig(
+    'Search by PO Number',
+    [DOC_APPROVAL_FILTER_FIELD_CONFIG]
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** Opened from a document chain link: that document in the search box. */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> =>
+      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
+  );
   private readonly poCanCreate = signal<IPoCanCreateGetResponseDto | null>(
     null
   );
@@ -258,6 +282,12 @@ export class GetPoComponent implements OnInit {
         tone: EDocAmountTone.INVOICED,
         value: row.invoicedTotal,
       },
+      {
+        dataType: EDataType.CURRENCY,
+        label: 'Still to bill',
+        tone: EDocAmountTone.PENDING,
+        value: poToBillAmount(row.originalRawData),
+      },
     ];
     if (!isSales) {
       segments.push({
@@ -313,14 +343,17 @@ export class GetPoComponent implements OnInit {
 
     return {
       ...this.workspaceContext.filters(),
+      ...this.approvalFilter.params(),
       ...base,
       ...(docType ? { docType } : {}),
       ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
     };
   }
 
-  protected onSearchChange(term: string): void {
-    this.searchTerm.set(term);
+  /** Search & filter bar applied (or reset, with no values): load the list for it. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
+    this.approvalFilter.apply(values);
     this.loadPoList();
   }
 
@@ -620,8 +653,8 @@ export class GetPoComponent implements OnInit {
       showHeaderButton: true,
       showGoBackButton: false,
       showNotificationBell: false,
-      showSearch: true,
-      searchPlaceholder: 'Search by PO Number',
+      embedded: true,
+      groupHeaderButtons: true,
       headerButtonConfig,
     };
   }

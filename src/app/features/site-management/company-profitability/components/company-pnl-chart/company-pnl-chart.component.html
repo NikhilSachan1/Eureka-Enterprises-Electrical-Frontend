@@ -1,0 +1,33 @@
+@let c = chart();
+
+<section class="pf-card">
+  <header class="pf-card__head">
+    <div class="pf-card__title">
+      <h2>{{ c.title }}</h2>
+      <p>{{ c.hint }}</p>
+    </div>
+    <div
+      class="pf-switch"
+      role="group"
+      aria-label="Chart shows"
+    >
+      @for (option of options; track option.key) {
+        <button
+          type="button"
+          [attr.aria-pressed]="picked() === option.key"
+          (click)="picked.set(option.key)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </header>
+  <!-- A line chart cannot turn into a bar chart, so each kind gets its own canvas. -->
+  <div class="cpc-chart">
+    @if (picked() === 'profit') {
+      <app-charts [chartConfig]="c.config" />
+    } @else {
+      <app-charts [chartConfig]="c.config" />
+    }
+  </div>
+</section>

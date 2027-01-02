@@ -1,0 +1,369 @@
+// One table for the whole project: a row per party, a column per basis. --pf-* come from the page.
+
+@use "../../styles/profitability-card";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pfl {
+  --pfl-cols: minmax(17rem, 1.25fr) repeat(3, minmax(0, 1fr));
+
+  overflow: hidden;
+  border: 1px solid var(--pf-border);
+  border-radius: 0.9rem;
+}
+
+.pfl-head,
+.pfl-row,
+.pfl-calc,
+.pfl-total,
+.pfl-result {
+  display: grid;
+  grid-template-columns: var(--pfl-cols);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+}
+
+.pfl-head {
+  background: var(--pf-subtle);
+}
+
+.pfl-head__col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+
+  b {
+    font-size: 0.84rem;
+    color: var(--tone);
+  }
+
+  small {
+    font-size: 0.7rem;
+    color: var(--pf-muted);
+  }
+}
+
+// ── Rows ────────────────────────────────────────────────────────────────────
+
+.pfl-item {
+  border-top: 1px solid var(--pf-border);
+
+  &--open {
+    background: color-mix(in srgb, var(--tone) 4%, var(--pf-surface));
+    box-shadow: inset 3px 0 0 var(--tone);
+  }
+}
+
+.pfl-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--pf-text);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--tone) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tone);
+    outline-offset: -2px;
+  }
+}
+
+.pfl-party {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pfl-party__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0.7rem;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+
+.pfl-party__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+
+  b {
+    font-size: 0.92rem;
+  }
+
+  small {
+    font-size: 0.74rem;
+    color: var(--pf-muted);
+  }
+}
+
+.pfl-party__chevron {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--pf-muted);
+  transition: transform 0.15s ease;
+
+  .pfl-item--open & {
+    transform: rotate(180deg);
+  }
+}
+
+.pfl-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.05rem;
+  min-width: 0;
+
+  strong {
+    font-size: 0.98rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--pf-text);
+  }
+
+  &--zero strong {
+    font-weight: 500;
+    color: var(--pf-muted);
+  }
+}
+
+// Column names repeat in each cell only when the columns are stacked.
+.pfl-fig__label {
+  display: none;
+  font-size: 0.72rem;
+  color: var(--pf-muted);
+}
+
+.pfl-fig__tag {
+  font-size: 0.7rem;
+  color: #4f46e5;
+
+  :host-context(.dark-theme) & {
+    color: #a5b4fc;
+  }
+}
+
+.pfl-fig__nil {
+  font-size: 0.84rem;
+  color: var(--pf-muted);
+}
+
+.pfl-op {
+  display: inline-block;
+  min-width: 0.9rem;
+  font-weight: 700;
+  color: var(--pf-muted);
+}
+
+// ── Sums under an open row ──────────────────────────────────────────────────
+
+.pfl-calc {
+  align-items: start;
+  padding-top: 0.15rem;
+  padding-bottom: 1rem;
+
+  dl {
+    margin: 0;
+  }
+
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.28rem 0;
+    font-size: 0.78rem;
+  }
+
+  dt {
+    color: var(--pf-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--pf-text);
+  }
+
+  h3 {
+    display: none;
+    margin: 0 0 0.2rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--pf-text);
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    font-size: 0.73rem;
+    line-height: 1.45;
+    color: var(--pf-muted);
+  }
+}
+
+.pfl-calc__cell {
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 0.65rem;
+  background: var(--pf-surface);
+}
+
+.pfl-calc dl > .pfl-calc__sum {
+  margin-top: 0.15rem;
+  border-top: 1px dashed var(--pf-border);
+
+  dt,
+  dd {
+    font-weight: 700;
+    color: var(--tone);
+  }
+
+  .pfl-op {
+    color: inherit;
+  }
+}
+
+.pfl-calc__side {
+  padding-left: 3.05rem;
+}
+
+.pfl-link,
+.pfl-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--tone, #4f46e5) 35%, var(--pf-border));
+  border-radius: 999px;
+  background: var(--pf-surface);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--tone, #4f46e5);
+  cursor: pointer;
+
+  .pi {
+    font-size: 0.65rem;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--tone, #4f46e5) 9%, var(--pf-surface));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tone, #4f46e5);
+    outline-offset: 2px;
+  }
+}
+
+// ── Total and result ────────────────────────────────────────────────────────
+
+.pfl-total {
+  border-top: 2px solid var(--pf-border);
+  background: var(--pf-subtle);
+}
+
+.pfl-total__label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--pf-text);
+
+  small {
+    font-size: 0.74rem;
+    font-weight: 400;
+    color: var(--pf-muted);
+  }
+}
+
+.pfl-result {
+  border-top: 1px solid var(--pf-border);
+}
+
+.pfl-result__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  margin-right: -0.6rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--tone) 12%, var(--pf-surface));
+
+  small {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--pf-text);
+  }
+
+  strong {
+    font-size: 1.2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--tone);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pfl-row,
+  .pfl-party__chevron {
+    transition: none;
+  }
+}
+
+// Stacked: each party is a block, its figures in labelled lines.
+@media (max-width: 900px) {
+  .pfl {
+    --pfl-cols: minmax(0, 1fr);
+  }
+
+  .pfl-head,
+  .pfl-fig__tag {
+    display: none;
+  }
+
+  .pfl-row,
+  .pfl-total,
+  .pfl-result {
+    gap: 0.5rem;
+  }
+
+  .pfl-fig,
+  .pfl-result__cell {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-right: 0;
+  }
+
+  .pfl-fig__label,
+  .pfl-calc h3 {
+    display: block;
+  }
+
+  .pfl-calc__side {
+    padding-left: 0;
+  }
+}

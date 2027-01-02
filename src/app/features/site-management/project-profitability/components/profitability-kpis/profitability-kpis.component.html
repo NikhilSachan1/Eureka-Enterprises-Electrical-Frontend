@@ -1,0 +1,52 @@
+<section
+  class="pf-kpis"
+  aria-label="Summary"
+>
+  @for (kpi of kpis(); track kpi.key) {
+    <article
+      class="pf-kpi"
+      [attr.data-tone]="kpi.tone"
+    >
+      <div class="pf-kpi__main">
+        <div class="pf-kpi__text">
+          <h2>
+            <i
+              [class]="kpi.icon"
+              aria-hidden="true"
+            ></i>
+            {{ kpi.label }}
+          </h2>
+          <strong class="pf-kpi__value">
+            {{ kpi.amount | currency: currency : 'symbol' : '1.2-2' : locale }}
+          </strong>
+          <p>{{ kpi.hint }}</p>
+          @if (kpi.split; as split) {
+            <app-profitability-money-split
+              [split]="split"
+              [totalLabel]="kpi.label"
+            />
+          }
+        </div>
+        @if (kpi.share; as share) {
+          <div
+            class="pf-ring"
+            [style.--share]="share.fill"
+          >
+            <b>{{ share.value }}%</b>
+            <small>{{ share.label }}</small>
+          </div>
+        }
+      </div>
+
+      <!-- The sum behind the figure: first less second. -->
+      <dl class="pf-kpi__sum">
+        @for (side of kpi.sides; track side.label) {
+          <div>
+            <dt>{{ side.label }}</dt>
+            <dd>{{ side.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</dd>
+          </div>
+        }
+      </dl>
+    </article>
+  }
+</section>

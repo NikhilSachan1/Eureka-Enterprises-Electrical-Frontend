@@ -197,7 +197,9 @@ $secondary-active-border: color-mix(in srgb, var(--primary-color) 28%, transpare
 
   &__sidebar {
     flex-shrink: 0;
-    width: 11rem;
+    // A host can widen it: `--nav-tabs-sidebar-width: 14rem`.
+    width: var(--nav-tabs-sidebar-width, 11rem);
+    transition: width 0.18s ease;
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
@@ -271,12 +273,131 @@ $secondary-active-border: color-mix(in srgb, var(--primary-color) 28%, transpare
 
   &__icon {
     flex-shrink: 0;
+    width: 1rem;
+    text-align: center;
     font-size: 0.875rem;
     opacity: 0.85;
   }
 
   &__label {
+    flex: 1 1 auto;
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__count {
+    flex-shrink: 0;
+    min-width: 1.35rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary-color);
+    background: color-mix(in srgb, var(--text-secondary-color) 12%, transparent);
+  }
+
+  &__link--active &__count {
+    color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 18%, transparent);
+  }
+
+  &__group {
+    display: block;
+    margin: 0.7rem 0.55rem 0.2rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--text-secondary-color) 80%, transparent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:first-of-type {
+      margin-top: 0.25rem;
+    }
+
+    @media (width < 768px) {
+      flex-basis: 100%;
+      margin: 0.35rem 0.25rem 0;
+    }
+  }
+
+  &__toggle {
+    display: none;
+    align-self: flex-end;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-bottom: 0.1rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--text-secondary-color);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      background 0.15s ease;
+
+    &:hover {
+      color: var(--primary-color);
+      background: color-mix(in srgb, var(--primary-color) 8%, transparent);
+    }
+
+    @media (width >= 768px) {
+      display: inline-flex;
+    }
+  }
+
+  // Folded: icons only; the label shows as a tooltip, the count as a dot.
+  @media (width >= 768px) {
+    &__sidebar--collapsed {
+      width: 3.25rem;
+    }
+
+    &__sidebar--collapsed &__toggle {
+      align-self: center;
+    }
+
+    &__sidebar--collapsed &__link {
+      position: relative;
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    &__sidebar--collapsed &__label {
+      display: none;
+    }
+
+    &__sidebar--collapsed &__count {
+      position: absolute;
+      top: 0.3rem;
+      right: 0.3rem;
+      width: 0.4rem;
+      height: 0.4rem;
+      min-width: 0;
+      padding: 0;
+      overflow: hidden;
+      font-size: 0;
+      background: var(--primary-color);
+    }
+
+    &__sidebar--collapsed &__group {
+      height: 1px;
+      margin: 0.5rem 0.4rem;
+      background: var(--surface-border);
+    }
+
+    &__sidebar--collapsed &__group-text {
+      display: none;
+    }
   }
 
   &__content {
@@ -287,5 +408,271 @@ $secondary-active-border: color-mix(in srgb, var(--primary-color) 28%, transpare
 
   &__outlet {
     min-width: 0;
+  }
+}
+
+// Menu layout: the bar is the shared horizontal tab bar; these only style a group's tab.
+.nav-tabs-menu {
+  // A group's tab: its icon in the group colour, then the open view and a caret.
+  &__trigger {
+    > i:first-child {
+      color: var(--menu-accent, currentcolor);
+    }
+  }
+
+  // Open document inside a group: "Sales · Invoice".
+  &__current {
+    padding-left: 0.45rem;
+    border-left: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+    font-weight: 600;
+  }
+
+  &__caret {
+    font-size: 0.6rem;
+    opacity: 0.7;
+  }
+
+  &__count {
+    flex-shrink: 0;
+    min-width: 1.35rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary-color);
+    background: color-mix(in srgb, var(--text-secondary-color) 12%, transparent);
+  }
+
+  // Dropdown panel (appended to body; these elements still carry this component's styles).
+  &__panel {
+    --menu-accent: var(--primary-color);
+
+    display: flex;
+    flex-direction: column;
+    width: min(21rem, calc(100vw - 1.5rem));
+    max-height: min(34rem, calc(100vh - 8rem));
+    overflow: hidden;
+  }
+
+  &__panel-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.8rem 0.9rem 0.75rem;
+    border-bottom: 1px solid var(--surface-border);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--menu-accent) 12%, var(--background-paper-color, #fff)),
+      var(--background-paper-color, #fff) 75%
+    );
+  }
+
+  &__panel-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 0.6rem;
+    font-size: 0.95rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--menu-accent), color-mix(in srgb, var(--menu-accent) 70%, #0f172a));
+    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--menu-accent) 60%, transparent);
+  }
+
+  &__panel-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  &__panel-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary-color);
+  }
+
+  &__panel-sub {
+    font-size: 0.72rem;
+    color: var(--text-secondary-color);
+
+    b {
+      color: var(--menu-accent);
+      font-weight: 600;
+    }
+  }
+
+  &__panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.45rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  &__part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+
+    & + & {
+      padding-top: 0.35rem;
+      border-top: 1px dashed color-mix(in srgb, var(--surface-border) 85%, transparent);
+    }
+  }
+
+  &__part-title {
+    padding: 0.25rem 0.55rem 0.15rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--text-secondary-color) 85%, transparent);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 0.5rem;
+    color: var(--text-primary-color);
+    text-decoration: none;
+    transition:
+      background 0.12s ease,
+      transform 0.12s ease;
+
+    &:hover {
+      background: color-mix(in srgb, var(--menu-accent) 7%, transparent);
+    }
+
+    &:hover .nav-tabs-menu__option-icon {
+      color: var(--menu-accent);
+      background: color-mix(in srgb, var(--menu-accent) 14%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--menu-accent);
+      outline-offset: -2px;
+    }
+
+    &--active {
+      background: color-mix(in srgb, var(--menu-accent) 11%, transparent);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0.45rem auto 0.45rem 0;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: var(--menu-accent);
+      }
+
+      .nav-tabs-menu__option-icon {
+        color: #fff;
+        background: var(--menu-accent);
+      }
+
+      .nav-tabs-menu__option-label {
+        color: var(--menu-accent);
+        font-weight: 600;
+      }
+
+      .nav-tabs-menu__count {
+        color: var(--menu-accent);
+        background: color-mix(in srgb, var(--menu-accent) 16%, transparent);
+      }
+    }
+  }
+
+  &__option-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary-color);
+    background: var(--surface-100, #f1f5f9);
+    transition:
+      color 0.12s ease,
+      background 0.12s ease;
+  }
+
+  &__option-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__option-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__option-desc {
+    font-size: 0.7rem;
+    line-height: 1.3;
+    color: var(--text-secondary-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__check {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    color: var(--menu-accent);
+  }
+
+  @media (width < 768px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}
+
+// The dropdown's PrimeNG shell: no padding of its own, the panel draws the header and list.
+::ng-deep .nav-tabs-menu-popover.p-popover {
+  margin-top: 0.35rem;
+
+  .p-popover-content {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--background-paper-color) !important;
+    box-shadow:
+      0 12px 32px rgb(15 23 42 / 0.14),
+      0 2px 6px rgb(15 23 42 / 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-tabs-menu__option,
+  .nav-tabs-menu__option-icon {
+    transition: none;
   }
 }

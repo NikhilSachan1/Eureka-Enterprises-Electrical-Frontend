@@ -1,0 +1,54 @@
+<button
+  type="button"
+  class="fy-switcher"
+  [class.fy-switcher--open]="menuOpen()"
+  [attr.aria-label]="'Month: ' + label() + '. Change month'"
+  [attr.aria-expanded]="menuOpen()"
+  aria-haspopup="listbox"
+  (click)="toggle($event)"
+>
+  <i
+    [class]="icons.COMMON.CALENDAR + ' fy-switcher__icon'"
+    aria-hidden="true"
+  ></i>
+  <span class="fy-switcher__label">{{ label() }}</span>
+  <i
+    [class]="icons.COMMON.CHEVRON_DOWN + ' fy-switcher__chevron'"
+    aria-hidden="true"
+  ></i>
+</button>
+
+<p-popover
+  #monthPopover
+  [dismissable]="true"
+  [appendTo]="'body'"
+  (onShow)="menuOpen.set(true)"
+  (onHide)="menuOpen.set(false)"
+>
+  <div
+    class="fy-menu"
+    role="listbox"
+    aria-label="Month"
+  >
+    <div class="fy-menu__label">Month</div>
+    @for (month of months(); track month.key) {
+      @let isActive = month.key === picked();
+      <button
+        type="button"
+        role="option"
+        class="fy-menu__item"
+        [class.fy-menu__item--active]="isActive"
+        [attr.aria-selected]="isActive"
+        (click)="select(month.key)"
+      >
+        <span class="fy-menu__name">{{ month.label }}</span>
+        @if (isActive) {
+          <i
+            [class]="icons.COMMON.CHECK_TICK + ' fy-menu__check'"
+            aria-hidden="true"
+          ></i>
+        }
+      </button>
+    }
+  </div>
+</p-popover>

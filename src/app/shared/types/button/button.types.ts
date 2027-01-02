@@ -113,6 +113,8 @@ export enum EButtonActionType {
   SETTLE_ADVANCE = 'settleAdvance',
   /** Close an advance's open balance: a vendor refund (bank received) or a loss. */
   CLOSE_ADVANCE = 'closeAdvance',
+  /** Record money a contractor paid against an approved contractor advance (bank received). */
+  RECORD_ADVANCE_RECEIPT = 'recordAdvanceReceipt',
   UNSETTLE_ADVANCE = 'unsettleAdvance',
   SEND_EMAIL = 'sendEmail',
   /** Rebuild a bank transfer's payment advice PDF from current data. */

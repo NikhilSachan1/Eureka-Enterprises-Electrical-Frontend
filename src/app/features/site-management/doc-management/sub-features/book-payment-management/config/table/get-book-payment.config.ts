@@ -59,7 +59,7 @@ export const BOOK_PAYMENT_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[
       header: 'Booking Date',
       bodyTemplate: EDataType.DATE,
       dataType: EDataType.DATE,
-      showSort: false,
+      serverSideFilterAndSortConfig: { sortField: 'bookingDate' },
     },
     {
       field: 'paymentTotalAmount',

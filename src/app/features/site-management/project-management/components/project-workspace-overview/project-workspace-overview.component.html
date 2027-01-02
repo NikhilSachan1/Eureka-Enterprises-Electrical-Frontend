@@ -1,0 +1,255 @@
+@let id = projectId();
+@let project = site();
+
+@if (!id) {
+  <div class="wso-card wso-empty">
+    <app-empty-messages
+      [icon]="icons.SITE.BUILDING"
+      title="Pick a project"
+      description="Choose a project in the filter above to see its details, document status, people and recent activity."
+    />
+  </div>
+} @else if (loading()) {
+  <div class="wso-card wso-empty">
+    <app-section-loader message="Loading project overview..." />
+  </div>
+} @else if (!project) {
+  <div class="wso-card wso-empty">
+    <app-empty-messages
+      icon="pi pi-exclamation-circle"
+      title="Overview not available"
+      description="This project's overview could not be loaded. Pick the project again to retry."
+    />
+  </div>
+} @else {
+  @let sched = schedule();
+  @let dates = scheduleDates();
+
+  <div class="wso">
+    <!-- Banner: the project, its place and its schedule. -->
+    <section
+      class="wso-banner"
+      [class.wso-banner--overdue]="sched?.overdue"
+    >
+      <span
+        class="wso-banner__glow wso-banner__glow--a"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="wso-banner__glow wso-banner__glow--b"
+        aria-hidden="true"
+      ></span>
+
+      <div class="wso-banner__main">
+        <span class="wso-banner__eyebrow">
+          <i
+            [class]="icons.SITE.BUILDING"
+            aria-hidden="true"
+          ></i>
+          Project overview
+        </span>
+        <div class="wso-banner__name-row">
+          <h2 class="wso-banner__name">{{ project.name }}</h2>
+          <app-status-tag [value]="project.status" />
+        </div>
+        @if (project.siteTypes.length || project.workTypes.length) {
+          <div class="wso-banner__chips">
+            @for (type of project.siteTypes; track type) {
+              <span class="wso-banner__chip">{{ type }}</span>
+            }
+            @for (type of project.workTypes; track type) {
+              <span class="wso-banner__chip wso-banner__chip--soft">
+                <i
+                  class="pi pi-briefcase"
+                  aria-hidden="true"
+                ></i>
+                {{ type }}
+              </span>
+            }
+          </div>
+        }
+
+        <div class="wso-timeline">
+          <div class="wso-timeline__ends">
+            <span>
+              <small>Start</small>
+              {{ dates.start }}
+            </span>
+            <span class="wso-timeline__end">
+              <small>End</small>
+              {{ dates.end }}
+            </span>
+          </div>
+          <div
+            class="wso-timeline__bar"
+            role="progressbar"
+            [attr.aria-valuenow]="sched?.percent ?? 0"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-label]="'Schedule ' + (sched?.label ?? '')"
+          >
+            <span [style.width.%]="sched?.percent ?? 0"></span>
+          </div>
+        </div>
+      </div>
+
+      @if (sched) {
+        <div
+          class="wso-ring"
+          [style.--pct]="sched.percent"
+        >
+          <div class="wso-ring__dial">
+            <div class="wso-ring__inner">
+              <b>{{ sched.percent }}%</b>
+              <small>of schedule</small>
+            </div>
+          </div>
+          <span class="wso-ring__label">{{ sched.label }}</span>
+        </div>
+      }
+    </section>
+
+    <!-- Key details, lifted over the banner's edge. -->
+    <div class="wso-kpis">
+      @for (fact of facts(); track fact.key) {
+        <div class="wso-kpi">
+          <span
+            class="wso-kpi__icon"
+            aria-hidden="true"
+          >
+            <i [class]="fact.icon"></i>
+          </span>
+          <div class="wso-kpi__text">
+            <span class="wso-kpi__label">{{ fact.label }}</span>
+            <span class="wso-kpi__value">{{ fact.value }}</span>
+            @if (fact.hint) {
+              @if (fact.href) {
+                <a
+                  class="wso-kpi__hint wso-kpi__hint--link"
+                  [href]="fact.href"
+                >
+                  <i
+                    class="pi pi-phone"
+                    aria-hidden="true"
+                  ></i>
+                  {{ fact.hint }}
+                </a>
+              } @else {
+                <span class="wso-kpi__hint">{{ fact.hint }}</span>
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="wso-body">
+      <div class="wso-body__main">
+        <!-- Document status, PO by PO, straight on the page. -->
+        <section class="wso-card">
+          <app-project-document-status-block
+            [projectId]="id"
+            [overview]="overview()"
+            [showHeader]="true"
+            layout="cards"
+            logSource="project-workspace-overview"
+          />
+        </section>
+
+        @if (canViewTimeline()) {
+          <section class="wso-card">
+            <app-get-project-timeline [projectId]="id" />
+          </section>
+        }
+      </div>
+
+      <!-- People: contractors, vendors and the site team, all in one column. -->
+      <aside class="wso-card wso-crew">
+        <header class="wso-crew__titles">
+          <h3>People on this project</h3>
+          <p>Who works with us here, and how to reach them</p>
+        </header>
+
+        @for (group of peopleGroups(); track group.kind) {
+          <div
+            class="wso-crew__group"
+            [attr.data-tone]="group.tone"
+          >
+            <div class="wso-crew__group-head">
+              <span
+                class="wso-crew__group-icon"
+                aria-hidden="true"
+              >
+                <i [class]="group.icon"></i>
+              </span>
+              <h4>{{ group.title }}</h4>
+              <span class="wso-crew__group-count">{{ group.items.length }}</span>
+            </div>
+
+            @if (group.items.length) {
+              <ul class="wso-crew__list">
+                @for (person of group.items; track $index) {
+                  <li
+                    class="wso-person"
+                    [class.wso-person--past]="person.allocation === 'previous'"
+                  >
+                    <img
+                      class="wso-person__avatar"
+                      [src]="person.avatar"
+                      alt=""
+                      loading="lazy"
+                    />
+                    <div class="wso-person__body">
+                      <div class="wso-person__top">
+                        <span class="wso-person__name">{{ person.name }}</span>
+                        @if (person.allocation) {
+                          <p-tag
+                            [value]="person.allocation === 'current' ? 'Current' : 'Previous'"
+                            [severity]="person.allocation === 'current' ? 'success' : 'info'"
+                            [rounded]="true"
+                            styleClass="wso-person__tag"
+                          />
+                        }
+                      </div>
+                      @if (person.sub) {
+                        <small class="wso-person__sub">{{ person.sub }}</small>
+                      }
+                      @if (person.period || person.meta?.length) {
+                        <ul class="wso-person__meta">
+                          @if (person.period) {
+                            <li>
+                              <i
+                                class="pi pi-calendar"
+                                aria-hidden="true"
+                              ></i>
+                              {{ person.period }}
+                            </li>
+                          }
+                          @for (line of person.meta ?? []; track line.text) {
+                            <li>
+                              <i
+                                [class]="line.icon"
+                                aria-hidden="true"
+                              ></i>
+                              @if (line.href) {
+                                <a [href]="line.href">{{ line.text }}</a>
+                              } @else {
+                                {{ line.text }}
+                              }
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="wso-crew__empty">{{ group.empty }}</p>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  </div>
+}

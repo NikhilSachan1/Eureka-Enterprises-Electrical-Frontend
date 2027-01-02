@@ -57,7 +57,7 @@ export const JMC_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     field: 'jmcNumber',
     header: 'JMC Number',
     bodyTemplate: EDataType.TEXT,
-    showSort: false,
+    serverSideFilterAndSortConfig: { sortField: 'jmcNumber' },
   },
   {
     field: 'documentReferenceHierarchy',
@@ -71,7 +71,7 @@ export const JMC_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     header: 'JMC Date',
     bodyTemplate: EDataType.DATE,
     dataType: EDataType.DATE,
-    showSort: false,
+    serverSideFilterAndSortConfig: { sortField: 'jmcDate' },
   },
   {
     field: 'jmcDocKeys',

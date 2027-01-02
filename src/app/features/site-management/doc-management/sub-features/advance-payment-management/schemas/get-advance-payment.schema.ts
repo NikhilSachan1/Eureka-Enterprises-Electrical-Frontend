@@ -7,6 +7,7 @@ import {
 } from '@shared/schemas';
 import { makeFieldsNullable, transformDateFormat } from '@shared/utility';
 import * as z from 'zod';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 
 const { pageSize, page, search } = FilterSchema.shape;
 
@@ -14,6 +15,9 @@ export const AdvancePaymentGetRequestSchema = z
   .object({
     projectName: uuidField.nullable().optional(),
     companyName: z.array(uuidField).nullable().optional(),
+    /** The tab's side: PURCHASE = vendor advances paid, SALE = contractor advances received. */
+    docType: z.enum(EDocContext).optional(),
+    contractorName: z.array(uuidField).nullable().optional(),
     vendorName: z.array(uuidField).nullable().optional(),
     approvalStatus: z.array(z.string()).nullable().optional(),
     poNumber: z.string().nullable().optional(),
@@ -26,6 +30,8 @@ export const AdvancePaymentGetRequestSchema = z
     ({
       projectName,
       companyName,
+      docType,
+      contractorName,
       vendorName,
       approvalStatus,
       poNumber,
@@ -37,6 +43,8 @@ export const AdvancePaymentGetRequestSchema = z
       return {
         siteId: projectName ? [projectName] : undefined,
         companyId: companyName?.length ? companyName : undefined,
+        partyType: docType,
+        contractorId: contractorName?.length ? contractorName : undefined,
         vendorId: vendorName?.length ? vendorName : undefined,
         poNumber:
           poNumber === null || poNumber === undefined || poNumber === ''
@@ -82,6 +90,9 @@ const AdvancePaymentPoSchema = z.looseObject({
 
 export const AdvancePaymentGetBaseResponseSchema = z.looseObject({
   id: uuidField,
+  /** PURCHASE: paid to the vendor. SALE: received from the contractor. */
+  partyType: z.enum(EDocContext).optional(),
+  contractorId: uuidField.nullable().optional(),
   advanceNumber: z.string().nullable().optional(),
   poId: uuidField.nullable().optional(),
   poNumber: z.string().nullable().optional(),
@@ -93,7 +104,7 @@ export const AdvancePaymentGetBaseResponseSchema = z.looseObject({
   amount: z.union([z.string(), z.number()]),
   settledAmount: nullableAmountField.optional(),
   balanceAmount: nullableAmountField.optional(),
-  /** Bank-transferred to the vendor so far. */
+  /** Vendor: bank-transferred to the vendor so far. Contractor: received from the contractor so far. */
   paidAmount: nullableAmountField.optional(),
   /** Closed without an invoice: refunds received + approved losses (not part of settledAmount). */
   recoveredAmount: nullableAmountField.optional(),
@@ -132,6 +143,7 @@ export const AdvancePaymentGetBaseResponseSchema = z.looseObject({
   site: AdvancePaymentPartySchema.nullable().optional(),
   company: AdvancePaymentPartySchema.nullable().optional(),
   vendor: AdvancePaymentPartySchema.nullable().optional(),
+  contractor: AdvancePaymentPartySchema.nullable().optional(),
   po: AdvancePaymentPoSchema.nullable().optional(),
 });
 

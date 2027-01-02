@@ -1,5 +1,6 @@
 import { IPoGetBaseResponseDto } from '../types/po.dto';
 import { EApprovalStatus } from '@shared/types';
+import { roundCurrencyAmount } from '@shared/utility';
 
 function normalizePoApprovalStatus(status: string | null | undefined): string {
   return (status?.toLowerCase() ?? '').trim();
@@ -14,6 +15,19 @@ export function isPoApproved(row: IPoGetBaseResponseDto): boolean {
   return (
     normalizePoApprovalStatus(row.approvalStatus) === EApprovalStatus.APPROVED
   );
+}
+
+/**
+ * PO value (with GST) not invoiced yet. Only for an approved PO: a pending or rejected PO has
+ * nothing to bill against, so it reads as no value (—).
+ */
+export function poToBillAmount(row: IPoGetBaseResponseDto): number | null {
+  if (!isPoApproved(row)) {
+    return null;
+  }
+  const total = Number(row.totalAmount) || 0;
+  const invoiced = Number(row.invoicedTotal) || 0;
+  return Math.max(roundCurrencyAmount(total - invoiced), 0);
 }
 
 /** Generated PO PDF is shown only after approval. Uploaded POs use fileKey. */

@@ -487,7 +487,7 @@ export class GetProjectComponent implements OnInit {
   /** Contractor or vendor ledger, filtered to this project. */
   private navigateToLedger(ledger: string, projectId: string): void {
     void this.routerNavigationService.navigateWithQueryParams(
-      [ROUTE_BASE_PATHS.LEDGER, ledger],
+      [ROUTE_BASE_PATHS.SITE.BASE, ROUTE_BASE_PATHS.SITE.LEDGER, ledger],
       { projectName: projectId }
     );
   }

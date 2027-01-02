@@ -1,0 +1,289 @@
+// Company profit on the dashboard: filters, cards, one chart beside the projects, then the costs.
+
+@use "../../../site-management/project-profitability/styles/profitability-page";
+@use "../../../site-management/project-profitability/styles/profitability-card";
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.pd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  // As the other section titles of the dashboard.
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--pf-text);
+  }
+
+  h2 span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    font-size: 0.85rem;
+    color: color-mix(in srgb, var(--primary-color) 80%, var(--pf-text));
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+  }
+}
+
+.pd-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pd-link {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 0.95rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--primary-contrast-color, #fff);
+  background: var(--primary-color, #4338ca);
+
+  &:hover {
+    background: color-mix(in srgb, var(--primary-color, #4338ca) 88%, #000);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color, #4338ca);
+    outline-offset: 2px;
+  }
+}
+
+// Keeps the sections below from jumping while another year loads.
+.pd-wait {
+  display: grid;
+  place-items: center;
+  min-height: 32rem;
+}
+
+.pd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.pd-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  line-height: 1.35;
+  // Many projects scroll here, so the card stays as tall as the chart beside it.
+  max-height: 17.5rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+
+  small {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--pf-muted);
+  }
+}
+
+// Stays at the bottom of the card, however many projects there are.
+.pd-projects__total {
+  display: flex;
+  justify-content: space-between;
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--pf-border);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--pf-text);
+
+  b {
+    font-variant-numeric: tabular-nums;
+    color: var(--pf-good);
+  }
+
+  &.pd-project--loss b {
+    color: var(--pf-bad);
+  }
+}
+
+.pd-project__text {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+  color: var(--pf-text);
+
+  span,
+  button {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #4338ca;
+    }
+  }
+
+  b {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--pf-good);
+  }
+}
+
+.pd-project--loss .pd-project__text b {
+  color: var(--pf-bad);
+}
+
+// Zero is in the middle: profit grows to the right, loss to the left.
+.pd-bar {
+  position: relative;
+  height: 0.5rem;
+  margin-top: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pf-border) 55%, transparent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.15rem auto -0.15rem 50%;
+    width: 1px;
+    background: var(--pf-muted);
+  }
+
+  i {
+    position: absolute;
+    inset: 0 auto 0 50%;
+    border-radius: 0 4px 4px 0;
+    background: #16a34a;
+  }
+}
+
+.pd-project--loss .pd-bar i {
+  inset: 0 50% 0 auto;
+  border-radius: 4px 0 0 4px;
+  background: #dc2626;
+}
+
+.pd-none,
+.pd-error {
+  margin: 0;
+  padding: 2rem;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--pf-muted);
+}
+
+.pd-total {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pf-text);
+}
+
+.pd-costs-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.9rem;
+  overflow: hidden;
+  border-radius: 4px;
+
+  i {
+    flex-basis: 0;
+    min-width: 3px;
+    background: var(--tone);
+  }
+}
+
+.pd-costs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    column-gap: 0.7rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--pf-muted);
+  }
+
+  i {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+  }
+
+  small {
+    font-variant-numeric: tabular-nums;
+  }
+
+  b {
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--pf-text);
+  }
+}
+
+@media (max-width: 1100px) {
+  .pd-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pd-costs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .pd-costs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

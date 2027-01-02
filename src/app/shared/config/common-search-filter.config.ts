@@ -28,6 +28,7 @@ export const COMMON_SEARCH_FILTER_FIELDS_CONFIG = {
     dateConfig: {
       selectionMode: EDateSelectionMode.Range,
       maxDate: new Date(),
+      periodPicker: true,
     },
     matchmode: ETableFilterMatchMode.BETWEEN,
   },

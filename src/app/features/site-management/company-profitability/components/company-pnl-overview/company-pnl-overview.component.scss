@@ -1,0 +1,99 @@
+// Company figures: cards on top, then the month chart beside the cost ring.
+
+@use "../../../project-profitability/styles/profitability-page";
+@use "../../../project-profitability/styles/profitability-card";
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.cpo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.cpo-ring {
+  position: relative;
+  height: 11rem;
+}
+
+.cpo-ring__total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  b {
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--pf-text);
+  }
+
+  small {
+    font-size: 0.72rem;
+    color: var(--pf-muted);
+  }
+}
+
+.cpo-none {
+  margin: 0;
+  padding: 2.5rem 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--pf-muted);
+}
+
+.cpo-heads {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 1.8rem minmax(0, 1fr) auto minmax(7rem, auto);
+    gap: 0.6rem;
+    align-items: center;
+    font-size: 0.84rem;
+    color: var(--pf-text);
+  }
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+  }
+
+  small {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--pf-muted);
+  }
+
+  b {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1100px) {
+  .cpo-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -53,7 +53,7 @@ export const PO_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfig>[] = [
     field: 'poNumber',
     header: 'PO Number',
     bodyTemplate: EDataType.TEXT,
-    showSort: false,
+    serverSideFilterAndSortConfig: { sortField: 'poNumber' },
   },
   {
     field: 'poDate',

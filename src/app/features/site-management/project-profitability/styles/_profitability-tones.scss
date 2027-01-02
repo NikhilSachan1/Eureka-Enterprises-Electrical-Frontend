@@ -1,0 +1,41 @@
+// One colour per figure, the same on every part of the profitability page.
+[data-tone="revenue"],
+[data-tone="profit"] {
+  --tone: #16a34a;
+}
+
+[data-tone="vendor"] {
+  --tone: #6366f1;
+}
+
+[data-tone="govt"] {
+  --tone: #8b5cf6;
+}
+
+[data-tone="employee"] {
+  --tone: #0ea5e9;
+}
+
+[data-tone="fuel"] {
+  --tone: #f59e0b;
+}
+
+[data-tone="expense"] {
+  --tone: #ec4899;
+}
+
+[data-tone="loss"] {
+  --tone: #dc2626;
+}
+
+[data-tone="tied"] {
+  --tone: #d97706;
+}
+
+[data-tone="pending"] {
+  --tone: #4f46e5;
+}
+
+:host-context(.dark-theme) [data-tone="pending"] {
+  --tone: #818cf8;
+}

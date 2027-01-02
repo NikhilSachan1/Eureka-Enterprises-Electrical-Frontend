@@ -16,4 +16,3 @@ export {
   INVOICE_LEDGER_EXPORT_LOADING,
   INVOICE_LEDGER_TABLE_BAR,
 } from './invoice-ledger-page-header.config';
-export { INVOICE_LEDGER_WORKSPACE_HIDDEN_FILTER_FIELDS } from './invoice-ledger-workspace.config';

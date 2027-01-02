@@ -100,6 +100,7 @@ import {
   StatusUtil,
   areSearchFilterQueryParamsUnchanged,
   isDataTableColumnFrozen,
+  isDataTableColumnRightAligned,
   isDataTableScrollable,
   resolveColumnWidth,
   resolveFrozenAlign,
@@ -385,6 +386,8 @@ export class DataTableComponent {
   ): boolean {
     return isDataTableColumnFrozen(this.isTableScrollable(), config);
   }
+
+  protected readonly isColumnRightAligned = isDataTableColumnRightAligned;
 
   protected getFrozenAlign(
     config?: Partial<

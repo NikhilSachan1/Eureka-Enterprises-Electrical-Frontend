@@ -19,23 +19,15 @@
   <app-doc-amount [segments]="docGstAmountSegments(row)" />
 </ng-template>
 
-<app-page-header [pageHeaderConfig]="pageHeaderConfig()">
-  <div
-    headerFilter
-    class="gst-header-filters"
-  >
-    <app-input-field
-      [inputFieldConfig]="isVerifiedFilterFieldConfig"
-      [fieldValue]="selectedIsVerified()"
-      (onFieldChange)="onIsVerifiedFilterChange($event)"
-    />
-    <app-input-field
-      [inputFieldConfig]="settlementFilterFieldConfig"
-      [fieldValue]="selectedSettlementStatus()"
-      (onFieldChange)="onSettlementStatusFilterChange($event)"
-    />
-  </div>
-</app-page-header>
+<app-search-filter
+  [searchFilterConfig]="listFilterConfig()"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
+/>
 
 <app-workspace-doc-metrics
   kind="gst"

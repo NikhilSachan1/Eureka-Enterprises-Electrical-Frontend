@@ -35,6 +35,10 @@ const GAP_DOC_PATH: Record<string, string> = {
   'advance-not-paid': WORKSPACE_DOC.ADVANCE_PAYMENT,
   'advance-invoice-not-adjusted': WORKSPACE_DOC.ADVANCE_PAYMENT,
   'advance-not-settled': WORKSPACE_DOC.ADVANCE_PAYMENT,
+  // Contractor advances (rows are advances; they open on the contractor side).
+  'contractor-advance-not-received': WORKSPACE_DOC.ADVANCE_PAYMENT,
+  'contractor-advance-invoice-not-adjusted': WORKSPACE_DOC.ADVANCE_PAYMENT,
+  'contractor-advance-not-settled': WORKSPACE_DOC.ADVANCE_PAYMENT,
 };
 
 /** Gaps settled in the GST / TDS summary tab of the contractor / vendor side. */

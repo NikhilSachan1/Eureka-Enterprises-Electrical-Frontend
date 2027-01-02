@@ -1,0 +1,21 @@
+// Company profitability: figures, charts and the table, of a year or a month.
+
+@use "../../../project-profitability/styles/profitability-page";
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cp {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+// To the right, next to the year.
+.cp-month {
+  display: flex;
+  justify-content: flex-end;
+}

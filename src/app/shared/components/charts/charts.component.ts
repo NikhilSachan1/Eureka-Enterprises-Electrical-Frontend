@@ -41,6 +41,10 @@ export class ChartsComponent {
         data: (): Record<string, unknown> => this.buildBarChartData(),
         options: (): Record<string, unknown> => this.buildBarChartOptions(),
       },
+      [EChartType.LINE]: {
+        data: (): Record<string, unknown> => this.buildBarChartData(),
+        options: (): Record<string, unknown> => this.buildBarChartOptions(),
+      },
       [EChartType.DOUGHNUT]: {
         data: (): Record<string, unknown> => this.buildDoughnutChartData(),
         options: (): Record<string, unknown> =>
@@ -78,6 +82,7 @@ export class ChartsComponent {
       ...DEFAULT_BAR_CHART_OPTIONS,
       ...config.options,
     };
+    const { formatTick, formatValue, formatFooter } = finalOptions;
 
     return {
       responsive: finalOptions.responsive,
@@ -99,6 +104,20 @@ export class ChartsComponent {
         tooltip: {
           enabled: finalOptions.enableTooltip,
           mode: finalOptions.tooltipMode,
+          ...(formatValue && {
+            intersect: false,
+            callbacks: {
+              label: (item: {
+                dataset: { label?: string };
+                parsed: { y: number };
+              }): string =>
+                `${item.dataset.label}: ${formatValue(item.parsed.y)}`,
+              ...(formatFooter && {
+                footer: (items: { dataIndex: number }[]): string =>
+                  items.length ? formatFooter(items[0].dataIndex) : '',
+              }),
+            },
+          }),
         },
       },
       scales: {
@@ -114,6 +133,10 @@ export class ChartsComponent {
           },
           ticks: {
             maxTicksLimit: finalOptions.YAxisTicksLimit,
+            ...(formatTick && {
+              callback: (value: number | string): string =>
+                formatTick(Number(value)),
+            }),
           },
         },
       },

@@ -2,6 +2,7 @@ import {
   DEFAULT_INPUT_FIELD_CONFIG,
   DEFAULT_SELECT_INPUT_FIELD_CONFIG,
 } from '@shared/config/input-field.config';
+import { FINANCIAL_QUARTER_DATA } from '@shared/config/static-data.config';
 import { EDataType, IInputFieldsConfig } from '@shared/types';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { getTdsVerifyPortalName } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
@@ -58,3 +59,17 @@ export function getTdsChallanFilterFieldConfig(
     },
   } as IInputFieldsConfig;
 }
+
+/** Quarter of the invoice date, inside the financial year picked in the page header (26Q is filed per quarter). */
+export const TDS_QUARTER_FILTER_FIELD_CONFIG = {
+  ...DEFAULT_INPUT_FIELD_CONFIG,
+  fieldType: EDataType.SELECT,
+  id: 'quarter',
+  fieldName: 'quarter',
+  label: 'Quarter',
+  placeholder: 'All quarters',
+  selectConfig: {
+    ...DEFAULT_SELECT_INPUT_FIELD_CONFIG.selectConfig,
+    optionsDropdown: FINANCIAL_QUARTER_DATA,
+  },
+} as IInputFieldsConfig;

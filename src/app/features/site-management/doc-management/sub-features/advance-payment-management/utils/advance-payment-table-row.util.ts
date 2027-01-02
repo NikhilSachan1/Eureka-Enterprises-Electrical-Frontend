@@ -13,6 +13,12 @@ import {
 } from '../constants/advance-closure.constants';
 import { EAdvanceClosureType } from '../types/advance-payment.enum';
 import { formatDocParty } from '@features/site-management/doc-management/shared/utils/doc-party-name.util';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
+import {
+  ADVANCE_RECEIPT_DISABLE_REASON,
+  ADVANCE_SIDE_TEXT,
+  advanceSideOf,
+} from '../constants/advance-side.constants';
 
 export interface IAdvancePaymentLinkedDocView {
   kind: EDocReferenceHierarchyKind;
@@ -54,7 +60,12 @@ export function resolveAdvancePaymentFileKeys(
 export function resolveAdvancePaymentVendorName(
   record: IAdvancePaymentGetBaseResponseDto
 ): string {
-  return formatDocParty(record.vendor) ?? record.vendorName ?? '';
+  // Vendor advance: the vendor. Contractor advance: the contractor.
+  return (
+    formatDocParty(record.vendor ?? record.contractor) ??
+    record.vendorName ??
+    ''
+  );
 }
 
 export function resolveAdvancePaymentSiteName(
@@ -264,8 +275,48 @@ export function advancePaymentRejectDisableReason(
   return ADVANCE_PAYMENT_ROW_ACTION_DISABLE_REASON.actionOnlyWhilePending;
 }
 
-export function closureTypeLabel(type: string | null | undefined): string {
+/** Refund / Loss; on a contractor advance a LOSS row is the amount retained. */
+export function closureTypeLabel(
+  type: string | null | undefined,
+  side: EDocContext = EDocContext.PURCHASE
+): string {
+  if (side === EDocContext.SALES && type === EAdvanceClosureType.LOSS) {
+    return ADVANCE_SIDE_TEXT[EDocContext.SALES].lossShort;
+  }
   return ADVANCE_CLOSURE_TYPE_LABEL[type as EAdvanceClosureType] ?? type ?? '—';
+}
+
+/** Contractor advance: how much can still be recorded as received (amount − received). */
+export function advanceReceiptRemaining(
+  row: IAdvancePaymentGetBaseResponseDto
+): number {
+  return roundCurrencyAmount(
+    Math.max(0, Number(row.amount ?? 0) - Number(row.paidAmount ?? 0))
+  );
+}
+
+export function isContractorAdvance(
+  row: IAdvancePaymentGetBaseResponseDto
+): boolean {
+  return advanceSideOf(row.partyType) === EDocContext.SALES;
+}
+
+/** Record Receipt: an approved contractor advance with money still to come in. */
+export function advanceReceiptDisableReason(
+  row: IAdvancePaymentGetBaseResponseDto
+): string {
+  if ((row.approvalStatus ?? '').trim().toUpperCase() !== 'APPROVED') {
+    return ADVANCE_RECEIPT_DISABLE_REASON.notApproved;
+  }
+  return advanceReceiptRemaining(row) <= 0
+    ? ADVANCE_RECEIPT_DISABLE_REASON.fullyReceived
+    : '';
+}
+
+export function shouldDisableAdvanceReceipt(
+  row: IAdvancePaymentGetBaseResponseDto
+): boolean {
+  return advanceReceiptDisableReason(row) !== '';
 }
 
 /** The loss waiting for approval on this advance (the server allows one at a time). */

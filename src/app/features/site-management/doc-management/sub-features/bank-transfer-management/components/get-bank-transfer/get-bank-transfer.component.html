@@ -19,49 +19,26 @@
   <app-doc-amount [segments]="docBankTransferAmountSegments(row)" />
 </ng-template>
 
-<app-page-header
-  [pageHeaderConfig]="pageHeaderConfig()"
-  (headerButtonClick)="onHeaderButtonClick($event)"
+<app-workspace-doc-metrics
+  kind="bankTransfer"
+  [side]="docRouteContext() ?? null"
+/>
+
+<app-search-filter
+  [searchFilterConfig]="listFilterConfig()"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
 >
-  <div
-    headerFilter
-    class="bank-transfer-header-filters"
-  >
-    <p-iconfield class="bank-transfer-header-filters__search">
-      <p-inputicon class="pi pi-search" />
-      <input
-        pInputText
-        type="text"
-        [(ngModel)]="searchInput"
-        (ngModelChange)="onSearchInput($event)"
-        placeholder="Search by UTR / Reference / Invoice / Advance Number"
-        class="w-full"
-      />
-    </p-iconfield>
-    @if (isPurchase()) {
-      <app-input-field
-        [inputFieldConfig]="directionFilterFieldConfig"
-        [fieldValue]="selectedDirection()"
-        (onFieldChange)="onDirectionFilterChange($event)"
-      />
-    }
-    <app-input-field
-      [inputFieldConfig]="paymentTypeFilterFieldConfig()"
-      [fieldValue]="selectedPaymentType()"
-      (onFieldChange)="onPaymentTypeFilterChange($event)"
-    />
-    <app-input-field
-      [inputFieldConfig]="paidFromAccountFilterFieldConfig()"
-      [fieldValue]="selectedPaidFromAccount()"
-      (onFieldChange)="onPaidFromAccountFilterChange($event)"
-    />
-    <app-input-field
-      [inputFieldConfig]="hasPaidFromAccountFilterFieldConfig()"
-      [fieldValue]="selectedHasPaidFromAccount()"
-      (onFieldChange)="onHasPaidFromAccountFilterChange($event)"
-    />
-  </div>
-</app-page-header>
+  <app-page-header
+    searchFilterEnd
+    [pageHeaderConfig]="pageHeaderConfig()"
+    (headerButtonClick)="onHeaderButtonClick($event)"
+  />
+</app-search-filter>
 
 <app-data-table
   #dataTable

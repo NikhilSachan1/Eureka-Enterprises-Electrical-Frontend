@@ -22,7 +22,6 @@ import {
   EDataType,
   IEnhancedTable,
   IInputFieldsConfig,
-  IPageHeaderConfig,
   ITableActionClickEvent,
 } from '@shared/types';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
@@ -48,7 +47,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { GstService } from '../../services/gst.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import {
+  readDocListFilter,
+  readDocListSearch,
+} from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { DocAmountComponent } from '@features/site-management/doc-management/shared/components/doc-amount/doc-amount.component';
 import { DocReferenceComponent } from '@features/site-management/doc-management/shared/components/doc-reference/doc-reference.component';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
@@ -61,7 +69,6 @@ import {
   getGstSettlementLabel,
   getVerificationLabel,
 } from '@features/site-management/doc-management/shared/utils/tax-register-status.util';
-import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { GetGstEntryDetailComponent } from '../get-gst-entry-detail/get-gst-entry-detail.component';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
@@ -73,20 +80,20 @@ import { buildGstEntryRecordDetail } from '../../utils/gst-entry-record-detail.u
   selector: 'app-get-gst-entry',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
-    PageHeaderComponent,
-    InputFieldComponent,
     DataTableComponent,
     DocReferenceComponent,
     DocWorkspaceContextComponent,
     DocAmountComponent,
   ],
   templateUrl: './get-gst-entry.component.html',
-  styleUrl: './get-gst-entry.component.scss',
 })
 export class GetGstEntryComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
+  /** The list's own search: the invoice number. */
+  protected readonly searchTerm = signal<string>('');
   private readonly dataTableService = inject(TableService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
@@ -125,8 +132,23 @@ export class GetGstEntryComponent implements OnInit {
     )
   );
 
-  protected readonly pageHeaderConfig = computed(
-    (): IPageHeaderConfig => this.getPageHeaderConfig()
+  /** Search box, then verification and settlement in the Filters panel. */
+  protected readonly listFilterConfig = computed(() =>
+    buildDocListSearchFilterConfig('Search by Invoice Number', [
+      this.isVerifiedFilterFieldConfig,
+      this.settlementFilterFieldConfig,
+    ])
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** The bar opens with the filters restored from the URL (read once, when it starts). */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> => ({
+      ...(this.searchTerm()
+        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
+        : {}),
+      verificationStatus: this.selectedIsVerified(),
+      settlementStatus: this.selectedSettlementStatus(),
+    })
   );
 
   protected table!: IEnhancedTable;
@@ -210,6 +232,7 @@ export class GetGstEntryComponent implements OnInit {
       ...this.workspaceContext.filters(),
       ...base,
       ...(this.docContext ? { partyType: this.docContext } : {}),
+      ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
       ...(this.selectedIsVerified()
         ? {
             verificationStatus:
@@ -225,19 +248,27 @@ export class GetGstEntryComponent implements OnInit {
     };
   }
 
-  protected onSettlementStatusFilterChange(value: unknown): void {
-    this.selectedSettlementStatus.set(
-      typeof value === 'string' && value.length > 0 ? value : undefined
-    );
-    this.headerParams.write({ gstHeld: this.selectedSettlementStatus() });
-    this.loadGstEntryList();
-  }
-
-  protected onIsVerifiedFilterChange(value: unknown): void {
+  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
     this.selectedIsVerified.set(
-      value === 'true' || value === 'false' ? value : undefined
+      readDocListFilter(
+        values,
+        'verificationStatus',
+        selectOptionValues(this.isVerifiedFilterFieldConfig)
+      )
     );
-    this.headerParams.write({ gstVerified: this.selectedIsVerified() });
+    this.selectedSettlementStatus.set(
+      readDocListFilter(
+        values,
+        'settlementStatus',
+        selectOptionValues(this.settlementFilterFieldConfig)
+      )
+    );
+    this.headerParams.write({
+      gstVerified: this.selectedIsVerified(),
+      gstHeld: this.selectedSettlementStatus(),
+    });
     this.loadGstEntryList();
   }
 
@@ -346,16 +377,5 @@ export class GetGstEntryComponent implements OnInit {
       subtitle: 'Detailed view',
       componentData: { gstEntry: row },
     });
-  }
-
-  private getPageHeaderConfig(): IPageHeaderConfig {
-    return {
-      title: '',
-      subtitle: '',
-      showHeaderButton: false,
-      showHeaderFilter: true,
-      showGoBackButton: false,
-      showNotificationBell: false,
-    };
   }
 }

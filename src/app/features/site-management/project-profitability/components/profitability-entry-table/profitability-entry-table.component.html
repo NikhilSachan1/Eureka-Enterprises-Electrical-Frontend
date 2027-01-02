@@ -1,0 +1,140 @@
+@let t = table();
+
+@if (t.rows.length) {
+  <div class="pel-wrap">
+    <table class="pel">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Particulars</th>
+          <th scope="col">Type</th>
+          <th scope="col">{{ t.referenceLabel }}</th>
+          @for (column of t.columns; track column.key) {
+            <th
+              scope="col"
+              class="pel-num"
+            >
+              {{ column.label }}
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of rows(); track row.key) {
+          <tr
+            class="pel-row"
+            [attr.data-tone]="row.tone"
+          >
+            <td class="pel-date">
+              {{ row.date ? (row.date | date: dateFormat : undefined : locale) : '—' }}
+            </td>
+            <td class="pel-part-cell">
+              <div class="pel-part">
+                <span
+                  class="pel-part__icon"
+                  aria-hidden="true"
+                >
+                  <i [class]="row.icon"></i>
+                </span>
+                <div>
+                  <b>{{ row.title }}</b>
+                  @if (row.subtitle) {
+                    <small>{{ row.subtitle }}</small>
+                  }
+                  @for (tag of row.tags; track tag) {
+                    <span class="pel-tag">{{ tag }}</span>
+                  }
+                </div>
+              </div>
+            </td>
+            <td data-label="Type">
+              <span class="pel-badge">{{ row.type }}</span>
+            </td>
+            <td
+              class="pel-ref"
+              [attr.data-label]="t.referenceLabel"
+            >
+              {{ row.reference || '—' }}
+            </td>
+            @for (column of t.columns; track column.key) {
+              @let amount = row.amounts[column.key];
+              <td
+                class="pel-num"
+                [attr.data-label]="column.label"
+                [attr.data-kind]="column.kind"
+                [class.pel-num--blank]="!amount && !row.notes[column.key]"
+              >
+                @if (amount || column.kind === 'balance') {
+                  <span>{{ amount | currency: currency : 'symbol' : '1.2-2' : locale }}</span>
+                }
+                @if (row.notes[column.key]; as note) {
+                  <small>{{ note }}</small>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <th
+            scope="row"
+            colspan="4"
+          >
+            Total of {{ countLabel(t.rows.length, 'entry') }}
+          </th>
+          @for (column of t.columns; track column.key) {
+            <td
+              class="pel-num"
+              [attr.data-label]="column.label"
+              [attr.data-kind]="column.kind"
+            >
+              {{ t.totals[column.key] | currency: currency : 'symbol' : '1.2-2' : locale }}
+            </td>
+          }
+        </tr>
+        @for (line of t.closing; track line.label) {
+          <tr
+            class="pel-closing"
+            [class.pel-closing--result]="line.op === '='"
+          >
+            <th
+              scope="row"
+              [attr.colspan]="3 + t.columns.length"
+            >
+              {{ line.op }} {{ line.label }}
+            </th>
+            <td
+              class="pel-num"
+              [attr.data-label]="line.label"
+            >
+              {{ line.amount | currency: currency : 'symbol' : '1.2-2' : locale }}
+            </td>
+          </tr>
+        }
+      </tfoot>
+    </table>
+  </div>
+
+  @if (isCut()) {
+    <button
+      type="button"
+      class="pel-more"
+      (click)="showAll.set(true)"
+    >
+      Show all {{ countLabel(t.rows.length, 'entry') }}
+      <i
+        class="pi pi-chevron-down"
+        aria-hidden="true"
+      ></i>
+    </button>
+  }
+} @else {
+  <app-empty-messages
+    [icon]="icons.COMMON.INFO_CIRCLE"
+    title="No entries yet"
+    description="Entries of this project will show here."
+  />
+}

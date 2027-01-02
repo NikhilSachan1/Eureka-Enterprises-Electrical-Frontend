@@ -44,6 +44,7 @@ const SEARCH_FILTER_PROJECT_WORKSPACE_FORM_FIELDS_CONFIG: WorkspaceSearchFilterF
       fieldName: 'projectName',
       queryParamKey: 'projectId',
       label: 'Project Name',
+      haveFullWidth: true,
       selectConfig: {
         dynamicDropdown: {
           moduleName: MODULE_NAMES.PROJECT,
@@ -93,26 +94,6 @@ const SEARCH_FILTER_PROJECT_WORKSPACE_FORM_FIELDS_CONFIG: WorkspaceSearchFilterF
         },
       },
     },
-    approvalStatus: {
-      fieldType: EDataType.MULTI_SELECT,
-      id: 'approvalStatus',
-      fieldName: 'approvalStatus',
-      label: 'Approval Status',
-      visibleOnTabs: [
-        WORKSPACE_DOC.PO,
-        WORKSPACE_DOC.ADVANCE_PAYMENT,
-        WORKSPACE_DOC.JMC,
-        WORKSPACE_DOC.INVOICE,
-        WORKSPACE_DOC.PAYMENT_REQUEST,
-      ],
-      multiSelectConfig: {
-        dynamicDropdown: {
-          moduleName: MODULE_NAMES.FINANCIAL,
-          dropdownName:
-            CONFIGURATION_KEYS.PROJECT.PROJECT_DOCUMENT_APPROVAL_STATUSES,
-        },
-      },
-    },
     dateRange: {
       ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.dateRange,
       label: 'start - end date',
@@ -127,15 +108,6 @@ const SEARCH_FILTER_PROJECT_WORKSPACE_FORM_FIELDS_CONFIG: WorkspaceSearchFilterF
         ...COMMON_SEARCH_FILTER_FIELDS_CONFIG.dateRange.dateConfig,
         maxDate: new Date(),
       },
-    },
-    search: {
-      fieldType: EDataType.TEXT,
-      id: 'search',
-      fieldName: 'search',
-      label: 'Search By PO Number',
-      visibleOnTabs: ALL_DOC_TABS.filter(
-        tab => tab !== WORKSPACE_DOC.PAYMENT_REQUEST
-      ),
     },
   };
 

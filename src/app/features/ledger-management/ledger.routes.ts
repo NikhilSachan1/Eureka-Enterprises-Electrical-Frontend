@@ -64,36 +64,3 @@ export const LEDGER_MANAGEMENT_ROUTES: Routes = [
     children: LEDGER_VIEW_ROUTES,
   },
 ];
-
-/**
- * Contractor and vendor ledger tabs of the project workspace: the same pages as above, narrowed
- * to the project picked in the workspace filter bar.
- */
-export const PROJECT_WORKSPACE_LEDGER_ROUTES: Routes = [
-  {
-    path: ROUTES.SITE.PROJECT.CONTRACTOR_LEDGER,
-    loadComponent: () =>
-      import(
-        './components/get-invoice-ledger/get-invoice-ledger.component'
-      ).then(m => m.GetInvoiceLedgerComponent),
-    canActivate: [permissionGuard],
-    data: {
-      permissions: [APP_PERMISSION.LEDGER.CONTRACTOR_VIEW],
-      ledgerSide: EInvoiceLedgerSide.CONTRACTOR,
-    },
-    children: LEDGER_VIEW_ROUTES,
-  },
-  {
-    path: ROUTES.SITE.PROJECT.VENDOR_LEDGER,
-    loadComponent: () =>
-      import(
-        './components/get-invoice-ledger/get-invoice-ledger.component'
-      ).then(m => m.GetInvoiceLedgerComponent),
-    canActivate: [permissionGuard],
-    data: {
-      permissions: [APP_PERMISSION.LEDGER.VENDOR_VIEW],
-      ledgerSide: EInvoiceLedgerSide.VENDOR,
-    },
-    children: LEDGER_VIEW_ROUTES,
-  },
-];

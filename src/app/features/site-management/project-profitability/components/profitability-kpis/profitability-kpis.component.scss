@@ -1,0 +1,169 @@
+// The figures on top: one solid card each, with the sum behind it.
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pf-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+// Solid colour, white text: --deep is the figure's tone, dark enough to read white on.
+.pf-kpi {
+  --deep: #15803d;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 1.1rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--deep), color-mix(in srgb, var(--deep) 80%, #000));
+
+  &[data-tone="loss"] {
+    --deep: #b91c1c;
+  }
+
+  &[data-tone="tied"] {
+    --deep: #c2410c;
+  }
+
+  &[data-tone="pending"] {
+    --deep: #4338ca;
+  }
+}
+
+.pf-kpi__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 8.5rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.pf-kpi__text {
+  min-width: 0;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: inherit;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 0.85);
+  }
+}
+
+.pf-kpi__value {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: clamp(1.3rem, 7.6cqi, 2.15rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Share of the figure as a ring.
+.pf-ring {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  text-align: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(#fff calc(var(--share) * 1%), rgb(255 255 255 / 0.22) 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - 0.55rem), #000 calc(100% - 0.5rem));
+  }
+
+  b {
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    font-size: 0.68rem;
+    color: rgb(255 255 255 / 0.85);
+  }
+}
+
+.pf-kpi__sum {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  background: rgb(0 0 0 / 0.18);
+
+  div {
+    position: relative;
+    min-width: 0;
+    padding: 0.75rem 1.25rem;
+  }
+
+  // Minus sign on the line between the two.
+  div + div {
+    border-left: 1px solid rgb(255 255 255 / 0.2);
+
+    &::before {
+      content: "−";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 50%;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--deep);
+      background: #fff;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  dt {
+    font-size: 0.74rem;
+    line-height: 1.35;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: clamp(0.85rem, 4cqi, 1rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1000px) {
+  .pf-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

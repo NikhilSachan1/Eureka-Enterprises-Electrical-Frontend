@@ -9,7 +9,7 @@ import {
 import { transformDateFormat } from '@shared/utility';
 import * as z from 'zod';
 
-const { sortOrder, sortField, pageSize, page } = FilterSchema.shape;
+const { sortOrder, sortField, pageSize, page, search } = FilterSchema.shape;
 
 export const TdsEntryGetRequestSchema = z
   .object({
@@ -27,7 +27,11 @@ export const TdsEntryGetRequestSchema = z
       .enum(['PENDING', 'DEPOSITED', 'NOT_APPLICABLE'])
       .nullable()
       .optional(),
+    /** Financial-year quarter of the invoice date: Q1 = Apr–Jun … Q4 = Jan–Mar. */
+    quarter: z.enum(['Q1', 'Q2', 'Q3', 'Q4']).nullable().optional(),
     dateRange: z.array(dateField).nullable().optional(),
+    /** Invoice number (partial). */
+    search,
     sortOrder,
     sortField,
     pageSize,
@@ -42,6 +46,7 @@ export const TdsEntryGetRequestSchema = z
       partyType,
       verificationStatus,
       challanStatus,
+      quarter,
       dateRange,
       ...rest
     }) => {
@@ -59,6 +64,7 @@ export const TdsEntryGetRequestSchema = z
               ? verificationStatus
               : verificationStatus === 'true',
         challanStatus: challanStatus ?? undefined,
+        quarter: quarter ?? undefined,
         dateFrom: transformDateFormat(start),
         dateTo: transformDateFormat(end),
       };

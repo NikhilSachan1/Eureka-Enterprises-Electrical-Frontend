@@ -10,6 +10,18 @@
       [formGroup]="form.formGroup"
     >
       <div class="search-filter__toolbar">
+        @for (fieldName of inlineFields; track fieldName) {
+          <div
+            class="search-filter__inline"
+            [attr.data-filter-field]="instanceId + ':' + fieldName"
+          >
+            <app-input-field
+              [formGroup]="form.formGroup"
+              [inputFieldConfig]="form.fieldConfigs[fieldName]"
+            />
+          </div>
+        }
+
         @if (searchFieldConfig) {
           <p-iconfield class="search-filter__search">
             <p-inputicon
@@ -45,11 +57,12 @@
                 class="search-filter__shortcut"
                 title="Press / to search"
                 aria-hidden="true"
-                >/</kbd
               >
+                /
+              </kbd>
             }
           </p-iconfield>
-        } @else if (!compact) {
+        } @else if (!compact && !inlineFields.length) {
           <div class="search-filter__title">
             <i
               [class]="ICONS.COMMON.FILTER"
@@ -94,12 +107,19 @@
               [showDisabledButton]="isResetDisabled()"
               (onButtonClick)="onReset()"
             />
-            <app-button
-              [buttonConfig]="form.buttonConfigs['submit']"
-              [showDisabledButton]="isSearchDisabled()"
-            />
+            @if (!autoApply()) {
+              <app-button
+                [buttonConfig]="form.buttonConfigs['submit']"
+                [showDisabledButton]="isSearchDisabled()"
+              />
+            }
           </div>
         }
+
+        <!-- A page's own actions at the toolbar's end (e.g. "Add PO"). -->
+        <div class="search-filter__end">
+          <ng-content select="[searchFilterEnd]" />
+        </div>
       </div>
 
       @if (!compact && filtersExpanded() && extraFieldNames.length) {
@@ -233,10 +253,12 @@
             [showDisabledButton]="isResetDisabled()"
             (onButtonClick)="onReset()"
           />
-          <app-button
-            [buttonConfig]="drawerSubmitConfig()"
-            [showDisabledButton]="isSearchDisabled()"
-          />
+          @if (!autoApply()) {
+            <app-button
+              [buttonConfig]="drawerSubmitConfig()"
+              [showDisabledButton]="isSearchDisabled()"
+            />
+          }
         </div>
       </form>
     </p-drawer>

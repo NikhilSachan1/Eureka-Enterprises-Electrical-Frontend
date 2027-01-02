@@ -8,11 +8,8 @@ const { ENTRIES, PROJECT_WISE } = ROUTES.SITE.PROJECT.DAILY_PROGRESS_TAB;
 /** Workspace daily progress: the DSR entries, and reporting per project. */
 export const DSR_MANAGEMENT_DAILY_PROGRESS_ROUTES: Routes = [
   {
+    // No component of its own: the views open in the workspace outlet, picked from its menu.
     path: ROUTES.SITE.PROJECT.DAILY_PROGRESS,
-    loadComponent: () =>
-      import('./components/dsr-tabs/dsr-tabs.component').then(
-        m => m.DsrTabsComponent
-      ),
     canActivate: [permissionGuard],
     data: {
       permissions: [APP_PERMISSION.DSR.TABLE_VIEW],

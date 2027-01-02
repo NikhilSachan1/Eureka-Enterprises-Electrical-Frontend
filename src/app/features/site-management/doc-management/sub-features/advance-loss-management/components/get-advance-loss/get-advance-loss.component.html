@@ -1,12 +1,18 @@
-<app-page-header
-  [pageHeaderConfig]="pageHeaderConfig()"
-  [initialSearch]="searchTerm()"
-  (onSearch)="onSearchChange($event)"
-/>
-
 <app-workspace-doc-metrics
   kind="loss"
-  [side]="EDocContext.PURCHASE"
+  [side]="docRouteContext()"
+  [filterTarget]="listFilter"
+/>
+
+<app-search-filter
+  #listFilter
+  [searchFilterConfig]="listFilterConfig"
+  [prefillValues]="listFilterPrefill()"
+  [syncToUrl]="false"
+  [storageScope]="listFilterScope"
+  [autoApply]="true"
+  (onFilterSubmit)="onListFilterSubmit($event)"
+  (onFilterReset)="onListFilterSubmit({})"
 />
 
 <app-data-table

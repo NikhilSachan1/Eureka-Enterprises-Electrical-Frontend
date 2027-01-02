@@ -299,7 +299,7 @@ export class GetCompanyComponent implements OnInit {
   /** Contractor or vendor ledger, filtered to this company. */
   private navigateToLedger(ledger: string, companyId: string): void {
     void this.routerNavigationService.navigateWithQueryParams(
-      [ROUTE_BASE_PATHS.LEDGER, ledger],
+      [ROUTE_BASE_PATHS.SITE.BASE, ROUTE_BASE_PATHS.SITE.LEDGER, ledger],
       { companyName: companyId }
     );
   }

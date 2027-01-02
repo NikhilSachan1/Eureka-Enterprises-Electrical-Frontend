@@ -24,6 +24,7 @@ import { AnniversaryDashboardComponent } from '../anniversary-dashboard/annivers
 import { BirthdaysDashboardComponent } from '../birthdays-dashboard/birthdays-dashboard.component';
 import { HolidayDashboardComponent } from '../holiday-dashboard/holiday-dashboard.component';
 import { HandoverPendingDashboardComponent } from '../handover-pending-dashboard/handover-pending-dashboard.component';
+import { ProfitabilityDashboardComponent } from '../profitability-dashboard/profitability-dashboard.component';
 import { ReceivablesPayablesDashboardComponent } from '../receivables-payables-dashboard/receivables-payables-dashboard.component';
 import { APP_CONFIG } from '@core/config';
 
@@ -45,6 +46,7 @@ import { APP_CONFIG } from '@core/config';
     BirthdaysDashboardComponent,
     HolidayDashboardComponent,
     HandoverPendingDashboardComponent,
+    ProfitabilityDashboardComponent,
     ReceivablesPayablesDashboardComponent,
   ],
   templateUrl: './main-dashboard.component.html',
@@ -83,6 +85,10 @@ export class MainDashboardComponent {
   protected readonly canViewReceivablesPayables =
     this.appPermissionService.hasPermission(
       APP_PERMISSION.DASHBOARD.RECEIVABLES_PAYABLES
+    );
+  protected readonly canViewProfitability =
+    this.appPermissionService.hasPermission(
+      APP_PERMISSION.PROJECT.COMPANY_PROFITABILITY
     );
   protected readonly canViewPetroCardWallet =
     this.appPermissionService.hasPermission(

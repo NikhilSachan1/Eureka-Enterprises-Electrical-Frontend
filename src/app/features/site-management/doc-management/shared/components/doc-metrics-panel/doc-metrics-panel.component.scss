@@ -1,0 +1,297 @@
+// One card, up to three columns split by hairlines: money · counts · status. Stacks when narrow.
+
+:host {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.metrics {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  overflow: hidden;
+  border: 1px solid var(--border-light-color);
+  border-radius: 0.75rem;
+  background: var(--background-paper-color);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+
+  @media (max-width: 991px) {
+    grid-auto-flow: row;
+  }
+}
+
+.metrics__col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.85rem 1.1rem;
+
+  & + & {
+    border-left: 1px solid var(--border-light-color);
+
+    @media (max-width: 991px) {
+      border-top: 1px solid var(--border-light-color);
+      border-left: 0;
+    }
+  }
+
+  &--money {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--primary-color) 4%, transparent), transparent 70%);
+  }
+}
+
+.metrics__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.3rem;
+}
+
+.metrics__title {
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-secondary-color);
+}
+
+.metrics__badge {
+  flex-shrink: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.metrics__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+}
+
+.metrics__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary-color);
+}
+
+.metrics__caption {
+  font-size: 0.74rem;
+  color: var(--text-secondary-color);
+}
+
+.metrics__bar {
+  display: flex;
+  gap: 2px;
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary-color) 12%, transparent);
+}
+
+.metrics__slice {
+  flex-basis: 0;
+  min-width: 4px;
+  height: 100%;
+}
+
+.metrics__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metrics__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  color: var(--text-secondary-color);
+
+  strong {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary-color);
+  }
+}
+
+.metrics__count {
+  font-size: 0.72rem;
+  color: var(--text-secondary-color);
+}
+
+.metrics__dot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.metrics__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-secondary-color);
+
+  strong {
+    font-weight: 700;
+    color: var(--text-primary-color);
+  }
+}
+
+// ---- Status rows ----
+
+.metrics__rows {
+  display: flex;
+  flex-direction: column;
+  margin: -0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metrics__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.8rem;
+
+  &--zero {
+    opacity: 0.55;
+  }
+}
+
+.metrics__row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary-color);
+}
+
+.metrics__row-meta {
+  font-size: 0.72rem;
+  color: var(--text-secondary-color);
+}
+
+.metrics__row-value {
+  min-width: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-primary-color);
+}
+
+// ---- Clickable counts: plain until they can filter ----
+
+.metrics__hit {
+  margin: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  font: inherit;
+  text-align: left;
+  background: none;
+  cursor: default;
+
+  &--on {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: color-mix(in srgb, var(--primary-color) 7%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 1px;
+    }
+  }
+
+  &--active {
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 45%, transparent);
+  }
+}
+
+.metrics__figure.metrics__hit {
+  align-self: flex-start;
+  margin: -0.2rem -0.4rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.metrics__legend-item.metrics__hit {
+  margin: -0.15rem -0.35rem;
+  padding: 0.15rem 0.35rem;
+}
+
+// ---- Tones ----
+
+$fills: (
+  done: #16a34a,
+  success: #16a34a,
+  open: #f59e0b,
+  warning: #f59e0b,
+  info: #2563eb,
+  danger: #dc2626,
+  muted: #94a3b8,
+  neutral: #94a3b8,
+);
+
+@each $name, $color in $fills {
+  .fill--#{$name} {
+    background: $color;
+  }
+
+  .badge--#{$name} {
+    color: color-mix(in srgb, #{$color} 80%, #0f172a);
+    background: color-mix(in srgb, #{$color} 14%, transparent);
+  }
+}
+
+// ---- Loading ----
+
+.metrics__skeleton {
+  display: inline-block;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--text-secondary-color) 14%, transparent);
+  animation: metrics-pulse 1.2s ease-in-out infinite;
+
+  &--value {
+    width: 5rem;
+    height: 1.5rem;
+  }
+}
+
+@keyframes metrics-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metrics__skeleton {
+    animation: none;
+  }
+
+  .metrics__hit--on {
+    transition: none;
+  }
+}

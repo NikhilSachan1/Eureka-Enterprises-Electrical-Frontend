@@ -35,7 +35,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { Select, SelectModule } from 'primeng/select';
 import { MultiSelect, MultiSelectModule } from 'primeng/multiselect';
-import { DatePickerModule } from 'primeng/datepicker';
+import { DatePicker, DatePickerModule } from 'primeng/datepicker';
 import { PasswordModule } from 'primeng/password';
 import { CheckboxModule } from 'primeng/checkbox';
 import { RadioButtonModule } from 'primeng/radiobutton';
@@ -67,6 +67,7 @@ import {
   ECheckBoxAndRadioAlign,
   EDateIconDisplay,
   EDateSelectionMode,
+  EDatePeriodPreset,
   EDataType,
   EDrawerSize,
   EDropdownCreatePresentation,
@@ -76,6 +77,7 @@ import {
   EMultiSelectDisplayType,
   EUpAndDownButtonLayout,
   ETextCase,
+  IDateFieldConfig,
   IEditorFieldConfig,
   IInputFieldsConfig,
   IDropdownCreateContext,
@@ -94,6 +96,8 @@ import { APP_CONFIG } from '@core/config';
 import { AuthService } from '@features/auth-management/services/auth.service';
 import {
   CONFIGURATION_KEYS,
+  DATE_PERIOD_PRESET_OPTIONS,
+  DATE_PERIOD_VIEW_OPTIONS,
   DROPDOWN_DISABLED_PLACEHOLDER_ROW_VALUE,
   ICONS,
   invalidCharsPatternFromStrip,
@@ -107,7 +111,10 @@ import {
 } from '@shared/config';
 import {
   arrayToString,
+  clampDateRange,
   filterOptionsByIncludeExclude,
+  getDatePeriodPresetRange,
+  getDatePeriodRange,
   formatFileSize,
   stringToArray,
   toLowerCase,
@@ -188,6 +195,10 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
   ALL_DATE_SELECTION_MODES = EDateSelectionMode;
   ALL_HOUR_FORMATS = EHourFormat;
   ALL_CALENDAR_VIEWS = ECalendarView;
+  DATE_PERIOD_VIEWS = DATE_PERIOD_VIEW_OPTIONS;
+  DATE_PERIOD_PRESETS = DATE_PERIOD_PRESET_OPTIONS;
+  /** Period picker tab (Dates / Month / Year); back to Dates whenever the panel closes. */
+  protected readonly datePeriodView = signal<ECalendarView>(ECalendarView.Date);
   ALL_CHECKBOX_AND_RADIO_ALIGN = ECheckBoxAndRadioAlign;
   ALL_FILE_MODES = EFileMode;
   ALL_DROPDOWN_CONFIG = APP_CONFIG.DROPDOWN_CONFIG;
@@ -1806,6 +1817,92 @@ export class InputFieldComponent implements OnInit, AfterViewInit {
       control.markAsTouched();
       this.validationTrigger.update(v => v + 1);
     }
+  }
+
+  /** Period-picker calendars (range filters with `periodPicker`) get the Dates / Month / Year tabs. */
+  protected isDatePeriodPicker(
+    dateConfig: Partial<IDateFieldConfig> | undefined
+  ): boolean {
+    return (
+      !!dateConfig?.periodPicker &&
+      dateConfig.selectionMode === EDateSelectionMode.Range
+    );
+  }
+
+  /** The calendar view: the picked tab for a period picker, otherwise the configured view. */
+  protected datePickerView(
+    dateConfig: Partial<IDateFieldConfig> | undefined
+  ): ECalendarView {
+    return this.isDatePeriodPicker(dateConfig)
+      ? this.datePeriodView()
+      : (dateConfig?.calendarView ?? ECalendarView.Date);
+  }
+
+  protected setDatePeriodView(view: ECalendarView): void {
+    this.datePeriodView.set(view);
+  }
+
+  /**
+   * Month / Year tab: the calendar only reports the clicked month or year as a half range,
+   * so that change is skipped here and {@link onDatePeriodSelect} sets the whole period.
+   */
+  onDateModelChange(value: unknown): void {
+    if (
+      this.isDatePeriodPicker(this.inputFieldConfig().dateConfig) &&
+      this.datePeriodView() !== ECalendarView.Date
+    ) {
+      return;
+    }
+    this.onValueChange(value);
+  }
+
+  /** Month / Year tab: one click selects the whole month or year, then the panel closes. */
+  onDatePeriodSelect(date: Date, picker: DatePicker): void {
+    const view = this.datePeriodView();
+    if (
+      !this.isDatePeriodPicker(this.inputFieldConfig().dateConfig) ||
+      view === ECalendarView.Date ||
+      !(date instanceof Date)
+    ) {
+      return;
+    }
+    this.applyDatePeriodRange(getDatePeriodRange(view, date), picker);
+  }
+
+  onDatePeriodPreset(preset: EDatePeriodPreset, picker: DatePicker): void {
+    this.applyDatePeriodRange(getDatePeriodPresetRange(preset), picker);
+  }
+
+  /** A preset that falls wholly outside the allowed dates (e.g. future-only) is disabled. */
+  protected isDatePeriodPresetDisabled(
+    preset: EDatePeriodPreset,
+    dateConfig: Partial<IDateFieldConfig> | undefined
+  ): boolean {
+    return !clampDateRange(
+      getDatePeriodPresetRange(preset),
+      dateConfig?.minDate,
+      dateConfig?.maxDate
+    );
+  }
+
+  private applyDatePeriodRange(range: [Date, Date], picker: DatePicker): void {
+    const { dateConfig } = this.inputFieldConfig();
+    const clamped = clampDateRange(
+      range,
+      dateConfig?.minDate,
+      dateConfig?.maxDate
+    );
+    if (!clamped) {
+      return;
+    }
+    this.onValueChange(clamped);
+    setTimeout(() => picker.hideOverlay(), 0);
+  }
+
+  /** Every opening starts on the Dates tab; then the usual close handling. */
+  onDatePickerClose(): void {
+    this.datePeriodView.set(ECalendarView.Date);
+    this.onDateRangePanelClose();
   }
 
   /**

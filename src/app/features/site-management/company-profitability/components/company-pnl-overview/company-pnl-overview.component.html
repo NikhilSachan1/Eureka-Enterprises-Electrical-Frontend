@@ -1,0 +1,40 @@
+@let o = overview();
+
+<app-profitability-kpis [kpis]="o.kpis" />
+
+<div class="cpo-row">
+  <app-company-pnl-chart [charts]="o.charts" />
+
+  <section class="pf-card">
+    <header class="pf-card__head">
+      <div class="pf-card__title">
+        <h2>Where the cost goes</h2>
+        <p>All costs of the company, by type.</p>
+      </div>
+    </header>
+    @if (o.costChart; as costChart) {
+      <div class="cpo-ring">
+        <app-charts [chartConfig]="costChart" />
+        <div class="cpo-ring__total">
+          <b>{{ costTotalText() }}</b>
+          <small>All costs</small>
+        </div>
+      </div>
+    } @else {
+      <p class="cpo-none">No costs in this period.</p>
+    }
+    <ul class="cpo-heads">
+      @for (head of o.costHeads; track head.label) {
+        <li [attr.data-tone]="head.tone">
+          <i
+            [class]="head.icon"
+            aria-hidden="true"
+          ></i>
+          <span>{{ head.label }}</span>
+          <small>{{ head.percent }}%</small>
+          <b>{{ head.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</b>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

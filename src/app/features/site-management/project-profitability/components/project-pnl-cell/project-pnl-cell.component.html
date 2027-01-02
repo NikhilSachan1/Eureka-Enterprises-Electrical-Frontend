@@ -31,7 +31,7 @@
       type="button"
       class="pnl"
       [attr.data-tone]="v.isLoss ? 'loss' : 'profit'"
-      [pTooltip]="'Money in ' + v.revenue + ' · Costs + sales GST ' + v.cost + ' · Net ' + v.net"
+      [pTooltip]="'Profit on invoices ' + v.net + ' · ' + v.cash"
       tooltipPosition="top"
       aria-label="Open profitability"
       (click)="openProfitability($event)"
@@ -66,7 +66,7 @@
       </span>
       <span class="pnl__meta">
         <b>{{ v.net }}</b>
-        net · {{ v.revenue }} revenue
+        profit · {{ v.cash }}
       </span>
     </button>
   }

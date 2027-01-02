@@ -22,16 +22,19 @@ import {
   EDataType,
   IEnhancedTable,
   IInputFieldsConfig,
-  IPageHeaderConfig,
   ITableActionClickEvent,
 } from '@shared/types';
 import type { IDocAmountSegment } from '@features/site-management/doc-management/shared/types/doc-amount.interface';
+import { DatePipe } from '@angular/common';
+import { APP_CONFIG } from '@core/config';
+import { StatusTagComponent } from '@shared/components/status-tag/status-tag.component';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
   createTdsEntryTableEnhancedConfig,
   getTdsActionConfig,
   getTdsIsVerifiedFilterFieldConfig,
   getTdsChallanFilterFieldConfig,
+  TDS_QUARTER_FILTER_FIELD_CONFIG,
 } from '../../config';
 import {
   ITdsEntryGetBaseResponseDto,
@@ -48,7 +51,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { TdsService } from '../../services/tds.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import {
+  readDocListFilter,
+  readDocListSearch,
+} from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
 import { DocAmountComponent } from '@features/site-management/doc-management/shared/components/doc-amount/doc-amount.component';
 import { DocReferenceComponent } from '@features/site-management/doc-management/shared/components/doc-reference/doc-reference.component';
 import { DocWorkspaceContextComponent } from '@features/site-management/doc-management/shared/components/doc-workspace-context/doc-workspace-context.component';
@@ -64,7 +76,6 @@ import {
   buildTdsDocumentReference,
   resolveTdsInvoiceReference,
 } from '../../utils/tds-invoice-reference.util';
-import { InputFieldComponent } from '@shared/components/input-field/input-field.component';
 import { GetTdsEntryDetailComponent } from '../get-tds-entry-detail/get-tds-entry-detail.component';
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
@@ -76,20 +87,22 @@ import { buildTdsEntryRecordDetail } from '../../utils/tds-entry-record-detail.u
   selector: 'app-get-tds-entry',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
-    PageHeaderComponent,
-    InputFieldComponent,
     DataTableComponent,
     DocReferenceComponent,
     DocWorkspaceContextComponent,
     DocAmountComponent,
+    StatusTagComponent,
+    DatePipe,
   ],
   templateUrl: './get-tds-entry.component.html',
-  styleUrl: './get-tds-entry.component.scss',
 })
 export class GetTdsEntryComponent implements OnInit {
   private readonly logger = inject(LoggerService);
   private readonly destroyRef = inject(DestroyRef);
+  /** The list's own search: the invoice number. */
+  protected readonly searchTerm = signal<string>('');
   private readonly dataTableService = inject(TableService);
   private readonly confirmationDialogService = inject(
     ConfirmationDialogService
@@ -108,6 +121,8 @@ export class GetTdsEntryComponent implements OnInit {
     (this.route.parent?.snapshot.data['docContext'] as
       | EDocContext
       | undefined) ?? null;
+
+  protected readonly challanDateFormat = APP_CONFIG.DATE_FORMATS.DEFAULT;
 
   protected readonly isVerifiedFilterFieldConfig: IInputFieldsConfig =
     getTdsIsVerifiedFilterFieldConfig(this.docContext);
@@ -132,8 +147,32 @@ export class GetTdsEntryComponent implements OnInit {
         )
   );
 
-  protected readonly pageHeaderConfig = computed(
-    (): IPageHeaderConfig => this.getPageHeaderConfig()
+  protected readonly selectedQuarter = signal<string | undefined>(
+    this.headerParams.read(
+      'tdsQuarter',
+      selectOptionValues(TDS_QUARTER_FILTER_FIELD_CONFIG)
+    )
+  );
+
+  /** Search box, then quarter, verification and (vendor side) challan in the Filters panel. */
+  protected readonly listFilterConfig = computed(() =>
+    buildDocListSearchFilterConfig('Search by Invoice Number', [
+      TDS_QUARTER_FILTER_FIELD_CONFIG,
+      this.isVerifiedFilterFieldConfig,
+      ...(this.isSalesSide ? [] : [this.challanFilterFieldConfig]),
+    ])
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** The bar opens with the filters restored from the URL (read once, when it starts). */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> => ({
+      ...(this.searchTerm()
+        ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() }
+        : {}),
+      quarter: this.selectedQuarter(),
+      verificationStatus: this.selectedIsVerified(),
+      challanStatus: this.selectedChallanStatus(),
+    })
   );
 
   protected table!: IEnhancedTable;
@@ -217,6 +256,10 @@ export class GetTdsEntryComponent implements OnInit {
       ...this.workspaceContext.filters(),
       ...base,
       ...(this.docContext ? { partyType: this.docContext } : {}),
+      ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
+      ...(this.selectedQuarter()
+        ? { quarter: this.selectedQuarter() as ITdsEntryGetFormDto['quarter'] }
+        : {}),
       ...(this.selectedIsVerified()
         ? {
             verificationStatus:
@@ -232,19 +275,37 @@ export class GetTdsEntryComponent implements OnInit {
     };
   }
 
-  protected onChallanStatusFilterChange(value: unknown): void {
-    this.selectedChallanStatus.set(
-      typeof value === 'string' && value.length > 0 ? value : undefined
+  /** Search & filter bar applied (or reset, with no values): keep it in the URL, load again. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
+    this.selectedQuarter.set(
+      readDocListFilter(
+        values,
+        'quarter',
+        selectOptionValues(TDS_QUARTER_FILTER_FIELD_CONFIG)
+      )
     );
-    this.headerParams.write({ tdsChallan: this.selectedChallanStatus() });
-    this.loadTdsEntryList();
-  }
-
-  protected onIsVerifiedFilterChange(value: unknown): void {
     this.selectedIsVerified.set(
-      value === 'true' || value === 'false' ? value : undefined
+      readDocListFilter(
+        values,
+        'verificationStatus',
+        selectOptionValues(this.isVerifiedFilterFieldConfig)
+      )
     );
-    this.headerParams.write({ tdsVerified: this.selectedIsVerified() });
+    this.selectedChallanStatus.set(
+      this.isSalesSide
+        ? undefined
+        : readDocListFilter(
+            values,
+            'challanStatus',
+            selectOptionValues(this.challanFilterFieldConfig)
+          )
+    );
+    this.headerParams.write({
+      tdsQuarter: this.selectedQuarter(),
+      tdsVerified: this.selectedIsVerified(),
+      tdsChallan: this.selectedChallanStatus(),
+    });
     this.loadTdsEntryList();
   }
 
@@ -265,6 +326,8 @@ export class GetTdsEntryComponent implements OnInit {
         ),
         verificationStatusLabel: getVerificationLabel(record.isVerified),
         depositStatusLabel: getTdsDepositLabel(record),
+        challanDate: record.tdsPayment?.paymentDate ?? null,
+        challanUtr: record.tdsPayment?.utrNumber ?? null,
         verifyFileKeys: record.verifyFileKey ? [record.verifyFileKey] : [],
         docWorkspaceContext: {
           companyName: record.site.company.name,
@@ -350,16 +413,5 @@ export class GetTdsEntryComponent implements OnInit {
       subtitle: 'Detailed view',
       componentData: { tdsEntry: row },
     });
-  }
-
-  private getPageHeaderConfig(): IPageHeaderConfig {
-    return {
-      title: '',
-      subtitle: '',
-      showHeaderButton: false,
-      showHeaderFilter: true,
-      showGoBackButton: false,
-      showNotificationBell: false,
-    };
   }
 }

@@ -3,6 +3,7 @@ import { APP_PERMISSION } from '@core/constants';
 import { permissionGuard } from '@core/guards';
 import { ROUTES } from '@shared/constants';
 import { EDocContext } from './types/doc.enum';
+import { firstWorkspaceDocRedirect } from './shared/utils/workspace-doc-tabs.util';
 import { GST_MANAGEMENT_ROUTES } from './sub-features/gst-management/gst.routes';
 import { TDS_MANAGEMENT_ROUTES } from './sub-features/tds-management/tds.routes';
 
@@ -19,7 +20,7 @@ const {
   DOCUMENT_STATUS,
 } = APP_PERMISSION;
 
-/** Sales (contractor): PO tracker, PO, JMC, Report, Invoice, Bank Transfer, GST, TDS. */
+/** Sales (contractor): PO tracker, PO, Advance (money received before the invoice), JMC, Report, Invoice, Bank Transfer, GST, TDS, Retained. */
 const DOC_WORKSPACE_SALES_CHILDREN: Routes = [
   {
     path: WORKSPACE_DOC.PO_TRACKER,
@@ -38,6 +39,15 @@ const DOC_WORKSPACE_SALES_CHILDREN: Routes = [
       ).then(m => m.GetPoComponent),
     canActivate: [permissionGuard],
     data: { permissions: [PO_DOC.TABLE_VIEW] },
+  },
+  {
+    path: WORKSPACE_DOC.ADVANCE_PAYMENT,
+    loadComponent: () =>
+      import(
+        './sub-features/advance-payment-management/components/get-advance-payment/get-advance-payment.component'
+      ).then(m => m.GetAdvancePaymentComponent),
+    canActivate: [permissionGuard],
+    data: { permissions: [ADVANCE_PAYMENT_DOC.TABLE_VIEW] },
   },
   {
     path: WORKSPACE_DOC.JMC,
@@ -77,6 +87,15 @@ const DOC_WORKSPACE_SALES_CHILDREN: Routes = [
   },
   ...GST_MANAGEMENT_ROUTES,
   ...TDS_MANAGEMENT_ROUTES,
+  {
+    path: WORKSPACE_DOC.LOSS,
+    loadComponent: () =>
+      import(
+        './sub-features/advance-loss-management/components/get-advance-loss/get-advance-loss.component'
+      ).then(m => m.GetAdvanceLossComponent),
+    canActivate: [permissionGuard],
+    data: { permissions: [ADVANCE_PAYMENT_DOC.TABLE_VIEW] },
+  },
 ];
 
 /** Purchase (vendor): same as sales + Advance Payment, Payment Request, and Book Payment. */
@@ -178,13 +197,17 @@ const DOC_WORKSPACE_PURCHASE_CHILDREN: Routes = [
 /** Project workspace: contractor (sales) documents. */
 export const DOC_MANAGEMENT_CONTRACTOR_DOC_ROUTES: Routes = [
   {
+    // No component of its own: the documents open in the workspace outlet, picked from its menu.
     path: ROUTES.SITE.PROJECT.CONTRACTOR_DOC,
-    loadComponent: () =>
-      import('./components/doc-integration/doc-integration.component').then(
-        m => m.DocIntegrationComponent
-      ),
     data: { docContext: EDocContext.SALES },
-    children: DOC_WORKSPACE_SALES_CHILDREN,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: firstWorkspaceDocRedirect(EDocContext.SALES),
+      },
+      ...DOC_WORKSPACE_SALES_CHILDREN,
+    ],
   },
 ];
 
@@ -192,11 +215,14 @@ export const DOC_MANAGEMENT_CONTRACTOR_DOC_ROUTES: Routes = [
 export const DOC_MANAGEMENT_VENDOR_DOC_ROUTES: Routes = [
   {
     path: ROUTES.SITE.PROJECT.VENDOR_DOC,
-    loadComponent: () =>
-      import('./components/doc-integration/doc-integration.component').then(
-        m => m.DocIntegrationComponent
-      ),
     data: { docContext: EDocContext.PURCHASE },
-    children: DOC_WORKSPACE_PURCHASE_CHILDREN,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: firstWorkspaceDocRedirect(EDocContext.PURCHASE),
+      },
+      ...DOC_WORKSPACE_PURCHASE_CHILDREN,
+    ],
   },
 ];

@@ -34,3 +34,7 @@ export {
   AddAdvanceRefundRequestSchema,
   AddAdvanceRefundResponseSchema,
 } from './add-advance-refund.schema';
+export {
+  AddAdvanceReceiptRequestSchema,
+  AddAdvanceReceiptResponseSchema,
+} from './add-advance-receipt.schema';

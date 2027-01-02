@@ -35,4 +35,18 @@ export const SITE_MANAGEMENT_ROUTES: Routes = [
         m => m.PROJECT_MANAGEMENT_ROUTES
       ),
   },
+  {
+    path: ROUTE_BASE_PATHS.SITE.COMPANY_PROFITABILITY,
+    loadChildren: () =>
+      import('./company-profitability/company-profitability.routes').then(
+        m => m.COMPANY_PROFITABILITY_ROUTES
+      ),
+  },
+  {
+    path: ROUTE_BASE_PATHS.SITE.LEDGER,
+    loadChildren: () =>
+      import('@features/ledger-management/ledger.routes').then(
+        m => m.LEDGER_MANAGEMENT_ROUTES
+      ),
+  },
 ];

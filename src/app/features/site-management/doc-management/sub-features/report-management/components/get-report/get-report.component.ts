@@ -319,7 +319,7 @@ export class GetReportComponent implements OnInit {
       showGoBackButton: false,
       showNotificationBell: false,
       showSearch: true,
-      searchPlaceholder: 'Search by PO Number',
+      searchPlaceholder: 'Search by Report, JMC or PO Number',
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,

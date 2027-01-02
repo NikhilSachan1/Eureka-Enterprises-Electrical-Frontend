@@ -14,6 +14,14 @@ export enum ECalendarView {
   Year = 'year',
 }
 
+/** One-click ranges in the period picker of a date-range filter. */
+export enum EDatePeriodPreset {
+  Last7Days = 'last7Days',
+  ThisMonth = 'thisMonth',
+  LastMonth = 'lastMonth',
+  ThisYear = 'thisYear',
+}
+
 export enum EFloatLabelVariant {
   In = 'in',
   Over = 'over',

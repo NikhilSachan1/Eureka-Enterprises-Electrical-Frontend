@@ -10,6 +10,7 @@ import { DeleteAdvancePaymentComponent } from '../../components/delete-advance-p
 import { ApproveAdvancePaymentComponent } from '../../components/approve-advance-payment/approve-advance-payment.component';
 import { RejectAdvancePaymentComponent } from '../../components/reject-advance-payment/reject-advance-payment.component';
 import { CLOSE_ADVANCE_BALANCE_DIALOG_CONFIG } from './close-advance-balance.config';
+import { RECORD_ADVANCE_RECEIPT_DIALOG_CONFIG } from './record-advance-receipt.config';
 
 export const ADVANCE_PAYMENT_ACTION_CONFIG_MAP: Record<
   string,
@@ -18,6 +19,7 @@ export const ADVANCE_PAYMENT_ACTION_CONFIG_MAP: Record<
   [EButtonActionType.ADD]: {
     dialogConfig: {
       header: 'Add Advance Payment',
+      // The list swaps in the contractor header / message on the sales side.
       message: 'Record an advance payment against a vendor PO.',
     },
     dynamicComponent: AddAdvancePaymentComponent,
@@ -47,4 +49,7 @@ export const ADVANCE_PAYMENT_ACTION_CONFIG_MAP: Record<
   },
 
   [EButtonActionType.CLOSE_ADVANCE]: CLOSE_ADVANCE_BALANCE_DIALOG_CONFIG,
+
+  [EButtonActionType.RECORD_ADVANCE_RECEIPT]:
+    RECORD_ADVANCE_RECEIPT_DIALOG_CONFIG,
 };

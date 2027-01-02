@@ -1,0 +1,208 @@
+@let l = ledger();
+
+<section class="pf-card">
+  <header class="pf-card__head">
+    <div class="pf-card__title">
+      <h2>How it adds up</h2>
+      <p>Click a row to see how each figure is worked out.</p>
+    </div>
+    <button
+      type="button"
+      class="pfl-all"
+      data-tone="pending"
+      [attr.aria-pressed]="openRows().size === l.rows.length"
+      (click)="toggleAll()"
+    >
+      {{ openRows().size === l.rows.length ? 'Hide calculations' : 'Show all calculations' }}
+    </button>
+  </header>
+
+  <div class="pfl">
+    <div class="pfl-head">
+      <span></span>
+      <span
+        class="pfl-head__col"
+        [attr.data-tone]="l.profit.tone"
+      >
+        <b>On bills</b>
+        <small>Counts in the profit, paid or not</small>
+      </span>
+      <span
+        class="pfl-head__col"
+        [attr.data-tone]="l.cash.tone"
+      >
+        <b>In bank</b>
+        <small>Really received or paid</small>
+      </span>
+      <span
+        class="pfl-head__col"
+        data-tone="pending"
+      >
+        <b>Still pending</b>
+        <small>To come in or go out</small>
+      </span>
+    </div>
+
+    @for (row of l.rows; track row.key) {
+      @let isOpen = openRows().has(row.key);
+      <div
+        class="pfl-item"
+        [attr.data-tone]="row.tone"
+        [class.pfl-item--open]="isOpen"
+      >
+        <button
+          type="button"
+          class="pfl-row"
+          [attr.aria-expanded]="isOpen"
+          [attr.aria-controls]="isOpen ? 'pfl-' + row.key : null"
+          (click)="toggle(row.key)"
+        >
+          <span class="pfl-party">
+            <span
+              class="pfl-party__icon"
+              aria-hidden="true"
+            >
+              <i [class]="row.icon"></i>
+            </span>
+            <span class="pfl-party__text">
+              <b>{{ row.label }}</b>
+              <small>{{ row.hint }}</small>
+            </span>
+            <i
+              class="pi pi-chevron-down pfl-party__chevron"
+              aria-hidden="true"
+            ></i>
+          </span>
+          <ng-container
+            *ngTemplateOutlet="
+              figure;
+              context: { label: 'On bills', amount: row.bill.amount, sign: row.side === 'in' ? '+' : '−' }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              figure;
+              context: { label: 'In bank', amount: row.bank.amount, sign: row.side === 'in' ? '+' : '−' }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              figure;
+              context: {
+                label: row.side === 'in' ? 'Still to receive' : 'Still to pay',
+                amount: row.pending.amount,
+                sign: '',
+                isPending: true,
+              }
+            "
+          />
+        </button>
+
+        @if (isOpen) {
+          <div
+            class="pfl-calc"
+            [id]="'pfl-' + row.key"
+          >
+            <div class="pfl-calc__side">
+              <button
+                type="button"
+                class="pfl-link"
+                (click)="openEntries.emit(row.key)"
+              >
+                See every entry
+                <i
+                  class="pi pi-arrow-down"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+            @for (cell of [row.bill, row.bank, row.pending]; track $index) {
+              <div class="pfl-calc__cell">
+                <h3>{{ $index === 0 ? 'On bills' : $index === 1 ? 'In bank' : 'Still pending' }}</h3>
+                @if (cell.calc.length) {
+                  <dl>
+                    @for (line of cell.calc; track line.label) {
+                      <div>
+                        <dt>
+                          <span class="pfl-op">{{ line.op }}</span>
+                          {{ line.label }}
+                        </dt>
+                        <dd>{{ line.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</dd>
+                      </div>
+                    }
+                    @if (cell.calc.length > 1) {
+                      <div class="pfl-calc__sum">
+                        <dt>
+                          <span class="pfl-op">=</span>
+                          Total
+                        </dt>
+                        <dd>{{ cell.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</dd>
+                      </div>
+                    }
+                  </dl>
+                }
+                @if (cell.note) {
+                  <p>{{ cell.note }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div class="pfl-total">
+      <span class="pfl-total__label">
+        Total going out
+        <small>Vendors, salary, expenses, fuel and GST</small>
+      </span>
+      <ng-container *ngTemplateOutlet="figure; context: { label: 'All costs', amount: l.out.bill, sign: '−' }" />
+      <ng-container *ngTemplateOutlet="figure; context: { label: 'Money out', amount: l.out.bank, sign: '−' }" />
+      <ng-container
+        *ngTemplateOutlet="figure; context: { label: 'Still to pay', amount: l.out.pending, sign: '', isPending: true }"
+      />
+    </div>
+
+    <div class="pfl-result">
+      <span class="pfl-total__label">
+        Result
+        <small>Contractor less total going out</small>
+      </span>
+      @for (end of [l.profit, l.cash]; track $index) {
+        <span
+          class="pfl-result__cell"
+          [attr.data-tone]="end.tone"
+        >
+          <small>{{ end.label }}</small>
+          <strong>{{ end.amount | currency: currency : 'symbol' : '1.2-2' : locale }}</strong>
+        </span>
+      }
+    </div>
+  </div>
+</section>
+
+<ng-template
+  #figure
+  let-label="label"
+  let-amount="amount"
+  let-sign="sign"
+  let-isPending="isPending"
+>
+  <span
+    class="pfl-fig"
+    [class.pfl-fig--zero]="!amount"
+  >
+    <small class="pfl-fig__label">{{ label }}</small>
+    @if (isPending && !amount) {
+      <span class="pfl-fig__nil">Nothing</span>
+    } @else {
+      <strong>
+        <span class="pfl-op">{{ signOf(amount, sign) }}</span>
+        {{ (sign ? abs(amount) : amount) | currency: currency : 'symbol' : '1.2-2' : locale }}
+      </strong>
+      @if (isPending) {
+        <small class="pfl-fig__tag">{{ label }}</small>
+      }
+    }
+  </span>
+</ng-template>

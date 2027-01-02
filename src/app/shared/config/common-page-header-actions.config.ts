@@ -10,4 +10,10 @@ export const COMMON_PAGE_HEADER_ACTIONS = {
     id: EButtonActionType.PAGE_HEADER_BUTTON_2,
     icon: ICONS.ACTIONS.PENCIL,
   },
+  /** The one button that lists a page's header buttons (`groupHeaderButtons`). */
+  NEW_MENU: {
+    id: EButtonActionType.PAGE_HEADER_BUTTON_1,
+    icon: ICONS.COMMON.PLUS,
+    label: 'New',
+  },
 } as const;

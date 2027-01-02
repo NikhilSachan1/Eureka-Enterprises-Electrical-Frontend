@@ -1,13 +1,15 @@
 @let finalPageHeader = finalPageHeaderConfig();
 
 <div
-  class="page-header-root relative mb-6 w-full max-w-full overflow-x-clip overflow-y-visible"
+  class="page-header-root relative w-full max-w-full overflow-x-clip overflow-y-visible"
   [ngClass]="
-    (finalPageHeader.showSearch || finalPageHeader.showHeaderFilter) &&
-    !finalPageHeader.title &&
-    !finalPageHeader.showGoBackButton
-      ? 'px-0 py-2'
-      : 'px-4 py-5 sm:px-6'
+    finalPageHeader.embedded
+      ? 'p-0'
+      : (finalPageHeader.showSearch || finalPageHeader.showHeaderFilter) &&
+          !finalPageHeader.title &&
+          !finalPageHeader.showGoBackButton
+        ? 'mb-6 px-0 py-2'
+        : 'mb-6 px-4 py-5 sm:px-6'
   "
 >
   <!-- Background Pattern -->
@@ -54,8 +56,15 @@
           />
         </p-iconfield>
       </div>
-    } @else if (finalPageHeader.showHeaderFilter) {
-      <div class="flex-1 min-w-0">
+    }
+    <!-- A page may show its own filters next to the search. -->
+    @if (finalPageHeader.showHeaderFilter) {
+      <!-- Beside a search box the filter keeps a fixed width; alone it takes the row. -->
+      <div
+        class="min-w-0"
+        [class.flex-1]="!finalPageHeader.showSearch"
+        [class.page-header-filter--beside-search]="finalPageHeader.showSearch"
+      >
         <ng-content select="[headerFilter]" />
       </div>
     }
@@ -65,9 +74,55 @@
     @if (showButtons || finalPageHeader.showFinancialYear) {
       <div class="page-header-actions flex items-center gap-2 flex-nowrap ml-auto max-sm:w-full max-sm:justify-end">
         @if (finalPageHeader.showFinancialYear) {
-          <app-financial-year-switcher />
+          <app-financial-year-switcher [allowAll]="!finalPageHeader.hideAllFinancialYears" />
         }
-        @if (showButtons) {
+        @if (showButtons && buttonsAsMenu()) {
+          <!-- Several actions: one "New" button that lists them. -->
+          <span
+            #newMenuAnchor
+            class="page-header-new"
+          >
+            <app-button
+              [buttonConfig]="newMenuButton"
+              (onButtonClick)="newMenu.toggle(null, newMenuAnchor)"
+            />
+          </span>
+          <p-popover
+            #newMenu
+            appendTo="body"
+            styleClass="page-header-new-menu"
+          >
+            <ul
+              class="page-header-new-menu__list"
+              role="menu"
+            >
+              @for (buttonConfig of permittedHeaderButtons(); track buttonConfig.id) {
+                <li role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="page-header-new-menu__item"
+                    [disabled]="buttonConfig.disabled"
+                    (click)="newMenu.hide(); headerButtonClick.emit(buttonConfig.actionName || '')"
+                  >
+                    @if (buttonConfig.icon) {
+                      <i
+                        [class]="buttonConfig.icon"
+                        aria-hidden="true"
+                      ></i>
+                    }
+                    <span class="page-header-new-menu__text">
+                      {{ buttonConfig.label }}
+                      @if (buttonConfig.disabled && buttonConfig.disabledTooltip) {
+                        <small>{{ buttonConfig.disabledTooltip }}</small>
+                      }
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </p-popover>
+        } @else if (showButtons) {
           @for (buttonConfig of permittedHeaderButtons(); track buttonConfig.id) {
             <app-button
               [buttonConfig]="buttonConfig"

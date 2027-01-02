@@ -15,7 +15,10 @@ import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
 import { IBankTransferGetBaseResponseDto } from '../../types/bank-transfer.dto';
 import { BANK_TRANSFER_REFUND_DISABLE_REASON } from '../../constants/bank-transfer-direction.constants';
-import { isAdvanceRefundTransfer } from '../../utils/bank-transfer-direction.util';
+import {
+  isAdvanceRefundTransfer,
+  isContractorAdvanceReceiptTransfer,
+} from '../../utils/bank-transfer-direction.util';
 
 export const createBankTransferTableHeadersConfig = (
   docContext: EDocContext
@@ -50,7 +53,7 @@ export const createBankTransferTableHeadersConfig = (
       header: isSales ? 'Received Date' : 'Transfer Date',
       bodyTemplate: EDataType.DATE,
       dataType: EDataType.DATE,
-      showSort: false,
+      serverSideFilterAndSortConfig: { sortField: 'transferDate' },
     },
     {
       field: 'utrNumber',
@@ -111,7 +114,9 @@ const buildBankTransferTableRowActionsConfig = (
   ): string | undefined =>
     isAdvanceRefundTransfer(row)
       ? BANK_TRANSFER_REFUND_DISABLE_REASON.edit
-      : editOrDeleteDisableReason(row);
+      : isContractorAdvanceReceiptTransfer(row)
+        ? BANK_TRANSFER_REFUND_DISABLE_REASON.editReceipt
+        : editOrDeleteDisableReason(row);
 
   return [
     {
@@ -126,6 +131,7 @@ const buildBankTransferTableRowActionsConfig = (
       tooltip: isSales ? 'Edit bank received' : 'Edit bank transfer',
       disableWhen: (row: IBankTransferGetBaseResponseDto) =>
         isAdvanceRefundTransfer(row) ||
+        isContractorAdvanceReceiptTransfer(row) ||
         isNotRecordCreator(row.createdBy, loggedInUserId) ||
         isLocked(row),
       disableReason: editDisableReason,

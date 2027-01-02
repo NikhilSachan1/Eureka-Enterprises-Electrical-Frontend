@@ -30,6 +30,11 @@ import {
 } from '../../utils/advance-payment-table-row.util';
 import { IAdvancePaymentDetailDrawerData } from '../../types/advance-payment.interface';
 import { EAdvanceClosureType } from '../../types/advance-payment.enum';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
+import {
+  ADVANCE_SIDE_TEXT,
+  advanceSideOf,
+} from '../../constants/advance-side.constants';
 
 @Component({
   selector: 'app-get-advance-payment-detail',
@@ -51,6 +56,10 @@ export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
   private readonly advancePaymentService = inject(AdvancePaymentService);
 
   protected readonly closureTypeLabel = closureTypeLabel;
+  /** Vendor (paid) or contractor (received) advance: the labels follow it. */
+  protected readonly side = signal<EDocContext>(
+    advanceSideOf(this.drawerData.advancePayment.partyType)
+  );
   protected readonly EAdvanceClosureType = EAdvanceClosureType;
 
   protected readonly _advancePaymentDetails = signal<
@@ -92,6 +101,8 @@ export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
   private mapAdvancePaymentDetailData(
     record: IAdvancePaymentDetailGetResponseDto
   ): IDataViewDetailsWithEntity {
+    this.side.set(advanceSideOf(record.partyType));
+    const text = ADVANCE_SIDE_TEXT[this.side()];
     const entryData: IDataViewDetails['entryData'] = [
       {
         label: 'Workspace overview',
@@ -126,7 +137,7 @@ export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
       },
       {
-        label: 'Paid to Vendor',
+        label: text.moved,
         value: record.paidAmount,
         type: EDataType.CURRENCY,
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
@@ -138,19 +149,19 @@ export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
       },
       {
-        label: 'Refunded by Vendor (bank received)',
+        label: text.refunded,
         value: record.refundedAmount,
         type: EDataType.CURRENCY,
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
       },
       {
-        label: 'Loss (not coming back)',
+        label: text.loss,
         value: record.lossAmount,
         type: EDataType.CURRENCY,
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
       },
       {
-        label: 'Loss Pending Approval',
+        label: text.lossPending,
         value: record.pendingLossAmount,
         type: EDataType.CURRENCY,
         format: APP_CONFIG.CURRENCY_CONFIG.DEFAULT,
@@ -169,7 +180,7 @@ export class GetAdvancePaymentDetailComponent extends DrawerDetailBase {
       ...(record.closures?.length
         ? [
             {
-              label: 'Refund & Loss',
+              label: text.closuresTitle,
               value: record.closures,
               customTemplateKey: 'advanceClosures',
               detailTemplateFullRow: true,

@@ -43,11 +43,21 @@ import {
 import {
   IAdvancePayment,
   IAdvancePaymentDetailDrawerData,
+  IAdvanceSideText,
 } from '../../types/advance-payment.interface';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, finalize, Subject, switchMap } from 'rxjs';
 import { AdvancePaymentService } from '../../services/advance-payment.service';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { SearchFilterComponent } from '@shared/components/search-filter/search-filter.component';
+import {
+  buildDocListSearchFilterConfig,
+  DOC_APPROVAL_FILTER_FIELD_CONFIG,
+  DOC_LIST_SEARCH_FIELD,
+  DOC_LIST_SEARCH_FILTER_SCOPE,
+} from '@features/site-management/doc-management/shared/config/doc-list-search-filter.config';
+import { readDocListSearch } from '@features/site-management/doc-management/shared/utils/doc-list-search-filter.util';
+import { createDocApprovalFilter } from '@features/site-management/doc-management/shared/utils/doc-approval-filter.util';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { COMMON_PAGE_HEADER_ACTIONS } from '@shared/config/common-page-header-actions.config';
 import { GetAdvancePaymentDetailComponent } from '../get-advance-payment-detail/get-advance-payment-detail.component';
@@ -66,11 +76,13 @@ import {
 
 import { WorkspaceDocMetricsComponent } from '@features/site-management/doc-management/shared/components/workspace-doc-metrics/workspace-doc-metrics.component';
 import { EDocAmountTone } from '@features/site-management/doc-management/shared/types/doc-amount.types';
+import { ADVANCE_SIDE_TEXT } from '../../constants/advance-side.constants';
 
 @Component({
   selector: 'app-get-advance-payment',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SearchFilterComponent,
     WorkspaceDocMetricsComponent,
     PageHeaderComponent,
     DataTableComponent,
@@ -101,6 +113,24 @@ export class GetAdvancePaymentComponent implements OnInit {
     undefined
   );
   protected readonly searchTerm = signal<string>('');
+  /** The list's own approval status filter; its tiles in the metrics filter it too. */
+  protected readonly approvalFilter = createDocApprovalFilter();
+  /** Search box + approval status, in the list's own search & filter bar. */
+  protected readonly listFilterConfig = buildDocListSearchFilterConfig(
+    'Search by Advance / PO Number or Amount',
+    [DOC_APPROVAL_FILTER_FIELD_CONFIG]
+  );
+  protected readonly listFilterScope = DOC_LIST_SEARCH_FILTER_SCOPE;
+  /** Opened from a document chain link: that document in the search box. */
+  protected readonly listFilterPrefill = computed(
+    (): Record<string, unknown> =>
+      this.searchTerm() ? { [DOC_LIST_SEARCH_FIELD]: this.searchTerm() } : {}
+  );
+  /** Labels of the tab's side: vendor advance paid, or contractor advance received. */
+  protected readonly sideText = computed(
+    (): IAdvanceSideText =>
+      ADVANCE_SIDE_TEXT[this.docRouteContext() ?? EDocContext.PURCHASE]
+  );
 
   protected readonly pageHeaderConfig = computed(
     (): IPageHeaderConfig => this.getPageHeaderConfig()
@@ -132,7 +162,7 @@ export class GetAdvancePaymentComponent implements OnInit {
     ] as EDocContext;
     this.docRouteContext.set(docContext);
     this.table = this.dataTableService.createTable(
-      createAdvancePaymentTableEnhancedConfig()
+      createAdvancePaymentTableEnhancedConfig(docContext)
     );
 
     this.loadTrigger$
@@ -180,17 +210,23 @@ export class GetAdvancePaymentComponent implements OnInit {
 
     const { search: workspaceSearch, ...workspaceFilters } =
       this.workspaceContext.filters();
+    const docType = this.docRouteContext();
 
     return {
       ...workspaceFilters,
+      ...this.approvalFilter.params(),
       ...base,
+      // Only this tab's side: vendor and contractor advances share the table.
+      ...(docType ? { docType } : {}),
       ...(workspaceSearch ? { poNumber: workspaceSearch } : {}),
       ...(this.searchTerm() ? { search: this.searchTerm() } : {}),
     };
   }
 
-  protected onSearchChange(term: string): void {
-    this.searchTerm.set(term);
+  /** Search & filter bar applied (or reset, with no values): load the list for it. */
+  protected onListFilterSubmit(values: Record<string, unknown>): void {
+    this.searchTerm.set(readDocListSearch(values));
+    this.approvalFilter.apply(values);
     this.loadAdvancePaymentList();
   }
 
@@ -212,6 +248,8 @@ export class GetAdvancePaymentComponent implements OnInit {
         pendingLossAmount: record.pendingLossAmount,
         po: record.po,
         vendor: record.vendor,
+        contractor: record.contractor,
+        partyType: record.partyType,
         site: record.site,
         company: record.company,
         poDoc: buildAdvancePaymentPoDoc(record),
@@ -240,6 +278,8 @@ export class GetAdvancePaymentComponent implements OnInit {
   protected docAdvancePaymentAmountSegments(
     row: IAdvancePayment
   ): IDocAmountSegment[] {
+    const text = this.sideText();
+    const isContractor = this.docRouteContext() === EDocContext.SALES;
     return [
       {
         dataType: EDataType.CURRENCY,
@@ -253,6 +293,17 @@ export class GetAdvancePaymentComponent implements OnInit {
         tone: EDocAmountTone.PAID,
         value: row.settledAmount,
       },
+      // Contractor advance: the money comes in by hand after approval, maybe in parts.
+      ...(isContractor
+        ? [
+            {
+              dataType: EDataType.CURRENCY,
+              label: text.movedShort,
+              tone: EDocAmountTone.PAID,
+              value: row.originalRawData.paidAmount ?? 0,
+            } satisfies IDocAmountSegment,
+          ]
+        : []),
       // Refunds (money back) and approved losses (not coming back) are shown apart.
       ...(Number(row.refundedAmount ?? 0) > 0
         ? [
@@ -268,8 +319,10 @@ export class GetAdvancePaymentComponent implements OnInit {
         ? [
             {
               dataType: EDataType.CURRENCY,
-              label: 'Loss',
-              tone: EDocAmountTone.DEDUCTION,
+              label: text.lossShort,
+              tone: isContractor
+                ? EDocAmountTone.PAID
+                : EDocAmountTone.DEDUCTION,
               value: row.lossAmount,
             } satisfies IDocAmountSegment,
           ]
@@ -278,7 +331,7 @@ export class GetAdvancePaymentComponent implements OnInit {
         ? [
             {
               dataType: EDataType.CURRENCY,
-              label: 'Loss pending',
+              label: text.lossPendingShort,
               tone: EDocAmountTone.PENDING,
               value: row.pendingLossAmount,
             } satisfies IDocAmountSegment,
@@ -305,9 +358,17 @@ export class GetAdvancePaymentComponent implements OnInit {
   }
 
   private openAddAdvancePaymentDialog(): void {
+    const addConfig = ADVANCE_PAYMENT_ACTION_CONFIG_MAP[EButtonActionType.ADD];
     this.confirmationDialogService.showConfirmationDialog(
       EButtonActionType.ADD,
-      ADVANCE_PAYMENT_ACTION_CONFIG_MAP[EButtonActionType.ADD],
+      {
+        ...addConfig,
+        dialogConfig: {
+          ...addConfig.dialogConfig,
+          header: this.sideText().addButton,
+          message: this.sideText().addDialogMessage,
+        },
+      },
       null,
       false,
       false,
@@ -339,14 +400,24 @@ export class GetAdvancePaymentComponent implements OnInit {
       return;
     }
 
-    // Edit and Close Balance show their own form / summary instead of the record summary.
+    // Edit, Close Balance and Record Receipt show their own form / summary instead of the record summary.
     const showRecordSummary =
       actionType !== EButtonActionType.EDIT &&
-      actionType !== EButtonActionType.CLOSE_ADVANCE;
+      actionType !== EButtonActionType.CLOSE_ADVANCE &&
+      actionType !== EButtonActionType.RECORD_ADVANCE_RECEIPT;
 
+    const actionConfig = ADVANCE_PAYMENT_ACTION_CONFIG_MAP[actionType];
     this.confirmationDialogService.showConfirmationDialog(
       actionType,
-      ADVANCE_PAYMENT_ACTION_CONFIG_MAP[actionType],
+      actionType === EButtonActionType.CLOSE_ADVANCE
+        ? {
+            ...actionConfig,
+            dialogConfig: {
+              ...actionConfig.dialogConfig,
+              message: this.sideText().closeIntro,
+            },
+          }
+        : actionConfig,
       showRecordSummary
         ? this.prepareAdvancePaymentRecordDetail(selectedFirstRow)
         : null,
@@ -417,8 +488,8 @@ export class GetAdvancePaymentComponent implements OnInit {
     );
 
     this.drawerService.showDrawer(GetAdvancePaymentDetailComponent, {
-      header: 'Advance Payment Details',
-      subtitle: 'Detailed view of Advance Payment',
+      header: this.sideText().drawerHeader,
+      subtitle: this.sideText().drawerSubtitle,
       componentData: {
         advancePayment: rowData,
       } satisfies IAdvancePaymentDetailDrawerData,
@@ -432,12 +503,11 @@ export class GetAdvancePaymentComponent implements OnInit {
       showHeaderButton: true,
       showGoBackButton: false,
       showNotificationBell: false,
-      showSearch: true,
-      searchPlaceholder: 'Search by Advance / PO Number',
+      embedded: true,
       headerButtonConfig: [
         {
           ...COMMON_PAGE_HEADER_ACTIONS.PAGE_HEADER_BUTTON_1,
-          label: 'Add Advance Payment',
+          label: this.sideText().addButton,
           showInEmptyState: true,
           actionName: 'addAdvancePayment',
           permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.ADD],

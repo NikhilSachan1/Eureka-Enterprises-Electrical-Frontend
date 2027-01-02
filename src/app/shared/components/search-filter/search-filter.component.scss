@@ -153,6 +153,23 @@
   margin-left: auto;
 }
 
+/* The page's own actions, after Reset / Filter (right-aligned when those are hidden). */
+.search-filter__end {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+
+  .search-filter__actions + & {
+    margin-left: 0;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
 /* ------------------------------------------------------- filters panel */
 
 .search-filter__panel {
@@ -220,7 +237,9 @@
   );
   padding: 0.125rem;
   border-radius: 0.5rem;
-  transition: box-shadow 0.3s ease, background-color 0.3s ease;
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
 
   // Briefly marks the field opened from a chip.
   &--highlight {
@@ -500,5 +519,18 @@
     border-top: 1px solid var(--border-light-color);
     background: var(--background-paper-color);
     box-shadow: 0 -4px 12px -8px rgb(0 0 0 / 0.15);
+  }
+}
+
+/* ------------------------------------------------------- toolbar fields */
+
+// A field kept in the toolbar itself (e.g. the project), before the search box.
+.search-filter__inline {
+  // Takes the rest of the toolbar row, up to the Filters button.
+  flex: 1 1 17rem;
+  min-width: min(100%, 12rem);
+
+  @media (max-width: 768px) {
+    flex-basis: 100%;
   }
 }

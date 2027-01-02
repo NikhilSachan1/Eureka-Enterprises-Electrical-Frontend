@@ -9,6 +9,8 @@ import {
 } from '@shared/types';
 import { APP_PERMISSION } from '@core/constants/app-permission.constant';
 import { IAdvancePaymentGetBaseResponseDto } from '../../types/advance-payment.dto';
+import { EDocContext } from '@features/site-management/doc-management/types/doc.enum';
+import { ADVANCE_SIDE_TEXT } from '../../constants/advance-side.constants';
 import {
   advancePaymentApproveDisableReason,
   advancePaymentDeleteDisableReason,
@@ -20,6 +22,8 @@ import {
   shouldDisableAdvancePaymentEdit,
   shouldDisableAdvancePaymentClose,
   shouldDisableAdvancePaymentReject,
+  advanceReceiptDisableReason,
+  shouldDisableAdvanceReceipt,
 } from '../../utils/advance-payment-table-row.util';
 
 export const ADVANCE_PAYMENT_TABLE_CONFIG: Partial<IDataTableConfig> = {
@@ -39,7 +43,14 @@ export const ADVANCE_PAYMENT_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfi
       field: 'advanceNumber',
       header: 'Advance No.',
       bodyTemplate: EDataType.TEXT,
-      showSort: false,
+      serverSideFilterAndSortConfig: { sortField: 'advanceNumber' },
+    },
+    {
+      field: 'advanceDate',
+      header: 'Advance Date',
+      bodyTemplate: EDataType.DATE,
+      dataType: EDataType.DATE,
+      serverSideFilterAndSortConfig: { sortField: 'advanceDate' },
     },
     {
       field: 'poDoc',
@@ -69,6 +80,20 @@ export const ADVANCE_PAYMENT_TABLE_HEADERS_CONFIG: Partial<IDataTableHeaderConfi
       showSort: false,
     },
   ];
+
+/**
+ * Contractor advance only: the money comes in by hand after approval (no book payment), possibly in
+ * parts. Stays visible once fully received, disabled with the reason.
+ */
+const RECORD_ADVANCE_RECEIPT_ROW_ACTION: Partial<
+  ITableActionConfig<IAdvancePaymentGetBaseResponseDto>
+> = {
+  id: EButtonActionType.RECORD_ADVANCE_RECEIPT,
+  tooltip: 'Record Receipt (money received from the contractor)',
+  disableWhen: shouldDisableAdvanceReceipt,
+  disableReason: advanceReceiptDisableReason,
+  permission: [APP_PERMISSION.ADVANCE_PAYMENT_DOC.RECEIVE],
+};
 
 const ADVANCE_PAYMENT_TABLE_ROW_ACTIONS_CONFIG: Partial<
   ITableActionConfig<IAdvancePaymentGetBaseResponseDto>
@@ -122,10 +147,36 @@ const ADVANCE_PAYMENT_TABLE_ROW_ACTIONS_CONFIG: Partial<
   },
 ];
 
-export function createAdvancePaymentTableEnhancedConfig(): IEnhancedTableConfig<IAdvancePaymentGetBaseResponseDto> {
+/** `side`: the workspace tab — vendor advances paid (PURCHASE) or contractor advances received (SALE). */
+export function createAdvancePaymentTableEnhancedConfig(
+  side: EDocContext = EDocContext.PURCHASE
+): IEnhancedTableConfig<IAdvancePaymentGetBaseResponseDto> {
+  if (side !== EDocContext.SALES) {
+    return {
+      tableConfig: ADVANCE_PAYMENT_TABLE_CONFIG,
+      headers: ADVANCE_PAYMENT_TABLE_HEADERS_CONFIG,
+      rowActions: ADVANCE_PAYMENT_TABLE_ROW_ACTIONS_CONFIG,
+    };
+  }
+  const rowActions = ADVANCE_PAYMENT_TABLE_ROW_ACTIONS_CONFIG.map(action =>
+    action.id === EButtonActionType.CLOSE_ADVANCE
+      ? {
+          ...action,
+          tooltip: ADVANCE_SIDE_TEXT[EDocContext.SALES].closeTooltip,
+        }
+      : action
+  );
+  // Record Receipt sits right after Reject: approve, then the money comes in, then close.
+  const rejectIndex = rowActions.findIndex(
+    action => action.id === EButtonActionType.REJECT
+  );
+  rowActions.splice(rejectIndex + 1, 0, RECORD_ADVANCE_RECEIPT_ROW_ACTION);
   return {
-    tableConfig: ADVANCE_PAYMENT_TABLE_CONFIG,
+    tableConfig: {
+      ...ADVANCE_PAYMENT_TABLE_CONFIG,
+      emptyMessage: 'No contractor advance found.',
+    },
     headers: ADVANCE_PAYMENT_TABLE_HEADERS_CONFIG,
-    rowActions: ADVANCE_PAYMENT_TABLE_ROW_ACTIONS_CONFIG,
+    rowActions,
   };
 }

@@ -171,7 +171,7 @@ export interface IPoBreakdownRecord {
   gstPercentage: number | null;
   totalAmount: number;
   counts: IPoBreakdownCounts;
-  /** Vendor POs: advances paid before any invoice. */
+  /** Advances before any invoice: paid to the vendor, or received from the contractor. */
   advances: IPoBreakdownAdvance[];
   jmcs: IPoBreakdownJmc[];
 }
